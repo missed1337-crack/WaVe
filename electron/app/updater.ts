@@ -210,7 +210,7 @@ export interface AutoUpdaterLike {
 }
 
 /** Requests go through Electron's `net` on the default session, so the app's proxy settings apply to them too. */
-export function createBackend(updater: AutoUpdaterLike, latestTag: () => Promise<string>, channel: string | null): UpdateBackend {
+export function createBackend(updater: AutoUpdaterLike, latestTag: () => Promise<string | null>, channel: string | null): UpdateBackend {
   // before allowDowngrade: setting a channel turns downgrades on
   if (channel) updater.channel = channel;
   updater.autoDownload = false;
@@ -222,6 +222,7 @@ export function createBackend(updater: AutoUpdaterLike, latestTag: () => Promise
   return {
     async check() {
       const tag = await latestTag().catch(() => undefined);
+      if (tag === null) return null;
       if (tag !== undefined && tag === settledTag) return null;
       const result = await updater.checkForUpdates();
       if (result?.isUpdateAvailable) return { version: result.updateInfo.version };

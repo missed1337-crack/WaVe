@@ -1,4 +1,4 @@
-package quest.nuvo.player.web
+package app.wave.player.web
 
 import android.net.Uri
 import android.util.Log
@@ -6,10 +6,10 @@ import java.io.File
 import java.io.IOException
 import org.json.JSONArray
 import org.json.JSONObject
-import quest.nuvo.player.App
-import quest.nuvo.player.Notices
-import quest.nuvo.player.PlayerService
-import quest.nuvo.player.core.MusicFiles
+import app.wave.player.App
+import app.wave.player.Notices
+import app.wave.player.PlayerService
+import app.wave.player.core.MusicFiles
 
 /** What the page may ask of the app; src/android/shell.ts is the other side. Runs on the main thread. */
 class Operations(private val app: App, private val page: Page) {
@@ -111,7 +111,7 @@ class Operations(private val app: App, private val page: Page) {
         }
     }
 
-    private fun withMusicAccess(answer: (Any?) -> Unit, run: (quest.nuvo.player.MainActivity) -> Unit) {
+    private fun withMusicAccess(answer: (Any?) -> Unit, run: (app.wave.player.MainActivity) -> Unit) {
         val shown = page.activity ?: return answer(null)
         shown.askFor(MusicFiles.PERMISSION) { granted ->
             if (granted) run(shown) else answer(JSONObject().put("error", "access to music was not given"))

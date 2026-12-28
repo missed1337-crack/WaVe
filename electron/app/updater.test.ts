@@ -324,6 +324,13 @@ describe("createBackend", () => {
     expect([updater.autoDownload, updater.autoInstallOnAppQuit, updater.allowPrerelease, updater.allowDowngrade]).toEqual([false, false, false, false]);
   });
 
+  it("a page without releases means there is nothing newer, and the feed is not read", async () => {
+    const updater = fake();
+    updater.checkForUpdates = vi.fn();
+    expect(await createBackend(updater, async () => null, null).check()).toBeNull();
+    expect(updater.checkForUpdates).not.toHaveBeenCalled();
+  });
+
   it("maps check, progress and install", async () => {
     const updater = fake();
     const backend = createBackend(updater, noTag, null);

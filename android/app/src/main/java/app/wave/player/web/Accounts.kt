@@ -1,4 +1,4 @@
-package quest.nuvo.player.web
+package app.wave.player.web
 
 import android.annotation.SuppressLint
 import android.app.Dialog
@@ -25,9 +25,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import org.json.JSONObject
 import org.json.JSONTokener
-import quest.nuvo.player.App
-import quest.nuvo.player.MainActivity
-import quest.nuvo.player.R
+import app.wave.player.App
+import app.wave.player.MainActivity
+import app.wave.player.R
 
 /**
  * The service's own sign-in page over the player, then the same page out of sight reading the lists it is asked for.

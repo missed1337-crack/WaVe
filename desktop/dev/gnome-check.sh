@@ -17,7 +17,7 @@ NUVO_SHOT_DIR=$out dbus-run-session -- sh -c '
   gnome-shell-test-tool --headless --disable-animations --extension "$3" "$1/gnome-shot.js" > "$2/shell.log" 2>&1 || status=$?
   kill "$fake"
   exit "${status:-0}"
-' sh "$here" "$out" "$work/nuvo-panel@nuvo.quest.shell-extension.zip"
+' sh "$here" "$out" "$work/wave-panel@wave.app.shell-extension.zip"
 
 cat "$out/result.json"
 node -e '

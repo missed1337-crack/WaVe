@@ -21,8 +21,8 @@ export interface AppLike {
   commandLine: { appendSwitch(name: string, value?: string): void; hasSwitch(name: string): boolean; getSwitchValue(name: string): string };
 }
 
-/** Reverse DNS of nuvo.quest: build.appId, the .desktop name, the Flatpak and AppStream id, and the Windows AppUserModelID. */
-export const APP_ID = "quest.nuvo.Nuvo";
+/** WaVe's own id: build.appId, the .desktop name, the Flatpak and AppStream id, and the Windows AppUserModelID. */
+export const APP_ID = "app.wave.desktop";
 
 // Fixed profile path: no package or app name may move it; an explicit --user-data-dir is honoured
 export function keepUserData(app: AppLike): void {

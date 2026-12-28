@@ -2,8 +2,8 @@
 # Usage: nuvo-waybar follow | button NAME | cover | ACTION; needs busctl and jq
 set -u
 
-NUVO=quest.nuvo.Nuvo.Player
-NUVO_PATH=/quest/nuvo/Nuvo/Player
+NUVO=app.wave.desktop.Player
+NUVO_PATH=/app/wave/desktop/Player
 MPRIS_PATH=/org/mpris/MediaPlayer2
 PLAYER=org.mpris.MediaPlayer2.Player
 PROPS=org.freedesktop.DBus.Properties

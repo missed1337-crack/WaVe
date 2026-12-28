@@ -46,7 +46,7 @@ export async function run() {
   St.ThemeContext.get_for_stage(global.stage).scale_factor = scale;
   Main.overview.hide();
   await Scripting.sleep(4000);
-  const indicator = Main.panel.statusArea["nuvo-panel@nuvo.quest"];
+  const indicator = Main.panel.statusArea["wave-panel@wave.app"];
   const result = { found: Boolean(indicator), start: read(indicator) };
   await shot("1-panel");
   indicator.menu.open();

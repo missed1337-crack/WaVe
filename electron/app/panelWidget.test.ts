@@ -30,7 +30,7 @@ function resources(): string {
   const dir = temp();
   mkdirSync(path.join(dir, "dist"));
   writeFileSync(path.join(dir, "dist", `${GNOME_UUID}.shell-extension.zip`), "zip");
-  mkdirSync(path.join(dir, "plasma", "quest.nuvo.panel"), { recursive: true });
+  mkdirSync(path.join(dir, "plasma", "app.wave.panel"), { recursive: true });
   return dir;
 }
 

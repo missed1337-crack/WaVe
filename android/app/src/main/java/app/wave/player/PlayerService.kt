@@ -1,4 +1,4 @@
-package quest.nuvo.player
+package app.wave.player
 
 import android.app.Notification
 import android.app.NotificationChannel

@@ -11,8 +11,8 @@ import * as Main from "resource:///org/gnome/shell/ui/main.js";
 import * as PanelMenu from "resource:///org/gnome/shell/ui/panelMenu.js";
 import * as PopupMenu from "resource:///org/gnome/shell/ui/popupMenu.js";
 
-const NUVO_NAME = "quest.nuvo.Nuvo.Player";
-const NUVO_PATH = "/quest/nuvo/Nuvo/Player";
+const NUVO_NAME = "app.wave.desktop.Player";
+const NUVO_PATH = "/app/wave/desktop/Player";
 const POCKET_TITLE = "WaVe Pocket";
 const MPRIS_PATH = "/org/mpris/MediaPlayer2";
 const PLAYER_IFACE = "org.mpris.MediaPlayer2.Player";
@@ -23,7 +23,7 @@ const FALLBACK_POPUP = [54, 54, 58];
 const MUTED = 170;
 
 const NuvoProxy = Gio.DBusProxy.makeProxyWrapper(`<node>
-  <interface name="quest.nuvo.Nuvo.Player">
+  <interface name="app.wave.desktop.Player">
     <property name="MprisName" type="s" access="read"/>
     <property name="Liked" type="b" access="read"/>
     <property name="LyricsLine" type="s" access="read"/>

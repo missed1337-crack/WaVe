@@ -1,4 +1,4 @@
-package quest.nuvo.player.core
+package app.wave.player.core
 
 import android.content.Context
 import android.net.ConnectivityManager
@@ -19,7 +19,7 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import org.json.JSONObject
-import quest.nuvo.player.app
+import app.wave.player.app
 
 /** The same three modes as on the desktop. The password is sealed by the phone's key store and never goes back to the page. */
 class ProxySettings(private val context: Context, private val core: Core) {

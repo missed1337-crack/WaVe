@@ -15,7 +15,7 @@ const tile = (scale) =>
 
 fs.writeFileSync(file("build/icons/nuvo.svg"), tile(0.34));
 for (const size of [16, 32, 48]) fs.writeFileSync(file(`build/icons/nuvo-${size}.svg`), tile(0.4));
-for (const target of ["build/icons/tray", "desktop/gnome-shell/nuvo-panel@nuvo.quest/icons", "desktop/plasma/quest.nuvo.panel/contents/icons"])
+for (const target of ["build/icons/tray", "desktop/gnome-shell/wave-panel@wave.app/icons", "desktop/plasma/app.wave.panel/contents/icons"])
   fs.writeFileSync(file(target, "nuvo-symbolic.svg"), glyph("#2e3436", 16));
 for (const name of ["nuvo-mark", "nuvo-mark-16"])
   fs.writeFileSync(

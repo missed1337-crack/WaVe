@@ -1,4 +1,4 @@
-package quest.nuvo.player
+package app.wave.player
 
 import android.Manifest
 import android.content.Intent
@@ -26,7 +26,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import org.json.JSONObject
-import quest.nuvo.player.web.Page
+import app.wave.player.web.Page
 
 /** Shows the page and answers for it where Android wants an activity: pickers, permissions, the back gesture. */
 class MainActivity : ComponentActivity() {
@@ -125,7 +125,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleLink(intent: Intent?, fresh: Boolean) {
-        val link = intent?.dataString?.takeIf { fresh && it.startsWith("nuvo://") } ?: return
+        val link = intent?.dataString?.takeIf { fresh && (it.startsWith("wave://") || it.startsWith("nuvo://")) } ?: return
         app.withPage { result -> result.onSuccess { it.openLink(link) } }
     }
 

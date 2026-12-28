@@ -294,6 +294,8 @@ export function runMain(startYoutube: StartYoutubeService | null): void {
     const feed = updateFeed();
     if (!feed) throw new Error("no GitHub feed");
     const response = await session.defaultSession.fetch(releasePageUrl(feed), { headers: { Accept: "application/json" } });
+    // without a single release GitHub leads to the list of releases
+    if (response.ok && /\/releases\/?$/.test(new URL(response.url).pathname)) return null;
     const tag = response.ok ? ((await response.json()) as { tag_name?: unknown }).tag_name : undefined;
     if (typeof tag !== "string") throw new Error(`no latest tag (${response.status})`);
     return tag;

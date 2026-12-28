@@ -9,8 +9,8 @@ WaVe sets them up from **Settings > Notch** with one click. To do it by hand:
 ## GNOME Shell 47 to 50
 
 ```sh
-pnpm panel:pack     # writes desktop/dist/nuvo-panel@nuvo.quest.shell-extension.zip
-gnome-extensions install --force desktop/dist/nuvo-panel@nuvo.quest.shell-extension.zip
+pnpm panel:pack     # writes desktop/dist/wave-panel@wave.app.shell-extension.zip
+gnome-extensions install --force desktop/dist/wave-panel@wave.app.shell-extension.zip
 ```
 
 Log out and back in (Wayland loads new extensions at login), then turn on **WaVe** in Extensions. It sits right of the clock.
@@ -21,7 +21,7 @@ it reinstalls it on start and says so once. Log out and back in to see the new o
 ## KDE Plasma 6.4 and newer
 
 ```sh
-kpackagetool6 --type Plasma/Applet --install desktop/plasma/quest.nuvo.panel   # --upgrade for a newer copy
+kpackagetool6 --type Plasma/Applet --install desktop/plasma/app.wave.panel   # --upgrade for a newer copy
 ```
 
 Right-click the panel, choose **Add Widgets** and add **WaVe**. Middle click plays or pauses, the wheel skips.
@@ -91,9 +91,9 @@ can't carry, WaVe publishes on the **session bus only** while it runs:
 
 |           |                           |
 | --------- | ------------------------- |
-| Bus name  | `quest.nuvo.Nuvo.Player`  |
-| Object    | `/quest/nuvo/Nuvo/Player` |
-| Interface | `quest.nuvo.Nuvo.Player`  |
+| Bus name  | `app.wave.desktop.Player`  |
+| Object    | `/app/wave/desktop/Player` |
+| Interface | `app.wave.desktop.Player`  |
 
 | Member             | Type         |                                                                                                                     |
 | ------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------- |
@@ -114,7 +114,7 @@ is open.
 
 ## Working on the widgets
 
-`dev/fake-nuvo.ts` is a stand-in WaVe (the real `quest.nuvo.Nuvo.Player` service and a small MPRIS player) for a private bus.
+`dev/fake-nuvo.ts` is a stand-in WaVe (the real `app.wave.desktop.Player` service and a small MPRIS player) for a private bus.
 `dev/gnome-check.sh` loads the GNOME extension into a headless GNOME Shell next to it and saves screenshots; it
 doesn't touch the running desktop.
 

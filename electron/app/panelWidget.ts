@@ -2,15 +2,15 @@
 import { existsSync } from "node:fs";
 import { chmod, cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import gnomeMetadata from "../../desktop/gnome-shell/nuvo-panel@nuvo.quest/metadata.json";
+import gnomeMetadata from "../../desktop/gnome-shell/wave-panel@wave.app/metadata.json";
 import type { NotchSession } from "../notch/session";
 import type { Exec } from "./compositor";
 
 export type PanelTarget = "gnome" | "plasma" | "waybar";
-export const GNOME_UUID = "nuvo-panel@nuvo.quest";
+export const GNOME_UUID = "wave-panel@wave.app";
 export const GNOME_VERSION: number = gnomeMetadata.version;
 const GNOME_ZIP = path.join("dist", `${GNOME_UUID}.shell-extension.zip`);
-const PLASMA_DIR = path.join("plasma", "quest.nuvo.panel");
+const PLASMA_DIR = path.join("plasma", "app.wave.panel");
 const WAYBAR_DIR = "waybar";
 const TIMEOUT_MS = 15_000;
 

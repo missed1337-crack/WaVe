@@ -1,4 +1,4 @@
-package quest.nuvo.player.core
+package app.wave.player.core
 
 import android.content.Context
 import android.system.Os

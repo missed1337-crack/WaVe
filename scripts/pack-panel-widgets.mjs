@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { crc32, deflateRawSync } from "node:zlib";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-export const GNOME_UUID = "nuvo-panel@nuvo.quest";
+export const GNOME_UUID = "wave-panel@wave.app";
 
 function filesUnder(dir, rel = "") {
   return fs

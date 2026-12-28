@@ -13,12 +13,12 @@ describe("D-Bus wire format", () => {
     const message = {
       type: MESSAGE.signal,
       flags: 0,
-      path: "/quest/nuvo/Nuvo/Player",
+      path: "/app/wave/desktop/Player",
       interface: "org.freedesktop.DBus.Properties",
       member: "PropertiesChanged",
       signature: "sa{sv}as",
       body: [
-        "quest.nuvo.Nuvo.Player",
+        "app.wave.desktop.Player",
         [
           ["Liked", ["b", true]],
           ["LyricsLine", ["s", "Ünïcode line"]],

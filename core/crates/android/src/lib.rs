@@ -12,7 +12,7 @@ mod android {
 
     /// Starts the core once per process and answers the page's port, or -1 with the reason in the log.
     #[unsafe(no_mangle)]
-    pub extern "system" fn Java_quest_nuvo_player_core_Native_start<'a>(mut env: EnvUnowned<'a>, _: JClass<'a>, context: JObject<'a>, options: JString<'a>) -> jint {
+    pub extern "system" fn Java_app_wave_player_core_Native_start<'a>(mut env: EnvUnowned<'a>, _: JClass<'a>, context: JObject<'a>, options: JString<'a>) -> jint {
         env.with_env(|env| -> Result<jint, jni::errors::Error> {
             rustls_platform_verifier::android::init_with_env(env, context)?;
             Ok(match crate::launch::start(&options.to_string()) {
@@ -29,7 +29,7 @@ mod android {
 
     /// Why the last start failed, for the start screen.
     #[unsafe(no_mangle)]
-    pub extern "system" fn Java_quest_nuvo_player_core_Native_failure<'a>(mut env: EnvUnowned<'a>, _: JClass<'a>) -> JString<'a> {
+    pub extern "system" fn Java_app_wave_player_core_Native_failure<'a>(mut env: EnvUnowned<'a>, _: JClass<'a>) -> JString<'a> {
         env.with_env(|env| JString::from_str(env, crate::launch::failure())).resolve::<jni::errors::ThrowRuntimeExAndDefault>()
     }
 }

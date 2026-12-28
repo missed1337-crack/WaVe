@@ -1,4 +1,4 @@
-package quest.nuvo.player.web
+package app.wave.player.web
 
 import android.annotation.SuppressLint
 import android.content.MutableContextWrapper
@@ -26,9 +26,9 @@ import androidx.webkit.WebViewFeature
 import java.io.File
 import java.io.FileNotFoundException
 import org.json.JSONObject
-import quest.nuvo.player.App
-import quest.nuvo.player.BuildConfig
-import quest.nuvo.player.MainActivity
+import app.wave.player.App
+import app.wave.player.BuildConfig
+import app.wave.player.MainActivity
 
 /** The player's page. It outlives the activity, so music plays on when the app leaves the screen. */
 @SuppressLint("SetJavaScriptEnabled", "ViewConstructor")

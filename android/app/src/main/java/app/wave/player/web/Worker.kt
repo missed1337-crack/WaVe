@@ -1,4 +1,4 @@
-package quest.nuvo.player.web
+package app.wave.player.web
 
 import android.annotation.SuppressLint
 import android.util.Log
@@ -18,7 +18,7 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import org.json.JSONObject
-import quest.nuvo.player.App
+import app.wave.player.App
 
 /**
  * YouTube's own scripts run here, in a page on www.youtube.com that shows nothing and reaches nothing of the player.

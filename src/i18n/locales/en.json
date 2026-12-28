@@ -3089,7 +3089,7 @@
     },
     "tour": {
       "label": "Getting to know the scene",
-      "intro": "We built Scene for WaVe from scratch, and it can do a lot. Next, a short tutorial: we'll show you around.",
+      "intro": "Scene can do a lot. Next, a short tutorial: we'll show you around.",
       "switch": "This button brings karaoke back. Press it any time to switch.",
       "edit": "Press the pencil to open the studio, where the scene is yours to change.",
       "browser": "Pick a ready scene here, or build one from a background, effects, a centrepiece and a text style. The icons on the left switch between them.",

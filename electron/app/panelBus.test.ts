@@ -211,7 +211,7 @@ function has(tool: string): boolean {
   }
 }
 
-describe.skipIf(!has("dbus-daemon") || !has("gdbus"))("quest.nuvo.Nuvo.Player on a real bus", () => {
+describe.skipIf(!has("dbus-daemon") || !has("gdbus"))("app.wave.desktop.Player on a real bus", () => {
   let daemon: ChildProcess;
   let dir: string;
   let address: string;

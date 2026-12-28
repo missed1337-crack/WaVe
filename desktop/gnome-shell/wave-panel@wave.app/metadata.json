@@ -1,5 +1,5 @@
 {
-  "uuid": "nuvo-panel@nuvo.quest",
+  "uuid": "wave-panel@wave.app",
   "name": "WaVe",
   "description": "The playing song from WaVe in the top bar: cover, title and artist, play and pause, next and previous, like and dislike, the progress and the current lyrics line. Click the cover to open WaVe.",
   "shell-version": ["47", "48", "49", "50"],

@@ -1,12 +1,12 @@
-package quest.nuvo.player
+package app.wave.player
 
 import android.app.Application
 import android.os.Handler
 import android.os.Looper
 import java.util.concurrent.Executors
-import quest.nuvo.player.core.Core
-import quest.nuvo.player.core.ProxySettings
-import quest.nuvo.player.web.Page
+import app.wave.player.core.Core
+import app.wave.player.core.ProxySettings
+import app.wave.player.web.Page
 
 /** One core and one page per process; the activity only shows the page and the service keeps it alive. */
 class App : Application() {

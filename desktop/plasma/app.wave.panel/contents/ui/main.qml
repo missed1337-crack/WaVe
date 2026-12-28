@@ -10,7 +10,7 @@ import org.kde.plasma.workspace.dbus as DBus
 PlasmoidItem {
     id: root
 
-    readonly property string nuvoName: "quest.nuvo.Nuvo.Player"
+    readonly property string nuvoName: "app.wave.desktop.Player"
     readonly property string mprisName: nuvoWatcher.registered ? String(nuvo.properties.MprisName ?? "") : ""
     readonly property var metadata: player.properties.Metadata ?? ({})
     readonly property string title: String(metadata["xesam:title"] ?? "")
@@ -25,7 +25,7 @@ PlasmoidItem {
     readonly property bool live: mprisName !== "" && title !== "" && status !== "Stopped"
     readonly property color glow: artUrl !== "" && coverColors.average.a > 0 ? coverColors.average : Kirigami.Theme.highlightColor
 
-    Plasmoid.icon: "quest.nuvo.Nuvo"
+    Plasmoid.icon: "app.wave.desktop"
     Plasmoid.status: live ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.HiddenStatus
     toolTipMainText: live ? title : "WaVe"
     toolTipSubText: live ? artist : ""
@@ -46,7 +46,7 @@ PlasmoidItem {
         call(mprisName, "/org/mpris/MediaPlayer2", "org.mpris.MediaPlayer2.Player", member);
     }
     function nuvoCall(member) {
-        call(nuvoWatcher.registered ? nuvoName : "", "/quest/nuvo/Nuvo/Player", nuvoName, member);
+        call(nuvoWatcher.registered ? nuvoName : "", "/app/wave/desktop/Player", nuvoName, member);
     }
     function formatTime(us) {
         const total = Math.max(0, Math.floor(us / 1e6));
@@ -63,7 +63,7 @@ PlasmoidItem {
         id: nuvo
         busType: DBus.BusType.Session
         service: nuvoWatcher.registered ? root.nuvoName : ""
-        path: "/quest/nuvo/Nuvo/Player"
+        path: "/app/wave/desktop/Player"
         iface: root.nuvoName
     }
 

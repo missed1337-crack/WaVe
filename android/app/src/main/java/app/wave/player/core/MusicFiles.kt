@@ -1,4 +1,4 @@
-package quest.nuvo.player.core
+package app.wave.player.core
 
 import android.Manifest
 import android.content.Context
@@ -15,7 +15,7 @@ import androidx.core.content.FileProvider
 import java.io.File
 import java.io.IOException
 import org.json.JSONObject
-import quest.nuvo.player.app
+import app.wave.player.app
 
 /** The user's own music: the core reads it by path, Android's pickers answer with addresses. */
 class MusicFiles(private val context: Context) {

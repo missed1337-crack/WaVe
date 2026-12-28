@@ -3,9 +3,9 @@ import { activeLineIndex, msUntilNextLine, positionAt } from "../../src/notch/li
 import type { RemoteCommand, SurfaceState } from "../../src/engine/types";
 import { BusConnection, socketPathOf, type Message, type Variant } from "./dbus";
 
-export const BUS_NAME = "quest.nuvo.Nuvo.Player";
-export const OBJECT_PATH = "/quest/nuvo/Nuvo/Player";
-export const INTERFACE = "quest.nuvo.Nuvo.Player";
+export const BUS_NAME = "app.wave.desktop.Player";
+export const OBJECT_PATH = "/app/wave/desktop/Player";
+export const INTERFACE = "app.wave.desktop.Player";
 const PROPERTIES = "org.freedesktop.DBus.Properties";
 const LYRICS_LINE_MAX = 200;
 

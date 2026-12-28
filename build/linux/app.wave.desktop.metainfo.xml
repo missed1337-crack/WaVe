@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Copyright 2026 Denys Ziuziuk, 2026 missed -->
 <component type="desktop-application">
-  <id>quest.nuvo.Nuvo</id>
+  <id>app.wave.desktop</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>AGPL-3.0-or-later</project_license>
 
@@ -27,7 +27,7 @@
     <p>WaVe stores its library key in the Secret Service keyring, such as GNOME Keyring or KWallet.</p>
   </description>
 
-  <launchable type="desktop-id">quest.nuvo.Nuvo.desktop</launchable>
+  <launchable type="desktop-id">app.wave.desktop.desktop</launchable>
   <provides>
     <binary>wave</binary>
   </provides>

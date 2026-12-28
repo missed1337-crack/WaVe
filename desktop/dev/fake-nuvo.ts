@@ -111,7 +111,7 @@ const panel = await startPanelBus({
     publish();
   },
 });
-if (!panel) throw new Error("quest.nuvo.Nuvo.Player is taken: is a real WaVe running on this bus?");
+if (!panel) throw new Error("app.wave.desktop.Player is taken: is a real WaVe running on this bus?");
 panel.service.setPocketOnTop(true);
 
 function state(): SurfaceState {
@@ -133,7 +133,7 @@ function state(): SurfaceState {
 const metadata = () => {
   const song = songs[index];
   return [
-    ["mpris:trackid", ["o", `/quest/nuvo/fake/${index + 1}`]],
+    ["mpris:trackid", ["o", `/app/wave/fake/${index + 1}`]],
     ["xesam:title", ["s", song.title]],
     ["xesam:artist", ["as", [song.artist]]],
     ["xesam:album", ["s", song.album]],

@@ -471,7 +471,7 @@ describe.skipIf(!hasBusTools)("Panel widget bus", () => {
       encoding: "utf8",
       env: { ...process.env, DBUS_SESSION_BUS_ADDRESS: address },
     }).trim();
-  const panelProps = () => busCall("quest.nuvo.Nuvo.Player", "/quest/nuvo/Nuvo/Player", "org.freedesktop.DBus.Properties.GetAll", "quest.nuvo.Nuvo.Player");
+  const panelProps = () => busCall("app.wave.desktop.Player", "/app/wave/desktop/Player", "org.freedesktop.DBus.Properties.GetAll", "app.wave.desktop.Player");
 
   beforeAll(async () => {
     const cache = path.join(homedir(), ".cache");
@@ -489,7 +489,7 @@ describe.skipIf(!hasBusTools)("Panel widget bus", () => {
     rmSync(busDir, { recursive: true, force: true });
   });
 
-  it("owns quest.nuvo.Nuvo.Player and names the MPRIS player Chromium publishes", async () => {
+  it("owns app.wave.desktop.Player and names the MPRIS player Chromium publishes", async () => {
     await expect.poll(() => panelProps(), { timeout: 15_000 }).toContain("'MprisName'");
     const mainPid = await launched.app.evaluate(() => process.pid);
     expect(panelProps()).toContain(`'MprisName': <'org.mpris.MediaPlayer2.chromium.instance${mainPid}'>`);
@@ -573,8 +573,8 @@ describe.skipIf(!hasBusTools)("Panel widget bus", () => {
     );
     await expect.poll(() => panelProps(), { timeout: 5_000 }).toContain("'LyricsLine': <'First line'>");
     expect(panelProps()).toContain("'Liked': <true>");
-    busCall("quest.nuvo.Nuvo.Player", "/quest/nuvo/Nuvo/Player", "quest.nuvo.Nuvo.Player.ToggleLike");
-    busCall("quest.nuvo.Nuvo.Player", "/quest/nuvo/Nuvo/Player", "quest.nuvo.Nuvo.Player.Dislike");
+    busCall("app.wave.desktop.Player", "/app/wave/desktop/Player", "app.wave.desktop.Player.ToggleLike");
+    busCall("app.wave.desktop.Player", "/app/wave/desktop/Player", "app.wave.desktop.Player.Dislike");
     await expect
       .poll(() => launched.main.evaluate(() => (window as unknown as { __commands: unknown[] }).__commands), { timeout: 5_000 })
       .toEqual([{ type: "unlike" }, { type: "dislike" }]);

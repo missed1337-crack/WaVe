@@ -1,6 +1,6 @@
 {
-  "name": "nuvo",
-  "version": "1.0.17",
+  "name": "wave-player",
+  "version": "1.0.18",
   "private": true,
   "type": "module",
   "description": "WaVe, a local-first desktop music player",
@@ -14,7 +14,7 @@
     "url": "https://github.com/missed1337-crack/WaVe"
   },
   "license": "AGPL-3.0-or-later",
-  "desktopName": "quest.nuvo.Nuvo.desktop",
+  "desktopName": "app.wave.desktop.desktop",
   "main": "dist-electron/main.js",
   "scripts": {
     "dev": "pnpm core:build:dev && vite",
@@ -42,7 +42,7 @@
     "core:stage": "node scripts/stage-core.mjs"
   },
   "build": {
-    "appId": "quest.nuvo.Nuvo",
+    "appId": "app.wave.desktop",
     "productName": "WaVe",
     "copyright": "Copyright 2026 Denys Ziuziuk, 2026 missed",
     "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
@@ -109,12 +109,12 @@
           "to": "bin/nuvo-core"
         },
         {
-          "from": "desktop/dist/nuvo-panel@nuvo.quest.shell-extension.zip",
-          "to": "desktop/dist/nuvo-panel@nuvo.quest.shell-extension.zip"
+          "from": "desktop/dist/wave-panel@wave.app.shell-extension.zip",
+          "to": "desktop/dist/wave-panel@wave.app.shell-extension.zip"
         },
         {
-          "from": "desktop/plasma/quest.nuvo.panel",
-          "to": "desktop/plasma/quest.nuvo.panel"
+          "from": "desktop/plasma/app.wave.panel",
+          "to": "desktop/plasma/app.wave.panel"
         },
         {
           "from": "desktop/waybar",
@@ -154,9 +154,9 @@
       ],
       "description": "WaVe plays your music from your own folders and from the streams you link to it, with synced lyrics, an equalizer and recommendations worked out on your computer. The library stays encrypted on your computer and needs no account.",
       "fpm": [
-        "build/linux/quest.nuvo.Nuvo.metainfo.xml=/usr/share/metainfo/quest.nuvo.Nuvo.metainfo.xml",
+        "build/linux/app.wave.desktop.metainfo.xml=/usr/share/metainfo/app.wave.desktop.metainfo.xml",
         "build/icons/nuvo.svg=/usr/share/icons/hicolor/scalable/apps/wave.svg",
-        "build/icons/nuvo.svg=/usr/share/icons/hicolor/scalable/apps/quest.nuvo.Nuvo.svg"
+        "build/icons/nuvo.svg=/usr/share/icons/hicolor/scalable/apps/app.wave.desktop.svg"
       ]
     },
     "rpm": {
@@ -178,9 +178,9 @@
       ],
       "description": "WaVe plays your music from your own folders and from the streams you link to it, with synced lyrics, an equalizer and recommendations worked out on your computer. The library stays encrypted on your computer and needs no account.",
       "fpm": [
-        "build/linux/quest.nuvo.Nuvo.metainfo.xml=/usr/share/metainfo/quest.nuvo.Nuvo.metainfo.xml",
+        "build/linux/app.wave.desktop.metainfo.xml=/usr/share/metainfo/app.wave.desktop.metainfo.xml",
         "build/icons/nuvo.svg=/usr/share/icons/hicolor/scalable/apps/wave.svg",
-        "build/icons/nuvo.svg=/usr/share/icons/hicolor/scalable/apps/quest.nuvo.Nuvo.svg"
+        "build/icons/nuvo.svg=/usr/share/icons/hicolor/scalable/apps/app.wave.desktop.svg"
       ]
     },
     "win": {

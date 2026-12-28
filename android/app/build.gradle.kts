@@ -15,11 +15,11 @@ val signing = Properties().apply {
 }
 
 android {
-    namespace = "quest.nuvo.player"
+    namespace = "app.wave.player"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "quest.nuvo.player"
+        applicationId = "app.wave.player"
         minSdk = 26
         targetSdk = 35
         versionName = appVersion

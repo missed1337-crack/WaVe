@@ -22,8 +22,8 @@ function setup(appImage = "/opt/apps/Nuvo-0.2.10-linux-x86_64.AppImage") {
   const system = path.join(home, "system");
   const refreshCache = vi.fn(async () => undefined);
   const deps = { env: { APPIMAGE: appImage, XDG_DATA_DIRS: system }, home, icon: (size: number) => Buffer.from(`png${size}`), refreshCache };
-  const entry = path.join(home, ".local", "share", "applications", "quest.nuvo.Nuvo.desktop");
-  const icon = (size: number) => path.join(home, ".local", "share", "icons", "hicolor", `${size}x${size}`, "apps", "quest.nuvo.Nuvo.png");
+  const entry = path.join(home, ".local", "share", "applications", "app.wave.desktop.desktop");
+  const icon = (size: number) => path.join(home, ".local", "share", "icons", "hicolor", `${size}x${size}`, "apps", "app.wave.desktop.png");
   return { home, system, deps, entry, icon, refreshCache };
 }
 
@@ -42,15 +42,15 @@ describe("entry text", () => {
     expect(execArgument('/x/a b$"%`\\.AppImage')).toBe('"/x/a b\\\\$\\\\"%%\\\\`\\\\\\\\.AppImage"');
     const text = entryText("/home/u/My Apps/Nuvo.AppImage");
     expect(text).toContain('Exec="/home/u/My Apps/Nuvo.AppImage" --no-sandbox %U\n');
-    expect(text).toContain("Icon=quest.nuvo.Nuvo\n");
-    expect(text).toContain("StartupWMClass=quest.nuvo.Nuvo\n");
+    expect(text).toContain("Icon=app.wave.desktop\n");
+    expect(text).toContain("StartupWMClass=app.wave.desktop\n");
   });
 
   it("finds a package's own entry in XDG_DATA_DIRS", () => {
     const seen: string[] = [];
-    const exists = (file: string) => (seen.push(file), file === "/usr/share/applications/quest.nuvo.Nuvo.desktop");
+    const exists = (file: string) => (seen.push(file), file === "/usr/share/applications/app.wave.desktop.desktop");
     expect(systemEntryExists({}, exists)).toBe(true);
-    expect(seen[0]).toBe("/usr/local/share/applications/quest.nuvo.Nuvo.desktop");
+    expect(seen[0]).toBe("/usr/local/share/applications/app.wave.desktop.desktop");
     expect(systemEntryExists({ XDG_DATA_DIRS: "/opt/share" }, exists)).toBe(false);
   });
 });
@@ -89,7 +89,7 @@ describe("syncDesktopEntry", () => {
     const { deps, system, entry } = setup();
     await syncDesktopEntry(true, deps);
     mkdirSync(path.join(system, "applications"), { recursive: true });
-    writeFileSync(path.join(system, "applications", "quest.nuvo.Nuvo.desktop"), "[Desktop Entry]\n");
+    writeFileSync(path.join(system, "applications", "app.wave.desktop.desktop"), "[Desktop Entry]\n");
     expect(await syncDesktopEntry(true, deps)).toBe("skipped");
     expect(existsSync(entry)).toBe(false);
   });

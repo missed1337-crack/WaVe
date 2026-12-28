@@ -4,13 +4,15 @@
 
 - The source code of WaVe is open; the link is in Settings, About WaVe.
 - Clips of lyrics carry the WaVe mark, and so do the tray menu and the messages on the phone.
-- Links to shared songs start with wave://. Links you already sent still open.
+- Links to shared songs start with wave://. Links you already sent still open, and the phone opens the new ones too.
+- WaVe has ids of its own, so it no longer gets in the way of Nuvo on the same computer or phone, and looks for updates on its own page. On the computer the library stays. On the phone this version installs beside the old one: sync your library in the old one first, then sign in to the new one.
 
 ### По-русски
 
 - Исходный код WaVe открыт: ссылка в «Настройки → О WaVe».
 - На роликах с текстом песен, в меню значка у часов и в сообщениях на телефоне теперь WaVe.
-- Ссылки на песни начинаются с wave://. Те, что вы уже отправили, тоже открываются.
+- Ссылки на песни начинаются с wave://. Те, что вы уже отправили, тоже открываются. На телефоне новые ссылки теперь открываются в WaVe.
+- У WaVe свои идентификаторы: она не мешает Nuvo на том же компьютере или телефоне и ищет обновления на своей странице. На компьютере медиатека остаётся на месте. На телефоне эта версия ставится рядом со старой: сначала синхронизируйте медиатеку в старой, потом войдите в аккаунт в новой.
 
 ## 1.0.17
 
