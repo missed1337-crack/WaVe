@@ -1,0 +1,509 @@
+.layer {
+  position: fixed;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inset: 0;
+}
+
+/* The scrim only dims: the panel's glass is the one backdrop filter on screen */
+.backdrop {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--n-deep) 20%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(0.82);
+  backdrop-filter: blur(24px) saturate(0.82);
+  inset: 0;
+  animation: fade-in var(--n-t-base) var(--n-ease-out) both;
+}
+
+.backdrop[data-state="out"] {
+  animation: fade-out var(--n-t-quick) var(--n-ease-in) both;
+}
+
+.panel {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  width: calc(100% - 48px);
+  max-width: 920px;
+  height: 700px;
+  max-height: calc(100% - 64px);
+  border-radius: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  color: var(--n-ink);
+  font-family: var(--n-font);
+  animation: panel-in var(--n-t-base) var(--n-ease-out) both;
+}
+
+.panel[data-state="out"] {
+  animation: panel-out var(--n-t-quick) var(--n-ease-in) both;
+}
+
+.aside {
+  display: flex;
+  width: 236px;
+  min-height: 0;
+  flex: none;
+  flex-direction: column;
+  background: color-mix(in srgb, var(--n-ink) 2.5%, transparent);
+}
+
+.searchWrap {
+  display: flex;
+  height: 34px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 12px 6px;
+  padding: 0 8px 0 12px;
+  border-radius: 17px;
+  background: color-mix(in srgb, var(--n-ink) 6%, transparent);
+  color: var(--n-ink-3);
+  cursor: text;
+  transition: background-color 200ms var(--n-ease-out);
+}
+
+.searchWrap:hover {
+  background: var(--n-tray-hover);
+}
+
+.searchWrap:focus-within {
+  background: color-mix(in srgb, var(--n-ink) 10%, transparent);
+  color: var(--n-ink-2);
+}
+
+.searchWrap > svg {
+  flex: none;
+}
+
+.search {
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--n-ink);
+  font: 400 13px var(--n-font);
+}
+
+.search::placeholder {
+  color: var(--n-ink-3);
+}
+
+.clear {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  color: var(--n-ink-3);
+  cursor: pointer;
+}
+
+.clear:hover {
+  color: var(--n-ink);
+}
+
+.nav {
+  display: flex;
+  isolation: isolate;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 0 12px 16px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+}
+
+.groupLabel {
+  margin: 0;
+  padding: 14px 10px 6px;
+  color: var(--n-ink-3);
+  font: var(--n-type-caption);
+  letter-spacing: var(--n-track-caption);
+}
+
+.groupItems {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 34px;
+  flex: none;
+  align-items: center;
+  gap: 11px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 14px;
+  outline: none;
+  background: transparent;
+  color: var(--n-ink-2);
+  cursor: pointer;
+  font: 400 13.5px/1 var(--n-font);
+  text-align: left;
+  transition:
+    background-color 150ms var(--n-ease-out),
+    color 150ms var(--n-ease-out);
+}
+
+.item svg {
+  flex: none;
+  color: var(--n-ink-3);
+  transition: color 150ms var(--n-ease-out);
+}
+
+.item:hover,
+.item:focus-visible {
+  background: color-mix(in srgb, var(--n-ink) 5%, transparent);
+  color: var(--n-ink);
+}
+
+.item[aria-selected="true"]:hover {
+  background: transparent;
+}
+
+.item[aria-selected="true"] {
+  color: var(--n-ink);
+  text-shadow: var(--n-active-glow);
+  font-weight: 600;
+}
+
+.item[aria-selected="true"] svg {
+  color: var(--n-accent);
+}
+
+.lens {
+  background: transparent;
+}
+
+.itemLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.noMatch {
+  margin: 0;
+  padding: 14px 10px;
+  color: var(--n-ink-3);
+  font: 400 12.5px/1.45 var(--n-font);
+}
+
+.main {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  background: transparent;
+}
+
+.body {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 30px 36px 40px 34px;
+  scrollbar-gutter: stable;
+}
+
+.head {
+  max-width: 560px;
+  margin: 0 40px 26px 4px;
+}
+
+.title {
+  margin: 0;
+  color: var(--n-ink);
+  font: var(--n-type-title);
+  font-size: 28px;
+  line-height: 34px;
+  letter-spacing: var(--n-track-display);
+}
+
+.description {
+  margin: 6px 0 0;
+  color: var(--n-ink-3);
+  font: 400 13.5px/1.45 var(--n-font);
+  text-wrap: pretty;
+}
+
+.close {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--n-tray);
+  box-shadow: var(--n-tray-edge);
+  color: var(--n-ink-3);
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--n-ease-out),
+    color 150ms var(--n-ease-out);
+}
+
+.close:hover,
+.close:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--n-ink) 8%, transparent);
+  color: var(--n-ink);
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  animation: pane-in 160ms var(--n-ease-out) both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+@keyframes panel-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+}
+
+@keyframes pane-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation-name: fade-in;
+  }
+
+  .panel[data-state="out"] {
+    animation-name: fade-out;
+  }
+
+  .pane {
+    animation: none;
+  }
+}
+
+/* Phone: the list fills the screen, a section replaces it (data-inside) */
+.phoneHead {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: calc(6px + var(--sys-top, 0px)) 8px 0;
+}
+
+.phoneBack {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--n-ink);
+}
+
+.phoneBack:active {
+  background: var(--n-hover);
+}
+
+.phoneTitle {
+  margin: 0;
+  font: 600 20px/26px var(--n-font);
+}
+
+:global(:root[data-platform="android"]) .panel {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+:global(:root[data-platform="android"]) .aside {
+  width: 100%;
+  background: none;
+}
+
+:global(:root[data-platform="android"]) .panel[data-inside] .aside,
+:global(:root[data-platform="android"]) .panel:not([data-inside]) .main {
+  display: none;
+}
+
+:global(:root[data-platform="android"]) .searchWrap {
+  height: 46px;
+  margin: 10px 16px 6px;
+  border-radius: 23px;
+}
+
+:global(:root[data-platform="android"]) .search {
+  font-size: 16px;
+}
+
+:global(:root[data-platform="android"]) .nav {
+  padding: 0 8px calc(16px + var(--sys-bottom, 0px));
+}
+
+:global(:root[data-platform="android"]) .groupLabel {
+  padding: 18px 12px 6px;
+  font-size: 13px;
+}
+
+:global(:root[data-platform="android"]) .item,
+:global(:root[data-platform="android"]) .item[aria-selected="true"] {
+  gap: 16px;
+  height: 52px;
+  padding: 0 12px;
+  color: var(--n-ink);
+  font: 400 16px/1.2 var(--n-font);
+}
+
+:global(:root[data-platform="android"]) .item svg,
+:global(:root[data-platform="android"]) .item[aria-selected="true"] svg {
+  color: var(--n-ink-2);
+}
+
+:global(:root[data-platform="android"]) .item:active {
+  background: var(--n-hover);
+}
+
+:global(:root[data-platform="android"]) .lens {
+  display: none;
+}
+
+:global(:root[data-platform="android"]) .close {
+  display: none;
+}
+
+:global(:root[data-platform="android"]) .body {
+  padding: 0 16px calc(32px + var(--sys-bottom, 0px));
+  overflow-x: hidden;
+  scrollbar-gutter: auto;
+}
+
+:global(:root[data-platform="android"]) .head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 4px;
+  max-width: none;
+  margin: 0 -16px 16px;
+  padding: calc(6px + var(--sys-top, 0px)) 16px 8px 8px;
+  background: transparent;
+  backdrop-filter: var(--n-pane-blur);
+}
+
+:global(:root[data-platform="android"]) .title {
+  font-size: 20px;
+  line-height: 26px;
+  letter-spacing: normal;
+}
+
+:global(:root[data-platform="android"]) .description {
+  grid-column: 2;
+  margin-top: 0;
+}
+
+.panel {
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--n-ink) 12%, transparent);
+  border-radius: 26px;
+  background: var(--n-pane-sheen), var(--n-pane-thick);
+  -webkit-backdrop-filter: var(--n-pane-blur);
+  backdrop-filter: var(--n-pane-blur);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent),
+    var(--n-panel-shadow);
+}
+.aside {
+  background: color-mix(in srgb, var(--n-ink) 4%, transparent);
+}
+:global(:root[data-platform="android"]) .panel {border-radius:0}
+:global(:root[data-platform="android"]) .head {background:transparent;backdrop-filter:none;position:relative}
+
+:global(:root:not([data-platform="android"])) .backdrop {
+  background: color-mix(in srgb, var(--n-deep) 14%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:global(:root:not([data-platform="android"])) .panel {
+  --n-tray: color-mix(in srgb, var(--n-ink) 5%, transparent);
+  background: var(--desktop-dialog);
+  border-color: var(--desktop-edge);
+  -webkit-backdrop-filter: var(--desktop-blur);
+  backdrop-filter: var(--desktop-blur);
+  box-shadow: 0 16px 48px -16px #0005;
+}
+:global(:root:not([data-platform="android"])) .aside { background: transparent; }
+
+:global(:root[data-interface="amoled"]) .panel { background:#101010; --n-tray:#1b1b1b; border-color:#282828; box-shadow:0 24px 80px #0009; }
+:global(:root[data-interface="amoled"]) .backdrop { background:#000a; }
+:global(:root[data-interface="amoled"]) .aside { background:transparent; }
+:global(:root[data-interface="amoled"]) .searchWrap { background:#1d1d1d; border-radius:24px; }
+:global(:root[data-interface="amoled"]) .item[aria-selected="true"] { background:#242424; color:white; border-radius:10px; }
+:global(:root[data-interface="amoled"]) .title { font-weight:750; letter-spacing:-.035em; }
+
+.item .lens::after { display:none; }
+:global(:root:not([data-platform="android"])) .item[aria-selected="true"],
+:global(:root:not([data-platform="android"])) .item[aria-selected="true"] svg {
+  color:var(--n-on-control,var(--n-field));
+  text-shadow:none;
+  background:transparent;
+}
+:global(:root:not([data-platform="android"])) .item .lens {
+  background:var(--n-control,var(--n-ink));
+}

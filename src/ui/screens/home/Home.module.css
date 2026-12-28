@@ -1,0 +1,99 @@
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.feed > div:has(> [data-slot="cold-start"]:empty) {
+  display: none;
+}
+
+.feed > :empty {
+  display: none;
+}
+
+.mixes {
+  display: flex;
+  align-items: flex-end;
+  gap: 28px;
+  margin: 0 calc(-1 * var(--n-gutter, 12px)) 25px;
+  padding: 0 var(--n-gutter, 12px) 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.welcome {
+  padding: 8px 0 2px;
+  min-width: 0;
+}
+
+.welcome h1 {
+  margin: 0 0 10px;
+  font: 650 clamp(26px, 3vw, 40px)/1.16 var(--n-font);
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+}
+
+.welcome > div {
+  display: flex;
+  gap: 4px;
+  max-width: 100%;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+.welcome button {
+  flex: none;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--n-ink-2);
+  font: 500 14px var(--n-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.welcome button:hover {
+  color: var(--n-ink);
+}
+
+.welcome button[aria-pressed="true"] {
+  color: var(--n-ink);
+  text-shadow: var(--n-active-glow);
+}
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+.mixes {
+  gap: 18px;
+  align-items: flex-start;
+}
+
+@media (max-width: 500px) {
+  .welcome { padding-top: 2px; }
+  .welcome button { flex: 1 0 auto; padding: 10px 9px; font-size: 13px; }
+  .welcome h1 { font-size: clamp(23px, 6.6vw, 29px); }
+  .home { gap: 16px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .feed { animation: feed-in .32s cubic-bezier(.18,.75,.22,1); }
+  .welcome button { transition: color .2s, text-shadow .2s, transform .2s; }
+  .welcome button:active { transform: scale(.94); }
+  .mixes > * { transition: transform .24s; }
+  .mixes > *:hover { transform: scale(.98); }
+}
+
+@keyframes feed-in {
+  from { opacity: 0; translate: 0 12px; }
+}
+
+:global(:root[data-interface="amoled"]) .welcome h1 { font-weight:800; letter-spacing:-.05em; margin-bottom:16px; }
+:global(:root[data-interface="amoled"]) .feed { gap:30px; }
+.welcome > div { width:fit-content; padding:4px; box-sizing:border-box; }

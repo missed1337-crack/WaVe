@@ -1,0 +1,278 @@
+.panel {
+  composes: panel from "../../components/Popover.module.css";
+  --radius: var(--queue-radius);
+  background: var(--n-chrome);
+  backdrop-filter: var(--n-pane-blur);
+  --from: calc(100% - 1px) 0 0 calc(100% - 44px);
+  position: fixed;
+  top: 60px;
+  right: 8px;
+  bottom: calc(78px + 10px);
+  z-index: 40;
+  display: flex;
+  width: var(--queue-width);
+  flex-direction: column;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 10px 4px 16px;
+}
+
+.title {
+  flex: 1;
+  margin: 0;
+  font: var(--n-type-heading);
+  letter-spacing: var(--n-track-title);
+}
+
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2px 6px 10px;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
+}
+
+.history {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  margin-bottom: 2px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--n-ink-2);
+  font: var(--n-type-caption);
+  letter-spacing: var(--n-track-caption);
+  cursor: pointer;
+  transition:
+    background-color var(--n-t-quick) var(--n-ease-out),
+    color var(--n-t-quick) var(--n-ease-out),
+    transform var(--n-t-instant) var(--n-ease-out);
+}
+
+.history:hover,
+.history:focus-visible {
+  outline: none;
+  background: var(--n-hover);
+  color: var(--n-ink);
+}
+
+.history:active {
+  transform: scale(0.985);
+}
+
+.count {
+  flex: 1;
+  color: var(--n-ink-3);
+  font: var(--n-type-numeral);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.chevron {
+  color: var(--n-ink-3);
+  transform: rotate(-90deg);
+  transition: transform 180ms var(--n-ease-out);
+}
+
+.history[aria-expanded="true"] .chevron {
+  transform: rotate(0deg);
+}
+
+.list {
+  position: relative;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  height: var(--row);
+  border-radius: 14px;
+  transition: transform 180ms var(--n-ease-out);
+}
+
+.item[data-current] {
+  background: color-mix(in srgb, var(--n-ink) 6%, transparent);
+}
+
+.item[data-played] {
+  opacity: 0.5;
+  transition:
+    opacity var(--n-t-quick) var(--n-ease-out),
+    transform 180ms var(--n-ease-out);
+}
+
+.item[data-played]:hover,
+.item[data-played]:focus-within {
+  opacity: 1;
+}
+
+.item[data-moving] {
+  cursor: grabbing;
+}
+
+.item[data-dragging] {
+  position: relative;
+  z-index: 1;
+  background: var(--n-pop-solid);
+  box-shadow: var(--n-panel-shadow-s);
+  opacity: 1;
+  transition: none;
+}
+
+.then {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 10px 2px;
+  color: var(--n-ink-3);
+  font: var(--n-type-caption);
+}
+
+.then span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty {
+  margin: 0;
+  padding: 48px 24px;
+  color: var(--n-ink-3);
+  font: var(--n-type-body);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel[data-fresh] .item {
+    animation: rise var(--n-t-entrance) var(--n-ease-out) both;
+    animation-delay: calc(var(--n-t-base) + var(--i) * var(--n-stagger) / 2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item,
+  .chevron {
+    transition: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* On a phone the same card comes up from below: rounded, over the page, pulled down to close */
+:global(:root[data-platform="android"]) .panel {
+  --shift: 60px;
+  inset: calc(var(--sys-top, 0px) + 10px) 8px calc(var(--sys-bottom, 0px) + 8px);
+  z-index: 80;
+  box-sizing: border-box;
+  width: auto;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--n-pane-sheen), color-mix(in srgb, color-mix(in srgb, var(--n-accent) 10%, var(--n-pop-solid)) 94%, transparent);
+  -webkit-backdrop-filter: var(--n-pane-blur);
+  backdrop-filter: var(--n-pane-blur);
+}
+
+:global(:root[data-platform="android"]) .head {
+  position: relative;
+  touch-action: none;
+  padding: 18px 8px 6px 20px;
+}
+
+:global(:root[data-platform="android"]) .head::before {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 38px;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--n-ink) 28%, transparent);
+  content: "";
+  transform: translateX(-50%);
+}
+
+:global(:root[data-platform="android"]) .head button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+:global(:root[data-platform="android"]) .title {
+  font-size: 20px;
+}
+
+:global(:root[data-platform="android"]) .scroll {
+  padding: 2px 8px 14px;
+}
+
+:global(:root[data-platform="android"]) .history {
+  height: 40px;
+  margin-bottom: 4px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--n-ink) 6%, transparent);
+}
+
+:global(:root[data-platform="android"]) .item {
+  border-radius: 18px;
+}
+
+:global(:root[data-platform="android"]) .item[data-current] {
+  background: color-mix(in srgb, var(--n-accent) 20%, transparent);
+}
+
+/* the row under a finger must not keep a second plate */
+:global(:root[data-platform="android"]) .item > [role="button"] {
+  height: 100%;
+  border-radius: inherit;
+  background: transparent;
+}
+
+/* as on a computer: the length closes the text, the menu stands at the edge */
+:global(:root[data-platform="android"]) .item > [role="button"] > span:last-child {
+  order: 1;
+}
+
+:global(:root[data-platform="android"]) .item > [role="button"] > span:nth-last-child(2) {
+  order: 2;
+}
+
+:global(:root[data-platform="android"]) .item button[aria-label] {
+  min-width: 36px;
+  min-height: 44px;
+}
+
+/* under the queue, over the player: the shared scrim lies above both */
+.shade {
+  position: fixed;
+  inset: 0;
+  z-index: 79;
+  background: rgba(0, 0, 0, 0.5);
+  animation: shade-in var(--n-t-base) var(--n-ease-out) both;
+}
+
+.shade[data-state="out"] {
+  animation: shade-out var(--n-t-quick) var(--n-ease-in) both;
+}
+
+@keyframes shade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes shade-out {
+  to {
+    opacity: 0;
+  }
+}

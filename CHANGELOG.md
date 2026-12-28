@@ -1,0 +1,397 @@
+# Changelog
+
+## 1.0.18
+
+- The source code of WaVe is open; the link is in Settings, About WaVe.
+- Clips of lyrics carry the WaVe mark, and so do the tray menu and the messages on the phone.
+- Links to shared songs start with wave://. Links you already sent still open.
+
+### По-русски
+
+- Исходный код WaVe открыт: ссылка в «Настройки → О WaVe».
+- На роликах с текстом песен, в меню значка у часов и в сообщениях на телефоне теперь WaVe.
+- Ссылки на песни начинаются с wave://. Те, что вы уже отправили, тоже открываются.
+
+## 1.0.17
+
+- Liked songs have a new picture, the white WaVe heart.
+- Home always has five mixes once the library is big enough; the fifth brings back older songs.
+- The settings of the wave open without the keyboard of the phone.
+
+### По-русски
+
+- У «Любимых» новая картинка: белое сердце WaVe.
+- На главной всегда пять миксов, если музыки достаточно; пятый напоминает о старых песнях.
+- Настройка волны открывается без клавиатуры телефона.
+
+## 1.0.16
+
+- The wave wears the mood of the music: soft green and blue for calm songs, violet in between, red for rock and dark blood red for phonk and metal. It does so while the colour in Settings, Theme is "As in the theme"; a colour chosen by hand stays.
+- Styles of the wave open right beside the Listen button; picking one starts it. The settings of the wave keep discovery, artists and your own style.
+- Outlines of the wave's buttons and fields are as thin as those of the tabs.
+- A song its author closed to other players is said to be hidden by the author, also when the search for another copy ran out of time.
+
+### По-русски
+
+- Волна окрашивается по настроению музыки: мягкие зелёный и синий для спокойной, фиолетовый посередине, красный для рока, тёмно-кровавый для фонка и метала. Так работает цвет «Как в теме» в настройках темы, а выбранный вручную цвет остаётся.
+- Стили волны открываются прямо рядом с кнопкой «Слушать», выбранный сразу включается. В настройках волны остались новизна, артисты и свой стиль.
+- Контуры кнопок и полей волны стали такими же тонкими, как у вкладок.
+- Если автор закрыл трек, уведомление так и говорит: «Автор скрыл трек», даже когда поиск другой копии не успел.
+
+## 1.0.15
+
+- Downloads work on Android 11 and later: a song is put together inside the app and only the finished file goes to the music folder, now Music/WaVe.
+- A song that could not be downloaded no longer leaves a red mark in the list; the message says why it failed.
+- The queue on a phone looks as on a computer: a rounded card, the length at the edge, and removing or disliking a song behind three dots.
+- Notices wear the colours of the theme and can be swiped away; a small handle and a few words show it.
+- The wave follows drums and bass much more strongly in every theme, with a glow behind it.
+
+### По-русски
+
+- Скачивание работает на Android 11 и новее: песня собирается внутри приложения, а в папку с музыкой, теперь Music/WaVe, попадает готовый файл.
+- Песня, которая не скачалась, больше не оставляет красный значок в списке, а уведомление называет причину.
+- Очередь на телефоне выглядит как на ПК: скруглённая карточка, длина песни с краю, а «Убрать» и «Не нравится» спрятаны в три точки.
+- Уведомления в цветах темы, и их можно смахнуть: об этом говорят полоска и подсказка.
+- Волна намного сильнее отвечает на ударные и басы в любой теме, а за ней появилось свечение.
+
+## 1.0.14
+
+- The full player on a computer has a button that puts the lyrics away: the cover and the controls take the middle, and the choice is kept.
+- The admin window can ban an account, lift the ban and delete an account with everything it saved on the server. It now wears the colours of the theme.
+- The wave plays a style in your own words: a genre, a mood, an era or a language.
+- The chosen style and discovery of the wave are filled and seen in every theme, and the wave's buttons have an outline.
+- Buttons, fields, menus and covers are rounder everywhere, and the WaVe mark is visible on light themes.
+- When a song is closed to other players on SoundCloud, the message says so.
+
+### По-русски
+
+- В большом плеере на ПК есть кнопка, которая убирает текст: обложка и кнопки встают по центру, выбор запоминается.
+- В админ-панели можно забанить, разбанить или удалить пользователя вместе со всем, что он сохранил на сервере. Панель теперь в цветах темы.
+- В волне можно написать свой стиль: жанр, настроение, эпоху или язык.
+- Выбранный стиль и новизна волны залиты цветом и видны в любой теме, а у кнопок волны есть контур.
+- Кнопки, поля, меню и обложки везде стали круглее, а значок WaVe виден и на светлых темах.
+- Если автор закрыл песню на SoundCloud от других плееров, приложение прямо об этом пишет.
+
+## 1.0.13
+
+- Songs show whether they are downloaded, on their way or failed, and a list says how many of its songs are downloaded.
+- Download in the three-dots menu says when it starts and ends, and does not make a second copy of the same song.
+- A download started just as another one ends no longer hangs, and a song that failed gets a fresh try.
+- Messages on the phone show their whole text.
+- The line between the sections and the settings is gone, and the play triangle is centred on every button.
+
+### По-русски
+
+- У песен видно, скачана она, скачивается или не скачалась, а вверху списка написано, сколько песен уже скачано.
+- «Скачать» в трёх точках сообщает, когда скачивание началось и закончилось, и не создаёт вторую копию той же песни.
+- Скачивание больше не зависает, если начать его в момент, когда заканчивается другое, а неудачную песню можно скачать ещё раз.
+- Уведомления на телефоне показывают текст целиком.
+- В настройках нет линии между разделами и содержимым, а треугольник воспроизведения стоит по центру на всех кнопках.
+
+## 1.0.12
+
+- A song that will not play is now looked for more widely: on the other service first, then as another upload on the same one. Paid SoundCloud songs are matched by their full length, not by the 30-second preview.
+- Equalizer, space, speed, sleep timer and moments open from the three-dots menu only. The sound window no longer repeats them as tabs.
+- The lyrics field has no scrollbar, and the play triangle sits in the middle of its button.
+
+### По-русски
+
+- Если песня не играет, WaVe ищет её шире: сначала на другой площадке, потом другую загрузку на той же. Платные песни SoundCloud сверяются по полной длине, а не по 30-секундному отрывку.
+- Эквалайзер, пространство, скорость, таймер сна и моменты открываются только из трёх точек. В окне звука этих вкладок больше нет.
+- В поле с текстом песни нет полосы прокрутки, а треугольник на кнопке стоит по центру.
+
+## 1.0.11
+
+- Liked songs, playlists and albums have a Download button: it saves every song at once, shows how many are done and can be stopped.
+- Pressed again, it saves only the songs that are not in the folder yet.
+
+### По-русски
+
+- В «Любимых треках», плейлистах и альбомах появилась кнопка «Скачать все песни»: видно, сколько уже скачано, и скачивание можно остановить.
+- Повторное нажатие докачивает только те песни, которых ещё нет в папке.
+
+## 1.0.10
+
+- Download works for songs you have not played yet and for SoundCloud songs.
+- On the phone the cover in the bottom player follows the shape of its panel, and the outlines of the bottom panels are thin.
+
+### По-русски
+
+- «Скачать» работает и для песен, которые вы ещё не включали, и для песен SoundCloud.
+- На телефоне обложка в нижнем плеере повторяет форму панели, а контуры нижних панелей стали тонкими.
+
+## 1.0.9
+
+- The dotted wave follows the music much more closely: every hit, voice and cymbal moves it, on loud songs too.
+- Track radio moved into the player's three-dots menu, on PC and phone.
+- A press anywhere outside closes a menu, also on the player bar and the title bar.
+
+### По-русски
+
+- Волна на главной гораздо сильнее реагирует на музыку: отдельно на удары, голос и тарелки, в том числе в громких треках.
+- «Моя волна по треку» переехала в три точки плеера, на ПК и на телефоне.
+- Любое меню закрывается нажатием в любом месте, в том числе на панели плеера и на заголовке окна.
+
+## 1.0.8
+
+- A song title, artist or note that does not fit in the player now moves round and round, on the computer and the phone.
+
+### По-русски
+
+- Название трека, исполнитель и подпись под ними, если не помещаются в плеере, теперь постоянно движутся, на компьютере и на телефоне.
+
+## 1.0.7
+
+- The side panel shows your username beside your picture.
+
+### По-русски
+
+- В боковой панели рядом с аватаркой написан ваш ник.
+
+## 1.0.6
+
+- The mini player is a wide card now: the cover on the left, the song and the buttons on the right, always in view.
+- The dark line around it and the dark band over the cover are gone.
+
+### По-русски
+
+- Мини-плеер стал прямоугольным: обложка слева, песня и кнопки справа, они всегда на виду.
+- Убраны чёрная рамка вокруг него и тёмная полоса поверх обложки.
+
+## 1.0.5
+
+- Use one bolder font across the whole app on the computer and the phone.
+- Open the admin panel from the account without a password, in a window of its own.
+- Show the administrator what each user listened to, for how long, and what they added. Listening is sent only after the user agrees, and can be turned off in the account.
+
+### По-русски
+
+- Новый шрифт потолще во всём приложении, на компьютере и на телефоне.
+- Админ-панель открывается из профиля отдельным окном и не просит пароль.
+- Администратор видит, что и сколько слушал каждый пользователь и что добавлял. Прослушивания отправляются только с согласия человека, выключить это можно в аккаунте.
+
+## 1.0.4
+
+- Round the artist page buttons and keep the row inside the screen on phones.
+- Show WaVe instead of Nuvo in the Discord status.
+
+### По-русски
+
+- Кнопки на странице артиста стали овальными, ряд больше не выходит за край экрана на телефоне.
+- В статусе Discord теперь написано WaVe, а не Nuvo.
+
+## 1.0.3
+
+- Use the same rounded switch in search, history, settings, local files and import.
+
+### По-русски
+
+- Поиск, история, настройки, локальные файлы и импорт получили такой же овальный переключатель, как на главной.
+
+## 1.0.2
+
+- Round the buttons in the artist bar and keep them inside it.
+- Give the sound tabs and the sleep timer the same rounded switch as the home screen.
+
+### По-русски
+
+- Кнопки на полоске артиста стали круглыми и больше не вылезают за край.
+- Вкладки звука и таймер сна получили такой же овальный переключатель, как на главной.
+
+## 0.6.12
+
+- Start SoundCloud playback with a three-second watchdog and move to the other service if the stream does not start.
+- Skip SoundCloud previews when matching replacement tracks.
+- Keep mix covers the same size and tint panels with the user's selected theme.
+- Add an authenticated sync-server admin panel with account and record counts.
+- Allow long sync notices to wrap on Android.
+- Change the scene-mode button icon to show whether it will open or close the scene.
+
+### По-русски
+
+- Если SoundCloud не начинает играть за три секунды, плеер пробует другую площадку.
+- Короткие превью SoundCloud не используются как замена треков.
+- Обложки миксов теперь одинакового размера, а панели следуют выбранной теме.
+- Добавлена панель администратора сервера синхронизации со списком аккаунтов и количеством записей.
+- Длинные сообщения синхронизации переносятся на телефоне.
+- Значок переключателя сцены показывает вход или выход из режима.
+
+## 0.6.11
+
+- Removed song recognition from the Windows app. Dragging music into the library still works.
+
+### По-русски
+
+- Из версии для Windows убрано распознавание музыки. Музыку по-прежнему можно перетаскивать в медиатеку.
+
+## 0.6.10
+
+- Add a playlist to the queue in one operation and show the number of tracks added.
+- Keep the phone profile centered during navigation.
+
+### По-русски
+
+- Кнопка в плейлисте добавляет треки в очередь за одно нажатие и показывает их количество.
+- На телефоне профиль открывается без сдвига аватарки.
+
+## 0.6.9
+
+- Retry a failed SoundCloud live start with the same recording in file mode.
+- Reconcile previously deleted likes and allow manual sync from the profile.
+- Give mobile library and liked-track searches the full toolbar while typing.
+
+### По-русски
+
+- Если поток SoundCloud не открывается, плеер повторно запрашивает тот же трек целиком.
+- Исправлена синхронизация повторных лайков. В профиле появился ручной запуск синхронизации.
+- При вводе текста поиск в медиатеке и любимых треках занимает всю панель.
+
+## 0.6.8
+
+- Compact phone controls for the library and playlists. Choose a service inside the search bar.
+- Pausing holds the lyrics still. The player waits for the stream before showing a service icon.
+
+### По-русски
+
+- На телефоне поиск и действия в медиатеке и плейлистах собраны в одну строку. Выбор площадки теперь внутри строки поиска музыки.
+- На паузе текст остаётся на месте. Значок сервиса появляется после определения источника звука.
+
+## 0.6.7
+
+- Search remembers your choice of YouTube Music, SoundCloud or both. On Android the keyboard opens when you tap the field.
+- Refined the wave animation, settings, profile and player layout.
+- Unofficial Nuvo fork by missed|@devmode_wtf.
+
+### По-русски
+
+- В поиске можно выбрать YouTube Music, SoundCloud или обе площадки. На Android клавиатура открывается по нажатию на поле.
+- Обновлены анимация волны, настройки, профиль и оформление плеера.
+- Неофициальный форк Nuvo от missed|@devmode_wtf.
+
+## 0.6.6
+
+- **Bring your music from VK and SoundCloud.** Sign in on the service's own page, tick what to take, and Nuvo adds your likes and playlists.
+- Likes go to Liked songs or to a new playlist. Each playlist becomes a playlist in Nuvo.
+- A public SoundCloud profile needs no sign-in: its name is enough.
+- Nuvo doesn't see your password. You can sign out from the same window.
+
+### По-русски
+
+- **Перенос музыки из VK и SoundCloud.** Войдите на странице самого сервиса, отметьте нужное, и Nuvo добавит лайки и плейлисты.
+- Лайки можно положить в «Любимые треки» или в новый плейлист. Каждый плейлист станет плейлистом в Nuvo.
+- Для открытого профиля SoundCloud вход не нужен: хватит его имени.
+- Пароль Nuvo не видит. Выйти из аккаунта можно в том же окне.
+
+## 0.6.5
+
+- **YouTube through your account plays again.** Nuvo now reads the TV player's own script. Before, YouTube refused every piece of the song and Nuvo moved to SoundCloud.
+- Songs that went to SoundCloud because YouTube asked for a sign-in return to YouTube once you are signed in.
+- The account has more time to start the first song.
+- Settings → YouTube has a playback check. It shows what YouTube answered.
+- Style, discovery and artists of My wave are in Settings too.
+
+### По-русски
+
+- **YouTube через аккаунт снова играет.** Nuvo теперь читает скрипт самого ТВ-плеера. Раньше YouTube отклонял каждый кусок песни, и Nuvo уходил на SoundCloud.
+- Песни, которые ушли на SoundCloud из-за просьбы YouTube войти, после входа возвращаются на YouTube.
+- У аккаунта больше времени на запуск первой песни.
+- В настройках YouTube появилась проверка воспроизведения. Она показывает, что ответил YouTube.
+- Стиль, новизна и артисты «Моей волны» теперь есть и в настройках.
+
+## 0.6.4
+
+- The Android launcher returns from Search to Home. Fullscreen cover art loads ahead of time.
+- My Wave has a transparent background and a glass settings panel. Search for artists and add them by name.
+
+### По-русски
+
+- При запуске с иконки Android открывает главную вместо поиска. Плеер заранее загружает полноэкранные обложки.
+- У «Моей волны» прозрачный фон и полупрозрачные настройки. Артистов можно найти и добавить по имени.
+
+## 0.6.3
+
+- YouTube account playback and public playback can start in parallel. If playback has not started in three seconds, Nuvo switches to a matching SoundCloud track when available.
+
+### По-русски
+
+- Если запуск через аккаунт YouTube задерживается, Nuvo параллельно проверяет обычное воспроизведение YouTube.
+- Через три секунды без начала воспроизведения Nuvo переключается на подходящую запись в SoundCloud. Если совпадения нет, попытка запуска YouTube продолжается.
+
+## 0.6.2
+
+- Tune My wave by artist, style and discovery level. Import music from Settings.
+- Customize the Android player and swipe down to close it. Recognition moved to Search.
+- Retry YouTube playback after device sign-in. Windows can keep playing in the tray.
+
+### По-русски
+
+- Настраивайте «Мою волну» по артистам, стилям и доле новых треков. Режим волны и импорт музыки переехали в настройки.
+- На Android плеер закрывается свайпом вниз. Можно выбрать вид обложки, оформление кнопок и видеофон. Распознавание теперь в поиске, профиль на нижней панели.
+- В настройках плеера можно скрыть значок источника.
+- После входа по коду YouTube плеер повторит попытку запуска трека. На Windows крестик по умолчанию сворачивает Nuvo в трей.
+
+## 0.6.1
+
+My wave on Home, a glass player and scenes on the phone.
+
+- **My wave.** Home starts an endless wave from what you like and listen to. Switch it to "New" to hear only songs you have not played yet. There is nothing to set up.
+- **Songs from YouTube on Android.** They no longer fail while you are signed in to Google.
+- **Glass.** The player and the phone's tabs are see-through, and the page scrolls under them.
+- **Scenes on the phone.** The picture button in the full player shows the animated scene. The pencil next to it picks and tunes the scene.
+- **Buttons on the phone.** They no longer stay lit after a tap.
+- **Playlists of your YouTube account.** They are hidden unless you turn them on in Settings.
+
+### По-русски
+
+«Моя волна» на главной, стеклянный плеер и сцены на телефоне.
+
+- **Моя волна.** На главной играет бесконечная волна из того, что вы любите и слушаете. Переключите на «Новое», и будут только песни, которых вы ещё не слышали. Настраивать ничего не нужно.
+- **Песни с YouTube на Android.** Они больше не отказываются играть, когда вы вошли в Google.
+- **Стекло.** Плеер и вкладки на телефоне прозрачные, страница проходит под ними.
+- **Сцены на телефоне.** Кнопка с картинкой в полном плеере включает живую сцену. Карандаш рядом выбирает и настраивает её.
+- **Кнопки на телефоне.** Они больше не остаются подсвеченными после нажатия.
+- **Плейлисты аккаунта YouTube.** Они скрыты, пока вы не включите их в настройках.
+
+## 0.6.0
+
+The account comes first: sign in with a username and password, and your library, name and picture are the same everywhere.
+
+- **Sign in first.** Nuvo asks for a username and password at the start. A new account needs no invite code, and a taken username is refused.
+- **Account button.** It sits in the top bar next to the settings and holds everything about the account: picture, username, password, profiles and signing out.
+- **Your picture.** Pick one and it shows up on your other devices.
+- **Saving by itself.** Changes of your other devices arrive every 10 seconds. The server keeps only the latest version and frees the space of older ones.
+- **Two accounts on one device.** The library of one account no longer moves into the other.
+- **Android.** Nuvo no longer fails to start with "Must be started before we block!".
+
+### По-русски
+
+Аккаунт теперь первый шаг: войдите по логину и паролю, и медиатека, имя и аватарка будут одинаковы везде.
+
+- **Сначала вход.** При запуске Nuvo просит логин и пароль. Для нового аккаунта код приглашения не нужен, занятый логин взять нельзя.
+- **Кнопка аккаунта.** Она в верхней панели рядом с настройками. Там всё об аккаунте: аватарка, логин, пароль, профили и выход.
+- **Аватарка.** Выберите картинку, и она появится на других ваших устройствах.
+- **Сохраняется само.** Изменения с других устройств приходят каждые 10 секунд. Сервер хранит только последнюю версию и освобождает место от прежних.
+- **Два аккаунта на одном устройстве.** Медиатека одного аккаунта больше не переходит в другой.
+- **Android.** Nuvo больше не падает при запуске с ошибкой «Must be started before we block!».
+
+## 0.5.9
+
+A personal build: Nuvo on Android, one library on all devices and the Dot-Matrix theme.
+
+- **Android.** Playback no longer stops after a second, the play button has no blue square, and secure connections are not refused by mistake.
+- **Account.** Sign in with a name and password: liked songs and playlists are the same on the computer and the phone.
+- **Themes.** Dot-Matrix is the main dark theme, and themes can be switched.
+- **Speed.** The speed stays as you set it when a song repeats.
+
+### По-русски
+
+Личная сборка: Nuvo на Android, одна медиатека на всех устройствах и тема Dot‑Matrix.
+
+- **Android.** Музыка больше не обрывается через секунду, у кнопки «Играть» нет синего квадрата, а исправные защищённые соединения не отклоняются по ошибке.
+- **Аккаунт.** Войдите по имени и паролю: лайки и плейлисты одинаковы на компьютере и телефоне.
+- **Темы.** Dot‑Matrix стала главной тёмной темой, темы можно переключать.
+- **Скорость.** Скорость не сбрасывается, когда песня повторяется.
+
+## 0.5.3 and earlier
+
+These versions were made by Denys Ziuziuk and contributors as Nuvo, the player WaVe is based on.

@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.woff2 binary
+*.zip binary
+pnpm-lock.yaml -diff linguist-generated
+.github/readme/*.svg linguist-generated
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.webp binary
+*.ico binary
+*.icns binary
+*.db binary
+*.jar binary

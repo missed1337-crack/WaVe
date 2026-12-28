@@ -1,0 +1,103 @@
+/* --n-gutter mirrors contentGutter() in geometry.ts: keep them in step */
+.shell {
+  --n-gutter: 12px;
+  --n-hero: clamp(390px, 35vw, 640px);
+  timeline-scope: --page-scroll;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0;
+  background: var(--n-deep);
+  color: var(--n-ink);
+  font-family: var(--n-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.shell[data-edge] {
+  border-radius: 0;
+}
+
+/* Size containment lets legacy pages measure the page area in cqh */
+.content {
+  position: absolute;
+  top: 62px;
+  bottom: 6px;
+  left: calc(6px + var(--rail-space, 0px));
+  right: 6px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-radius: 0;
+  container-type: size;
+  scrollbar-gutter: stable;
+  scroll-timeline: --page-scroll;
+}
+
+.content[data-locked] {
+  overflow-y: hidden;
+}
+
+.column {
+  --page-inset-top: 0px;
+  --page-inset-bottom: 78px;
+  --floating-inset-bottom: 0px;
+  box-sizing: content-box;
+  min-height: calc(100% - 96px);
+  padding: 6px var(--n-gutter) 90px;
+}
+
+/* Legacy h-full pages scroll inside themselves: full height below the top bar, own player padding */
+.column:has(> :global(.h-full)) {
+  padding-inline: 0;
+  padding-bottom: 0;
+}
+
+.column > :global(.h-full) {
+  height: calc(100cqh - 6px);
+}
+
+/* Over the whole window: the body's 4 px gutter would move the measured column edges */
+.karaoke {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #000;
+}
+
+:global(:root[data-platform="android"]) .shell {
+  --n-gutter: 16px;
+  border-radius: 0;
+}
+
+
+
+:global(:root[data-platform="android"]) .content {
+  top: calc(52px + var(--sys-top, 0px));
+  right: var(--sys-right, 0px);
+  bottom: 0;
+  left: var(--sys-left, 0px);
+  border-radius: 0;
+  scrollbar-gutter: auto;
+  scrollbar-width: none;
+}
+
+/* the page runs to the bottom edge and shows through the player and the tabs */
+:global(:root[data-platform="android"]) .column {
+  --page-inset-bottom: calc(144px + var(--sys-bottom, 0px));
+  min-height: calc(100% - 166px - var(--sys-bottom, 0px));
+  padding-bottom: calc(160px + var(--sys-bottom, 0px));
+}
+
+:global(:root[data-platform="android"][data-keyboard]) .column {
+  --page-inset-bottom: 0px;
+  min-height: calc(100% - 22px);
+  padding-bottom: 16px;
+}
+
+/* Older Android WebViews still reserve the 6px WebKit scrollbar during page transitions. */
+:global(:root[data-platform="android"]) .content::-webkit-scrollbar {
+  display: none;
+  width: 0;
+}

@@ -1,0 +1,387 @@
+/* The phone's frame: a slim bar, the page, what plays now, the tabs. --sys-* come from the app (MainActivity.onInsets) */
+.bar {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  height: calc(52px + var(--sys-top, 0px));
+  padding: var(--sys-top, 0px) calc(8px + var(--sys-right, 0px)) 0 calc(8px + var(--sys-left, 0px));
+  user-select: none;
+}
+
+.brand {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 50%;
+}
+
+.barEnd {
+  display: flex;
+  align-items: center;
+}
+
+.barButton,
+.searchTab,
+.tab,
+.miniOpen,
+.miniPlay,
+.toolButton {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.barButton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--n-ink-2);
+}
+
+.barButton:active {
+  background: var(--n-hover);
+}
+
+.dock {
+  position: absolute;
+  inset-inline: calc(16px + var(--sys-left, 0px)) calc(16px + var(--sys-right, 0px));
+  bottom: calc(8px + var(--sys-bottom, 0px));
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 66px;
+  user-select: none;
+  touch-action: none;
+  transform: translate3d(0, var(--tabs-offset, 0px), 0);
+}
+
+.tabs {
+  position: relative;
+  flex: 1 1 auto;
+  padding: 5px 4px;
+  isolation: isolate;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  height: 66px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  background: var(--n-pane);
+  -webkit-backdrop-filter: var(--n-pane-blur);
+  backdrop-filter: var(--n-pane-blur);
+  box-shadow: 0 12px 36px -18px rgba(0, 0, 0, 0.5);
+}
+
+.dock[data-dragging] {
+  z-index: 65;
+}
+
+.dock[data-dragging] .tabs,
+.dock[data-dragging] .searchTab {
+  backdrop-filter: none;
+  background: color-mix(in srgb, #fff 12%, var(--n-pane-thick));
+}
+
+:root[data-keyboard] .dock {
+  display: none;
+}
+
+.tab {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  color: var(--n-ink-2);
+  text-decoration: none;
+}
+
+.tabIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.tabs::before {
+  content: "";
+  position: absolute;
+  inset: 5px auto 5px 4px;
+  width: calc((100% - 8px) / 4);
+  border-radius: 999px;
+  background: white;
+  box-shadow: inset 0 0 0 1px white;
+  pointer-events: none;
+  transform-origin: left center;
+  transform: translate3d(var(--slide, 0%), 0, 0) scale(var(--stretch, 1), var(--lift, 1));
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.tabs:has([aria-current])::before,
+.dock[data-sliding] .tabs::before { opacity: 1; }
+.tab { position: relative; }
+.tab[data-lit] { color: #101012; }
+.tab[data-lit] [data-account-avatar] { background: rgba(16, 16, 18, 0.14); color: inherit; }
+.dock[data-sliding] .tab[data-lit] .tabIcon { transform: scale(1.12); }
+@media (prefers-reduced-motion: reduce) {
+  .tabs::before { transition: none; }
+  .dock[data-sliding] .tab[data-lit] .tabIcon { transform: none; }
+}
+
+.searchTab {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  box-sizing: border-box;
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  border-radius: 50%;
+  background: var(--n-pane);
+  -webkit-backdrop-filter: var(--n-pane-blur);
+  backdrop-filter: var(--n-pane-blur);
+  box-shadow: 0 12px 36px -18px rgba(0, 0, 0, 0.5);
+  color: var(--n-ink-2);
+  text-decoration: none;
+}
+
+.searchTab[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.96);
+  color: #141518;
+}
+
+.mini {
+  position: absolute;
+  inset-inline: calc(16px + var(--sys-left, 0px)) calc(16px + var(--sys-right, 0px));
+  bottom: calc(86px + var(--sys-bottom, 0px));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  height: 58px;
+  padding: 0 8px 0 6.5px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--n-chrome);
+  -webkit-backdrop-filter: var(--n-pane-blur);
+  backdrop-filter: var(--n-pane-blur);
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 12px 36px -18px rgba(0, 0, 0, 0.5);
+  color: var(--n-ink);
+  user-select: none;
+}
+
+:root[data-keyboard] .mini {
+  display: none;
+}
+
+.miniOpen {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: start;
+}
+
+.miniText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.miniTitle,
+.miniLine {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.miniTitle {
+  font: 500 15px/19px var(--n-font);
+}
+
+.miniLine {
+  color: var(--n-ink-2);
+  font: 400 13px/16px var(--n-font);
+}
+
+.mini .miniButton {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.mini .miniButton[data-liked] {
+  color: var(--n-control, #ff7088);
+}
+
+.miniPlay {
+  composes: control from "../components/MorphPlayIcon.module.css";
+}
+
+.miniProgress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--n-control, var(--n-ink));
+  transform: scaleX(var(--played));
+  transform-origin: left;
+}
+
+.tools {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+}
+
+.toolButton {
+  display: flex !important;
+  flex: 1 1 0 !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  height: 52px;
+  padding: 6px 2px !important;
+  border-radius: 14px !important;
+  font: 500 11px/14px var(--n-font) !important;
+}
+
+/* "on" is said by the ink alone: a filled shape looks like a press that never ended */
+.toolButton {
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.toolButton[aria-pressed="true"] {
+  background: none !important;
+  color: #fff;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 899;
+  background: rgba(0, 0, 0, 0.55);
+  animation: scrim-in var(--n-t-base) var(--n-ease-out) both;
+}
+
+.scrim[data-state="out"] {
+  animation: scrim-out var(--n-t-quick) var(--n-ease-in) both;
+}
+
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes scrim-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* an artist's photo may be white right under the bar */
+:global(:root[data-theme="dark"]) .barButton svg {
+  filter: none;
+}
+
+.barEnd {
+  margin-inline-end: 6px;
+}
+
+.barEnd .barButton {
+  color: var(--n-ink);
+}
+
+.miniButton[data-liked] > svg {
+  filter: var(--n-active-icon-glow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tabIcon { transition: transform .2s; }
+  .tab:active .tabIcon { transform: scale(.92); }
+}
+
+:global(:root[data-interface="amoled"]) .barButton { color:white; }
+:global(:root[data-interface="amoled"]) .tabs, :global(:root[data-interface="amoled"]) .searchTab, :global(:root[data-interface="amoled"]) .mini {
+  background:#151515; border:0.5px solid #262626; box-shadow:0 6px 22px #0009;
+}
+:global(:root[data-interface="amoled"]) .mini { border-radius:21px; }
+:global(:root[data-interface="amoled"]) .miniPlay { background:#fff; color:#050505; border-radius:50%; }
+:global(:root[data-interface="amoled"]) .tabs::before { background:#303030; box-shadow:none; }
+:global(:root[data-interface="amoled"]) .tab { color:#929292; }
+:global(:root[data-interface="amoled"]) .tab[data-lit], :global(:root[data-interface="amoled"]) .searchTab[aria-current="page"] { color:#fff; }
+:global(:root[data-interface="amoled"]) .searchTab[aria-current="page"] { background:#303030; }
+
+:global(:root[data-interface="amoled"]) .brand { border:0; background:none; }
+.jump { margin:auto auto calc(84px + var(--sys-bottom, 0px)) 16px; width:min(270px,78vw); padding:8px; border:1px solid #303030; border-radius:26px; background:#141414; }
+.jump::backdrop { background:#0009; }
+.jump a,.jump button { box-sizing:border-box; display:flex; align-items:center; gap:14px; padding:14px 18px; width:100%; color:#ddd; background:none; border:none; font:600 16px/22px var(--n-font); text-decoration:none; border-radius:20px; }
+.jump [aria-current],.jump :active { background:#303030; color:#fff; }
+
+.dock .tabIcon > svg, .dock .searchTab > svg { width:26px; height:26px; }
+@media (prefers-reduced-motion:no-preference) {
+  .searchTab { transition:background-color .24s, color .24s, transform .18s; }
+  .searchTab:active { transform:scale(.88); }
+  .searchTab[aria-current="page"] > svg { animation:search-pop .42s cubic-bezier(.22,.85,.3,1); }
+}
+@keyframes search-pop {
+  0% { transform:scale(.65) rotate(-25deg); }
+  60% { transform:scale(1.16) rotate(5deg); }
+  100% { transform:scale(1); }
+}
+
+.addTrack { grid-area:add; place-self:end center; margin-bottom:5px; min-width:44px; height:48px; }
+:global(:root[data-platform="android"]) .tools[data-hold] {
+  grid-area:tools;
+  justify-self:center;
+  align-items:center;
+  width:min(174px,100%);
+  border-radius:999px;
+  background:transparent;
+  padding:0 6px;
+  box-sizing:border-box;
+  margin-block:7px;
+}
+:global(:root[data-platform="android"]) .tools[data-hold][data-labels] { width:100%; border-radius:22px; }
+.tools .toolButton { color:#bdbdbd; position:relative; }
+.tools .toolButton[aria-pressed="true"] { color:white; }
+.toolButton:nth-child(3)::before {
+  content:"";
+  position:absolute;
+  left:0;
+  top:25%;
+  height:50%;
+  width:1px;
+  background:#ffffff38;
+}
+.cc { font:800 11px/16px var(--n-font); background:#aaa; color:#161616; border-radius:3px; padding:0 3px; }
+[aria-pressed="true"] .cc { background:white; }
+
+.toolButton > span:not(.cc) { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

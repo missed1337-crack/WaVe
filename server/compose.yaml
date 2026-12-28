@@ -1,0 +1,22 @@
+services:
+  sync:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    volumes:
+      - data:/data
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    command: caddy reverse-proxy --from ${NUVO_DOMAIN:?set NUVO_DOMAIN in .env} --to sync:4747
+    volumes:
+      - caddy:/data
+
+volumes:
+  data:
+  caddy:

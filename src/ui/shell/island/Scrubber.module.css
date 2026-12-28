@@ -1,0 +1,13 @@
+.scrubber {
+ position:relative;align-self:center;justify-self:stretch;
+ height:18px;margin:0 46px;cursor:pointer;pointer-events:auto;
+ font:500 11px/18px var(--n-font);font-variant-numeric:tabular-nums;color:var(--n-ink-2);
+}
+.scrubber:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+.scrubber::before,.scrubber::after {position:absolute;white-space:nowrap;top:0}
+.scrubber::before {content:attr(data-position);right:calc(100% + 8px)}
+.scrubber::after {content:attr(data-duration);left:calc(100% + 8px)}
+.fill,.loop {position:absolute;inset:7px 0;border-radius:8px;pointer-events:none}
+.fill {background:var(--player-highlight);z-index:1}
+.loop {border-inline:2px solid white;z-index:2}
+.track {position:absolute;inset:7px 0;border-radius:8px;background:var(--n-fill);pointer-events:none}

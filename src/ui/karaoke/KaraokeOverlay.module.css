@@ -1,0 +1,31 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #000;
+  transform: translateY(100%);
+  transition-property: transform;
+  will-change: transform;
+}
+
+.overlay[data-phase="open"] {
+  transform: none;
+}
+
+/* pulled down by the finger (swipeDown.ts); the words scroll on their own */
+:global(:root[data-platform="android"]) .overlay {
+  touch-action: none;
+}
+
+.overlay[data-pulled],
+:global(:root[data-platform="android"]) .overlay:not([data-phase="open"]) {
+  border-radius: 28px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay {
+    transition: none;
+  }
+}

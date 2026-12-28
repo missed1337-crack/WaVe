@@ -1,0 +1,28 @@
+[package]
+name = "wave-web"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+# The player's website: one core per visitor, behind the same door the Android page uses.
+[dependencies]
+nuvo-android = { path = "../android" }
+nuvo-crypto.workspace = true
+nuvo-fetch.workspace = true
+nuvo-lastfm.workspace = true
+nuvo-listenbrainz.workspace = true
+nuvo-lyrics.workspace = true
+nuvo-recognize.workspace = true
+nuvo-server.workspace = true
+nuvo-store.workspace = true
+axum.workspace = true
+crc32fast = "1.5"
+futures.workspace = true
+reqwest = { workspace = true, features = ["stream"] }
+serde_json.workspace = true
+tokio.workspace = true
+tower.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

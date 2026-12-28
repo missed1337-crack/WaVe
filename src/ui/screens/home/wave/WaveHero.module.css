@@ -1,0 +1,359 @@
+.hero,
+.options,
+.choices {
+  /* the same light edge and fill as the tabs above the wave */
+  --rim: var(--n-hair);
+  --fill: color-mix(in srgb, var(--n-ink) 7%, transparent);
+}
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: clamp(360px, 42vh, 500px);
+  padding: 28px 32px;
+  color: var(--n-ink);
+  isolation: isolate;
+}
+
+.art {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 39% 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.eye {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  color: var(--n-accent, var(--n-ink));
+  pointer-events: none;
+}
+
+/* the bass lights the wave from behind, in the colour of any theme */
+.glow {
+  position: absolute;
+  inset: 4% 6%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--mood, var(--n-accent)) 62%, transparent),
+    color-mix(in srgb, var(--mood, var(--n-accent)) 20%, transparent) 55%,
+    transparent
+  );
+  opacity: 0.1;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: 40%;
+}
+
+.title {
+  margin: 0;
+  font: 700 calc(clamp(36px, 5.4vw, 72px) * var(--n-scale, 1)) / 0.96 var(--n-font);
+  letter-spacing: -0.045em;
+}
+
+.line {
+  margin: 14px 0 0;
+  max-width: 340px;
+  color: var(--n-ink-2);
+  font: var(--n-type-body);
+  text-wrap: balance;
+}
+
+.line[data-problem] {
+  color: var(--n-ink);
+}
+
+.play {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  margin-top: 20px;
+  padding: 0 24px 0 18px;
+  border: 1px solid var(--rim);
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--n-ink);
+  font: 600 15px/20px var(--n-font);
+  cursor: pointer;
+  transition:
+    transform var(--n-t-quick) var(--n-ease-out),
+    opacity var(--n-t-quick) var(--n-ease-out);
+}
+
+.play:hover {
+  background: color-mix(in srgb, var(--n-accent) 20%, transparent);
+  text-shadow: var(--n-active-glow);
+}
+
+.play[data-playing] {
+  text-shadow: var(--n-active-glow);
+}
+
+.play[data-playing] svg {
+  filter: var(--n-active-icon-glow);
+}
+
+.play:active {
+  transform: scale(0.96);
+}
+
+.play[aria-busy] {
+  opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play:hover,
+  .play:active {
+    transform: none;
+  }
+}
+
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+.buttons .play {
+  margin: 0;
+}
+.tune,
+.choices button {
+  border: 1px solid var(--rim);
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--n-ink);
+  cursor: pointer;
+}
+.tune {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+}
+.tune:hover,
+.choices button:not([aria-pressed="true"]):hover {
+  background: color-mix(in srgb, var(--n-accent) 20%, transparent);
+}
+.page {
+  padding: 14px 16px 16px;
+}
+.page .options {
+  padding: 0;
+}
+.page .options h3:first-child {
+  margin-top: 0;
+}
+.options {
+  padding: 0 2px 6px;
+}
+.options h3 {
+  margin: 16px 0 9px;
+  color: var(--n-ink);
+  font: var(--n-type-label);
+}
+.choices {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.choices button {
+  font: var(--n-type-label);
+  min-height: 40px;
+  padding: 8px 13px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+/* filled like the main button, so the choice is seen in every theme */
+.choices button[aria-pressed="true"],
+.genreArc button[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+}
+.choices small {
+  opacity: 0.72;
+}
+.fresh {
+  composes: choices;
+}
+.fresh button {
+  flex: 1;
+  padding-inline: 5px;
+  border-radius: 18px;
+}
+.fresh small {
+  display: block;
+  margin-top: 3px;
+}
+@media (max-width: 600px) {
+  .hero {
+    min-height: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0 12px;
+  }
+  .art {
+    position: relative;
+    inset: auto;
+    width: min(100%, 520px);
+    height: clamp(190px, 30dvh, 268px);
+  }
+  .copy {
+    align-items: center;
+    text-align: center;
+    max-width: 100%;
+    width: 100%;
+  }
+  .title {
+    margin: 8px 0 0;
+    font-size: clamp(30px, 9vw, 42px);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .title > span {
+    display: inline;
+  }
+  .line {
+    margin-top: 8px;
+    max-width: 28ch;
+    line-height: 1.4;
+  }
+  .play {
+    min-width: 144px;
+    justify-content: center;
+  }
+  .buttons {
+    margin-top: 16px;
+  }
+}
+
+.artistField,
+.matches button,
+.choices .picked {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.artistField {
+  margin-top: 10px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1px var(--rim);
+}
+.artistField:focus-within {
+  background: color-mix(in srgb, var(--n-ink) 11%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--n-accent) 34%, transparent);
+}
+.artistField[data-on] {
+  background: color-mix(in srgb, var(--n-accent) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--n-accent) 34%, transparent);
+}
+.artistField:first-of-type {
+  margin-top: 0;
+}
+.hint {
+  margin: 7px 4px 0;
+  color: var(--n-ink-2);
+  font: var(--n-type-caption);
+}
+.artistField input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  font: var(--n-type-body);
+  color: var(--n-ink);
+  outline: none;
+  background: transparent;
+  border: 0;
+}
+.artistField input::placeholder {
+  color: var(--n-ink-2);
+}
+.artistField button,
+.matches button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--n-ink);
+  min-height: 42px;
+  min-width: 36px;
+  font-size: 22px;
+}
+.matches button {
+  width: 100%;
+  justify-content: space-between;
+  padding: 0 14px;
+  border-radius: 12px;
+  text-align: left;
+  font: var(--n-type-label);
+  overflow-wrap: anywhere;
+}
+.matches button:hover {
+  background: color-mix(in srgb, var(--n-ink) 9%, transparent);
+}
+.picked span,
+.matches span {
+  font-size: 19px;
+  color: var(--n-ink-2);
+}
+
+.genreArc {
+  display: grid;
+  gap: 5px;
+}
+
+.genreArc button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 44px;
+  padding: 2px 16px;
+  border: 1px solid var(--rim);
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--n-ink);
+  font: var(--n-type-label);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.genreArc button:not([aria-pressed="true"]):hover {
+  background: var(--n-hover);
+}
+
+.genreArc button > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.genreArc small {
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 340px) {
+  .genreArc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .genreArc button:first-child { grid-column: 1 / -1; }
+}

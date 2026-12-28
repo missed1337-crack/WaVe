@@ -1,0 +1,13 @@
+/* The filled selection; the chosen label takes --n-on-control.
+   Under the label, above the group's tray: the group isolates */
+.lens {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--n-control, var(--n-ink));
+  pointer-events: none;
+}
+
+.lens ~ * {
+  z-index: 1;
+}

@@ -1,0 +1,310 @@
+@import "./fonts.css";
+
+/* The colour roles (--n-field ... --n-accent) are written inline on :root by applyPresetTokens */
+
+:root[data-ui="nuvo"] {
+  /* named before the generic: on some Linux setups the platform fallback draws tofu for kaomoji symbols */
+  --n-font-fallback: "Noto Sans CJK JP", "Source Han Sans JP", "Droid Sans Fallback", "VL Gothic", "Noto Sans Symbols", "Noto Sans Symbols 2", "Noto Sans Math";
+  --n-font-stack:
+    "WaVe Sans", system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable", "Segoe UI", Cantarell, Ubuntu, var(--n-font-fallback), sans-serif;
+  /* --n-font-ui and --n-scale are written inline on :root by applyFontSettings */
+  --n-font: var(--n-font-ui, var(--n-font-stack));
+
+  /* the text size slider (90-120%) scales every role; body never under 13px, captions never under 11px */
+  --n-type-display: 700 calc(40px * var(--n-scale, 1)) / calc(44px * var(--n-scale, 1)) var(--n-font);
+  --n-type-title: 600 calc(24px * var(--n-scale, 1)) / calc(30px * var(--n-scale, 1)) var(--n-font);
+  --n-type-heading: 600 calc(17px * var(--n-scale, 1)) / calc(22px * var(--n-scale, 1)) var(--n-font);
+  --n-type-body: 400 max(13px, calc(14px * var(--n-scale, 1))) / max(19px, calc(20px * var(--n-scale, 1))) var(--n-font);
+  --n-type-label: 500 max(12px, calc(13px * var(--n-scale, 1))) / max(17px, calc(18px * var(--n-scale, 1))) var(--n-font);
+  --n-type-caption: 500 max(11px, calc(12px * var(--n-scale, 1))) / max(15px, calc(16px * var(--n-scale, 1))) var(--n-font);
+  --n-type-numeral: 500 max(11px, calc(12px * var(--n-scale, 1))) / max(15px, calc(16px * var(--n-scale, 1))) var(--n-font);
+  --n-track-display: -0.02em;
+  --n-track-title: -0.01em;
+  --n-track-caption: 0.01em;
+
+  --n-s-1: 4px;
+  --n-s-2: 8px;
+  --n-s-3: 12px;
+  --n-s-4: 16px;
+  --n-s-5: 24px;
+  --n-s-6: 32px;
+  --n-s-7: 48px;
+  --n-s-8: 64px;
+
+  --n-r-s: 12px;
+  --n-r-m: 14px;
+  --n-r-l: 18px;
+  --n-r-pill: 999px;
+  --n-active-glow: none;
+  --n-active-icon-glow: none;
+
+  --n-shadow-raised: 0 12px 32px -12px rgba(16, 19, 32, 0.18);
+  --n-dim: rgba(16, 19, 32, 0.2);
+
+  --n-island: #000;
+  --n-island-ink: #fff;
+  --n-island-ink-2: rgba(255, 255, 255, 0.55);
+  --n-island-wash: rgba(255, 255, 255, 0.1);
+  --n-island-rail: rgba(255, 255, 255, 0.2);
+
+  --n-glass: var(--bg-glass);
+  --n-glass-blur: blur(20px);
+  --n-glass-thick: blur(48px) saturate(0.5);
+  --n-glass-edge: transparent;
+  --n-glass-sheen: transparent;
+  --n-glass-rim: transparent;
+  --n-glass-shade: transparent;
+  --n-glass-shadow: none;
+  --n-tray: color-mix(in srgb, var(--n-ink) 5%, transparent);
+  --n-tray-hover: color-mix(in srgb, var(--n-ink) 9%, transparent);
+  --n-tray-item-hover: color-mix(in srgb, var(--n-ink) 6%, transparent);
+  --n-tray-edge: inset 0 1px 0 color-mix(in srgb, #fff 7%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--n-ink) 4%, transparent);
+
+  --n-pop: color-mix(in srgb, var(--n-deep) 64%, transparent);
+  --n-pop-blur: blur(30px) saturate(1.8);
+  --n-pop-hover: color-mix(in srgb, var(--n-ink) 8%, transparent);
+  --n-pop-solid: color-mix(in srgb, var(--n-deep) 45%, #fff);
+  --n-sheet: var(--n-pop-solid);
+  --n-sheet-shadow: 0 28px 70px -12px rgba(16, 19, 32, 0.28);
+  --n-panel-rim: inset 0 1px 0 color-mix(in srgb, #fff 9%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--n-ink) 6%, transparent);
+  --n-panel-shadow: var(--n-panel-rim), var(--n-sheet-shadow);
+  --n-panel-shadow-s: var(--n-panel-rim), 0 14px 36px -12px rgba(16, 19, 32, 0.3);
+  /* the player and the phone's tabs: a pane of glass the page scrolls under */
+  --n-pane: color-mix(in srgb, #fff 46%, transparent);
+  --n-pane-blur: blur(26px) saturate(1.9);
+  --n-pane-thick: color-mix(in srgb, var(--n-pop-solid) 74%, transparent);
+  --n-pane-rim: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(16, 19, 32, 0.05);
+  --n-pane-shadow: var(--n-pane-rim), 0 16px 38px -14px rgba(16, 19, 32, 0.34), 0 2px 8px -2px rgba(16, 19, 32, 0.1);
+  --n-pane-sheen: linear-gradient(to bottom, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 46%);
+  --n-fill: rgba(0, 0, 0, 0.05);
+  --n-fill-hover: rgba(0, 0, 0, 0.09);
+  --n-switch: rgba(0, 0, 0, 0.12);
+  --n-switch-hover: rgba(0, 0, 0, 0.16);
+
+  --n-measure: 66ch;
+
+  --n-hover: rgba(0, 0, 0, 0.05);
+  --n-press: color-mix(in srgb, var(--n-ink) 9%, transparent);
+  --n-select: color-mix(in srgb, var(--n-accent) 13%, transparent);
+  --n-focus: color-mix(in srgb, var(--n-accent) 20%, transparent);
+  --n-focus-halo: color-mix(in srgb, var(--n-ring, var(--n-accent)) 38%, transparent);
+  /* focus is a soft fill or glow, never a ring */
+  --n-danger-ink: #d1342b;
+  --n-focus-fill: color-mix(in srgb, var(--n-ink) 14%, transparent);
+  --n-focus-glow: 0 0 0 4px color-mix(in srgb, var(--n-ink) 16%, transparent);
+  --n-lens: var(--n-raised);
+  --n-lens-shadow: 0 1px 2px rgba(16, 19, 32, 0.08), 0 6px 14px -8px rgba(16, 19, 32, 0.25);
+}
+
+:root[data-ui="nuvo"][data-theme="dark"] {
+  --n-shadow-raised: 0 12px 32px -8px rgba(0, 0, 0, 0.35);
+  --n-lens: color-mix(in srgb, var(--n-ink) 16%, transparent);
+  --n-lens-shadow: inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent), 0 6px 14px -8px rgba(0, 0, 0, 0.6);
+  --n-hover: rgba(255, 255, 255, 0.09);
+  --n-pop-solid: color-mix(in srgb, var(--n-deep) 88%, var(--n-ink));
+  --n-danger-ink: #ff7b72;
+  --n-dim: rgba(0, 0, 0, 0.42);
+  --n-sheet-shadow: 0 28px 70px -12px rgba(0, 0, 0, 0.5);
+  --n-panel-shadow-s: var(--n-panel-rim), 0 14px 36px -10px rgba(0, 0, 0, 0.45);
+  --n-pane: color-mix(in srgb, var(--n-field) 42%, transparent);
+  --n-pane-rim: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+  --n-pane-shadow: var(--n-pane-rim), 0 18px 42px -14px rgba(0, 0, 0, 0.62), 0 2px 8px -2px rgba(0, 0, 0, 0.3);
+  --n-pane-sheen: linear-gradient(to bottom, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 46%);
+  --n-fill: rgba(255, 255, 255, 0.1);
+  --n-fill-hover: rgba(255, 255, 255, 0.16);
+  --n-switch: rgba(255, 255, 255, 0.07);
+  --n-switch-hover: rgba(255, 255, 255, 0.11);
+}
+
+/* Panels share the tint separately from text, buttons and playback controls. */
+:root[data-ui="nuvo"] {
+  --panel-base: var(--n-field);
+  --panel-light: #fff;
+  --panel-opacity: 58%;
+}
+:root[data-ui="nuvo"][data-theme="light"] {
+  --panel-base: #fff;
+  --panel-opacity: 70%;
+}
+:root[data-ui="nuvo"][data-panels="tinted"] {
+  --panel-base: color-mix(in srgb, var(--n-accent) 24%, var(--n-field));
+  --panel-light: color-mix(in srgb, var(--n-accent) 66%, white);
+  --n-tray: color-mix(in srgb, var(--n-accent) 13%, transparent);
+  --n-tray-hover: color-mix(in srgb, var(--n-accent) 20%, transparent);
+  --n-fill: color-mix(in srgb, var(--n-accent) 18%, transparent);
+}
+:root[data-ui="nuvo"][data-panels] {
+  --n-pane: color-mix(in srgb, var(--panel-base) 46%, transparent);
+  --n-pane-thick: color-mix(in srgb, var(--panel-base) var(--panel-opacity), transparent);
+  --n-chrome: var(--n-tray);
+  --n-pane-sheen: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--panel-light) 14%, transparent),
+    transparent 34%,
+    transparent 76%,
+    color-mix(in srgb, var(--panel-light) 5%, transparent)
+  );
+  --n-pane-blur: blur(26px) saturate(1.55);
+  --n-pop: var(--n-pane-thick);
+  --n-pop-solid: color-mix(in srgb, var(--panel-base) 92%, var(--n-ink));
+  --n-sheet: var(--n-pop-solid);
+  --n-glass: var(--n-pane);
+  --bg-glass: var(--n-pane);
+}
+
+:root[data-ui="nuvo"][data-panels="tinted"] {
+  --n-chrome: var(--n-tray);
+}
+
+:root[data-ui="nuvo"] ::selection {
+  background: color-mix(in srgb, var(--n-accent) 30%, transparent);
+  color: var(--n-ink);
+}
+
+/* Zero specificity in the base layer, so components and Tailwind outline-none can override it */
+@layer base {
+  :where(:root[data-ui="nuvo"] :focus-visible) {
+    outline: 3px solid var(--n-focus-halo);
+    outline-offset: 1px;
+  }
+}
+
+:root[data-ui="nuvo"] :where(input, textarea, [contenteditable="true"]) {
+  caret-color: var(--n-accent);
+}
+
+:root[data-theme-editing] * {
+  transition: none !important;
+}
+
+/* Overlay scrollbar; useScrollActivity sets data-scrolling */
+.n-scroll::-webkit-scrollbar {
+  display: block;
+  width: 6px;
+}
+
+.n-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.n-scroll::-webkit-scrollbar-thumb {
+  border-radius: var(--n-r-pill);
+  background: transparent;
+}
+
+.n-scroll[data-scrolling]::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--n-ink) 20%, transparent);
+}
+
+.n-scroll[data-scrolling]::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--n-ink) 35%, transparent);
+}
+
+:root[data-ui="nuvo"][data-panels] {
+ --n-pane-blur: blur(26px) saturate(145%);
+ --n-pane-shadow: inset 0 1px 0 color-mix(in srgb,var(--panel-light) 19%,transparent), inset 0 0 0 1px var(--n-fill),0 10px 32px #0002;
+ --n-pane-sheen:linear-gradient(125deg,color-mix(in srgb,var(--panel-light) 11%,transparent),transparent 52%,color-mix(in srgb,var(--panel-light) 4%,transparent));
+}
+@media(prefers-reduced-motion:no-preference){
+ :where([role="dialog"],[role="menu"]) {animation:wave-open .24s cubic-bezier(.2,.8,.2,1)}
+}
+@keyframes wave-open {from{opacity:0;scale:.976}to{opacity:1;scale:1}}
+
+/* White accents select neutral glass. Text still follows the active theme. */
+:root[data-ui="nuvo"][data-panels="clear"] {
+  --panel-base: #242424;
+  --panel-light: #fff;
+  --panel-opacity: 34%;
+  /* Keep glass neutral and translucent when the user chose a white accent. */
+  --n-pane-thick: color-mix(in srgb, var(--n-accent) 10%, transparent);
+  --n-tray: color-mix(in srgb, var(--n-accent) 9%, transparent);
+  --n-chrome: var(--n-tray);
+  --n-pane-blur: blur(26px) saturate(0%);
+  --n-pop-blur: var(--n-pane-blur);
+  --n-tray: color-mix(in srgb, var(--n-accent) 9%, transparent);
+  --n-tray-hover: color-mix(in srgb, var(--n-accent) 14%, transparent);
+}
+
+:root[data-ui="nuvo"][data-panels="clear"][data-theme="light"] {
+  --panel-base: #fff;
+  --panel-opacity: 42%;
+  --n-pane-thick: color-mix(in srgb, var(--n-accent) 12%, transparent);
+  --n-tray: color-mix(in srgb, var(--n-accent) 9%, transparent);
+  --n-chrome: var(--n-tray);
+  --n-tray-hover: color-mix(in srgb, var(--n-accent) 14%, transparent);
+}
+
+/* Desktop surfaces preserve the wallpaper's colour even in clear mode. */
+:root[data-ui="nuvo"]:not([data-platform="android"]) {
+  --desktop-tint: var(--n-field);
+  --desktop-edge: color-mix(in srgb, var(--n-ink) 9%, transparent);
+  --desktop-blur: blur(26px);
+  --desktop-bar: color-mix(in srgb, var(--desktop-tint) 18%, transparent);
+  --desktop-dialog: color-mix(in srgb, var(--desktop-tint) 32%, transparent);
+}
+:root[data-ui="nuvo"][data-theme="light"] { --desktop-neutral: #fff; }
+:root[data-ui="nuvo"][data-panels="clear"]:not([data-platform="android"]) {
+  --desktop-tint: var(--desktop-neutral, #000);
+  --desktop-bar: color-mix(in srgb, var(--desktop-tint) 8%, transparent);
+  --desktop-dialog: color-mix(in srgb, var(--desktop-tint) 18%, transparent);
+}
+:root[data-ui="nuvo"][data-panels="tinted"]:not([data-platform="android"]) {
+  --desktop-tint: color-mix(in srgb, var(--n-accent) 46%, var(--n-field));
+  --desktop-edge: color-mix(in srgb, var(--n-accent) 16%, transparent);
+}
+:root[data-ui="nuvo"][data-reduce-effects]:not([data-platform="android"]) {
+  --desktop-blur: none;
+  --desktop-bar: var(--n-raised);
+  --desktop-dialog: var(--n-raised);
+}
+
+/* AMOLED is independent of the saved palette and sampled cover colours. */
+:root[data-ui="nuvo"][data-interface="amoled"] {
+  color-scheme: dark;
+  --n-field: #000 !important;
+  --n-deep: #000 !important;
+  --n-raised: #181818 !important;
+  --n-ink: #fafafa !important;
+  --n-ink-2: #bcbcbc !important;
+  --n-ink-3: #969696 !important;
+  --n-hair: #ffffff17 !important;
+  --n-tint: #252525 !important;
+  --n-accent: #fff !important;
+  --n-control: #fff !important;
+  --n-on-control: #090909 !important;
+  --n-ring: #fff !important;
+  --n-progress: #ffffff36 !important;
+  --n-chrome: #101010 !important;
+  --n-glass: #151515 !important;
+  --n-glass-thick: #191919 !important;
+  --n-pop: #161616 !important;
+  --n-pop-solid: #161616 !important;
+  --n-pane: #101010 !important;
+  --n-pane-thick: #151515 !important;
+  --n-sheet: #131313 !important;
+  --n-tray: #1c1c1c !important;
+  --n-tray-hover: #292929 !important;
+  --n-fill: #ffffff16 !important;
+  --n-hover: #ffffff10 !important;
+  --n-lens: #303030 !important;
+  --n-pane-blur: none !important;
+  --n-pop-blur: none !important;
+  --n-glass-blur: none !important;
+  --n-active-icon-glow: none !important;
+  --n-active-glow: none !important;
+  --desktop-dialog: #111 !important;
+  --desktop-tint: #000 !important;
+  --desktop-bar: #000 !important;
+  --desktop-edge: #222 !important;
+  --desktop-blur: none !important;
+}
+
+/* the mark is white: on a light page it takes the colour of the text */
+:root[data-ui="nuvo"][data-theme="light"]:not([data-interface="amoled"]) img[data-wave-logo] {
+  filter: brightness(0) opacity(0.88);
+}
+
+/* AMOLED is always dark, also when the theme under it is a light one */
+:root[data-ui="nuvo"][data-interface="amoled"] {
+  --n-danger-ink: #ff7b72;
+}

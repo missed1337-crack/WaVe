@@ -1,0 +1,14 @@
+<resources>
+    <string name="playback">Воспроизведение</string>
+    <string name="notices">Сообщения</string>
+    <string name="previous">Предыдущий</string>
+    <string name="play">Слушать</string>
+    <string name="pause">Пауза</string>
+    <string name="next">Следующий</string>
+    <string name="like">Нравится</string>
+    <string name="unlike">Убрать из любимого</string>
+    <string name="start_failed">WaVe не удалось запустить</string>
+    <string name="try_again">Повторить</string>
+    <string name="old_webview">Обновите «Android System WebView» в Google Play и откройте WaVe снова.</string>
+    <string name="close">Закрыть</string>
+</resources>

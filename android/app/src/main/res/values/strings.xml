@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name" translatable="false">WaVe</string>
+    <string name="playback">Playback</string>
+    <string name="notices">Notices</string>
+    <string name="previous">Previous</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="next">Next</string>
+    <string name="like">Like</string>
+    <string name="unlike">Remove from liked</string>
+    <string name="start_failed">WaVe could not start</string>
+    <string name="try_again">Try again</string>
+    <string name="old_webview">Update Android System WebView in Google Play, then open WaVe again.</string>
+    <string name="close">Close</string>
+</resources>

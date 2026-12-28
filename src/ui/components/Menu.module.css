@@ -1,0 +1,235 @@
+.menu {
+  composes: pop from "./Popover.module.css";
+  animation-duration: 180ms;
+  position: fixed;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 200px;
+  max-width: 280px;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--n-pop);
+  -webkit-backdrop-filter: var(--n-pop-blur);
+  backdrop-filter: var(--n-pop-blur);
+  box-shadow: var(--n-panel-shadow-s);
+  color: var(--n-ink);
+  outline: none;
+}
+
+.lit {
+  position: absolute;
+  top: 0;
+  right: 5px;
+  left: 5px;
+  border-radius: 12px;
+  background: var(--n-pop-hover);
+  pointer-events: none;
+  transition:
+    transform 140ms var(--n-ease-out),
+    height 140ms var(--n-ease-out),
+    background-color 140ms var(--n-ease-out);
+}
+
+.lit[data-danger] {
+  background: color-mix(in srgb, var(--n-danger-ink) 11%, transparent);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 30px;
+  padding: 0 10px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--n-ink);
+  font: var(--n-type-label);
+  font-weight: 400;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  transition: transform var(--n-t-instant) var(--n-ease-out);
+}
+
+.item:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--n-ink-2);
+  transition: color 140ms var(--n-ease-out);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.note {
+  flex: none;
+  color: var(--n-ink-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.item[aria-current] {
+  font-weight: 600;
+}
+
+.chosen {
+  flex: none;
+  color: var(--n-accent);
+}
+
+.chevron {
+  flex: none;
+  margin-right: -2px;
+  color: var(--n-ink-3);
+  transform: rotate(-90deg);
+  transition: transform 180ms var(--n-ease-out);
+}
+
+.item[aria-expanded="true"] .chevron {
+  transform: rotate(0deg);
+}
+
+.item:focus .icon {
+  color: var(--n-ink);
+}
+
+.item[data-danger] .icon {
+  color: var(--n-danger-ink);
+}
+
+.item[data-danger]:focus {
+  color: var(--n-danger-ink);
+}
+
+.item[data-nested] {
+  padding-left: 36px;
+}
+
+.children {
+  display: flex;
+  flex-direction: column;
+}
+
+.children:not([data-open]) {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.item:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.separator {
+  flex: none;
+  height: 1px;
+  margin: 4px 10px;
+  background: color-mix(in srgb, var(--n-ink) 8%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .children[data-open] .item {
+    animation: unfold 180ms var(--n-ease-out) both;
+  }
+
+  .children[data-open] .item:nth-child(2) {
+    animation-delay: 30ms;
+  }
+
+  .children[data-open] .item:nth-child(n + 3) {
+    animation-delay: 60ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lit,
+  .chevron {
+    transition: none;
+  }
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+:global(:root[data-platform="android"]) .menu {
+  inset: auto 0 0 !important;
+  width: auto !important;
+  max-width: none;
+  max-height: 80dvh;
+  padding: 10px 8px calc(10px + var(--sys-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 22px 22px 0 0;
+  background: var(--n-pane-sheen), var(--n-pane-thick);
+  -webkit-backdrop-filter: var(--n-pane-blur);
+  backdrop-filter: var(--n-pane-blur);
+  animation-name: menu-up;
+}
+
+:global(:root[data-platform="android"]) .menu[data-state="out"] {
+  animation-name: menu-down;
+}
+
+:global(:root[data-platform="android"]) .item {
+  gap: 16px;
+  height: 50px;
+  padding: 0 16px;
+  font-size: 16px;
+}
+
+:global(:root[data-platform="android"]) .item[data-nested] {
+  padding-left: 48px;
+}
+
+:global(:root[data-platform="android"]) .icon {
+  width: 20px;
+  height: 20px;
+}
+
+:global(:root[data-platform="android"]) .lit {
+  display: none;
+}
+
+:global(:root[data-platform="android"]) .item:active:not(:disabled) {
+  border-radius: 12px;
+  background: var(--n-pop-hover);
+}
+
+@keyframes menu-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes menu-down {
+  to {
+    transform: translateY(100%);
+  }
+}

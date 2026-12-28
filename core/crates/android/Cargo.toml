@@ -1,0 +1,35 @@
+[package]
+name = "nuvo-android"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lib]
+name = "nuvo_core"
+crate-type = ["cdylib", "rlib"]
+
+# The gateway builds and is tested on every system; only the JNI entry points need Android.
+[dependencies]
+nuvo-crypto.workspace = true
+nuvo-fetch.workspace = true
+nuvo-lastfm.workspace = true
+nuvo-listenbrainz.workspace = true
+nuvo-lyrics.workspace = true
+nuvo-recognize.workspace = true
+nuvo-server.workspace = true
+nuvo-store.workspace = true
+axum.workspace = true
+futures.workspace = true
+reqwest = { workspace = true, features = ["stream"] }
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.22"
+rustls-platform-verifier = "0.7"
+
+[dev-dependencies]
+tempfile.workspace = true

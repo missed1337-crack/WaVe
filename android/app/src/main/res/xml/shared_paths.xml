@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <external-path name="wave_music" path="Music/WaVe/" />
+    <external-path name="wave_movies" path="Movies/WaVe/" />
+    <external-path name="music" path="Music/Nuvo/" />
+    <external-path name="movies" path="Movies/Nuvo/" />
+</paths>
