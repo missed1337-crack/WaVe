@@ -10,9 +10,9 @@ A music player for Windows, Android and the browser
 
 [Скачать / Download](https://github.com/missed1337-crack/WaVe/releases/latest) · [Что нового / What's new](CHANGELOG.md) · [Сообщить о проблеме / Issues](https://github.com/missed1337-crack/WaVe/issues)
 
-WaVe — это модифицированная версия [Nuvo](https://nuvo.quest) от Denys Ziuziuk, изменённая с декабря 2026 года.
+WaVe от Valhalla. Модифицированная версия [Nuvo](https://nuvo.quest), изменения вносятся с декабря 2026 года.
 
-WaVe is a modified version of [Nuvo](https://nuvo.quest) by Denys Ziuziuk, changed since December 2026.
+WaVe by Valhalla. A modified version of [Nuvo](https://nuvo.quest), changed since December 2026.
 
 </div>
 

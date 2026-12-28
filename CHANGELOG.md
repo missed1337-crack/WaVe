@@ -1,12 +1,12 @@
 # Changelog
 
-## 1.0.19
+## 1.0.20
 
-- About WaVe says in plain sight that WaVe is a modified version of Nuvo by Denys Ziuziuk, changed since December 2026. The same line stands beside the downloads.
+- About WaVe says in plain sight: WaVe by Valhalla, a modified version of Nuvo, changed since December 2026. The same line stands beside the downloads.
 
 ### По-русски
 
-- В разделе «О WaVe» сразу видно, что WaVe — модифицированная версия Nuvo от Denys Ziuziuk, изменённая с декабря 2026 года. Та же строка стоит рядом с кнопками загрузки.
+- В разделе «О WaVe» сразу видно: WaVe от Valhalla, модифицированная версия Nuvo, изменения вносятся с декабря 2026 года. Та же строка стоит рядом с кнопками загрузки.
 
 ## 1.0.18
 

@@ -392,7 +392,7 @@ describe("settings frame", () => {
     // AGPL section 5(a): the notice of modification with its date is seen without opening anything
     expect(links[0].getAttribute("href")).toBe("https://nuvo.quest");
     expect(links[0].closest("details")).toBeNull();
-    expect(links[0].closest("p")!.textContent).toBe("WaVe is a modified version of Nuvo by Denys Ziuziuk, changed since December 2026.");
+    expect(links[0].closest("p")!.textContent).toBe("WaVe by Valhalla. A modified version of Nuvo, changed since December 2026.");
     expect(links[1].closest("details:not([open])")).not.toBeNull();
     expect(links[1].getAttribute("href")).toBe("https://github.com/missed1337-crack/WaVe");
     expect(document.body.textContent).not.toMatch(/t\.me\/|github\.com\//i);

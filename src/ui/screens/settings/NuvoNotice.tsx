@@ -25,9 +25,9 @@ export function NuvoNotice(): JSX.Element {
   return (
     <p className={styles.notice}>
       {locale === "ru" ? (
-        <>WaVe — это модифицированная версия {link} от Denys Ziuziuk, изменённая с декабря 2026 года.</>
+        <>WaVe от Valhalla. Модифицированная версия {link}, изменения вносятся с декабря 2026 года.</>
       ) : (
-        <>WaVe is a modified version of {link} by Denys Ziuziuk, changed since December 2026.</>
+        <>WaVe by Valhalla. A modified version of {link}, changed since December 2026.</>
       )}
     </p>
   );
