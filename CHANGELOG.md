@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.19
+
+- About WaVe says in plain sight that WaVe is a modified version of Nuvo by Denys Ziuziuk, changed since December 2026. The same line stands beside the downloads.
+
+### По-русски
+
+- В разделе «О WaVe» сразу видно, что WaVe — модифицированная версия Nuvo от Denys Ziuziuk, изменённая с декабря 2026 года. Та же строка стоит рядом с кнопками загрузки.
+
 ## 1.0.18
 
 - The source code of WaVe is open; the link is in Settings, About WaVe.

@@ -10,6 +10,7 @@ import { HelpLinks, ReleaseNotes } from "./HelpSheets";
 import { ReleaseRows } from "./UpdateRows";
 import { AppLinks } from "./AppLinks";
 import { onWeb } from "../../ports/platform";
+import { NuvoNotice } from "./NuvoNotice";
 import { SourceLink } from "./SourceLink";
 
 // required by the AGPL section 7(b) term in NOTICE; a legal notice, so it is never translated
@@ -38,6 +39,8 @@ export function AboutSection(): JSX.Element {
           </div>
         </div>
       ) : null}
+      {/* on the website the download buttons come right after it */}
+      <NuvoNotice />
       {onWeb ? <AppLinks /> : null}
       <SettingGroup label={t("settings.page.help")}>
         <HelpLinks />
