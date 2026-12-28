@@ -4,6 +4,7 @@ import { Icon } from "../icons/Icon";
 import type { IconName } from "../icons";
 import { POPOVER_SHIFT_PX } from "../motion";
 import { Scrim } from "../phone/Scrim";
+import { phone } from "../ports/platform";
 import { clamp, EDGE_PX, LAYER_ATTRIBUTE, useLayer, usePresence } from "./layers";
 import styles from "./Menu.module.css";
 
@@ -20,7 +21,12 @@ export interface MenuProps {
   className?: string;
 }
 
-const GAP_PX = 4;
+const GAP_PX = phone ? 8 : 4;
+
+/** What the phone keeps for its own bars at the top and the bottom of the screen. */
+function bar(side: "top" | "bottom"): number {
+  return phone ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue(`--sys-${side}`)) || 0 : 0;
+}
 
 interface Place {
   left: number;
@@ -31,15 +37,16 @@ interface Place {
 
 function placeMenu(anchor: HTMLElement | null, at: MenuProps["at"], width: number, height: number): Place {
   const viewWidth = window.innerWidth;
-  const viewHeight = window.innerHeight;
+  const viewHeight = window.innerHeight - bar("bottom");
+  const topEdge = EDGE_PX + bar("top");
   const box = at ? { left: at.x, right: at.x, top: at.y, bottom: at.y } : anchor?.getBoundingClientRect();
-  if (!box) return { left: EDGE_PX, top: EDGE_PX, flipX: false, flipY: false };
+  if (!box) return { left: EDGE_PX, top: topEdge, flipX: false, flipY: false };
   const gap = at ? 0 : GAP_PX;
   const flipX = box.left + width > viewWidth - EDGE_PX;
   const flipY = box.bottom + gap + height > viewHeight - EDGE_PX;
   return {
     left: clamp(flipX ? box.right - width : box.left, EDGE_PX, viewWidth - width - EDGE_PX),
-    top: clamp(flipY ? box.top - gap - height : box.bottom + gap, EDGE_PX, viewHeight - height - EDGE_PX),
+    top: clamp(flipY ? box.top - gap - height : box.bottom + gap, topEdge, viewHeight - height - EDGE_PX),
     flipX,
     flipY,
   };
@@ -169,11 +176,11 @@ export function Menu({ open, anchor, onClose, items, at, className }: MenuProps)
           if (event.currentTarget.matches(":focus-visible")) light(event.currentTarget);
         }}
       >
-        {item.icon ? <Icon name={item.icon} size={16} className={styles.icon} /> : null}
+        {item.icon ? <Icon name={item.icon} size={24} className={styles.icon} /> : null}
         <span className={styles.label}>{item.label}</span>
         {!group && item.note ? <span className={styles.note}>{item.note}</span> : null}
-        {!group && item.checked ? <Icon name="check" size={16} className={styles.chosen} /> : null}
-        {group ? <Icon name="chevron-down" size={14} className={styles.chevron} /> : null}
+        {!group && item.checked ? <Icon name="check" size={20} className={styles.chosen} /> : null}
+        {group ? <Icon name="chevron-down" size={18} className={styles.chevron} /> : null}
       </button>
     );
   };

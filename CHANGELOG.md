@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.21
+
+- Rows of the library and the menus of the player and the wave are larger, and the light always lies on the row a click takes.
+- On the phone these menus open as the same card beside the button.
+- The phone's library shows playlists, albums and artists two in a row.
+- In hard music, such as phonk and metal, the wave is the colour of black blood instead of bright red.
+
+### По-русски
+
+- Строки медиатеки, меню плеера и меню волны стали крупнее, а подсветка всегда стоит на той строке, которую вы нажмёте.
+- На телефоне эти меню открываются такой же карточкой рядом с кнопкой.
+- В медиатеке на телефоне плейлисты, альбомы и артисты стоят по два в ряд.
+- Под фонк, метал и другую тяжёлую музыку волна теперь кроваво-чёрная, а не ярко-красная.
+
 ## 1.0.20
 
 - About WaVe says in plain sight: WaVe by Valhalla, a modified version of Nuvo, changed since December 2026. The same line stands beside the downloads.

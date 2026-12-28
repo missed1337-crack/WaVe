@@ -95,34 +95,36 @@ export function createMood() {
 }
 
 type Stop = [at: number, colour: Rgb];
-/** Soft green, blue, violet, red, blood. */
+/** Soft green, blue, violet, dark red, black blood. */
 const ON_DARK: Stop[] = [
   [0, [84, 214, 178]],
   [0.26, [86, 168, 245]],
   [0.5, [150, 116, 245]],
-  [0.72, [240, 58, 84]],
-  [1, [206, 6, 24]],
+  [0.7, [200, 22, 46]],
+  [0.85, [150, 4, 20]],
+  [1, [112, 0, 11]],
 ];
 const ON_LIGHT: Stop[] = [
   [0, [18, 146, 112]],
   [0.26, [34, 112, 200]],
   [0.5, [104, 66, 208]],
-  [0.72, [206, 28, 54]],
-  [1, [150, 0, 14]],
+  [0.7, [164, 14, 36]],
+  [0.85, [120, 0, 14]],
+  [1, [84, 0, 8]],
 ];
-const BLOOD_DARK: Rgb = [84, 0, 8];
-const BLACK_BLOOD: Rgb = [28, 0, 4];
+const BLOOD_DARK: Rgb = [26, 0, 3];
+const BLACK_BLOOD: Rgb = [14, 0, 2];
 
 export const mix = (from: Rgb, to: Rgb, share: number): Rgb =>
   [0, 1, 2].map((part) => Math.round(from[part] + (to[part] - from[part]) * unit(share))) as Rgb;
 export const css = ([red, green, blue]: Rgb): string => `rgb(${red}, ${green}, ${blue})`;
 
-/** The colour of the wave's heart, and of its far edges, which turn to dark blood in the hardest music. */
+/** The colour of the wave's heart, and of its far edges, which turn almost black in the hardest music. */
 export function moodColour(mood: number, light: boolean): { heart: Rgb; edge: Rgb } {
   const stops = light ? ON_LIGHT : ON_DARK;
   const next = Math.max(1, stops.findIndex(([at]) => at >= unit(mood)));
   const [from, start] = stops[next - 1];
   const [to, end] = stops[next];
   const heart = mix(start, end, (unit(mood) - from) / (to - from));
-  return { heart, edge: mix(heart, light ? BLACK_BLOOD : BLOOD_DARK, (mood - 0.68) / 0.26) };
+  return { heart, edge: mix(heart, light ? BLACK_BLOOD : BLOOD_DARK, (mood - 0.62) / 0.26) };
 }

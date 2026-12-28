@@ -192,3 +192,8 @@
     transition: none;
   }
 }
+
+:global(:root[data-platform="android"]) .grid {
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 12px;
+}

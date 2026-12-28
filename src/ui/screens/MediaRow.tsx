@@ -6,6 +6,8 @@ import styles from "./MediaRow.module.css";
 export interface MediaRowProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
   leading?: ReactNode;
   number?: boolean;
+  /** A tall row with a large picture, for playlists, albums and artists. */
+  large?: boolean;
   title: string;
   badge?: ReactNode;
   subtitle?: ReactNode;
@@ -27,6 +29,7 @@ function stop(event: SyntheticEvent) {
 export function MediaRow({
   leading,
   number = false,
+  large = false,
   title,
   badge,
   subtitle,
@@ -68,6 +71,7 @@ export function MediaRow({
       aria-current={active ? "true" : undefined}
       data-active={active ? "" : undefined}
       data-unavailable={unavailable ? "" : undefined}
+      data-large={large ? "" : undefined}
       data-short={number && !subtitle ? "" : undefined}
       className={[styles.row, className].filter(Boolean).join(" ")}
       onKeyDown={onKeyDown}
@@ -109,9 +113,9 @@ export function MediaRow({
   return unavailable ? <Tooltip text={unavailableReason}>{row}</Tooltip> : row;
 }
 
-export function MediaRowPlaceholder(): JSX.Element {
+export function MediaRowPlaceholder({ large = false }: { large?: boolean } = {}): JSX.Element {
   return (
-    <div aria-hidden className={`${styles.row} ${styles.placeholder}`}>
+    <div aria-hidden data-large={large ? "" : undefined} className={`${styles.row} ${styles.placeholder}`}>
       <span className={styles.lead} />
       <span className={styles.text}>
         <span className={styles.bar} />

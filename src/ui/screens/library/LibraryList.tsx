@@ -2,6 +2,7 @@ import { useRef, type JSX } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Cover } from "../../components/Cover";
 import type { TFunction } from "../../ports/i18n";
+import { phone } from "../../ports/platform";
 import { useScrollMargin } from "../../components/useScrollMargin";
 import { Flip } from "../../flip";
 import { useShellScroller } from "../../shell/scroller";
@@ -13,8 +14,9 @@ import { MediaRow } from "../MediaRow";
 import { entryKey, type LibraryEntry } from "./libraryModel";
 import styles from "./Library.module.css";
 
-/** A 64 px row and the 4 px between rows. */
-const ROW_STEP = 68;
+/** A large row and the 4 px between rows. */
+const ROW_STEP = (phone ? 80 : 92) + 4;
+const ART = phone ? 64 : 72;
 
 export interface EntryViewProps {
   entries: LibraryEntry[];
@@ -70,9 +72,10 @@ export function LibraryList({ entries, selected, playing, onActivate, onMenu, t 
           return (
             <div key={key} className={styles.slot} data-flip={key} style={{ transform: `translateY(${item.start - scrollMargin}px)` }}>
               <MediaRow
+                large
                 className={styles.entry}
                 data-selected={selected === key ? "" : undefined}
-                leading={<EntryArt entry={entry} size={48} />}
+                leading={<EntryArt entry={entry} size={ART} />}
                 title={entry.title}
                 subtitle={entry.subtitle}
                 meta={entryMeta(entry, t)}

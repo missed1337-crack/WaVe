@@ -284,7 +284,7 @@ export function Library(): JSX.Element {
       ) : (
         <div className={styles.placeholders} data-placeholder="row">
           {Array.from({ length: PLACEHOLDER_ROWS }, (_, index) => (
-            <MediaRowPlaceholder key={index} />
+            <MediaRowPlaceholder key={index} large />
           ))}
         </div>
       );

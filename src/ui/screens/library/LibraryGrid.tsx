@@ -2,15 +2,17 @@ import { useLayoutEffect, useRef, useState, type JSX, type RefObject } from "rea
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useScrollMargin } from "../../components/useScrollMargin";
 import { Flip } from "../../flip";
+import { phone } from "../../ports/platform";
 import { useShellScroller } from "../../shell/scroller";
 import { entryKey, type LibraryEntry } from "./libraryModel";
 import { EntryArt, entryMeta, type EntryViewProps } from "./LibraryList";
 import styles from "./LibraryGrid.module.css";
 
-const GAP = 24;
-const MIN_TILE = 165;
-/** 8 px under the cover, a 21 px title line, a 19.5 px subtitle line and 24 px below. */
-const TEXT_HEIGHT = 8 + 21 + 19.5 + 24;
+// two covers side by side on any phone
+const GAP = phone ? 12 : 24;
+const MIN_TILE = phone ? 136 : 165;
+/** The space under the cover, a title line, a subtitle line and the space below. */
+const TEXT_HEIGHT = phone ? 8 + 24 + 21 + 12 : 8 + 21 + 19.5 + 24;
 const PLAIN_MAX = 100;
 const PLACEHOLDER_TILES = 10;
 

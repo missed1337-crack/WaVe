@@ -273,3 +273,70 @@
 :global(:root[data-platform="android"]) .number {
   width: 28px;
 }
+
+/* playlists, albums and artists: large enough to see at once what a click opens */
+.row[data-large] {
+  gap: 18px;
+  height: 92px;
+  padding: 10px 14px 10px 10px;
+  border-radius: 20px;
+}
+
+.row[data-large]:not(.placeholder):hover,
+.row[data-large]:focus-visible {
+  background: var(--n-select);
+}
+
+.row[data-large] .lead {
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+}
+
+.row[data-large] .text {
+  gap: 5px;
+}
+
+.row[data-large] .title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.row[data-large] .subtitle {
+  font-size: 14.5px;
+}
+
+.row[data-large] .meta {
+  color: var(--n-ink-2);
+  font-size: 15px;
+}
+
+.row[data-large] .dots {
+  width: 40px;
+  height: 40px;
+  opacity: 1;
+}
+
+.row[data-large] .dots svg {
+  width: 24px;
+  height: 24px;
+}
+
+:global(:root[data-platform="android"]) .row[data-large] {
+  gap: 14px;
+  height: 80px;
+  padding: 8px 4px;
+}
+
+:global(:root[data-platform="android"]) .row[data-large] .lead {
+  width: 64px;
+  height: 64px;
+}
+
+:global(:root[data-platform="android"]) .row[data-large] .title {
+  font-size: 16.5px;
+}
+
+:global(:root[data-platform="android"]) .row[data-large] .meta {
+  font-size: 13.5px;
+}
