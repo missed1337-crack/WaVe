@@ -40,7 +40,7 @@ const VISUAL_PARTS = PARTS.map((part) => part.id);
 const VISUAL_PARAMS = [...new Set(PARTS.flatMap((part) => (part.controls ?? []).map((control) => control.split(".")[1])))];
 
 const DYNAMIC: Record<string, string[]> = {
-  "ui.beta.glass_": ["frosted", "frosted_line", "clear", "clear_line", "blur", "blur_line"],
+  "ui.beta.glass_": ["clear", "clear_line", "blur", "blur_line"],
   "ui.beta.picture_": ["wave", "columns", "planet", "hands", "chrome", "statue", "petals"],
   "ui.beta.glow_": ["moon", "blue", "blood", "toxic", "gold", "violet"],
   "ui.plans.": ["free", "plus", "pro"].flatMap((id) => ["name", "line", "has_1", "has_2", "has_3", "has_4"].map((key) => `${id}.${key}`)).concat("free.has_5"),

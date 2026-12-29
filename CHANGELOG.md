@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.4.4
+
+- Beta: clear glass is a real lens now. The page shows through it, bent and split into colours along the rim. Frosted glass is gone; clear and blur stay.
+- Beta on a computer: everything in the player stands where it did in 1.2.2, with the line of the song under the buttons.
+- Beta on a computer: choose where the menu is, on the left or on top: Settings, Theme, Navigation.
+- Beta on a computer: a thinner menu on the left, and no dark smudge behind the name of the open section.
+- Beta: in a menu of tiles the light glides after the pointer and no longer sticks to a tile. The white card in the account menu is gone.
+- Windows no longer show a scroll bar at their side.
+
+### По-русски
+
+- Бета: прозрачное стекло стало настоящей линзой. Страница видна сквозь него, а по краям преломляется и расходится на цвета. Матовое стекло убрано, остались прозрачное и мягкое.
+- Бета на компьютере: в плеере всё стоит там же, где в 1.2.2, полоса песни снова под кнопками.
+- Бета на компьютере: можно выбрать, где будет меню, слева или сверху: «Настройки», «Тема», «Навигация».
+- Бета на компьютере: меню слева стало тоньше, а за названием открытого раздела больше нет тёмного пятна.
+- Бета: в меню из плиток подсветка плавно едет за курсором и больше не застревает. Белая карточка в меню аккаунта убрана.
+- В окнах больше нет ползунка сбоку.
+
 ## 1.4.3
 
 - Beta on the phone: the bottom bar that grows into the menu, the separate search and the small player are back.

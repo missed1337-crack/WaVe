@@ -4,7 +4,7 @@ import { usePlayerStore } from "../ports/player";
 import { onWeb, phone } from "../ports/platform";
 import { useBeta } from "../shell/interfaceMode";
 import { GLOWS, useBetaShown } from "./betaStore";
-import { lensMap } from "./lens";
+import { watchLenses } from "./lens";
 import styles from "./beta.module.css";
 
 interface Bit {
@@ -197,8 +197,8 @@ function Effects(): JSX.Element {
   return <canvas ref={canvas} className={styles.sparks} aria-hidden="true" />;
 }
 
-// only Chromium bends what is behind a pane, and on a phone that costs too much
-const bends = !phone && (!onWeb || "chrome" in window);
+// only Chromium bends what is behind a pane
+const bends = !onWeb || "chrome" in window;
 
 /** Marks the page with the chosen glass and carries everything that moves over it. */
 export function BetaLayer(): JSX.Element | null {
@@ -227,14 +227,7 @@ export function BetaLayer(): JSX.Element | null {
 }
 
 function Lens(): JSX.Element {
-  const map = lensMap();
-  return (
-    <svg className={styles.lens} aria-hidden="true">
-      <filter id="beta-lens" primitiveUnits="objectBoundingBox" x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB">
-        <feImage href={map} x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map" />
-        <feGaussianBlur in="SourceGraphic" stdDeviation="0.002" result="soft" />
-        <feDisplacementMap in="soft" in2="map" scale="0.16" xChannelSelector="R" yChannelSelector="G" />
-      </filter>
-    </svg>
-  );
+  const root = useRef<SVGSVGElement>(null);
+  useEffect(() => (root.current ? watchLenses(root.current, phone) : undefined), []);
+  return <svg ref={root} className={styles.lens} aria-hidden="true" />;
 }

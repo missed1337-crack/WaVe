@@ -11,8 +11,3 @@
 .fill {background:var(--player-highlight);z-index:1}
 .loop {border-inline:2px solid white;z-index:2}
 .track {position:absolute;inset:7px 0;border-radius:8px;background:var(--n-fill);pointer-events:none}
-
-/* the beta: a thick line that swells under the pointer */
-:global(:root[data-interface="beta"]) .scrubber { height: 28px; line-height: 28px; font-size: 12px; }
-:global(:root[data-interface="beta"]) .scrubber :is(.track, .fill, .loop) { inset-block: 9px; border-radius: 10px; transition: inset-block 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
-:global(:root[data-interface="beta"]) .scrubber:hover :is(.track, .fill, .loop) { inset-block: 6px; }

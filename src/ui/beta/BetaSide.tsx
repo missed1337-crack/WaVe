@@ -19,7 +19,7 @@ import { WindowButtons } from "../shell/WindowButtons";
 import styles from "./BetaSide.module.css";
 
 /** What the pane takes from the left edge, its margin included; mirrors .side in the styles. */
-export const BETA_SIDE = 102;
+export const BETA_SIDE = 82;
 
 /** The beta's menu on a computer: a pane along the left edge, every section a picture with its name under it. */
 export function BetaSide(): JSX.Element {
@@ -56,16 +56,16 @@ export function BetaSide(): JSX.Element {
       onClick={(event) => go(event, section.href)}
     >
       {section.id === active ? <Lens group="beta-side" value={section.id} radius={20} className={styles.light} /> : null}
-      <Icon name={section.icon} size={24} />
+      <Icon name={section.icon} size={20} />
       <span className={styles.name}>{section.label}</span>
     </a>
   );
 
   return (
     <>
-      <aside className={styles.side} data-window-drag>
+      <aside className={styles.side} data-lens="" data-window-drag>
         <a href="#/" className={styles.mark} aria-label="WaVe" data-no-window-drag onClick={(event) => go(event, "/")}>
-          <img data-wave-logo="" src={waveLogo} width={36} height={36} alt="" />
+          <img data-wave-logo="" src={waveLogo} width={32} height={32} alt="" />
         </a>
         <nav aria-label={t("ui.nav.label")} className={styles.group} data-no-window-drag onKeyDown={onKeyDown}>
           {link(home)}
@@ -77,7 +77,7 @@ export function BetaSide(): JSX.Element {
             {...{ [LAYER_ATTRIBUTE]: "" }}
             onClick={searchOpen ? closeSearch : openSearch}
           >
-            <Icon name="search" size={24} />
+            <Icon name="search" size={20} />
             <span className={styles.name}>{t("ui.nav.search")}</span>
           </button>
           {others.map(link)}
@@ -112,7 +112,7 @@ export function BetaSide(): JSX.Element {
             data-nuvo-guard="grid"
             onClick={openSettings}
           >
-            <Icon name="settings" size={24} />
+            <Icon name="settings" size={20} />
           </button>
         </div>
       </aside>

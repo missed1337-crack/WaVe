@@ -238,7 +238,7 @@ export function ThemeSection(): JSX.Element {
         >
           <ModeCards />
         </SettingBlock>
-        {phone || beta ? null : (
+        {phone ? null : (
           <SettingRow
             title={t("settings.navigation.title")}
             description={t("settings.navigation.description")}

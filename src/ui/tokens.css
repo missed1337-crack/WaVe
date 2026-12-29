@@ -353,3 +353,14 @@
 :root[data-ui="nuvo"][data-interface="amoled"] {
   --n-danger-ink: #ff7b72;
 }
+
+/* windows are scrolled without a bar at their side */
+[role="dialog"],
+[role="dialog"] * {
+  scrollbar-width: none;
+}
+
+[role="dialog"]::-webkit-scrollbar,
+[role="dialog"] *::-webkit-scrollbar {
+  display: none;
+}

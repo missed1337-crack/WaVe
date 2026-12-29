@@ -42,7 +42,7 @@ export function BetaSettings(): JSX.Element {
             <i />
           </span>
           {GLASSES.map((id) => (
-            <button key={id} type="button" className={styles.pane} data-pane={id} aria-pressed={glass === id} onClick={() => chooseBeta({ glass: id })}>
+            <button key={id} type="button" className={styles.pane} data-pane={id} data-lens={id === "clear" ? "" : undefined} aria-pressed={glass === id} onClick={() => chooseBeta({ glass: id })}>
               <b>{t(`ui.beta.glass_${id}`)}</b>
               <span>{t(`ui.beta.glass_${id}_line`)}</span>
               {glass === id ? <Icon name="check" size={16} className={styles.paneCheck} /> : null}

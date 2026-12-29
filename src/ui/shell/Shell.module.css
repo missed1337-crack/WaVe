@@ -117,14 +117,37 @@
   width: 0;
 }
 
-/* the beta: the page runs up under the floating pill and melts there */
+/* the beta: the page melts under the player; with the menu on top it runs up behind it */
+:global(:root[data-interface="beta"]:not([data-platform="android"])) .shell {
+  --beta-top: 0px;
+}
+
+:global(:root[data-interface="beta"]:not([data-platform="android"])) .shell[data-nav="top"] {
+  --beta-top: 70px;
+}
+
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .content {
   top: 58px;
   mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 124px), transparent calc(100% - 44px));
 }
 
+:global(:root[data-interface="beta"]:not([data-platform="android"])) .shell[data-nav="top"] .content {
+  top: 0;
+  mask-image: linear-gradient(#000 calc(100% - 124px), transparent calc(100% - 44px));
+}
+
+/* a lens needs something to look at */
+:global(:root[data-interface="beta"][data-glass="clear"]:not([data-platform="android"], [data-reduce-effects])) .content {
+  bottom: 0;
+  mask-image: linear-gradient(transparent, #000 22px);
+}
+
+:global(:root[data-interface="beta"][data-glass="clear"]:not([data-platform="android"], [data-reduce-effects])) .shell[data-nav="top"] .content {
+  mask-image: none;
+}
+
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .column {
   --n-gutter: max(12px, calc((100cqw - 1560px) / 2));
   --page-inset-bottom: 98px;
-  padding: 18px var(--n-gutter) 116px;
+  padding: calc(18px + var(--beta-top)) var(--n-gutter) 116px;
 }

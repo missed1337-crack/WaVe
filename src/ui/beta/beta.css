@@ -15,24 +15,31 @@
   --desktop-edge: color-mix(in srgb, #fff 16%, transparent) !important;
 }
 
-/* sandblasted: thick, milky, lit from above. No visible grain, nothing behind it can be made out */
-:root[data-ui="nuvo"][data-interface="beta"][data-glass="frosted"]:not([data-reduce-effects]) {
-  --beta-milk: color-mix(in srgb, var(--float-tint) 84%, #fff);
-  --float: color-mix(in srgb, var(--beta-milk) 62%, transparent) !important;
-  --float-blur: blur(56px) saturate(1.7) !important;
-  --desktop-bar: color-mix(in srgb, var(--beta-milk) 46%, transparent) !important;
-  --n-panel-rim: inset 0 1px 0 rgb(255 255 255 / 34%), inset 0 0 0 1px rgb(255 255 255 / 11%), inset 0 -18px 30px -22px rgb(255 255 255 / 22%) !important;
-  --n-pane-sheen: radial-gradient(120% 90% at 50% -30%, rgb(255 255 255 / 17%), transparent 70%) !important;
-}
-
-/* like a lens: almost nothing between the eye and the page, only bent light at the edges */
+/* a lens: a thin tint over the page itself, bent and split into colours along the rim (lens.ts) */
 :root[data-ui="nuvo"][data-interface="beta"][data-glass="clear"]:not([data-reduce-effects]) {
   --beta-rim: color-mix(in srgb, #fff 62%, transparent);
-  --float: color-mix(in srgb, var(--float-tint) 52%, transparent) !important;
-  --float-blur: blur(12px) saturate(1.7) !important;
-  --desktop-bar: color-mix(in srgb, var(--float-tint) 16%, transparent) !important;
-  --n-panel-rim: inset 0 0 0 1px color-mix(in srgb, #fff 20%, transparent), inset 4px 4px 11px -6px rgb(255 255 255 / 62%), inset -4px -4px 12px -6px rgb(255 255 255 / 34%) !important;
-  --n-pane-sheen: linear-gradient(150deg, color-mix(in srgb, #fff 14%, transparent), transparent 30%, transparent 74%, color-mix(in srgb, #fff 9%, transparent)) !important;
+  --float: color-mix(in srgb, var(--float-tint) 58%, transparent) !important;
+  --float-blur: blur(14px) saturate(1.6) !important;
+  --desktop-bar: color-mix(in srgb, var(--float-tint) 34%, transparent) !important;
+  --n-panel-rim: inset 0 0 0 1px color-mix(in srgb, #fff 13%, transparent), inset 0 1px 0 rgb(255 255 255 / 20%) !important;
+  --n-pane-sheen: linear-gradient(165deg, color-mix(in srgb, #fff 11%, transparent), transparent 34%, transparent 80%, color-mix(in srgb, #fff 6%, transparent)) !important;
+}
+
+:root[data-interface="beta"][data-glass="clear"]:not([data-reduce-effects]) [data-lensed] {
+  backdrop-filter: var(--beta-lens) blur(2px) saturate(1.5) !important;
+}
+
+:root[data-interface="beta"][data-glass="clear"]:not([data-reduce-effects]) [data-lensed="window"] {
+  backdrop-filter: var(--beta-lens) blur(9px) saturate(1.5) !important;
+}
+
+/* the page is seen through a bar: its words get a shadow to stand on */
+:root[data-interface="beta"][data-theme="dark"][data-glass="clear"]:not([data-reduce-effects]) [data-lensed="bar"] {
+  text-shadow: 0 0 10px rgb(0 0 0 / 60%), 0 1px 2px rgb(0 0 0 / 50%);
+}
+
+:root[data-interface="beta"][data-theme="dark"][data-glass="clear"] [data-lensed="bar"] [aria-current] {
+  text-shadow: none;
 }
 
 /* soft: a light milky pane that keeps the colours */

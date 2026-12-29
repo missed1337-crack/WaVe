@@ -1,6 +1,7 @@
 import { useAmoled, useBeta } from "./interfaceMode";
 import { BetaLayer } from "../beta/BetaFx";
 import { BETA_SIDE, BetaSide } from "../beta/BetaSide";
+import { BetaTop } from "../beta/BetaTop";
 import { BetaDock } from "../phone/BetaDock";
 import { recognitionEnabled } from "@/features";
 import {
@@ -114,7 +115,7 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
   const trackLoaded = useSyncExternalStore(watchEngine, engineHasTrack, () => false);
   const amoled = useAmoled();
   const beta = useBeta();
-  const side = (useCustomizationStore((state) => state.navigation) === "side" || amoled || beta) && !phone;
+  const side = (useCustomizationStore((state) => state.navigation) === "side" || amoled) && !phone;
   const railOpen = useCustomizationStore((state) => state.railOpen);
   const space = beta && side ? BETA_SIDE : railSpace(side, railOpen);
 
@@ -234,7 +235,7 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
       exit="hidden"
       transition={{ ease: EASE.in, duration: seconds(DURATION_MS.quick) }}
     >
-      {phone ? <PhoneBar /> : beta ? <BetaSide /> : <TopBar />}
+      {phone ? <PhoneBar /> : beta ? side ? <BetaSide /> : <BetaTop /> : <TopBar />}
       {phone ? beta ? <BetaDock /> : <TabBar /> : null}
     </motion.div>
   );

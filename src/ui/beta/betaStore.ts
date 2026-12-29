@@ -2,8 +2,8 @@ import { create } from "zustand";
 import { useSync } from "../ports/sync";
 import { SCENE_IDS, type SceneId } from "./sceneShader";
 
-/** Three kinds of glass: grainy, like a lens, and soft. */
-export const GLASSES = ["frosted", "clear", "blur"] as const;
+/** Two kinds of glass: like a lens, and soft. */
+export const GLASSES = ["clear", "blur"] as const;
 export type Glass = (typeof GLASSES)[number];
 
 /** The wave of the usual design stays one of the pictures. */
@@ -43,7 +43,7 @@ interface BetaLook {
 }
 
 const KEY = "wave.beta";
-const DEFAULTS: BetaLook = { glass: "frosted", picture: "columns", glow: "blue" };
+const DEFAULTS: BetaLook = { glass: "clear", picture: "columns", glow: "blue" };
 
 function kept(): BetaLook {
   try {

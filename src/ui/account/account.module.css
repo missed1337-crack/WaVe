@@ -200,8 +200,7 @@
   margin-bottom: 8px;
   padding: 20px 14px 16px;
   border-radius: 26px;
-  background: linear-gradient(160deg, #fff, #d9dbe0 62%, #b4b7be);
-  --n-ink: #101114;
+  background: color-mix(in srgb, var(--n-ink) 8%, transparent);
 }
 
 :global(:root[data-interface="beta"]) .row {
@@ -214,7 +213,7 @@
 }
 
 :global(:root[data-interface="beta"]) .pictureBadge {
-  background: #101114;
+  background: #2b2d33;
   color: #fff;
 }
 

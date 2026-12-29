@@ -101,6 +101,7 @@ export function WaveHero(): JSX.Element {
             ref={tuneRef}
             type="button"
             className={styles.tune}
+            data-lens=""
             onPointerEnter={() => setAsked(true)}
             aria-label={t("ui.waveOptions.styles")}
             aria-haspopup="menu"

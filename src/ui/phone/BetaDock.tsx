@@ -63,6 +63,7 @@ export function BetaDock(): JSX.Element {
     <div ref={dock} className={styles.dock}>
       <motion.nav
         className={styles.pill}
+        data-lens=""
         aria-label={t("ui.nav.label")}
         initial={false}
         animate={{ height: open ? rows.length * ROW + PAD * 2 : BAR, borderRadius: open ? 28 : BAR / 2 }}
@@ -131,6 +132,7 @@ export function BetaDock(): JSX.Element {
         data-nav="search"
         aria-current={active === "search" ? "page" : undefined}
         className={styles.search}
+        data-lens=""
         onClick={(event) => {
           if (active !== "search") previous.current = pathname + search;
           go(event, active === "search" ? previous.current : "/search");

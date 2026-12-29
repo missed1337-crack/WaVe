@@ -1941,10 +1941,8 @@
       "menu": "Open menu",
       "glass": "Glass",
       "glass_line": "How the player, menus and every window look.",
-      "glass_frosted": "Frosted",
-      "glass_frosted_line": "Thick and milky, lit from above",
       "glass_clear": "Clear",
-      "glass_clear_line": "Like a lens",
+      "glass_clear_line": "A lens: the edges bend the light",
       "glass_blur": "Blur",
       "glass_blur_line": "Light and soft",
       "picture": "Figure on Home",
@@ -1990,7 +1988,7 @@
         "has_2": "Equaliser, speed and karaoke",
         "has_3": "Song downloads",
         "has_4": "One account on all devices",
-        "has_5": "The beta design and three kinds of glass"
+        "has_5": "The beta design and two kinds of glass"
       },
       "plus": {
         "name": "Plus",

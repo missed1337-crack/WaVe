@@ -61,7 +61,7 @@ export function Menu({ open, anchor, onClose, items, at, className }: MenuProps)
   const panelRef = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<Place | null>(null);
   const [expanded, setExpanded] = useState<number | null>(null);
-  const [lit, setLit] = useState<{ top: number; height: number; danger: boolean } | null>(null);
+  const [lit, setLit] = useState<{ node: HTMLElement; left: number; top: number; width: number; height: number; danger: boolean } | null>(null);
   const mounted = phase !== null;
 
   useLayer(open, panelRef, { onEscape: onClose, returnTo: anchor, onOutside: onClose });
@@ -89,7 +89,7 @@ export function Menu({ open, anchor, onClose, items, at, className }: MenuProps)
   }, [mounted, open, anchor, at, items, expanded]);
 
   const light = useCallback((node: HTMLElement | null) => {
-    setLit(node ? { top: node.offsetTop, height: node.offsetHeight, danger: node.hasAttribute("data-danger") } : null);
+    setLit(node ? { node, left: node.offsetLeft, top: node.offsetTop, width: node.offsetWidth, height: node.offsetHeight, danger: node.hasAttribute("data-danger") } : null);
   }, []);
 
   if (!mounted) return null;
@@ -168,7 +168,7 @@ export function Menu({ open, anchor, onClose, items, at, className }: MenuProps)
         onClick={() => (group ? toggle(index!, false) : select(item))}
         onPointerMove={(event) => {
           const node = event.currentTarget;
-          if (lit?.top === node.offsetTop) return;
+          if (lit?.node === node) return;
           node.focus({ preventScroll: true });
           light(node);
         }}
@@ -205,7 +205,7 @@ export function Menu({ open, anchor, onClose, items, at, className }: MenuProps)
           aria-hidden
           className={styles.lit}
           data-danger={lit.danger ? "" : undefined}
-          style={{ transform: `translateY(${lit.top}px)`, height: lit.height }}
+          style={{ transform: `translateY(${lit.top}px)`, height: lit.height, "--lit-x": `${lit.left}px`, "--lit-y": `${lit.top}px`, "--lit-width": `${lit.width}px` } as CSSProperties}
         />
       ) : null}
       {items.map((item, index) => {
