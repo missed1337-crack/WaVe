@@ -1914,6 +1914,13 @@
     },
     "toast": {
       "swipe": "Swipe to dismiss"
+    },
+    "taste_ask": {
+      "title": "Favourite artists",
+      "text": "My Wave starts anew. Pick at least three artists and it will follow your taste. Likes, playlists and statistics stay.",
+      "placeholder": "Artist name",
+      "use": "Done",
+      "later": "Later"
     }
   },
   "appearance": {

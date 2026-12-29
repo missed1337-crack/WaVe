@@ -3,6 +3,7 @@ import { Lens } from "../../components/Lens";
 import look from "../look.module.css";
 import { useEffect, useMemo, useState, type JSX, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
+import { TasteAsk } from "../../recs/TasteAsk";
 import { useSync } from "../../ports/sync";
 import { EmptyState } from "../../components/EmptyState";
 import { Enter } from "../../components/Enter";
@@ -60,11 +61,20 @@ function useOfflineHome(mixes: HomeMix[] | null): { mixes: HomeMix[]; songs: Tra
 
 const ALPHA_SEEN = "wave.welcome.alpha-1.0";
 
-function AlphaWelcome({ ru }: { ru: boolean }) {
+function Welcome({ ru, online }: { ru: boolean; online: boolean }) {
   const [open, setOpen] = useState(() => {
     try { return !localStorage.getItem(ALPHA_SEEN); }
     catch { return false; }
   });
+  return (
+    <>
+      <AlphaWelcome ru={ru} open={open} setOpen={setOpen} />
+      <TasteAsk ready={!open && online} />
+    </>
+  );
+}
+
+function AlphaWelcome({ ru, open, setOpen }: { ru: boolean; open: boolean; setOpen: (open: boolean) => void }) {
   const close = () => {
     setOpen(false);
     try { localStorage.setItem(ALPHA_SEEN, "1"); }
@@ -162,7 +172,7 @@ export function Home(): JSX.Element | null {
   const selected = groups.find(g => g.id === filter) ?? groups[0];
   return (
     <div className={styles.home} data-offline={offline ? "" : undefined}>
-      <AlphaWelcome ru={ru} />
+      <Welcome ru={ru} online={!offline} />
       <header className={styles.welcome}>
         <h1>{account ? (ru ? "Привет, " : "Hi, ") + account.user : (ru ? "Для вас" : "For you")}</h1>
         <div className={look.sectionSwitch}>

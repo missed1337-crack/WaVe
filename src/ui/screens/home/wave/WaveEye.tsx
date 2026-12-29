@@ -21,6 +21,9 @@ const TINT_S = 1.4;
 /** The ribbon at rest: neither flat nor jumping. */
 const REST = { beat: 0.3, mid: 0.25, high: 0, kick: 0 };
 
+/** Home closes when another section opens; the wave comes back in the colour and shape it had. */
+const kept = { mood: createMood(), picture: { time: 4, morph: 0, tint: 0, ...REST }, trackId: undefined as string | undefined };
+
 /** Any CSS colour as numbers: a theme may write it in ways only the browser reads. */
 function rgbOf(colour: string): Rgb {
   const pixel = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
@@ -39,11 +42,8 @@ export function WaveEye({ mode, playing }: { mode: WaveMode; playing: boolean })
   const asked = useEffectsStore((state) => state.look === "performance");
   const still = useReducedEffects() || asked;
   const [onScreen, setOnScreen] = useState(true);
-  const picture = useRef({ time: 4, morph: mode === "new" ? 1 : 0, tint: 0, ...REST });
   const moving = windowVisible && onScreen && !still;
   const goal = mode === "new" ? 1 : 0;
-  const mood = useRef<ReturnType<typeof createMood>>(undefined);
-  mood.current ??= createMood();
   // a colour chosen by hand stays; "as in the theme" lets the music choose
   const coloured = useCustomizationStore((state) => state.accent) === null;
   const track = usePlayerStore((state) => state.currentTrack);
@@ -52,9 +52,13 @@ export function WaveEye({ mode, playing }: { mode: WaveMode; playing: boolean })
   const artist = track?.artistList?.[0]?.name || (track?.artists ?? "");
 
   useEffect(() => {
-    const feel = mood.current!;
-    feel.next();
-    feel.hint(moodHint(title, []));
+    const feel = kept.mood;
+    // only another song starts a new colour, not a return to Home or a pause
+    if (kept.trackId !== trackId) {
+      kept.trackId = trackId;
+      feel.next();
+      feel.hint(moodHint(title, []));
+    }
     if (!trackId || !artist || !moving || !playing || moodHint(title, [])) return;
     const controller = new AbortController();
     void artistGenres(artist, controller.signal).then(
@@ -78,12 +82,12 @@ export function WaveEye({ mode, playing }: { mode: WaveMode; playing: boolean })
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
     if (!canvas || !context) return;
-    const now = picture.current;
+    const now = kept.picture;
     let dots: Dots | null = null;
     let theme: Rgb = [255, 255, 255];
     let light = false;
     let shown = "";
-    const feel = mood.current!;
+    const feel = kept.mood;
     const pulse = createPulse();
     let listening = false;
     let handle = 0;

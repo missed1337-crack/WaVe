@@ -19,15 +19,20 @@ interface TastePickerProps {
   start(picks: FavoritePick[]): Promise<boolean>;
   action: string;
   rows: number;
+  /** Only artists are offered. */
+  artists?: boolean;
+  /** How many picks it takes to start. */
+  least?: number;
   className?: string;
 }
 
-export function TastePicker({ start, action, rows, className }: TastePickerProps): JSX.Element {
+export function TastePicker({ start, action, rows, artists = false, least = 1, className }: TastePickerProps): JSX.Element {
   const { t } = useTranslation();
   const online = useStreamingReachable();
   const [query, setQuery] = useState("");
   const [picks, setPicks] = useState<Seed[]>([]);
   const [state, setState] = useState<"idle" | "busy" | "sent" | "failed">("idle");
+  const placeholder = t(artists ? "ui.taste_ask.placeholder" : "ui.tour.start.taste_placeholder");
   const inputRef = useRef<HTMLInputElement>(null);
   const typing = query.trim().length >= 2;
   const search = useSearchAll(query, { ...SEARCH, enabled: online && typing });
@@ -40,7 +45,7 @@ export function TastePicker({ start, action, rows, className }: TastePickerProps
     typing && online
       ? search.items
           .map(toSearchResult)
-          .filter((item) => (item.kind === "song" || item.kind === "artist") && !seen.has(sameness(item)) && seen.add(sameness(item)))
+          .filter((item) => (item.kind === "artist" || (!artists && item.kind === "song")) && !seen.has(sameness(item)) && seen.add(sameness(item)))
           .slice(0, rows)
       : [];
 
@@ -94,8 +99,8 @@ export function TastePicker({ start, action, rows, className }: TastePickerProps
           type="text"
           value={query}
           disabled={sent || state === "busy"}
-          placeholder={t("ui.tour.start.taste_placeholder")}
-          aria-label={t("ui.tour.start.taste_placeholder")}
+          placeholder={placeholder}
+          aria-label={placeholder}
           spellCheck={false}
           autoComplete="off"
           onChange={(event) => setQuery(event.target.value)}
@@ -155,7 +160,7 @@ export function TastePicker({ start, action, rows, className }: TastePickerProps
           )}
         </span>
         {sent ? null : (
-          <Button variant="primary" size="s" disabled={picks.length === 0 || state === "busy"} onClick={() => void send()}>
+          <Button variant="primary" size="s" disabled={picks.length < least || state === "busy"} onClick={() => void send()}>
             {action}
           </Button>
         )}

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.24
+
+- My Wave starts anew for everyone: the styles counted from past listening are reset, and only new plays, new likes and the picked artists count. Likes, playlists and statistics stay.
+- The app asks for at least three favourite artists when it opens, and My Wave starts from them.
+- The wave keeps the colour of the song when you open another section and come back.
+
+### По-русски
+
+- «Моя волна» у всех начинается заново: стили, посчитанные по прошлым прослушиваниям, сброшены. Теперь учитываются только новые прослушивания, новые лайки и выбранные артисты. Лайки, плейлисты и статистика остаются.
+- При входе приложение просит выбрать хотя бы трёх любимых артистов, и волна начинается с них.
+- Волна сохраняет цвет песни, когда вы открываете другую вкладку и возвращаетесь.
+
 ## 1.0.23
 
 - The presets of the equalizer and of the speed stand in even columns: each shows its curve or its speed.

@@ -3,7 +3,7 @@
 use std::collections::{HashMap, HashSet};
 
 use nuvo_contracts::{RankReason, RankedItem, WaveRequest, WaveResponse};
-use nuvo_store::StoreError;
+use nuvo_store::{StoreError, settings};
 use rusqlite::{Connection, params};
 use serde_json::Value;
 
@@ -11,7 +11,7 @@ use crate::keys::{self, TrackKey};
 use crate::mixes::{self, Scored};
 use crate::pmi;
 use crate::rank::{MAX_IDS, MAX_LIMIT, PMI_NEIGHBOUR, Rng, ids_query, session};
-use crate::rewards;
+use crate::rewards::{self, Affinity};
 
 const DEFAULT_LIMIT: usize = 5;
 /// Half of the station is new unless the listener asked for another share.
@@ -21,6 +21,12 @@ const OFTEN_SONG: f64 = 1.2;
 const OFTEN_ARTIST: f64 = 0.8;
 const OFTEN_WINDOW_MS: i64 = 90 * DAY_MS;
 const TASTE_SEEDS: usize = 40;
+/// A favourite picked by hand: liked from the start, and worth this many plays in the taste.
+const PICKED_TASTE: f64 = 1.0;
+const PICKED_PLAYS: f64 = 3.0;
+/// With fewer songs than this the wave would go round in circles, so the older library helps out.
+const ENOUGH_HEARD: usize = 10;
+const ENOUGH_PICKED: usize = 3;
 const MAX_SPACING: usize = 50;
 const ARTIST_WINDOW: usize = 8;
 const ARTIST_CAP: usize = 2;
@@ -98,13 +104,46 @@ fn take(songs: &mut Vec<Song>, before: &[TrackKey], apart_by: usize) -> Option<S
     Some(songs.remove(at))
 }
 
+/// What the wave knows of the listener since it began to learn anew.
+struct Loved {
+    since: i64,
+    /// Heard, liked or picked since then, and the older songs of the picked artists.
+    own: Vec<Scored>,
+    /// The rest of the library.
+    older: Vec<Scored>,
+    picked: HashSet<String>,
+    /// Heard or liked since then.
+    recent: HashSet<String>,
+}
+
+fn loved(conn: &Connection, now: i64, affinity: &Affinity) -> Result<Loved, StoreError> {
+    let since = settings::get(conn, settings::WAVE_SINCE)?.and_then(|v| v.as_i64()).unwrap_or(0);
+    let mut own = mixes::picked(conn, now, affinity, since)?;
+    // an old dislike of the same artist does not outweigh the choice
+    own.iter_mut().for_each(|t| t.taste = t.taste.max(0.0) + PICKED_TASTE);
+    let picked: HashSet<String> = own.iter().map(|t| t.id.clone()).collect();
+    let artists: HashSet<String> = own.iter().map(|t| t.artist_key.clone()).filter(|key| !key.is_empty()).collect();
+    let recent: HashSet<String> = ids_query(
+        conn,
+        "SELECT track_id FROM play_events WHERE started_at >= ?1 AND (end_reason = 'complete' OR played_ms >= 30000)
+         UNION SELECT track_id FROM liked_tracks WHERE liked_at >= ?1",
+        [since],
+    )?
+    .into_iter()
+    .collect();
+    let library = mixes::library(conn, now, affinity, &HashSet::new())?.into_iter().filter(|t| t.taste > 0.0 && !picked.contains(&t.id));
+    let (known, older): (Vec<_>, Vec<_>) = library.partition(|t| recent.contains(&t.id) || artists.contains(&t.artist_key));
+    own.extend(known);
+    Ok(Loved { since, own, older, picked, recent })
+}
+
 /// How many times each song was listened to of late.
-fn listens(conn: &Connection, now: i64) -> Result<HashMap<String, f64>, StoreError> {
+fn listens(conn: &Connection, now: i64, since: i64) -> Result<HashMap<String, f64>, StoreError> {
     let mut stmt = conn.prepare(
         "SELECT track_id, sum(max(loop_count, 1)) FROM play_events
          WHERE started_at >= ?1 AND (end_reason = 'complete' OR played_ms >= 30000) GROUP BY track_id",
     )?;
-    Ok(stmt.query_map([now - OFTEN_WINDOW_MS], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<Result<_, _>>()?)
+    Ok(stmt.query_map([since.max(now - OFTEN_WINDOW_MS)], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<Result<_, _>>()?)
 }
 
 /// Moves the songs and artists played most often to the front; a hundred plays do not outweigh ten by ten times.
@@ -126,12 +165,16 @@ fn by_listening(library: &mut [Scored], listens: &HashMap<String, f64>) {
 pub fn taste(conn: &Connection, now: i64) -> Result<Vec<Value>, StoreError> {
     keys::refresh(conn)?;
     let affinity = rewards::affinity(conn, now)?;
-    let listens = listens(conn, now)?;
+    let loved = loved(conn, now, &affinity)?;
+    let listens = listens(conn, now, loved.since)?;
     let mut scores = HashMap::<String, (f64, HashSet<String>)>::new();
-    for t in mixes::library(conn, now, &affinity, &HashSet::new())? {
-        if t.taste <= 0.0 || t.artist_name.trim().is_empty() { continue; }
+    for t in loved.own {
+        if t.artist_name.trim().is_empty() { continue; }
+        let picked = if loved.picked.contains(&t.id) { PICKED_PLAYS } else { 0.0 };
+        let heard = listens.get(&t.id).copied().unwrap_or(if loved.recent.contains(&t.id) { 1.0 } else { 0.0 });
+        if picked + heard <= 0.0 { continue; }
         let row = scores.entry(t.artist_name).or_default();
-        row.0 += listens.get(&t.id).copied().unwrap_or(1.0);
+        row.0 += picked + heard;
         for tag in [&t.snapshot["local"]["genre"], &t.snapshot["genre"]] {
             if let Some(name) = tag.as_str() {
                 row.1.insert(name.trim().to_lowercase());
@@ -160,10 +203,13 @@ pub fn next(conn: &Connection, req: &WaveRequest, now: i64, seed: u64) -> Result
     keys::refresh(conn)?;
     let affinity = rewards::affinity(conn, now)?;
     let bucket = rewards::bucket_now(now, req.tz_offset_min.unwrap_or(0));
-    let mut library = mixes::library(conn, now, &affinity, &HashSet::new())?;
+    let Loved { since, own: mut library, older, picked, .. } = loved(conn, now, &affinity)?;
+    if !req.artists.is_empty() || library.len() < if picked.is_empty() { ENOUGH_HEARD } else { ENOUGH_PICKED } {
+        library.extend(older);
+    }
     let gone: HashSet<String> = ids_query(conn, "SELECT id FROM tracks WHERE source = 'local' AND id NOT IN (SELECT track_id FROM local_files)", [])?.into_iter().collect();
-    library.retain(|t| t.taste > 0.0 && (req.artists.is_empty() || req.artists.contains(&t.artist_name)) && !gone.contains(&t.id));
-    by_listening(&mut library, &listens(conn, now)?);
+    library.retain(|t| (req.artists.is_empty() || req.artists.contains(&t.artist_name)) && !gone.contains(&t.id));
+    by_listening(&mut library, &listens(conn, now, since)?);
     let unheard = mixes::unheard(conn, now, &affinity, &library, &HashSet::new(), if req.artists.is_empty() { TASTE_SEEDS } else { library.len().min(TASTE_SEEDS) })?;
 
     // A small library comes round again sooner than a large one

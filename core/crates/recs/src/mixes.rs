@@ -98,6 +98,20 @@ pub(crate) fn library(conn: &Connection, now: i64, affinity: &Affinity, repeat_f
     let rows = stmt
         .query_map([now - LIBRARY_WINDOW_MS], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?)))?
         .collect::<Result<Vec<_>, _>>()?;
+    scored(conn, rows, &suppressions, affinity, repeat_from_home)
+}
+
+/// The songs picked as favourites after `since`, scored like the library.
+pub(crate) fn picked(conn: &Connection, now: i64, affinity: &Affinity, since: i64) -> Result<Vec<Scored>, StoreError> {
+    let mut stmt = conn.prepare(
+        "SELECT t.id, t.snapshot_json, t.artist FROM rec_starters s JOIN tracks t ON t.id = s.track_id
+         WHERE s.added_at >= ?1 AND NOT EXISTS(SELECT 1 FROM taste_excluded x WHERE x.kind = 'track' AND x.id = t.id)",
+    )?;
+    let rows = stmt.query_map([since], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.collect::<Result<Vec<_>, _>>()?;
+    scored(conn, rows, &Suppressions::load(conn, now)?, affinity, &HashSet::new())
+}
+
+fn scored(conn: &Connection, rows: Vec<(String, String, String)>, suppressions: &Suppressions, affinity: &Affinity, repeat_from_home: &HashSet<String>) -> Result<Vec<Scored>, StoreError> {
     let ids: Vec<String> = rows.iter().map(|r| r.0.clone()).collect();
     let key_map = keys::load(conn, &ids)?;
     let mut scored = Vec::new();

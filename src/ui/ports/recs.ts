@@ -128,7 +128,7 @@ export interface FavoritePick {
 }
 
 const STARTER_LIMIT = 15;
-const TOP_TRACKS_PER_ARTIST = 3;
+const TOP_TRACKS_PER_ARTIST = 5;
 const SEED_TIMEOUT_MS = 15_000;
 
 export const recsChanged = new EventTarget();

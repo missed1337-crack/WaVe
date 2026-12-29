@@ -5,6 +5,7 @@ import { Icon } from "../icons/Icon";
 import { useTranslation } from "../ports/i18n";
 import { IMPORT_SOURCES, openImportSheet, type ImportSource } from "../ports/importSources";
 import { seedFavorites, type FavoritePick } from "../ports/recs";
+import { markTasteAsked } from "../recs/tasteAsked";
 import { TastePicker } from "../recs/TastePicker";
 import { ServiceMark } from "./ServiceMark";
 import { useTour } from "./tourStore";
@@ -102,6 +103,7 @@ function TastePanel(): JSX.Element {
     } catch {
       return false;
     }
+    markTasteAsked();
     useTour.getState().markStarted();
     return true;
   };

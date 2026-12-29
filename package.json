@@ -1,6 +1,6 @@
 {
   "name": "wave-player",
-  "version": "1.0.23",
+  "version": "1.0.24",
   "private": true,
   "type": "module",
   "description": "WaVe, a local-first desktop music player",

@@ -23,7 +23,7 @@ afterEach(() => vi.clearAllMocks());
 describe("seedFavorites", () => {
   it("saves each song and each artist's top tracks once as starters, then tells Home", async () => {
     mocks.track.mockResolvedValue(yt("s1"));
-    mocks.artist.mockResolvedValue({ tracks: [yt("s1"), yt("t2"), yt("t3"), yt("t4")] });
+    mocks.artist.mockResolvedValue({ tracks: [yt("s1"), yt("t2"), yt("t3"), yt("t4"), yt("t5"), yt("t6")] });
     mocks.fetch.mockResolvedValue(new Response(null, { status: 204 }));
     const changed = vi.fn();
     recsChanged.addEventListener("change", changed);
@@ -32,12 +32,12 @@ describe("seedFavorites", () => {
       { kind: "song", id: "s1", title: "Song s1" },
       { kind: "artist", id: "a1", title: "Nova" },
     ]);
-    expect(seeds.map((track) => track.id)).toEqual(["s1", "t2", "t3"]);
+    expect(seeds.map((track) => track.id)).toEqual(["s1", "t2", "t3", "t4", "t5"]);
 
     const [url, init] = mocks.fetch.mock.calls[0] as [string, RequestInit];
     expect(url).toBe("http://core/v1/recs/starters");
     const body = JSON.parse(init.body as string) as { tracks: Array<{ id: string }> };
-    expect(body.tracks.map((track) => track.id)).toEqual(["s1", "t2", "t3"]);
+    expect(body.tracks.map((track) => track.id)).toEqual(["s1", "t2", "t3", "t4", "t5"]);
     expect(changed).toHaveBeenCalledOnce();
     recsChanged.removeEventListener("change", changed);
   });

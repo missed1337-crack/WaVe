@@ -399,4 +399,10 @@ CREATE TABLE IF NOT EXISTS track_notes (
 "#, r#"
 ALTER TABLE scrobble_queue ADD COLUMN service TEXT NOT NULL DEFAULT 'lastfm';
 CREATE INDEX scrobble_queue_service_due ON scrobble_queue(service, next_attempt_at);
+"#, r#"
+-- My Wave learns anew: only what is heard, liked or picked from here on counts.
+-- An empty library is a new device, where the same account's later history may still arrive (2026-12-29).
+INSERT OR REPLACE INTO settings_kv (key, value_json)
+  SELECT 'wave.since', CASE WHEN EXISTS(SELECT 1 FROM play_events) OR EXISTS(SELECT 1 FROM liked_tracks)
+    THEN CAST(CAST(strftime('%s', 'now') AS INTEGER) * 1000 AS TEXT) ELSE '1798502400000' END;
 "#];

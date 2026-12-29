@@ -4,8 +4,8 @@ use std::collections::HashSet;
 
 use common::{DAY, NOW, play, skip, snapshot};
 use nuvo_contracts::{WaveRequest, WaveResponse};
-use nuvo_recs::{pool, suppress, wave};
-use nuvo_store::{Connection, library};
+use nuvo_recs::{pool, starters, suppress, wave};
+use nuvo_store::{Connection, library, settings};
 use serde_json::{Value, json};
 
 fn request(mode: &str, recent: &[String]) -> WaveRequest {
@@ -25,6 +25,29 @@ fn artist_station_and_freshness() {
     assert!(ids(&wave::next(&conn, &req, NOW, 1).unwrap()).iter().all(|id| id.starts_with('n')));
 }
 
+#[test]
+fn a_wave_that_learns_anew_forgets_old_plays_and_starts_from_the_picked_artists() {
+    let (_dir, conn) = listener();
+    let since = NOW - DAY;
+    settings::set(&conn, settings::WAVE_SINCE, &json!(since)).unwrap();
+    assert!(wave::taste(&conn, NOW).unwrap().is_empty());
+    // it still plays while it knows nothing
+    assert_eq!(wave::next(&conn, &request("mine", &[]), NOW, 1).unwrap().items.len(), 8);
+
+    let picks: Vec<Value> = ["Known 3", "Picked"].iter().flat_map(|a| (0..3).map(move |s| snapshot(&format!("{a}-{s}").replace(' ', "_"), &format!("{a} hit {s}"), a))).collect();
+    starters::replace(&conn, &picks, NOW).unwrap();
+    let names = |conn: &Connection| wave::taste(conn, NOW).unwrap().iter().map(|t| t["name"].as_str().unwrap().to_string()).collect::<HashSet<_>>();
+    assert_eq!(names(&conn), HashSet::from(["Known 3".to_string(), "Picked".to_string()]));
+    let mut req = request("mine", &[]);
+    req.fresh = Some(0.0);
+    for seed in 0..20 {
+        assert!(artists(&wave::next(&conn, &req, NOW, seed).unwrap()).iter().all(|a| a == "Known 3" || a == "Picked"));
+    }
+
+    play(&conn, "later", "Later", "s2", NOW - 1000, json!({}));
+    assert!(names(&conn).contains("Later"));
+}
+
 fn ids(wave: &WaveResponse) -> Vec<String> {
     wave.items.iter().map(|i| i.track["id"].as_str().unwrap().to_string()).collect()
 }
@@ -36,6 +59,7 @@ fn artists(wave: &WaveResponse) -> Vec<String> {
 /// Ten loved artists with four songs each and thirty unheard neighbours.
 fn listener() -> (tempfile::TempDir, Connection) {
     let (dir, conn) = common::open();
+    settings::set(&conn, settings::WAVE_SINCE, &json!(0)).unwrap();
     for a in 0..10 {
         for s in 0..4 {
             play(&conn, &format!("k{a}-{s}"), &format!("Known {a}"), "old", NOW - 20 * DAY + a * 10 + s, json!({}));

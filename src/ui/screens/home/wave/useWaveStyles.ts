@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { artistGenres, waveTaste, type TasteArtist } from "../../../ports/recs";
+import { artistGenres, recsChanged, waveTaste, type TasteArtist } from "../../../ports/recs";
 
 const MOST = 8;
 
@@ -12,6 +12,12 @@ export interface WaveStyle {
 /** What the listener plays most, by artist and by style; asked for once it is `wanted`. */
 export function useWaveStyles(wanted = true): { taste: TasteArtist[]; styles: WaveStyle[] } {
   const [taste, setTaste] = useState<TasteArtist[]>([]);
+  const [round, setRound] = useState(0);
+  useEffect(() => {
+    const again = () => setRound((value) => value + 1);
+    recsChanged.addEventListener("change", again);
+    return () => recsChanged.removeEventListener("change", again);
+  }, []);
   useEffect(() => {
     if (!wanted) return;
     const controller = new AbortController();
@@ -33,7 +39,7 @@ export function useWaveStyles(wanted = true): { taste: TasteArtist[]; styles: Wa
       () => {},
     );
     return () => controller.abort();
-  }, [wanted]);
+  }, [wanted, round]);
   return { taste, styles: stylesOf(taste) };
 }
 

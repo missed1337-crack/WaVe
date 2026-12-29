@@ -13,6 +13,20 @@ export const FRESH_SHARES = [0.25, undefined, 0.75] as const;
 /** A choice kept by an older version becomes the nearest of today's. */
 const freshShare = (saved?: number) => (saved === undefined ? undefined : saved < 0.5 ? FRESH_SHARES[0] : saved > 0.5 ? FRESH_SHARES[2] : undefined);
 
+const ANEW = "nuvo.wave.anew.1";
+
+/** My Wave began to learn anew in 1.0.24: a style or artists chosen from the old taste go with it, once. */
+function forgetOldChoice(): void {
+  try {
+    if (localStorage.getItem(ANEW)) return;
+    const { fresh } = waveTuning();
+    localStorage.setItem("nuvo.wave.tuning", JSON.stringify({ artists: [], fresh }));
+    localStorage.setItem(ANEW, "1");
+  } catch {
+    /* storage is blocked, so nothing was chosen either */
+  }
+}
+
 export function waveTuning(): Tuning {
   try {
     const value = JSON.parse(localStorage.getItem("nuvo.wave.tuning") ?? "null");
@@ -38,3 +52,5 @@ export function chosenWave(): WaveMode {
     return "mine";
   }
 }
+
+forgetOldChoice();
