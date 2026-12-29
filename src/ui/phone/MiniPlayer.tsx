@@ -28,7 +28,7 @@ export function MiniPlayer(): JSX.Element | null {
   return (
     <div className={styles.mini} data-island="" style={{ "--played": durationMs > 0 ? Math.min(1, player.positionMs / durationMs) : 0 } as CSSProperties}>
       <button type="button" className={styles.miniOpen} aria-label={t("player.open_player")} onClick={() => open(true)}>
-        <Cover src={track.coverUrl ?? ""} size={44} radius={12} />
+        <Cover src={track.coverUrl ?? ""} size={56} radius={16} />
         <span className={styles.miniText}>
           <span className={styles.miniTitle}><Marquee id={`${track.id}|${track.title}`}>{() => track.title}</Marquee></span>
           <span className={styles.miniLine}>

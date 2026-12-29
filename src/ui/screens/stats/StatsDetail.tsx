@@ -200,8 +200,7 @@ export function StatsArtist(): JSX.Element {
     <div className={styles.page} data-detail="" data-testid="stats-artist">
       <Enter index={0} screen="stats-detail">
         <EntityHead
-          shape="circle"
-          cover={<Cover src={data.coverUrl ?? ""} size={144} shape="circle" />}
+          cover={<Cover src={data.coverUrl ?? ""} size={168} />}
           title={data.title}
           onPlay={tracks.length > 0 ? () => void playerEngine.playTrack(tracks[0], tracks, "stats", "") : undefined}
           menu={

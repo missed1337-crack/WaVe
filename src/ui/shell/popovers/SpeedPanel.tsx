@@ -2,7 +2,8 @@ import type { JSX } from "react";
 import { useTranslation } from "../../ports/i18n";
 import { playerEngine, usePlayerState, usePlayerStore } from "../../ports/player";
 import { applyTempo, presetOf, readPlayerTempo, selectArtist, TEMPO_PRESETS, useSoundStore, type ProfileScope, type TempoPresetKey } from "../../ports/sound";
-import { LabeledSwitch, OptionRow, PanelChip, Ruler } from "./controls";
+import { LabeledSwitch, OptionRow, Ruler } from "./controls";
+import { PresetGrid, PresetTile } from "./PresetTile";
 import styles from "./popovers.module.css";
 
 const PRESET_LABELS: Record<TempoPresetKey, string> = {
@@ -84,16 +85,13 @@ export function SpeedPanel(): JSX.Element {
 
   return (
     <div className={styles.panel}>
-      <div className={styles.chips}>
+      <PresetGrid>
         {PRESET_KEYS.map((key) => (
-          <PanelChip key={key} pressed={active === key} onClick={() => applyTempo(TEMPO_PRESETS[key])}>
-            {t(PRESET_LABELS[key])}
-          </PanelChip>
+          <PresetTile key={key} label={t(PRESET_LABELS[key])} pressed={active === key} onClick={() => applyTempo(TEMPO_PRESETS[key])}>
+            {speedText(TEMPO_PRESETS[key].rate)}
+          </PresetTile>
         ))}
-        <span className={styles.customChip} data-pressed="" data-shown={active === null ? "" : undefined} aria-hidden={active !== null ? true : undefined}>
-          {t("sound.custom")}
-        </span>
-      </div>
+      </PresetGrid>
       <div className={styles.rulers}>
         <Ruler {...SPEED_RANGE} label={t("player.speed")} value={rate} format={speedText} onChange={(next) => playerEngine.setPlaybackRate(next)} />
         <Ruler {...PITCH_RANGE} label={t("player.pitch")} value={pitch} format={semitoneText} onChange={(next) => playerEngine.setPitchSemitones(next)} />

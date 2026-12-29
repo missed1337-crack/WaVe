@@ -200,31 +200,38 @@
   white-space: nowrap;
 }
 
-.presets {
+.ownChip {
   display: flex;
   flex-wrap: wrap;
+  align-content: center;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  gap: 4px 10px;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 58px;
+  padding: 0 6px;
+  border-radius: var(--n-r-m);
+  background: color-mix(in srgb, var(--n-ink) 6%, transparent);
+  color: var(--n-ink-2);
 }
 
-.customChip {
-  composes: chip from "./controls.module.css";
-}
-
-.ownChip {
-  composes: chip from "./controls.module.css";
-  gap: 2px;
-  padding-right: 4px;
-  cursor: default;
+.ownChip[data-pressed] {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
 }
 
 .ownName {
-  margin-right: 2px;
+  flex: 0 0 100%;
+  order: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   padding: 0;
   border: 0;
   background: transparent;
   color: inherit;
-  font: inherit;
+  font: 500 12px/15px var(--n-font);
   cursor: pointer;
   outline: none;
 }
@@ -257,7 +264,8 @@
 
 .save {
   position: relative;
-  margin-left: auto;
+  grid-column: 1 / -1;
+  justify-self: end;
 }
 
 .saveChip {
@@ -326,8 +334,7 @@
 
 .bands {height:32px}
 .band strong {display:block;text-align:center;color:var(--n-ink);font-weight:600}
-.presets[hidden] {display:none}
-.presets {max-height:210px;overflow:auto;scrollbar-width:thin;padding:3px}
+.presets {max-height:222px;overflow:auto;scrollbar-width:thin}
 .presetToggle {display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:14px;background:var(--n-fill);color:var(--n-ink);font:var(--n-type-label);border:0;cursor:pointer}
 .presetToggle span {margin-left:auto;max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .presetToggle small {color:var(--n-ink-3)}
@@ -348,8 +355,6 @@
 }
 
 :global(:root[data-platform="android"]) .presets {
-  gap: 6px;
-  max-height: 240px;
-  padding: 2px 0 0;
+  max-height: 232px;
   scrollbar-width: none;
 }

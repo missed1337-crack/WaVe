@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.23
+
+- The presets of the equalizer and of the speed stand in even columns: each shows its curve or its speed.
+- The small player on the phone is larger, together with the cover and the text.
+- Artists in Statistics have rounded square pictures, like the songs, and on the phone their names are no longer cut short.
+
+### По-русски
+
+- Пресеты эквалайзера и скорости стоят ровными столбцами: на каждом видна его кривая или скорость.
+- Мини-плеер на телефоне стал крупнее вместе с обложкой и текстом.
+- У артистов в статистике картинки квадратные со скруглением, как у песен, а на телефоне их имена больше не обрезаются.
+
 ## 1.0.22
 
 - The fade between songs is heard again: it also works while one song repeats, skips the silence at the ends of songs, and works with the Next button once the next song has loaded (not while one song repeats).

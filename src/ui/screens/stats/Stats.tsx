@@ -255,7 +255,7 @@ function Top({ stats }: { stats: StatsOverview }): JSX.Element {
         ))}
       </div>
       {shownKind === "tracks" ? <SongRows rows={named} meta={meta} ranked /> : null}
-      {shownKind === "artists" ? <GroupRows rows={named} meta={meta} shape="circle" open={(row) => artistHref(row.id)} /> : null}
+      {shownKind === "artists" ? <GroupRows rows={named} meta={meta} radius={11} open={(row) => artistHref(row.id)} /> : null}
       {shownKind === "albums" ? (
         <GroupRows rows={named} meta={meta} open={(row) => (row.openId ? `/collection?type=album&id=${encodeURIComponent(row.openId)}` : null)} />
       ) : null}

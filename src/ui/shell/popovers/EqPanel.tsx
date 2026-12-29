@@ -24,6 +24,7 @@ import {
   type ProfileScope,
 } from "../../ports/sound";
 import { LabeledSwitch, PanelChip, Switch } from "./controls";
+import { PresetCurve, PresetGrid, PresetTile } from "./PresetTile";
 import styles from "./EqPanel.module.css";
 import popover from "./popovers.module.css";
 import { BACK_WAVE, CALM_WAVE, FRONT_WAVE, follow, shapeBands, wavePath } from "./spectrumWave";
@@ -345,16 +346,16 @@ export function EqPanel(): JSX.Element {
         <span>{shownPreset === "custom" ? t("sound.custom") : PRESET_KEYS.includes(shownPreset as BuiltInPreset) ? t(`sound.presets.${shownPreset as BuiltInPreset}`) : shownPreset}</span>
         <small>{locale === "ru" ? "дБ" : "dB"}</small>
       </button>
-      <div className={styles.presets} hidden={!expanded && !naming}>
+      <PresetGrid className={styles.presets} hidden={!expanded && !naming}>
         {shownPreset === "custom" ? (
-          <span className={styles.customChip} data-pressed="">
-            {t("sound.custom")}
-          </span>
+          <PresetTile label={t("sound.custom")} pressed>
+            <PresetCurve gains={shownGains} />
+          </PresetTile>
         ) : null}
         {PRESET_KEYS.map((key) => (
-          <PanelChip key={key} pressed={shownPreset === key} onClick={() => choosePreset(key)}>
-            {t(`sound.presets.${key}`)}
-          </PanelChip>
+          <PresetTile key={key} label={t(`sound.presets.${key}`)} pressed={shownPreset === key} onClick={() => choosePreset(key)}>
+            <PresetCurve gains={BUILT_IN_PRESETS[key]} />
+          </PresetTile>
         ))}
         {Object.keys(customPresets).map((name) => (
           <span key={name} className={styles.ownChip} data-pressed={shownPreset === name || renaming === name ? "" : undefined}>
@@ -414,7 +415,7 @@ export function EqPanel(): JSX.Element {
             </button>
           )}
         </div>
-      </div>
+      </PresetGrid>
       <div className={popover.remember}>
         <LabeledSwitch
           label={t("sound.remember_track")}

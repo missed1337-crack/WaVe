@@ -6,6 +6,7 @@ import { Popover } from "../../components/Popover";
 import { Icon } from "../../icons/Icon";
 import { saveSong } from "../../ports/exports";
 import { useTranslation } from "../../ports/i18n";
+import { phone } from "../../ports/platform";
 import { revealLocalTrack } from "../../ports/localFiles";
 import { playerEngine, usePlayerStore, type Track } from "../../ports/player";
 import { rowTrack, type StatsRow } from "../../ports/stats";
@@ -161,12 +162,12 @@ export function SongRows({ rows, meta, ranked = false }: SongRowsProps): JSX.Ele
 export function GroupRows({
   rows,
   meta,
-  shape,
+  radius = 8,
   open,
 }: {
   rows: readonly StatsRow[];
   meta: (row: StatsRow) => string;
-  shape?: "circle";
+  radius?: number;
   open?: (row: StatsRow) => string | null;
 }): JSX.Element {
   const navigate = useNavigate();
@@ -179,10 +180,11 @@ export function GroupRows({
             <span className={styles.rank}>{row.rank}</span>
             <MediaRow
               className={styles.mediaRow}
-              leading={<Cover src={row.coverUrl ?? ""} size={48} shape={shape} radius={shape ? undefined : 8} fetchPriority="low" />}
+              leading={<Cover src={row.coverUrl ?? ""} size={48} radius={radius} fetchPriority="low" />}
               title={row.title}
-              subtitle={row.subtitle}
-              meta={meta(row)}
+              // beside the name it would leave the narrow screen no room for the name itself
+              subtitle={phone ? [row.subtitle, meta(row)].filter(Boolean).join(" · ") : row.subtitle}
+              meta={phone ? undefined : meta(row)}
               extra={<Move row={row} />}
               onActivate={href ? () => navigateWithTransition(navigate, href) : undefined}
             />

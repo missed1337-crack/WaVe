@@ -53,15 +53,6 @@
   gap: 4px;
 }
 
-.customChip {
-  composes: chip from "./controls.module.css";
-  visibility: hidden;
-}
-
-.customChip[data-shown] {
-  visibility: visible;
-}
-
 .rulers {
   display: flex;
   flex-direction: column;
@@ -418,8 +409,3 @@
 .textureSlider input { grid-column:1/-1; margin:0; width:100%; accent-color:currentColor; }
 .textureSlider:has(:disabled) { opacity:.58; }
 
-
-/* on the narrow screen the place kept for it would be an empty row */
-:global(:root[data-platform="android"]) .customChip:not([data-shown]) {
-  display: none;
-}

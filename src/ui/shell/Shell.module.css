@@ -85,9 +85,9 @@
 
 /* the page runs to the bottom edge and shows through the player and the tabs */
 :global(:root[data-platform="android"]) .column {
-  --page-inset-bottom: calc(144px + var(--sys-bottom, 0px));
-  min-height: calc(100% - 166px - var(--sys-bottom, 0px));
-  padding-bottom: calc(160px + var(--sys-bottom, 0px));
+  --page-inset-bottom: calc(158px + var(--sys-bottom, 0px));
+  min-height: calc(100% - 180px - var(--sys-bottom, 0px));
+  padding-bottom: calc(174px + var(--sys-bottom, 0px));
 }
 
 :global(:root[data-platform="android"][data-keyboard]) .column {

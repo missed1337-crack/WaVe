@@ -173,10 +173,10 @@
   align-items: center;
   gap: 2px;
   box-sizing: border-box;
-  height: 58px;
-  padding: 0 8px 0 6.5px;
+  height: 72px;
+  padding: 0 10px 0 8px;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 24px;
   background: var(--n-chrome);
   -webkit-backdrop-filter: var(--n-pane-blur);
   backdrop-filter: var(--n-pane-blur);
@@ -220,12 +220,12 @@
 }
 
 .miniTitle {
-  font: 500 15px/19px var(--n-font);
+  font: 600 17px/22px var(--n-font);
 }
 
 .miniLine {
   color: var(--n-ink-2);
-  font: 400 13px/16px var(--n-font);
+  font: 400 14px/18px var(--n-font);
 }
 
 .mini .miniButton {
