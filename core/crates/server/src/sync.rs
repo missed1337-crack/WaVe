@@ -8,7 +8,7 @@ use nuvo_crypto::{base64_decode, base64_encode};
 use nuvo_store::settings::{self, Secrets};
 use nuvo_store::{Connection, StoreError, now_ms, sync};
 use nuvo_sync::{
-    Accepted, AdminDetails, AdminOverview, Ban, Credentials, DEFAULT_PORT, MAX_AVATAR_BYTES, NewPassword, Page, PlaysPage, Problem, Profile, Push, Pushed, Record, Removed, Rename, Session, picture_mime,
+    Accepted, AdminDetails, AdminOverview, Ban, Credentials, DEFAULT_PORT, Grant, MAX_AVATAR_BYTES, NewPassword, Page, PlaysPage, Plan, Problem, Profile, Push, Pushed, Record, Removed, Rename, Session, picture_mime,
 };
 use reqwest::{Method, Url};
 use serde::de::DeserializeOwned;
@@ -113,6 +113,8 @@ struct Account {
     avatar: Option<String>,
     #[serde(default)]
     admin: bool,
+    #[serde(default)]
+    plan: Option<Plan>,
     #[serde(default)]
     share: Option<Share>,
 }
@@ -287,6 +289,8 @@ fn read_session(conn: &Connection, secrets: &Secrets) -> Result<Option<(Account,
 
 pub async fn status(state: &AppState) -> Result<SyncStatus, ApiError> {
     let account = state.data()?.db.call(read_account).await?;
+    // the server says so too, but this device may be offline when the plan runs out
+    let plan = account.as_ref().and_then(|account| account.plan.clone()).filter(|plan| plan.until.is_none_or(|at| at > now_ms()));
     let (last_sync_at, last_error) = account.as_ref().map_or((None, None), |account| (account.last_sync_at, account.last_error.clone()));
     Ok(SyncStatus {
         account: account.map(|account| SyncAccount {
@@ -294,6 +298,8 @@ pub async fn status(state: &AppState) -> Result<SyncStatus, ApiError> {
             user: account.user,
             avatar: account.avatar,
             admin: account.admin,
+            plan_until: plan.as_ref().and_then(|plan| plan.until),
+            plan: plan.map(|plan| plan.tier),
             share_past: account.share.as_ref().is_some_and(|share| share.on && share.past),
             share_plays: account.share.map(|share| share.on),
         }),
@@ -334,7 +340,7 @@ pub async fn sign_in(state: &AppState, form: SyncSignIn) -> Result<SyncStatus, A
                         }
                         sync::forget(c)?;
                         settings::set(c, settings::SYNC_AVATAR, &Value::Null)?;
-                        Account { url, user: session.user, library: String::new(), cursor: 0, last_sync_at: None, last_error: None, avatar: None, admin: false, share: None }
+                        Account { url, user: session.user, library: String::new(), cursor: 0, last_sync_at: None, last_error: None, avatar: None, admin: false, plan: None, share: None }
                     }
                 };
                 let tx = c.unchecked_transaction()?;
@@ -373,6 +379,11 @@ pub async fn admin_ban(state: &AppState, id: i64, ban: Ban) -> Result<(), ApiErr
     Ok(ask::<()>(state, &account.url, Method::PUT, &format!("/v1/admin/users/{id}/ban"), Some(&token), Some(&ban)).await?)
 }
 
+pub async fn admin_plan(state: &AppState, id: i64, grant: Grant) -> Result<(), ApiError> {
+    let (account, token) = session(state).await?;
+    Ok(ask::<()>(state, &account.url, Method::PUT, &format!("/v1/admin/users/{id}/plan"), Some(&token), Some(&grant)).await?)
+}
+
 pub async fn admin_delete(state: &AppState, id: i64) -> Result<(), ApiError> {
     let (account, token) = session(state).await?;
     Ok(ask::<()>(state, &account.url, Method::DELETE, &format!("/v1/admin/users/{id}"), Some(&token), NOTHING).await?)
@@ -392,7 +403,7 @@ async fn take_profile(state: &AppState, profile: Profile, picture: Option<Bytes>
         .db
         .call(move |c| {
             let Some(mut account) = read_account(c)? else { return Ok(()) };
-            (account.user, account.avatar, account.admin) = (profile.user, profile.avatar, profile.admin);
+            (account.user, account.avatar, account.admin, account.plan) = (profile.user, profile.avatar, profile.admin, profile.plan);
             let tx = c.unchecked_transaction()?;
             if account.avatar.is_none() {
                 settings::set(&tx, settings::SYNC_AVATAR, &Value::Null)?;
@@ -754,7 +765,7 @@ async fn pull(state: &AppState, data: &Unlocked, account: &mut Account, token: &
             }
         }
         if let Some(profile) = profile
-            && (profile.user != account.user || profile.avatar != account.avatar || profile.admin != account.admin)
+            && (profile.user != account.user || profile.avatar != account.avatar || profile.admin != account.admin || profile.plan != account.plan)
         {
             follow_profile(state, account, token, profile).await?;
         } else if records.is_empty() && cursor == account.cursor && !fresh {
@@ -787,6 +798,7 @@ async fn pull(state: &AppState, data: &Unlocked, account: &mut Account, token: &
 async fn follow_profile(state: &AppState, account: &mut Account, token: &str, profile: Profile) -> Result<(), SyncError> {
     account.user.clone_from(&profile.user);
     account.admin = profile.admin;
+    account.plan.clone_from(&profile.plan);
     if profile.avatar == account.avatar {
         return Ok(());
     }

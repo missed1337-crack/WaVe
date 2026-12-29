@@ -1,20 +1,35 @@
 import { create } from "zustand";
 
+export const INTERFACES = ["classic", "beta", "amoled"] as const;
+export type Interface = (typeof INTERFACES)[number];
+
 const key = "wave.interface";
-function initialMode() {
-  try { return localStorage.getItem(key) === "amoled"; }
-  catch { return false; }
+function initialMode(): Interface {
+  try {
+    const kept = localStorage.getItem(key) as Interface;
+    return INTERFACES.includes(kept) ? kept : "classic";
+  } catch {
+    return "classic";
+  }
 }
 
-export const useAmoled = create<boolean>(() => initialMode());
+const first = initialMode();
+export const useAmoled = create<boolean>(() => first === "amoled");
+export const useBeta = create<boolean>(() => first === "beta");
 
-function apply(enabled: boolean) {
-  if (typeof document !== "undefined") document.documentElement.dataset.interface = enabled ? "amoled" : "classic";
+function apply(mode: Interface) {
+  if (typeof document !== "undefined") document.documentElement.dataset.interface = mode;
 }
-apply(useAmoled.getState());
-useAmoled.subscribe(apply);
+apply(first);
 
 export function selectInterface(value: string) {
-  useAmoled.setState(value === "amoled");
-  try { localStorage.setItem(key, value); } catch { /* Session only */ }
+  const mode = INTERFACES.includes(value as Interface) ? (value as Interface) : "classic";
+  apply(mode);
+  useAmoled.setState(mode === "amoled", true);
+  useBeta.setState(mode === "beta", true);
+  try {
+    localStorage.setItem(key, mode);
+  } catch {
+    /* Session only */
+  }
 }

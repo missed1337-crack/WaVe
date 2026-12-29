@@ -357,3 +357,78 @@
   .genreArc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .genreArc button:first-child { grid-column: 1 / -1; }
 }
+
+/* the beta: a title of poured metal, a white pill, a figure of dots */
+:global(:root[data-interface="beta"]) .hero {
+  min-height: clamp(400px, 52vh, 600px);
+}
+
+:global(:root[data-interface="beta"]) .title {
+  background: linear-gradient(102deg, var(--n-ink) 30%, color-mix(in srgb, var(--n-ink) 46%, transparent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 600;
+  padding-bottom: 0.12em;
+}
+
+/* a moving word paints itself: the title's own fill does not reach into it */
+:global(:root[data-interface="beta"]) .title > span {
+  background: inherit;
+  -webkit-background-clip: text;
+  background-clip: text;
+  padding-bottom: 0.1em;
+}
+
+:global(:root[data-interface="beta"]) .play {
+  position: relative;
+  overflow: hidden;
+  border-color: transparent;
+  background: var(--n-ink);
+  color: var(--n-field);
+  transition:
+    transform 0.45s cubic-bezier(0.2, 1.6, 0.35, 1),
+    box-shadow 0.4s;
+}
+
+:global(:root[data-interface="beta"]) .play:hover {
+  background: var(--n-ink);
+  transform: scale(1.05);
+  box-shadow: 0 0 44px color-mix(in srgb, var(--beta-glow, var(--n-ink)) 46%, transparent);
+}
+
+:global(:root[data-interface="beta"]) .play:active { transform: scale(0.94); }
+
+:global(:root[data-interface="beta"]) .play::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -60%;
+  width: 44%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 65%), transparent);
+  mix-blend-mode: difference;
+  opacity: 0.35;
+  transform: skewX(-18deg);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(:root[data-interface="beta"]) .play::after { animation: hero-sweep 4.6s ease-in-out infinite; }
+  :global(:root[data-interface="beta"]) :is(.line, .buttons) { animation: hero-in 0.9s 0.24s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  :global(:root[data-interface="beta"]) .buttons { animation-delay: 0.34s; }
+  :global(:root[data-interface="beta"]) .tune > svg { transition: rotate 0.6s cubic-bezier(0.2, 1.5, 0.35, 1); }
+  :global(:root[data-interface="beta"]) .tune:hover > svg { rotate: 90deg; }
+}
+
+@keyframes hero-sweep {
+  0%, 55% { left: -60%; }
+  85%, 100% { left: 130%; }
+}
+
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(26px); filter: blur(8px); }
+}
+
+@media (max-width: 600px) {
+  :global(:root[data-interface="beta"]) .hero { min-height: 0; }
+  :global(:root[data-interface="beta"]) .art { height: clamp(230px, 36dvh, 330px); }
+}

@@ -9,6 +9,9 @@ export interface SyncStatus {
     user: string;
     avatar: string | null;
     admin: boolean;
+    /** `plus` or `pro`, given by the administrator; a core from before the plans says nothing. */
+    plan?: string | null;
+    planUntil?: number | null;
     /** Whether listening goes to the server; null until the user answered. */
     sharePlays: boolean | null;
     /** What this device played before the answer was added as well. */
@@ -41,6 +44,7 @@ export interface SyncAdminUser {
   /** Since when the account is closed; a server from before the bans says nothing. */
   bannedAt?: number | null;
   admin?: boolean;
+  plan?: { tier: string; until: number | null } | null;
   lastSeenAt: number | null;
 }
 
@@ -101,6 +105,8 @@ export const releaseVersion = (url: string): Promise<{version: string}> => coreR
 export const readAdminOverview = (): Promise<SyncAdminOverview> => coreRequest("GET", "/v1/sync/admin");
 export const readAdminDetails = (id: number): Promise<SyncAdminDetails> => coreRequest("GET", `/v1/sync/admin/${id}`);
 export const banUser = (id: number, banned: boolean): Promise<void> => coreRequest("PUT", `/v1/sync/admin/${id}/ban`, { banned });
+/** No tier takes the plan away; no days give it without an end. */
+export const grantPlan = (id: number, tier: string | null, days: number | null): Promise<void> => coreRequest("PUT", `/v1/sync/admin/${id}/plan`, { tier, days });
 export const deleteUser = (id: number): Promise<void> => coreRequest("DELETE", `/v1/sync/admin/${id}`);
 export const sharePlays = async (share: boolean, past = false): Promise<SyncStatus> =>
   take(await coreRequest<SyncStatus>("PUT", "/v1/sync/plays", past ? { share, past } : { share }));

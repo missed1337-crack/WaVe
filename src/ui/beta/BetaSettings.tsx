@@ -1,0 +1,105 @@
+import { useState, type CSSProperties, type JSX } from "react";
+import { usePlans } from "../plans/plansState";
+import { useTranslation } from "../ports/i18n";
+import { useCustomizationStore } from "../ports/settings";
+import { Icon } from "../icons/Icon";
+import { SettingBlock, SettingGroup } from "../screens/settings/controls";
+import { allows, chooseBeta, GLASSES, GLOW_IDS, GLOWS, PICTURES, tierFor, useBetaShown, useTier, type Picture, type Tier } from "./betaStore";
+import { BetaScene } from "./BetaScene";
+import styles from "./beta.module.css";
+
+function Lock({ tier }: { tier: Tier }): JSX.Element {
+  const { t } = useTranslation();
+  return (
+    <span className={styles.lock}>
+      <Icon name="lock" size={16} />
+      {t(`ui.plans.${tier}.name`)}
+    </span>
+  );
+}
+
+function Still({ picture }: { picture: Picture }): JSX.Element {
+  // one moving sample at a time: a page of live canvases would run out of contexts
+  return picture === "wave" ? <span className={styles.waves} aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></span> : <BetaScene scene={picture} cell={3} sample />;
+}
+
+export function BetaSettings(): JSX.Element {
+  const { t } = useTranslation();
+  const { glass, picture, glow } = useBetaShown();
+  const tier = useTier();
+  const wallpaper = useCustomizationStore((state) => state.backgroundImage !== null);
+  const [seen, setSeen] = useState<Picture>(picture);
+  const plans = () => usePlans.setState({ open: true });
+
+  return (
+    <SettingGroup>
+      <SettingBlock title={t("ui.beta.glass")} description={t("ui.beta.glass_line")} titleKey="ui.beta.glass" descKey="ui.beta.glass_line">
+        <div className={styles.glasses} role="group" aria-label={t("ui.beta.glass")}>
+          <span className={styles.street} aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+          {GLASSES.map((id) => (
+            <button key={id} type="button" className={styles.pane} data-pane={id} aria-pressed={glass === id} onClick={() => chooseBeta({ glass: id })}>
+              <b>{t(`ui.beta.glass_${id}`)}</b>
+              <span>{t(`ui.beta.glass_${id}_line`)}</span>
+              {glass === id ? <Icon name="check" size={16} className={styles.paneCheck} /> : null}
+            </button>
+          ))}
+        </div>
+      </SettingBlock>
+      <SettingBlock title={t("ui.beta.picture")} description={t("ui.beta.picture_line")} titleKey="ui.beta.picture" descKey="ui.beta.picture_line">
+        <div className={styles.stage}>
+          <Still key={seen} picture={seen} />
+        </div>
+        <div className={styles.pictures} role="group" aria-label={t("ui.beta.picture")}>
+          {PICTURES.map((id) => {
+            const needs = tierFor(id);
+            const open = allows(tier, needs);
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={picture === id}
+                data-seen={seen === id ? "" : undefined}
+                onPointerEnter={(event) => event.pointerType === "mouse" && setSeen(id)}
+                onFocus={() => setSeen(id)}
+                onClick={() => {
+                  setSeen(id);
+                  if (open) chooseBeta({ picture: id });
+                  else plans();
+                }}
+              >
+                {t(`ui.beta.picture_${id}`)}
+                {needs && !open ? <Lock tier={needs} /> : null}
+              </button>
+            );
+          })}
+        </div>
+      </SettingBlock>
+      <SettingBlock title={t("ui.beta.glow")} description={t(wallpaper ? "ui.beta.glow_hidden" : "ui.beta.glow_line")} titleKey="ui.beta.glow" descKey="ui.beta.glow_line">
+        <div className={styles.glows} role="group" aria-label={t("ui.beta.glow")}>
+          {GLOW_IDS.map((id) => {
+            const needs = tierFor(id);
+            const open = allows(tier, needs);
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={glow === id}
+                style={{ "--drop": GLOWS[id] ?? "#c9cdd8" } as CSSProperties}
+                onClick={() => (open ? chooseBeta({ glow: id }) : plans())}
+              >
+                <i aria-hidden="true" />
+                {t(`ui.beta.glow_${id}`)}
+                {needs && !open ? <Lock tier={needs} /> : null}
+              </button>
+            );
+          })}
+        </div>
+      </SettingBlock>
+    </SettingGroup>
+  );
+}

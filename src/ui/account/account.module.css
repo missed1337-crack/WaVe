@@ -182,3 +182,38 @@
   gap: 4px;
   padding: 10px;
 }
+
+.who {
+  display: flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 8px;
+}
+
+/* the ring lies under the picture but over the panel */
+.picture,
+.badged {
+  isolation: isolate;
+}
+
+:global(:root[data-interface="beta"]) .head {
+  margin-bottom: 8px;
+  padding: 20px 14px 16px;
+  border-radius: 26px;
+  background: linear-gradient(160deg, #fff, #d9dbe0 62%, #b4b7be);
+  --n-ink: #101114;
+}
+
+:global(:root[data-interface="beta"]) .row {
+  border-radius: 16px;
+  transition: padding 0.4s var(--beta-spring);
+}
+
+:global(:root[data-interface="beta"]) .row:hover {
+  padding-left: 16px;
+}
+
+:global(:root[data-interface="beta"]) .pictureBadge {
+  background: #101114;
+  color: #fff;
+}

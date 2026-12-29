@@ -1,4 +1,6 @@
-import { useAmoled } from "./interfaceMode";
+import { useAmoled, useBeta } from "./interfaceMode";
+import { BetaLayer } from "../beta/BetaFx";
+import { BetaDock } from "../phone/BetaDock";
 import { recognitionEnabled } from "@/features";
 import {
   useCallback,
@@ -110,6 +112,7 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
   const gated = useGateStore((store) => store.locked);
   const trackLoaded = useSyncExternalStore(watchEngine, engineHasTrack, () => false);
   const amoled = useAmoled();
+  const beta = useBeta();
   const side = (useCustomizationStore((state) => state.navigation) === "side" || amoled) && !phone;
   const railOpen = useCustomizationStore((state) => state.railOpen);
   const space = railSpace(side, railOpen);
@@ -231,7 +234,7 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
       transition={{ ease: EASE.in, duration: seconds(DURATION_MS.quick) }}
     >
       {phone ? <PhoneBar /> : <TopBar />}
-      {phone ? <TabBar /> : null}
+      {phone ? beta ? <BetaDock /> : <TabBar /> : null}
     </motion.div>
   );
 
@@ -264,6 +267,7 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
       <SourceSheetHost />
       <LyricsToolsHost />
       <TourLayer />
+      <BetaLayer />
       <KaraokeOverlay open={fullscreen} onClose={() => setFullscreen(false)} />
       {studioPhase ? <Studio phase={studioPhase} /> : null}
       {!fullscreen && onKaraokeRoute ? (

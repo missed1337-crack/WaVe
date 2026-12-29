@@ -17,6 +17,7 @@ import { useEffectsMark } from "../effects";
 import "../tokens.css";
 import "../motion.css";
 import "./base.css";
+import "../beta/beta.css";
 
 function toSurfaceLine(line: LyricLine) {
   const words = line.words?.filter((word) => !word.background).map((word) => ({ timeMs: word.fromMs, text: word.text }));

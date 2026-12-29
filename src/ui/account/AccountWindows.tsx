@@ -3,6 +3,7 @@ import { useSync } from "../ports/sync";
 import { AdminWindow } from "./AdminWindow";
 import { useAdminWindow, useShareQuestion } from "./adminState";
 import { ShareSheet } from "./ShareSheet";
+import { PlansWindow } from "../plans/PlansWindow";
 
 /** What the account opens over the app: it outlives the account's own small panel. */
 export function AccountWindows(): JSX.Element {
@@ -11,6 +12,7 @@ export function AccountWindows(): JSX.Element {
   return (
     <>
       <ShareQuestion />
+      <PlansWindow />
       <AdminWindow open={open && account?.admin === true} onClose={() => useAdminWindow.setState({ open: false })} />
     </>
   );

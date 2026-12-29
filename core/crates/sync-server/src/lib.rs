@@ -12,7 +12,7 @@ use axum::http::{Extensions, HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post, put};
 use axum::{Json, Router};
-use nuvo_sync::{AdminDetails, AdminOverview, Ban, Credentials, Hello, MAX_PUSH_BYTES, NewPassword, PROTOCOL, Page, Plays, PlaysPage, Problem, Profile, Push, Pushed, Registration, Removed, Rename, Session};
+use nuvo_sync::{AdminDetails, AdminOverview, Ban, Credentials, Grant, Hello, MAX_PUSH_BYTES, NewPassword, PROTOCOL, Page, Plays, PlaysPage, Problem, Profile, Push, Pushed, Registration, Removed, Rename, Session};
 use tokio::sync::Semaphore;
 
 use limit::Attempts;
@@ -95,6 +95,7 @@ pub fn router(store: Store, options: Options) -> Router {
         .route("/v1/admin/overview", get(admin_overview))
         .route("/v1/admin/users/{id}", get(admin_details).delete(admin_delete))
         .route("/v1/admin/users/{id}/ban", put(admin_ban))
+        .route("/v1/admin/users/{id}/plan", put(admin_plan))
         .route("/v1/plays", get(plays).post(add_plays).delete(remove_plays))
         .route("/v1/plays/remove", post(remove_some_plays))
         .route("/v1/logout", post(logout))
@@ -183,6 +184,16 @@ async fn admin_ban(State(app): State<App>, headers: HeaderMap, Path(id): Path<i6
     blocking(&app, move |store| {
         store.admin(&token)?;
         store.set_banned(id, body.banned)
+    })
+    .await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+async fn admin_plan(State(app): State<App>, headers: HeaderMap, Path(id): Path<i64>, Json(body): Json<Grant>) -> Result<StatusCode, ApiError> {
+    let token = token(&headers)?;
+    blocking(&app, move |store| {
+        store.admin(&token)?;
+        store.set_plan(id, &body)
     })
     .await?;
     Ok(StatusCode::NO_CONTENT)

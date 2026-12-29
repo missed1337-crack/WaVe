@@ -1,0 +1,168 @@
+/* The beta interface. Everything here hangs on data-interface="beta"; data-glass is the kind of glass. */
+:root[data-ui="nuvo"][data-interface="beta"] {
+  --beta-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --beta-spring: cubic-bezier(0.2, 1.5, 0.35, 1);
+  --beta-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --beta-rim: color-mix(in srgb, #fff 30%, transparent);
+  --n-r-s: 14px;
+  --n-r-m: 18px;
+  --n-r-l: 24px;
+}
+
+:root[data-ui="nuvo"][data-interface="beta"]:not([data-reduce-effects]) {
+  --n-panel-rim: inset 0 0 0 1px color-mix(in srgb, #fff 12%, transparent), inset 0 1px 0 var(--beta-rim) !important;
+  --n-pane-shadow: var(--n-panel-rim), 0 22px 50px -18px rgb(0 0 0 / 60%) !important;
+  --desktop-edge: color-mix(in srgb, #fff 16%, transparent) !important;
+}
+
+/* grainy: a dense pane with a fine tooth */
+:root[data-ui="nuvo"][data-interface="beta"][data-glass="frosted"]:not([data-reduce-effects]) {
+  --float: color-mix(in srgb, var(--float-tint) 50%, transparent) !important;
+  --float-blur: blur(38px) saturate(1.35) !important;
+  --desktop-bar: color-mix(in srgb, var(--float-tint) 34%, transparent) !important;
+  --n-pane-sheen: var(--beta-grain), linear-gradient(160deg, color-mix(in srgb, #fff 12%, transparent), transparent 42%) !important;
+}
+
+/* like a lens: almost nothing between the eye and the page, only bent light at the edges */
+:root[data-ui="nuvo"][data-interface="beta"][data-glass="clear"]:not([data-reduce-effects]) {
+  --beta-rim: color-mix(in srgb, #fff 62%, transparent);
+  --float: color-mix(in srgb, var(--float-tint) 52%, transparent) !important;
+  --float-blur: blur(12px) saturate(1.7) !important;
+  --desktop-bar: color-mix(in srgb, var(--float-tint) 16%, transparent) !important;
+  --n-panel-rim: inset 0 0 0 1px color-mix(in srgb, #fff 20%, transparent), inset 4px 4px 11px -6px rgb(255 255 255 / 62%), inset -4px -4px 12px -6px rgb(255 255 255 / 34%) !important;
+  --n-pane-sheen: linear-gradient(150deg, color-mix(in srgb, #fff 14%, transparent), transparent 30%, transparent 74%, color-mix(in srgb, #fff 9%, transparent)) !important;
+}
+
+/* soft: a light milky pane that keeps the colours */
+:root[data-ui="nuvo"][data-interface="beta"][data-glass="blur"]:not([data-reduce-effects]) {
+  --float: color-mix(in srgb, color-mix(in srgb, var(--float-tint) 82%, #fff) 40%, transparent) !important;
+  --float-blur: blur(22px) saturate(1.9) brightness(0.92) !important;
+  --desktop-bar: color-mix(in srgb, color-mix(in srgb, var(--float-tint) 80%, #fff) 26%, transparent) !important;
+  --n-pane-sheen: linear-gradient(color-mix(in srgb, #fff 7%, transparent), transparent) !important;
+}
+
+:root[data-interface="beta"]:not([data-platform="android"]) [data-island]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--n-pane-sheen);
+  box-shadow: var(--n-panel-rim);
+  pointer-events: none;
+}
+
+:root[data-bends][data-glass="clear"]:not([data-reduce-effects]) [data-island] {
+  backdrop-filter: url("#beta-lens") blur(3px) saturate(1.7);
+}
+
+/* covers lean towards the pointer */
+:root[data-interface="beta"] :is([data-mix], [data-song], [data-flip], [data-tilt]) {
+  transform: perspective(760px) rotateX(0deg) rotateY(0deg);
+  transition:
+    transform 0.6s var(--beta-out),
+    filter 0.4s;
+}
+
+:root[data-interface="beta"] [data-leaning]:is([data-mix], [data-song], [data-flip], [data-tilt]) {
+  transform: perspective(760px) rotateX(var(--lean-x, 0deg)) rotateY(var(--lean-y, 0deg)) scale(1.045);
+  transition-duration: 0.14s, 0.4s;
+  filter: brightness(1.08) drop-shadow(0 18px 26px rgb(0 0 0 / 42%));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* a page comes in from the depth */
+  :root[data-interface="beta"]:not([data-reduce-effects]) [data-page] > * {
+    animation: beta-page 0.62s var(--beta-out) backwards;
+  }
+
+  /* shelves rise as they are scrolled to */
+  @supports (animation-timeline: view()) {
+    :root[data-interface="beta"]:not([data-reduce-effects]) :is([data-shelf], [data-reveal]) {
+      animation: beta-shelf linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+  }
+
+  :root[data-interface="beta"]:not([data-reduce-effects]) [data-beta-title] > * {
+    display: inline-block;
+    animation: beta-word 0.95s var(--beta-out) backwards;
+    animation-delay: calc(80ms + var(--word, 0) * 90ms);
+  }
+
+  :root[data-interface="beta"]:not([data-reduce-effects]) [data-island] {
+    animation: beta-dock 0.9s var(--beta-out) backwards;
+  }
+
+  :root[data-interface="beta"]:not([data-reduce-effects]) :is([role="dialog"], [role="menu"]) {
+    animation-duration: 0.42s;
+  }
+
+  :root[data-interface="beta"]:not([data-reduce-effects]) [role="menu"] [role^="menuitem"] {
+    animation: beta-item 0.42s var(--beta-out) backwards;
+  }
+
+  :root[data-interface="beta"]:not([data-reduce-effects]) [role="menu"] [role^="menuitem"]:nth-child(2) {
+    animation-delay: 30ms;
+  }
+
+  :root[data-interface="beta"]:not([data-reduce-effects]) [role="menu"] [role^="menuitem"]:nth-child(3) {
+    animation-delay: 60ms;
+  }
+
+  :root[data-interface="beta"]:not([data-reduce-effects]) [role="menu"] [role^="menuitem"]:nth-child(4) {
+    animation-delay: 90ms;
+  }
+
+  :root[data-interface="beta"]:not([data-reduce-effects]) [role="menu"] [role^="menuitem"]:nth-child(n + 5) {
+    animation-delay: 120ms;
+  }
+
+  :root[data-interface="beta"]:not([data-reduce-effects]) :is(button, a):hover > svg:only-child {
+    animation: beta-nod 0.5s var(--beta-out);
+  }
+}
+
+@keyframes beta-page {
+  from {
+    opacity: 0;
+    transform: translateY(34px) scale(0.985);
+    filter: blur(10px);
+  }
+}
+
+@keyframes beta-shelf {
+  from {
+    opacity: 0;
+    transform: translateY(64px) scale(0.95);
+  }
+}
+
+@keyframes beta-word {
+  from {
+    opacity: 0;
+    transform: translateY(0.55em) rotate(3deg);
+    filter: blur(14px);
+  }
+}
+
+@keyframes beta-dock {
+  from {
+    opacity: 0;
+    transform: translateY(90px) scale(0.92);
+  }
+}
+
+@keyframes beta-item {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+    filter: blur(4px);
+  }
+}
+
+@keyframes beta-nod {
+  40% {
+    transform: scale(1.2) rotate(-7deg);
+  }
+}

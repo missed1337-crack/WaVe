@@ -1,16 +1,19 @@
-import { useRef, useState, type JSX } from "react";
+import { useRef, useState, type CSSProperties, type JSX } from "react";
 import { Popover } from "../components/Popover";
 import { Tooltip } from "../components/Tooltip";
 import { useTranslation } from "../ports/i18n";
 import { useSync } from "../ports/sync";
 import { useGateStore } from "../screens/lock/gateState";
 import { AccountPanel } from "./AccountPanel";
+import { useTier } from "../beta/betaStore";
+import plans from "../plans/plans.module.css";
 import { Avatar } from "./Avatar";
 import styles from "./account.module.css";
 
 export function AccountButton({ className, nameClass }: { className: string; /** Set where the name is written beside the picture. */ nameClass?: string }): JSX.Element {
   const { t } = useTranslation();
   const status = useSync();
+  const tier = useTier();
   const gated = useGateStore((state) => state.locked);
   const anchor = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -32,7 +35,13 @@ export function AccountButton({ className, nameClass }: { className: string; /**
           onClick={() => setOpen(!open)}
         >
           <span className={styles.badged} data-warn={status?.lastError ? "" : undefined}>
-            <Avatar account={status?.account ?? null} size={30} />
+            {tier ? (
+              <span className={plans.ringed} data-tier={tier} style={{ "--ring": "2px" } as CSSProperties}>
+                <Avatar account={status?.account ?? null} size={30} />
+              </span>
+            ) : (
+              <Avatar account={status?.account ?? null} size={30} />
+            )}
           </span>
           {nameClass ? (
             <span className={nameClass} aria-hidden="true">

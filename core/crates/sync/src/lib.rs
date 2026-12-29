@@ -119,6 +119,28 @@ pub struct Profile {
     /// May open the overview of all accounts.
     #[serde(default)]
     pub admin: bool,
+    /// What the administrator gave this account; none once it ran out.
+    #[serde(default)]
+    pub plan: Option<Plan>,
+}
+
+/// The tiers there are. A plan carries its tier as text: an app from before a new tier still reads the page.
+pub const TIERS: [&str; 2] = ["plus", "pro"];
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Plan {
+    pub tier: String,
+    /// When it runs out; none for one without an end.
+    #[serde(default)]
+    pub until: Option<i64>,
+}
+
+/// `tier: None` takes the plan away. `days` are added to what is left of the same tier; none gives it without an end.
+#[derive(Debug, Serialize, Deserialize)]
+pub struct Grant {
+    pub tier: Option<String>,
+    #[serde(default)]
+    pub days: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -223,6 +245,8 @@ pub struct AdminUser {
     /// The administrator's own account, which is neither banned nor deleted.
     #[serde(default)]
     pub admin: bool,
+    #[serde(default)]
+    pub plan: Option<Plan>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

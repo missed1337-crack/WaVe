@@ -7,7 +7,9 @@ import { Tabs } from "../components/Tabs";
 import { useToastStore } from "../feedback/toastStore";
 import { Icon } from "../icons/Icon";
 import { useTranslation } from "../ports/i18n";
-import { banUser, deleteUser, readAdminDetails, readAdminOverview, syncErrorKey, type SyncAdminDetails, type SyncAdminOverview } from "../ports/sync";
+import { PlanBadge } from "../plans/PlanBadge";
+import type { Tier } from "../beta/betaStore";
+import { banUser, deleteUser, grantPlan, readAdminDetails, readAdminOverview, syncErrorKey, type SyncAdminDetails, type SyncAdminOverview } from "../ports/sync";
 import { formatTime } from "../screens/stats/statsModel";
 import styles from "./AdminWindow.module.css";
 
@@ -86,6 +88,7 @@ function Content({ titleId, onClose }: { titleId: string; onClose(): void }): JS
                 }}
               />
             ) : null}
+            <Plan user={details.user} onChanged={() => setRound((now) => now + 1)} />
             <Details details={details} />
           </>
         ) : null}
@@ -153,6 +156,60 @@ function Actions({ user, onChanged, onDeleted }: { user: SyncAdminDetails["user"
   );
 }
 
+const TERMS = [30, 90, 365, null] as const;
+
+/** Gives a plan, adds time to it or takes it away. Any of it can be changed back, so nothing is asked. */
+function Plan({ user, onChanged }: { user: SyncAdminDetails["user"]; onChanged(): void }): JSX.Element {
+  const { t } = useTranslation();
+  const when = useWhen();
+  const held = user.plan ?? null;
+  const [tier, setTier] = useState<Tier>(held?.tier === "pro" ? "pro" : "plus");
+  const [busy, setBusy] = useState(false);
+  const give = async (wanted: Tier | null, days: number | null) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await grantPlan(user.id, wanted, days);
+      const key = wanted ? "ui.admin.plan_given" : "ui.admin.plan_taken";
+      useToastStore.getState().show({ message: t(key, { name: user.name, plan: wanted ? t(`ui.plans.${wanted}.name`) : "" }), variant: "checkmark" });
+      onChanged();
+    } catch (error) {
+      useToastStore.getState().show({ message: t(syncErrorKey(error)), variant: "error" });
+    }
+    setBusy(false);
+  };
+  return (
+    <section className={styles.plan} aria-label={t("ui.admin.plan")}>
+      <header>
+        <b>{t("ui.admin.plan")}</b>
+        {held && (held.tier === "plus" || held.tier === "pro") ? <PlanBadge tier={held.tier} /> : null}
+        <span>{held ? (held.until ? t("ui.plans.until", { when: when(held.until) }) : t("ui.plans.forever")) : t("ui.admin.plan_none")}</span>
+      </header>
+      <Tabs
+        label={t("ui.admin.plan")}
+        value={tier}
+        onChange={setTier}
+        items={[
+          { id: "plus", label: t("ui.plans.plus.name") },
+          { id: "pro", label: t("ui.plans.pro.name") },
+        ]}
+      />
+      <div className={styles.terms}>
+        {TERMS.map((days) => (
+          <Button key={days ?? "ever"} disabled={busy} onClick={() => void give(tier, days)}>
+            {t(`ui.admin.plan_${days ?? "ever"}`)}
+          </Button>
+        ))}
+        {held ? (
+          <Button className={styles.erase} disabled={busy} onClick={() => void give(null, null)}>
+            {t("ui.admin.plan_take")}
+          </Button>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
 function useWhen(): (at: number | null) => string {
   const { t, locale } = useTranslation();
   return useCallback(
@@ -197,6 +254,7 @@ function Overview({ overview, onOpen }: { overview: SyncAdminOverview; onOpen(us
                 <b>
                   {user.name}
                   {user.bannedAt ? <em className={styles.banned}>{t("ui.admin.banned")}</em> : null}
+                  {user.plan?.tier === "plus" || user.plan?.tier === "pro" ? <PlanBadge tier={user.plan.tier} /> : null}
                 </b>
                 <span>{t("ui.admin.user_line", { plays: user.plays, time: formatTime(user.listenedMs, t), likes: user.likes, playlists: user.playlists })}</span>
                 <span>{t("ui.admin.seen", { when: when(user.lastSeenAt) })}</span>

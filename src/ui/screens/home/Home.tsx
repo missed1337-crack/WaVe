@@ -125,7 +125,7 @@ export function Home(): JSX.Element | null {
     sections.push({
       key: "mixes",
       node: (
-        <div className={styles.mixes}>
+        <div className={styles.mixes} data-reveal="">
           {mixes.map((mix, index) => (
             <MixCard
               key={mix.id}
@@ -174,7 +174,7 @@ export function Home(): JSX.Element | null {
     <div className={styles.home} data-offline={offline ? "" : undefined}>
       <Welcome ru={ru} online={!offline} />
       <header className={styles.welcome}>
-        <h1>{account ? (ru ? "Привет, " : "Hi, ") + account.user : (ru ? "Для вас" : "For you")}</h1>
+        <h1 data-beta-title=""><span>{account ? (ru ? "Привет, " : "Hi, ") + account.user : ru ? "Для вас" : "For you"}</span></h1>
         <div className={look.sectionSwitch}>
           {groups.map(group => (
             <button key={group.id} type="button" aria-pressed={selected === group} onClick={() => setFilter(group.id)}>

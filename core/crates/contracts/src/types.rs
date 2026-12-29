@@ -1230,6 +1230,10 @@ pub struct SyncAccount {
     /// Changes with the picture; none without one.
     pub avatar: Option<String>,
     pub admin: bool,
+    /// `plus` or `pro`, given by the administrator.
+    pub plan: Option<String>,
+    /// When the plan runs out; none for one without an end.
+    pub plan_until: Option<i64>,
     /// Whether listening goes to the server; none until the user answered.
     pub share_plays: Option<bool>,
     /// What this device played before the answer is part of the account's history too.

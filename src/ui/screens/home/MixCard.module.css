@@ -110,3 +110,5 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+:global(:root[data-interface="beta"]) .cover { border-radius: 24px; }

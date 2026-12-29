@@ -88,3 +88,5 @@
     transform: none;
   }
 }
+
+:global(:root[data-interface="beta"]) .knob { transition: transform 0.45s cubic-bezier(0.2, 1.5, 0.35, 1), width 0.25s, background-color 0.2s; }

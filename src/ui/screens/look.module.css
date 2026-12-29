@@ -349,3 +349,13 @@
 }
 .sectionSwitch.sectionSwitch > button:focus-visible { outline:2px solid var(--n-ring); outline-offset:1px; }
 @media(max-width:500px) { .sectionSwitch.sectionSwitch > button { padding:0 10px; font-size:13px; } }
+
+:global(:root[data-interface="beta"]) :is(.pageTitle, .sectionTitle) {
+  width: fit-content;
+  background: linear-gradient(100deg, var(--n-ink) 42%, color-mix(in srgb, var(--n-ink) 42%, transparent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 600;
+  padding-bottom: 0.1em;
+}

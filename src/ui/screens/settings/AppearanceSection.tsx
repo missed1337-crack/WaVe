@@ -1,4 +1,5 @@
-import { selectInterface, useAmoled } from "../../shell/interfaceMode";
+import { BetaSettings } from "../../beta/BetaSettings";
+import { selectInterface, useAmoled, useBeta } from "../../shell/interfaceMode";
 import { useId, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from "react";
 import { Icon } from "../../icons/Icon";
 import { CUSTOM_PREFIX, useAppearanceStore } from "../../ports/appearance";
@@ -198,6 +199,7 @@ export function LanguageSection(): JSX.Element {
 export function ThemeSection(): JSX.Element {
   const { t } = useTranslation();
   const amoled = useAmoled();
+  const beta = useBeta();
   const modeTitle = useTranslation().locale === "ru" ? "Интерфейс" : "Interface";
   const clearPanels = useCustomizationStore((state) => state.clearPanels);
   const setClearPanels = useCustomizationStore((state) => state.setClearPanels);
@@ -212,10 +214,11 @@ export function ThemeSection(): JSX.Element {
     <>
       <SettingGroup>
         <SettingRow title={modeTitle} control={
-          <Segmented label={modeTitle} value={amoled ? "amoled" : "classic"} onChange={selectInterface}
-            options={[{ value: "classic", label: "WaVe" }, { value: "amoled", label: "AMOLED" }]} />
+          <Segmented label={modeTitle} value={amoled ? "amoled" : beta ? "beta" : "classic"} onChange={selectInterface}
+            options={[{ value: "classic", label: "WaVe" }, { value: "beta", label: t("ui.beta.name") }, { value: "amoled", label: "AMOLED" }]} />
         } />
       </SettingGroup>
+      {beta && <BetaSettings />}
       {!amoled && <>
       <SettingGroup>
         <SettingBlock

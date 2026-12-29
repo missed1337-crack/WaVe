@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.0
+
+- Beta design: Settings, Theme, Interface, Beta. Three kinds of glass (frosted, clear, blur), figures drawn with dots that move with the music (columns, a planet and others), a floating menu, a new sign-in screen, and on the phone a bottom bar that grows into the menu.
+- Many more animations in the beta: pages and shelves come in, covers lean towards the pointer, presses leave rings of dots, likes scatter petals, the cover turns over with the next song.
+- Plus and Pro subscriptions: a badge, a ring around your picture, extra figures and glow colours. Nothing that was free is taken away. The administrator gives them in the admin panel.
+
+### По-русски
+
+- Бета-дизайн: «Настройки», «Тема», «Интерфейс», «Бета». Три вида стекла (матовое, прозрачное, мягкое), фигуры из точек, которые двигаются под музыку (колонны, планета и другие), парящее меню, новый экран входа. На телефоне нижняя панель вырастает в меню.
+- В бете намного больше анимаций: страницы и полки выплывают, обложки наклоняются к курсору, нажатия оставляют кольца из точек, лайк рассыпает лепестки, а при смене песни обложка переворачивается.
+- Подписки «Плюс» и «Про»: значок, кольцо вокруг аватарки, дополнительные фигуры и цвета сияния. Ничего из бесплатного не закрыто. Выдаёт их администратор в админ-панели.
+
 ## 1.2.2
 
 - Speed, equaliser and the other pop-up windows: no grey scroll bar at the edge when the window grows, for example when reverb is turned on.

@@ -6,7 +6,7 @@ use argon2::password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, Salt
 use argon2::Argon2;
 use nuvo_sync::key::{self, Key};
 use nuvo_sync::{
-    Accepted, AdminAdded, AdminDetails, AdminOverview, AdminPlaylist, AdminTop, AdminUser, Change, MAX_AVATAR_BYTES, MAX_CHANGES, MAX_KEY_BYTES, MAX_PASSWORD_BYTES, MAX_PLAYS, MAX_VALUE_BYTES, MIN_PASSWORD_CHARS, MAX_PLAY_DETAIL_BYTES, MAX_PLAY_TRACK_BYTES, PAGE_BYTES, PAGE_RECORDS, Page, Play, Plays, PlaysPage, Profile, Pushed, Record, Removed, Session, picture_mime,
+    Accepted, AdminAdded, AdminDetails, AdminOverview, AdminPlaylist, AdminTop, AdminUser, Change, Grant, MAX_AVATAR_BYTES, MAX_CHANGES, MAX_KEY_BYTES, MAX_PASSWORD_BYTES, MAX_PLAYS, MAX_VALUE_BYTES, MIN_PASSWORD_CHARS, MAX_PLAY_DETAIL_BYTES, MAX_PLAY_TRACK_BYTES, PAGE_BYTES, PAGE_RECORDS, Page, Plan, Play, Plays, PlaysPage, Profile, Pushed, Record, Removed, Session, TIERS, picture_mime,
 };
 use rusqlite::{Connection, OptionalExtension, params};
 use sha2::{Digest, Sha256};
@@ -18,6 +18,8 @@ const MAX_SESSIONS: i64 = 50;
 /// Years of listening; the oldest plays make room for new ones.
 const MAX_USER_PLAYS: i64 = 200_000;
 const DAY_MS: i64 = 24 * 60 * 60 * 1000;
+/// Ten years: a longer plan is one without an end.
+const MAX_PLAN_DAYS: i64 = 3660;
 /// The account that sees the overview, as in `users.folded`.
 const ADMIN: &str = "missed";
 
@@ -151,6 +153,10 @@ impl Store {
         // a database from before the bans
         if conn.prepare("SELECT 1 FROM pragma_table_info('users') WHERE name = 'banned_at'")?.query([])?.next()?.is_none() {
             conn.execute_batch("ALTER TABLE users ADD COLUMN banned_at INTEGER")?;
+        }
+        // a database from before the plans
+        if conn.prepare("SELECT 1 FROM pragma_table_info('users') WHERE name = 'plan'")?.query([])?.next()?.is_none() {
+            conn.execute_batch("BEGIN; ALTER TABLE users ADD COLUMN plan TEXT; ALTER TABLE users ADD COLUMN plan_until INTEGER; COMMIT;")?;
         }
         // a database from when the history was only looked at, not handed out to the account's devices
         if conn.prepare("SELECT 1 FROM pragma_table_info('plays') WHERE name = 'seq'")?.query([])?.next()?.is_none() {
@@ -324,6 +330,22 @@ impl Store {
     }
 
     /// The sessions stay: once the ban is lifted, every device goes on by itself.
+    pub fn set_plan(&self, id: i64, grant: &Grant) -> Result<(), StoreError> {
+        let conn = self.conn();
+        let held = conn.query_row("SELECT plan, plan_until FROM users WHERE id = ?1", [id], |row| plan(row, 0, 1)).optional()?.ok_or(StoreError::NoAccount)?;
+        let Some(tier) = &grant.tier else {
+            conn.execute("UPDATE users SET plan = NULL, plan_until = NULL WHERE id = ?1", [id])?;
+            return Ok(());
+        };
+        if !TIERS.contains(&tier.as_str()) || grant.days.is_some_and(|days| !(1..=MAX_PLAN_DAYS).contains(&days)) {
+            return Err(StoreError::Invalid("no such plan"));
+        }
+        let left = held.filter(|plan| plan.tier == *tier).and_then(|plan| plan.until);
+        let until = grant.days.map(|days| left.unwrap_or_else(now_ms) + days * DAY_MS);
+        conn.execute("UPDATE users SET plan = ?2, plan_until = ?3 WHERE id = ?1", params![id, tier, until])?;
+        Ok(())
+    }
+
     pub fn set_banned(&self, id: i64, banned: bool) -> Result<(), StoreError> {
         let conn = self.conn();
         not_the_admin(&conn, id)?;
@@ -610,7 +632,7 @@ const ADMIN_USER: &str = "SELECT u.id, u.name, u.created_at,
     (SELECT coalesce(sum(p.played_ms), 0) FROM plays p WHERE p.user_id = u.id),
     (SELECT max(p.started_at) FROM plays p WHERE p.user_id = u.id),
     (SELECT max(s.used_at) FROM sessions s WHERE s.user_id = u.id),
-    u.banned_at, u.folded
+    u.banned_at, u.folded, u.plan, u.plan_until
   FROM users u";
 
 fn admin_user(row: &rusqlite::Row) -> rusqlite::Result<AdminUser> {
@@ -627,6 +649,7 @@ fn admin_user(row: &rusqlite::Row) -> rusqlite::Result<AdminUser> {
         last_seen_at: row.get(9)?,
         banned_at: row.get(10)?,
         admin: row.get::<_, String>(11)? == ADMIN,
+        plan: plan(row, 12, 13)?,
     })
 }
 
@@ -647,9 +670,15 @@ fn short(text: &str) -> String {
     text.chars().take(300).collect()
 }
 
+/// A plan that ran out is none.
+fn plan(row: &rusqlite::Row<'_>, tier: usize, until: usize) -> rusqlite::Result<Option<Plan>> {
+    let (tier, until): (Option<String>, Option<i64>) = (row.get(tier)?, row.get(until)?);
+    Ok(tier.filter(|_| until.is_none_or(|at| at > now_ms())).map(|tier| Plan { tier, until }))
+}
+
 fn profile(conn: &Connection, id: i64) -> rusqlite::Result<Profile> {
-    conn.query_row("SELECT u.name, a.hash, u.folded FROM users u LEFT JOIN avatars a ON a.user_id = u.id WHERE u.id = ?1", [id], |row| {
-        Ok(Profile { user: row.get(0)?, avatar: row.get(1)?, admin: row.get::<_, String>(2)? == ADMIN })
+    conn.query_row("SELECT u.name, a.hash, u.folded, u.plan, u.plan_until FROM users u LEFT JOIN avatars a ON a.user_id = u.id WHERE u.id = ?1", [id], |row| {
+        Ok(Profile { user: row.get(0)?, avatar: row.get(1)?, admin: row.get::<_, String>(2)? == ADMIN, plan: plan(row, 3, 4)? })
     })
 }
 

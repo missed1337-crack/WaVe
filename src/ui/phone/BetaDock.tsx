@@ -1,0 +1,143 @@
+import { useEffect, useRef, useState, type JSX } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { useLocation } from "react-router-dom";
+import { Avatar } from "../account/Avatar";
+import { pushLayer } from "../components/layers";
+import { Icon } from "../icons/Icon";
+import type { IconName } from "../icons";
+import { usePlans } from "../plans/plansState";
+import { useTranslation } from "../ports/i18n";
+import { useModalStore } from "../ports/navigation";
+import { useSync } from "../ports/sync";
+import { activeNav, type NavItem } from "../shell/navigate";
+import { useNav } from "../shell/useNav";
+import styles from "./BetaDock.module.css";
+
+const ICONS: Record<NavItem, IconName> = {
+  home: "rail-home",
+  search: "rail-search",
+  library: "rail-library",
+  recognize: "rail-recognize",
+  stats: "rail-stats",
+};
+const QUICK: NavItem[] = ["home", "library", "stats"];
+const BAR = 66;
+const ROW = 50;
+const PAD = 8;
+const SPRING = { type: "spring", stiffness: 420, damping: 34, mass: 0.9 } as const;
+
+/** The pill at the bottom that grows into the whole menu and folds back. */
+export function BetaDock(): JSX.Element {
+  const { t } = useTranslation();
+  const { sections, go } = useNav();
+  const account = useSync()?.account ?? null;
+  const openSettings = useModalStore((state) => state.openSettings);
+  const { pathname, search } = useLocation();
+  const previous = useRef("/");
+  const dock = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const active = pathname === "/profile" ? "profile" : activeNav(pathname);
+
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const leave = pushLayer(() => setOpen(false));
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !dock.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", outside, true);
+    return () => {
+      leave();
+      document.removeEventListener("pointerdown", outside, true);
+    };
+  }, [open]);
+
+  const rows = [
+    ...sections.map(({ id, label, href }) => ({ id: id as string, label, icon: <Icon name={ICONS[id]} size={24} />, href, run: undefined })),
+    { id: "profile", label: t("ui.account.title"), icon: <Avatar account={account} size={26} />, href: "/profile", run: undefined },
+    { id: "plans", label: t("ui.plans.row"), icon: <Icon name="verified-badge" size={24} />, href: undefined, run: () => usePlans.setState({ open: true }) },
+    { id: "settings", label: t("ui.nav.settings"), icon: <Icon name="settings" size={24} />, href: undefined, run: openSettings },
+  ];
+
+  return (
+    <div ref={dock} className={styles.dock}>
+      <motion.nav
+        className={styles.pill}
+        aria-label={t("ui.nav.label")}
+        initial={false}
+        animate={{ height: open ? rows.length * ROW + PAD * 2 : BAR, borderRadius: open ? 28 : BAR / 2 }}
+        transition={SPRING}
+      >
+        <AnimatePresence initial={false} mode="popLayout">
+          {open ? (
+            <motion.div key="menu" className={styles.menu} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
+              {rows.map(({ id, label, icon, href, run }, index) => {
+                const inside = (
+                  <>
+                    <span className={styles.icon}>{icon}</span>
+                    {label}
+                  </>
+                );
+                const motionProps = {
+                  className: styles.row,
+                  "aria-current": id === active ? ("page" as const) : undefined,
+                  initial: { opacity: 0, y: 26, filter: "blur(6px)" },
+                  animate: { opacity: 1, y: 0, filter: "blur(0px)" },
+                  transition: { ...SPRING, delay: (rows.length - index) * 0.022 },
+                };
+                return href ? (
+                  <motion.a key={id} {...motionProps} draggable={false} href={`#${href}`} onClick={(event) => go(event, href)}>
+                    {inside}
+                  </motion.a>
+                ) : (
+                  <motion.button
+                    key={id}
+                    {...motionProps}
+                    type="button"
+                    onClick={() => {
+                      setOpen(false);
+                      run?.();
+                    }}
+                  >
+                    {inside}
+                  </motion.button>
+                );
+              })}
+            </motion.div>
+          ) : (
+            <motion.div key="bar" className={styles.bar} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: 0.08 } }}>
+              {sections
+                .filter(({ id }) => QUICK.includes(id))
+                .map(({ id, label, href }) => (
+                  <a key={id} draggable={false} href={`#${href}`} data-nav={id} aria-label={label} aria-current={id === active ? "page" : undefined} className={styles.tab} onClick={(event) => go(event, href)}>
+                    {id === active ? <motion.i layoutId="beta-dock-lit" className={styles.lit} transition={SPRING} /> : null}
+                    <Icon name={ICONS[id]} size={24} />
+                  </a>
+                ))}
+              <button type="button" className={styles.tab} aria-label={t("ui.beta.menu")} aria-expanded={open} onClick={() => setOpen(true)}>
+                <span className={styles.arrows}>
+                  <Icon name="chevron-up" size={16} />
+                  <Icon name="chevron-down" size={16} />
+                </span>
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.nav>
+      <a
+        draggable={false}
+        aria-label={t("ui.nav.search")}
+        href="#/search"
+        data-nav="search"
+        aria-current={active === "search" ? "page" : undefined}
+        className={styles.search}
+        onClick={(event) => {
+          if (active !== "search") previous.current = pathname + search;
+          go(event, active === "search" ? previous.current : "/search");
+        }}
+      >
+        <Icon name={ICONS.search} size={24} />
+      </a>
+    </div>
+  );
+}

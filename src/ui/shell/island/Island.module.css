@@ -330,3 +330,35 @@
 
 @media(max-width:1250px){.well{gap:0}.well button{width:28px}.volume{width:54px}}
 @media(max-width:860px){.bar[data-controls="centre"]{grid-template-columns:minmax(0,1fr) 212px 202px}}
+
+:global(:root[data-interface="beta"]) .bar {
+  border-radius: 33px;
+  border-color: transparent;
+  padding-inline: 6px;
+}
+
+:global(:root[data-interface="beta"]) .play {
+  transition: transform 0.45s cubic-bezier(0.2, 1.7, 0.35, 1);
+}
+
+:global(:root[data-interface="beta"]) .play:hover { transform: scale(1.14); }
+:global(:root[data-interface="beta"]) .play:active { transform: scale(0.86); }
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(:root[data-interface="beta"]) .play { position: relative; }
+
+  :global(:root[data-interface="beta"]) .play[data-playing]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--n-ink) 60%, transparent);
+    animation: play-ring 2.2s ease-out infinite;
+    pointer-events: none;
+  }
+}
+
+@keyframes play-ring {
+  from { opacity: 0.8; }
+  to { opacity: 0; transform: scale(1.75); }
+}

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type JSX } from "react";
+import { useState, useEffect, useRef, type CSSProperties, type JSX } from "react";
 import { Icon } from "../../../icons/Icon";
 import { genreSongs, shuffled, playSongs } from "../../../ports/homeShelves";
 import { starterGenres } from "../homeModel";
@@ -9,12 +9,17 @@ import { MorphPlayIcon } from "../../../components/MorphPlayIcon";
 import { useTranslation } from "../../../ports/i18n";
 import { playerEngine, usePlayerStore } from "../../../ports/player";
 import { chosenWave, waveTuning, startWave, waveMode, type WaveMode } from "../../../ports/recs";
+import { BetaScene } from "../../../beta/BetaScene";
+import { useBetaShown } from "../../../beta/betaStore";
+import { useBeta } from "../../../shell/interfaceMode";
 import { WaveEye } from "./WaveEye";
 import { FavoritesEditor } from "../../../recs/Favorites";
 import styles from "./WaveHero.module.css";
 
 export function WaveHero(): JSX.Element {
   const { t, locale } = useTranslation();
+  const beta = useBeta();
+  const { picture } = useBetaShown();
   const on = usePlayerStore((state) => waveMode(state.playbackContext));
   const sounding = usePlayerStore((state) => state.status === "playing" || state.status === "loading");
   const [chosen, setChosen] = useState<WaveMode>(chosenWave);
@@ -71,10 +76,10 @@ export function WaveHero(): JSX.Element {
 
   return (
     <section data-tour="home-start" className={styles.hero} aria-labelledby="wave-title" data-wave={chosen}>
-      <div className={styles.art}><WaveEye mode={chosen} playing={sounding} /></div>
+      <div className={styles.art}>{beta && picture !== "wave" ? <BetaScene scene={picture} /> : <WaveEye mode={chosen} playing={sounding} />}</div>
       <div className={styles.copy}>
-        <h2 id="wave-title" className={styles.title}>
-          <span>{t(`ui.home.wave.${chosen}.first`)}</span> <span>{t(`ui.home.wave.${chosen}.second`)}</span>
+        <h2 id="wave-title" className={styles.title} data-beta-title="">
+          <span>{t(`ui.home.wave.${chosen}.first`)}</span> <span style={{ "--word": 1 } as CSSProperties}>{t(`ui.home.wave.${chosen}.second`)}</span>
         </h2>
         <p className={styles.line} aria-live="polite" data-problem={problem ? "" : undefined}>
           {t(problem ?? `ui.home.wave.${chosen}.line`)}

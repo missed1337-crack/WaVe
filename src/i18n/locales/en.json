@@ -1911,7 +1911,16 @@
       "delete_text": "The account, likes, playlists, history and picture are erased from the server. They cannot be brought back.",
       "ban_done": "{name}: account banned",
       "unban_done": "{name}: ban lifted",
-      "delete_done": "{name}: account deleted"
+      "delete_done": "{name}: account deleted",
+      "plan": "Subscription",
+      "plan_none": "None",
+      "plan_30": "A month",
+      "plan_90": "3 months",
+      "plan_365": "A year",
+      "plan_ever": "Forever",
+      "plan_take": "Take away",
+      "plan_given": "{name}: {plan} given",
+      "plan_taken": "{name}: plan taken away"
     },
     "toast": {
       "swipe": "Swipe to dismiss"
@@ -1926,6 +1935,79 @@
       "placeholder": "Artist name",
       "use": "Done",
       "later": "Later"
+    },
+    "beta": {
+      "name": "Beta",
+      "menu": "Open the menu",
+      "glass": "Glass",
+      "glass_line": "How the player, menus and every window look.",
+      "glass_frosted": "Frosted",
+      "glass_frosted_line": "Dense, with a fine grain",
+      "glass_clear": "Clear",
+      "glass_clear_line": "Like a lens",
+      "glass_blur": "Blur",
+      "glass_blur_line": "Light and soft",
+      "picture": "Figure on Home",
+      "picture_line": "Drawn with dots, moves with the music.",
+      "picture_wave": "Wave",
+      "picture_columns": "Columns",
+      "picture_planet": "Planet",
+      "picture_hands": "Hands",
+      "picture_chrome": "Chrome",
+      "picture_statue": "Statue",
+      "picture_petals": "Petals",
+      "glow": "Glow",
+      "glow_line": "The colour of the light behind the pages.",
+      "glow_hidden": "Your wallpaper covers it now.",
+      "glow_moon": "Moon",
+      "glow_blue": "Blue",
+      "glow_blood": "Blood",
+      "glow_toxic": "Toxic",
+      "glow_gold": "Gold",
+      "glow_violet": "Violet"
+    },
+    "plans": {
+      "title": "Pricing",
+      "row": "Subscription",
+      "yours": "Your plan",
+      "included": "Included",
+      "choose": "Choose plan",
+      "yearly": "Yearly",
+      "a_month": "/mo",
+      "a_year": "/yr",
+      "until": "Until {when}",
+      "forever": "No end date",
+      "note": "Everything that was free stays free.",
+      "ask_title": "{plan} plan",
+      "ask_text": "There are no payments in the app. Message the author, @devmode_wtf on Telegram, with your login: {user}. The plan will appear in your account by itself.",
+      "ask_text_guest": "There are no payments in the app. Sign in to WaVe, then message the author, @devmode_wtf on Telegram, with your login.",
+      "ask_open": "Open Telegram",
+      "free": {
+        "name": "Free",
+        "price": "Free",
+        "line": "All the music and everything WaVe can do.",
+        "has_1": "Music, mixes and My Wave",
+        "has_2": "Equaliser, speed and karaoke",
+        "has_3": "Song downloads",
+        "has_4": "One account on all devices",
+        "has_5": "The beta design and three kinds of glass"
+      },
+      "plus": {
+        "name": "Plus",
+        "line": "Support WaVe and make your profile stand out.",
+        "has_1": "Everything in Free",
+        "has_2": "A Plus badge next to your name",
+        "has_3": "A living ring around your picture",
+        "has_4": "The Hands and Chrome figures"
+      },
+      "pro": {
+        "name": "Pro",
+        "line": "The whole look of WaVe, without limits.",
+        "has_1": "Everything in Plus",
+        "has_2": "A Pro badge and a shimmering name",
+        "has_3": "The Statue and Petals figures",
+        "has_4": "Four more glow colours"
+      }
     }
   },
   "appearance": {

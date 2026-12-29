@@ -84,3 +84,8 @@
     transform: none;
   }
 }
+
+:global(:root[data-interface="beta"]) .button { transition: transform 0.4s cubic-bezier(0.2, 1.6, 0.35, 1), background-color 0.2s, opacity 0.2s, box-shadow 0.3s; }
+:global(:root[data-interface="beta"]) .button:hover:not(:disabled) { transform: scale(1.04); }
+:global(:root[data-interface="beta"]) .button:active:not(:disabled) { transform: scale(0.94); }
+:global(:root[data-interface="beta"]) .primary:hover:not(:disabled) { opacity: 1; box-shadow: 0 0 26px color-mix(in srgb, var(--beta-glow, var(--n-ink)) 38%, transparent); }

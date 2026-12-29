@@ -412,6 +412,43 @@ async fn the_administrator_closes_opens_and_deletes_an_account() {
 }
 
 #[tokio::test]
+async fn a_plan_is_given_seen_and_taken_by_the_administrator_alone() {
+    let server = server().await;
+    let (anna, boss) = (core(), core());
+    enter(&anna, &server, "Anna").await;
+    enter(&boss, &server, "missed").await;
+    sync_now(&anna.state).await.unwrap();
+    sync_now(&boss.state).await.unwrap();
+    let users = ok(&boss, "GET", "/v1/sync/admin", None).await["users"].clone();
+    let id = users.as_array().unwrap().iter().find(|user| user["name"] == "Anna").unwrap()["id"].clone();
+    let path = format!("/v1/sync/admin/{id}/plan");
+    let give = |tier: Value, days: Value| Some(json!({ "tier": tier, "days": days }));
+
+    assert!(!call(&anna.app, "PUT", &path, give(json!("pro"), Value::Null)).await.0.is_success(), "nobody gives a plan to themselves");
+    assert!(!call(&boss.app, "PUT", &path, give(json!("gold"), Value::Null)).await.0.is_success());
+    assert!(!call(&boss.app, "PUT", &path, give(json!("pro"), json!(0))).await.0.is_success());
+
+    assert!(call(&boss.app, "PUT", &path, give(json!("plus"), json!(30))).await.0.is_success());
+    sync_now(&anna.state).await.unwrap();
+    let account = ok(&anna, "GET", "/v1/sync/status", None).await["account"].clone();
+    let month = account["planUntil"].as_i64().unwrap();
+    assert_eq!(account["plan"], "plus");
+    assert!(call(&boss.app, "PUT", &path, give(json!("plus"), json!(30))).await.0.is_success());
+    let seen = ok(&boss, "GET", &format!("/v1/sync/admin/{id}"), None).await["user"]["plan"].clone();
+    assert_eq!(seen["until"].as_i64().unwrap() - month, 30 * 24 * 60 * 60 * 1000, "a second month follows the first");
+
+    assert!(call(&boss.app, "PUT", &path, give(json!("pro"), Value::Null)).await.0.is_success());
+    sync_now(&anna.state).await.unwrap();
+    let account = ok(&anna, "GET", "/v1/sync/status", None).await["account"].clone();
+    assert_eq!((&account["plan"], &account["planUntil"]), (&json!("pro"), &Value::Null));
+
+    assert!(call(&boss.app, "PUT", &path, give(Value::Null, Value::Null)).await.0.is_success());
+    sync_now(&anna.state).await.unwrap();
+    assert_eq!(ok(&anna, "GET", "/v1/sync/status", None).await["account"]["plan"], Value::Null);
+    server.task.abort();
+}
+
+#[tokio::test]
 async fn listening_goes_to_the_administrator_only_after_a_yes() {
     let server = server().await;
     let (anna, boss) = (core(), core());

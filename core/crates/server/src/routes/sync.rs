@@ -6,7 +6,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post, put};
 use axum::{Json, Router};
 use nuvo_contracts::{SyncPassword, SyncPause, SyncPlays, SyncRename, SyncSignIn, SyncStatus};
-use nuvo_sync::{AdminDetails, AdminOverview, Ban, MAX_AVATAR_BYTES};
+use nuvo_sync::{AdminDetails, AdminOverview, Ban, Grant, MAX_AVATAR_BYTES};
 
 use crate::error::ApiError;
 use crate::extract::{JsonBody, body_error};
@@ -20,6 +20,7 @@ pub fn routes() -> Router<AppState> {
         .route("/v1/sync/admin", get(admin_overview))
         .route("/v1/sync/admin/{id}", get(admin_details).delete(admin_delete))
         .route("/v1/sync/admin/{id}/ban", put(admin_ban))
+        .route("/v1/sync/admin/{id}/plan", put(admin_plan))
         .route("/v1/sync/plays", put(share_plays))
         .route("/v1/sync/account", put(sign_in).delete(sign_out))
         .route("/v1/sync/name", put(rename))
@@ -48,6 +49,11 @@ async fn admin_details(State(state): State<AppState>, Path(id): Path<i64>) -> Re
 
 async fn admin_ban(State(state): State<AppState>, Path(id): Path<i64>, JsonBody(ban): JsonBody<Ban>) -> Result<StatusCode, ApiError> {
     sync::admin_ban(&state, id, ban).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+async fn admin_plan(State(state): State<AppState>, Path(id): Path<i64>, JsonBody(grant): JsonBody<Grant>) -> Result<StatusCode, ApiError> {
+    sync::admin_plan(&state, id, grant).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 

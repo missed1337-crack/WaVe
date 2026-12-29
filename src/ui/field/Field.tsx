@@ -14,6 +14,8 @@ import { useCalmStore } from "./calm";
 import { DotField } from "./DotField";
 import { Sky } from "./Sky";
 import { useEffectsStore, useReducedEffects } from "../effects";
+import { BetaSky } from "../beta/BetaSky";
+import { useBeta } from "../shell/interfaceMode";
 import styles from "./Field.module.css";
 
 const FADE_MS = 380;
@@ -58,19 +60,22 @@ export function Field(): JSX.Element {
   const sky = options?.sky;
   const cover = useCoverSrc(coverGlow && !calm && (sky || !reduced) ? (pageCover ?? (playing || undefined)) : undefined);
   const dark = look.mode === "dark";
-  const dotted = dots && !wallpaper;
+  const beta = useBeta();
+  const dotted = dots && !wallpaper && !beta;
   return (
     <div className={styles.field} aria-hidden="true" data-mode={look.mode} data-dotted={dotted ? "" : undefined}>
       <FloatingInk />
       {wallpaper ? (
         <Wallpaper src={wallpaper} />
+      ) : beta && !sky && !options?.banner && !options?.portrait ? (
+        <BetaSky />
       ) : cover ? (
         <>
           {reduced ? null : <Backdrop src={cover} dark={dark} blur={options?.blur ?? 32} dim={options?.dim ?? 0} tall={sky !== undefined} toned={!dotted} />}
           {sky && !dotted ? <Sky cover={cover} mode={sky} dark={dark} /> : null}
         </>
       ) : null}
-      {dots ? <DotField dark={dark} /> : null}
+      {dots && !beta ? <DotField dark={dark} /> : null}
       {options?.banner ? <Banner key={options.banner} src={options.banner} portrait={false} /> : null}
       {options?.portrait ? <Banner key={options.portrait} src={options.portrait} portrait /> : null}
     </div>
