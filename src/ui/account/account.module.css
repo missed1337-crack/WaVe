@@ -217,3 +217,25 @@
   background: #101114;
   color: #fff;
 }
+
+/* the beta: what can be done with the account, as tiles */
+:global(:root[data-interface="beta"]) .panel { flex-flow: row wrap; gap: 6px; }
+:global(:root[data-interface="beta"]) .panel > * { flex: 1 1 100%; box-sizing: border-box; min-width: 0; }
+:global(:root[data-interface="beta"]) .head { margin-bottom: 2px; }
+:global(:root[data-interface="beta"]) .panel > .row {
+  flex: 1 1 calc(50% - 3px);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  width: auto;
+  min-height: 76px;
+  padding: 12px 13px;
+  border-radius: 19px;
+  background: color-mix(in srgb, var(--n-ink) 8%, transparent);
+  transition: background-color 0.16s, color 0.16s, scale 0.3s cubic-bezier(0.2, 1.6, 0.35, 1);
+}
+:global(:root[data-interface="beta"]) .panel > .row > svg { width: 20px; height: 20px; color: inherit; }
+:global(:root[data-interface="beta"]) .panel > .row:is(:hover, :focus-visible, [aria-expanded="true"]) { padding: 12px 13px; background: var(--n-ink); color: var(--n-field); }
+:global(:root[data-interface="beta"]) .panel > .row:active { scale: 0.95; }
+:global(:root[data-interface="beta"]:not([data-platform="android"])) .panel > .row { font-size: 13px; }

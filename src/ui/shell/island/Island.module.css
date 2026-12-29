@@ -331,34 +331,20 @@
 @media(max-width:1250px){.well{gap:0}.well button{width:28px}.volume{width:54px}}
 @media(max-width:860px){.bar[data-controls="centre"]{grid-template-columns:minmax(0,1fr) 212px 202px}}
 
-/* the beta: three panes side by side, the song, the controls and the tools */
+/* the beta: one long pane from edge to edge, everything on one line */
 :global(:root[data-interface="beta"]) .bar.bar[data-controls] {
-  inset: auto max(16px, calc((100% - 1560px) / 2)) 16px;
+  inset: auto 14px 14px;
   grid-template-columns: minmax(230px, 340px) minmax(0, 1fr) auto;
   grid-template-areas: "now centre actions";
-  gap: 10px;
   height: 76px;
   padding: 0;
   border: 0;
   border-radius: 24px;
-  background: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: none;
-}
-
-:global(:root[data-interface="beta"]) .bar.bar :is(.now, .centre, .actions) {
-  box-sizing: border-box;
-  height: 100%;
-  border-radius: 24px;
   background: var(--n-pane-sheen), var(--desktop-bar);
-  -webkit-backdrop-filter: var(--desktop-blur);
-  backdrop-filter: var(--desktop-blur);
   box-shadow: var(--n-panel-rim), 0 22px 44px -26px rgb(0 0 0 / 80%);
-  pointer-events: auto;
 }
 
-:global(:root[data-interface="beta"][data-bends][data-glass="clear"]:not([data-reduce-effects])) .bar.bar :is(.now, .centre, .actions) {
+:global(:root[data-interface="beta"][data-bends][data-glass="clear"]:not([data-reduce-effects])) .bar.bar {
   backdrop-filter: url("#beta-lens") blur(3px) saturate(1.7);
 }
 

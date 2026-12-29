@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.2
+
+- Beta: the player is one long pane again, with the cover standing still.
+- Beta: the menu is made again. On a computer it is a long pane along the top with the sections, a search that is always at hand, pinned lists and the account.
+- Beta: menus that pop up and the account are made of tiles instead of a list, on the computer and on the phone.
+
+### По-русски
+
+- Бета: плеер снова одна длинная панель, обложка в нём стоит на месте.
+- Бета: меню сделано заново. На компьютере это длинная панель сверху: разделы, поиск, который всегда под рукой, закреплённые списки и аккаунт.
+- Бета: всплывающие меню и аккаунт теперь из плиток, а не списком, и на компьютере, и на телефоне.
+
 ## 1.4.1
 
 - Beta: the player on the computer is made again out of three panes, the song, the controls and the tools. The progress line is thicker and swells under the pointer.
