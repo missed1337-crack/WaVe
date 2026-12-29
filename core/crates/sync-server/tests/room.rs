@@ -51,7 +51,7 @@ fn a_ban_keeps_the_account_and_a_deletion_leaves_nothing() {
     let user = server.session(&token).unwrap();
     let boss = server.session(&server.register("missed", "a long password").unwrap().token).unwrap();
     server.push(user, &[nuvo_sync::Change { key: "cover:p".into(), value: Some(json!({ "data": "x" })), base: 0 }]).unwrap();
-    server.add_plays(user, &[nuvo_sync::Play { track: "t".into(), title: "T".into(), artist: "A".into(), started_at: 1, played_ms: 1 }]).unwrap();
+    server.add_plays(user, &nuvo_sync::Plays { plays: vec![nuvo_sync::Play { track: "t".into(), title: "T".into(), artist: "A".into(), started_at: 1, played_ms: 1, ..Default::default() }], tracks: vec![json!({ "id": "t" })] }).unwrap();
 
     server.set_banned(user, true).unwrap();
     assert!(matches!(server.session(&token), Err(StoreError::Banned)));
@@ -67,8 +67,46 @@ fn a_ban_keeps_the_account_and_a_deletion_leaves_nothing() {
     assert!(matches!(server.delete_user(user), Err(StoreError::NoAccount)));
     drop(server);
     let conn = rusqlite::Connection::open(&path).unwrap();
-    for table in ["records", "plays", "sessions", "avatars"] {
+    for table in ["records", "plays", "play_tracks", "play_removals", "sessions", "avatars"] {
         let left: i64 = conn.query_row(&format!("SELECT count(*) FROM {table} WHERE user_id = ?1"), [user], |row| row.get(0)).unwrap();
         assert_eq!(left, 0, "{table}");
     }
+}
+
+#[test]
+fn the_history_is_handed_out_in_order_and_a_removal_reaches_everyone() {
+    let store = tempfile::tempdir().unwrap();
+    let path = store.path().join("sync.db");
+    let play = |track: &str, started_at: i64, detail: Option<Value>| nuvo_sync::Play { track: track.into(), title: track.into(), started_at, played_ms: 40_000, detail, ..Default::default() };
+    // plays from before the devices could read them are numbered, too
+    rusqlite::Connection::open(&path)
+        .unwrap()
+        .execute_batch(&format!(
+            "{OLD} CREATE TABLE plays (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, started_at INTEGER NOT NULL, track TEXT NOT NULL,
+               title TEXT NOT NULL, artist TEXT NOT NULL, played_ms INTEGER NOT NULL, PRIMARY KEY (user_id, started_at, track)) WITHOUT ROWID;
+             INSERT INTO plays VALUES (1, 100, 'a', 'a', '', 5), (1, 200, 'b', 'b', '', 5);"
+        ))
+        .unwrap();
+    let server = Store::open(&path).unwrap();
+    drop(Store::open(&path).unwrap());
+    let old = server.plays(1, 0).unwrap();
+    assert_eq!((old.plays.len(), old.seq, old.latest, old.more), (2, 2, 2, false));
+
+    // the same play with its details replaces the bare one, a play already complete is not handed out again
+    let sent = nuvo_sync::Plays { plays: vec![play("a", 100, Some(json!({ "loops": 1 }))), play("c", 300, None)], tracks: vec![json!({ "id": "c", "title": "C" }), json!({ "id": "stranger" })] };
+    server.add_plays(1, &sent).unwrap();
+    server.add_plays(1, &sent).unwrap();
+    let new = server.plays(1, 2).unwrap();
+    assert_eq!(new.plays.iter().map(|play| play.track.as_str()).collect::<Vec<_>>(), ["a", "c"]);
+    assert_eq!((new.tracks, new.latest), (vec![json!({ "id": "c", "title": "C" })], 4));
+
+    let gone = nuvo_sync::Removed { from: Some(150), to: None, at: 1_000 };
+    server.remove_some_plays(1, &gone).unwrap();
+    server.add_plays(1, &nuvo_sync::Plays { plays: vec![play("late", 900, None), play("after", 1_100, None)], tracks: vec![] }).unwrap();
+    let left = server.plays(1, 4).unwrap();
+    assert_eq!((left.removed, left.plays.iter().map(|play| play.track.as_str()).collect::<Vec<_>>()), (vec![gone], vec!["after"]), "what was heard before the removal does not come back");
+    assert_eq!(server.plays(1, 0).unwrap().plays.len(), 2);
+
+    server.remove_plays(1).unwrap();
+    assert_eq!((server.plays(1, 0).unwrap().plays.len(), server.plays(1, 0).unwrap().latest), (0, 6));
 }

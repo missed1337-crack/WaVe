@@ -4,7 +4,8 @@ import { seededRandom } from "../shuffle";
 import { gainFromSlider, sliderFromGain } from "../tempo";
 import { createHarness, flush, track, y } from "../test/harness";
 import { FakeContext, FakeElement, FakeGain, FakeWorkletNode, type FakeNode, type FakeParam } from "../test/fakeAudio";
-import { DeckController, type TransitionPolicy } from "./decks";
+import { DeckController, type Span, type TransitionPolicy } from "./decks";
+import { crossfadePolicy } from "./transitionPolicy";
 
 const BANDS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000].map((frequency, i) => ({
   type: (i === 0 ? "lowshelf" : i === 9 ? "highshelf" : "peaking") as BiquadFilterType,
@@ -22,6 +23,7 @@ function setup(
     elements?: [FakeElement, FakeElement];
     policy?: TransitionPolicy;
     crossfadeSeconds?: number;
+    audible?: (id: string) => Promise<Span | null>;
   } = {},
 ) {
   const context = options.context ?? new FakeContext();
@@ -42,12 +44,12 @@ function setup(
     },
     cacheUrl: (id) => `nuvo-core://local/v1/cache/audio/${id}`,
     isFullyCached: async () => true,
+    audible: options.audible,
     dropCached: async (id) => {
       dropped.push(id);
     },
     transitionContext: () => ({
       crossfadeSeconds: options.crossfadeSeconds ?? 0,
-      albumInOrder: false,
       repeat: "off",
       abLoop: false,
       sleepAtTrackEnd: false,
@@ -500,6 +502,32 @@ describe("transitions (sound part B slots)", () => {
     expect(s.switches).toEqual(["e2"]);
     const curves = s.context.ofType("source").map((src) => (src.outputs[0] as FakeGain).gain.last("curve")!.curve!);
     for (let i = 0; i < 64; i++) expect(curves[0][i] ** 2 + curves[1][i] ** 2).toBeCloseTo(1, 6);
+  });
+
+  it("with the fade on the silence at the end is skipped, so both songs are heard", async () => {
+    const heard = { a: { startMs: 0, endMs: 190_000 }, b: { startMs: 1500, endMs: 200_000 } } as Record<string, Span>;
+    const s = setup({ crossfadeSeconds: 2, policy: crossfadePolicy, audible: async (id) => heard[id] ?? null });
+    await playing(s, "a");
+    s.decks.setCandidate({ entryId: "e2", trackId: "b", tempo });
+    s.elements[0].currentTime = 185;
+    s.elements[0].dispatch("timeupdate");
+    await flush();
+    await vi.advanceTimersByTimeAsync(2900);
+    expect(s.switches).toEqual([]);
+    expect(s.elements[1].currentTime).toBe(1.5);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(s.switches).toEqual(["e2"]);
+  });
+
+  it("with the fade on the next song waits ready from the start, and a skip by hand fades too", async () => {
+    const s = setup({ crossfadeSeconds: 3, policy: crossfadePolicy });
+    await playing(s);
+    s.decks.setCandidate({ entryId: "e2", trackId: "b", tempo });
+    s.elements[0].currentTime = 20;
+    s.elements[0].dispatch("timeupdate");
+    await flush();
+    expect(s.decks.switchNow("e2", 2)).toBe(true);
+    expect(s.decks.soundBus.currentFadeMs()).toBe(3000);
   });
 
   it("a reorder discards the preparation; a failed one drops the cache entry", async () => {

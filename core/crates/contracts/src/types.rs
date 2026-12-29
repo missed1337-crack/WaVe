@@ -1232,6 +1232,8 @@ pub struct SyncAccount {
     pub admin: bool,
     /// Whether listening goes to the server; none until the user answered.
     pub share_plays: Option<bool>,
+    /// What this device played before the answer is part of the account's history too.
+    pub share_past: bool,
 }
 
 #[derive(Deserialize)]
@@ -1267,4 +1269,7 @@ pub struct SyncPause {
 #[serde(rename_all = "camelCase")]
 pub struct SyncPlays {
     pub share: bool,
+    /// Also what this device played before the answer.
+    #[serde(default)]
+    pub past: bool,
 }

@@ -12,6 +12,7 @@ import { seededRandom } from "./shuffle";
 import { createDaemonClient } from "./sources/daemon";
 import type { FeedLive, YoutubePort } from "./sources/ports";
 import { DownloadFetcher } from "./downloadFetcher";
+import { measureAudible } from "./audio/audible";
 import { PrecacheScheduler } from "./sources/precache";
 import { offlineMode } from "./offlineMode";
 import { SourceResolver } from "./sources/resolver";
@@ -137,6 +138,7 @@ export function bootEngine(deps: BootDeps): Booted {
     cacheUrl: (trackId) => (isLocalId(trackId) ? daemon.localUrl(trackId) : daemon.cacheUrl(trackId)),
     isFullyCached: fullyCachedCheck(daemon, resolver),
     dropCached: (trackId) => (isLocalId(trackId) ? Promise.resolve() : resolver.dropCached(trackId)),
+    audible: (trackId) => measureAudible(isLocalId(trackId) ? daemon.localUrl(trackId) : daemon.cacheUrl(trackId)),
     transitionContext: deps.transitionContext,
     log: (message, error) => console.warn(message, error ?? ""),
   });

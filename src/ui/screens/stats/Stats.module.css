@@ -59,6 +59,21 @@
   font: var(--n-type-body);
 }
 
+.scope {
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+.scope button {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 4px;
+}
+
+:global(:root[data-platform="android"]) .scope button {
+  padding-inline: 0;
+}
+
 .private {
   margin: 56px 0 0;
   color: var(--n-ink-3);

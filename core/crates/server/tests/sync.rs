@@ -460,3 +460,43 @@ async fn listening_goes_to_the_administrator_only_after_a_yes() {
     assert_eq!(anna_of(&ok(&boss, "GET", "/v1/sync/admin", None).await)["plays"], 0, "off takes it back");
     server.task.abort();
 }
+
+async fn heard(device: &TestCore) -> (i64, i64) {
+    let totals = ok(device, "GET", "/v1/stats/overview", None).await["totals"].clone();
+    (totals["plays"].as_i64().unwrap(), totals["listenedMs"].as_i64().unwrap())
+}
+
+#[tokio::test]
+async fn the_history_is_one_for_all_devices_of_an_account() {
+    let server = server().await;
+    let (pc, phone) = (core(), core());
+    let now = nuvo_store::now_ms();
+    listen(&pc, "before", now - 3_600_000, 40_000).await;
+    assert_eq!(sign_in(&pc, &server, true).await.0, StatusCode::OK);
+    assert_eq!(sign_in(&phone, &server, false).await.0, StatusCode::OK);
+    for device in [&pc, &phone] {
+        ok(device, "PUT", "/v1/sync/plays", Some(json!({ "share": true }))).await;
+    }
+    listen(&pc, "a", now + 10_000, 40_000).await;
+    listen(&phone, "b", now + 60_000, 50_000).await;
+    for device in [&pc, &phone, &pc, &phone] {
+        sync_now(&device.state).await.unwrap();
+    }
+    assert_eq!((heard(&pc).await, heard(&phone).await), ((3, 130_000), (2, 90_000)), "each has the other's, nothing twice, nothing from before the yes");
+
+    assert_eq!(ok(&pc, "PUT", "/v1/sync/plays", Some(json!({ "share": true, "past": true }))).await["account"]["sharePast"], true);
+    for device in [&pc, &phone, &pc] {
+        sync_now(&device.state).await.unwrap();
+    }
+    assert_eq!((heard(&pc).await, heard(&phone).await), ((3, 130_000), (3, 130_000)), "the older history joined");
+    let top = ok(&phone, "GET", "/v1/stats/overview", None).await["top"]["tracks"].clone();
+    assert!(top.as_array().unwrap().iter().any(|row| row["title"] == "Song before"), "{top}");
+
+    // taken off on the phone: gone on the computer, and what comes later stays
+    ok(&phone, "POST", "/v1/stats/delete", Some(json!({}))).await;
+    for device in [&phone, &pc, &phone] {
+        sync_now(&device.state).await.unwrap();
+    }
+    assert_eq!((heard(&pc).await.0, heard(&phone).await.0), (2, 0), "the past is gone, the plays dated after the deletion are not");
+    server.task.abort();
+}

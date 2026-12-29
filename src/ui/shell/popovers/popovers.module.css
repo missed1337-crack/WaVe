@@ -418,3 +418,8 @@
 .textureSlider input { grid-column:1/-1; margin:0; width:100%; accent-color:currentColor; }
 .textureSlider:has(:disabled) { opacity:.58; }
 
+
+/* on the narrow screen the place kept for it would be an empty row */
+:global(:root[data-platform="android"]) .customChip:not([data-shown]) {
+  display: none;
+}

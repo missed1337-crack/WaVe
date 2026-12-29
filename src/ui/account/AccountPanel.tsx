@@ -190,6 +190,12 @@ function SignedIn({ account, warning, settled, onClose, children }: SignedInProp
             <Toggle checked={account.sharePlays === true} disabled={busy} label={t("ui.account.share")} onChange={(share) => void run(() => sharePlays(share))} />
             <p className={styles.hint}>{t("ui.account.share_hint")}</p>
           </div>
+          {account.sharePlays ? (
+            <>
+              {account.sharePast ? null : <Row icon="clock" label={t("ui.account.share_past")} onClick={() => void run(() => sharePlays(true, true))} />}
+              <p className={styles.hint}>{t(account.sharePast ? "ui.account.share_past_done" : "ui.account.share_past_hint")}</p>
+            </>
+          ) : null}
         </>
       ) : null}
       {children}

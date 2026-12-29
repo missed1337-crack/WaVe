@@ -8,13 +8,18 @@ use rusqlite::{Connection, params};
 use serde_json::Value;
 
 use crate::keys::{self, TrackKey};
-use crate::mixes;
+use crate::mixes::{self, Scored};
 use crate::pmi;
 use crate::rank::{MAX_IDS, MAX_LIMIT, PMI_NEIGHBOUR, Rng, ids_query, session};
 use crate::rewards;
 
 const DEFAULT_LIMIT: usize = 5;
-const UNHEARD_EVERY: usize = 4;
+/// Half of the station is new unless the listener asked for another share.
+const FRESH: f64 = 0.5;
+/// What the listener plays most often leads the station: up to this much on top of the taste, which is about 0-1.5.
+const OFTEN_SONG: f64 = 1.2;
+const OFTEN_ARTIST: f64 = 0.8;
+const OFTEN_WINDOW_MS: i64 = 90 * DAY_MS;
 const TASTE_SEEDS: usize = 40;
 const MAX_SPACING: usize = 50;
 const ARTIST_WINDOW: usize = 8;
@@ -93,14 +98,40 @@ fn take(songs: &mut Vec<Song>, before: &[TrackKey], apart_by: usize) -> Option<S
     Some(songs.remove(at))
 }
 
+/// How many times each song was listened to of late.
+fn listens(conn: &Connection, now: i64) -> Result<HashMap<String, f64>, StoreError> {
+    let mut stmt = conn.prepare(
+        "SELECT track_id, sum(max(loop_count, 1)) FROM play_events
+         WHERE started_at >= ?1 AND (end_reason = 'complete' OR played_ms >= 30000) GROUP BY track_id",
+    )?;
+    Ok(stmt.query_map([now - OFTEN_WINDOW_MS], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<Result<_, _>>()?)
+}
+
+/// Moves the songs and artists played most often to the front; a hundred plays do not outweigh ten by ten times.
+fn by_listening(library: &mut [Scored], listens: &HashMap<String, f64>) {
+    let mut artists = HashMap::<String, f64>::new();
+    for t in library.iter().filter(|t| !t.artist_key.is_empty()) {
+        *artists.entry(t.artist_key.clone()).or_default() += listens.get(&t.id).copied().unwrap_or(0.0);
+    }
+    let most = |counts: &HashMap<String, f64>| counts.values().copied().fold(1.0, f64::max).ln_1p();
+    let (top_song, top_artist) = (most(listens), most(&artists));
+    let share = |count: Option<&f64>, top: f64| count.copied().unwrap_or(0.0).ln_1p() / top;
+    for t in library.iter_mut() {
+        t.taste += OFTEN_SONG * share(listens.get(&t.id), top_song) + OFTEN_ARTIST * share(artists.get(&t.artist_key), top_artist);
+    }
+    library.sort_by(|a, b| b.taste.total_cmp(&a.taste).then_with(|| a.id.cmp(&b.id)));
+}
+
+/// The artists by how much they are listened to; a like without a play yet weighs as one.
 pub fn taste(conn: &Connection, now: i64) -> Result<Vec<Value>, StoreError> {
     keys::refresh(conn)?;
     let affinity = rewards::affinity(conn, now)?;
+    let listens = listens(conn, now)?;
     let mut scores = HashMap::<String, (f64, HashSet<String>)>::new();
     for t in mixes::library(conn, now, &affinity, &HashSet::new())? {
         if t.taste <= 0.0 || t.artist_name.trim().is_empty() { continue; }
         let row = scores.entry(t.artist_name).or_default();
-        row.0 += t.taste;
+        row.0 += listens.get(&t.id).copied().unwrap_or(1.0);
         for tag in [&t.snapshot["local"]["genre"], &t.snapshot["genre"]] {
             if let Some(name) = tag.as_str() {
                 row.1.insert(name.trim().to_lowercase());
@@ -132,6 +163,7 @@ pub fn next(conn: &Connection, req: &WaveRequest, now: i64, seed: u64) -> Result
     let mut library = mixes::library(conn, now, &affinity, &HashSet::new())?;
     let gone: HashSet<String> = ids_query(conn, "SELECT id FROM tracks WHERE source = 'local' AND id NOT IN (SELECT track_id FROM local_files)", [])?.into_iter().collect();
     library.retain(|t| t.taste > 0.0 && (req.artists.is_empty() || req.artists.contains(&t.artist_name)) && !gone.contains(&t.id));
+    by_listening(&mut library, &listens(conn, now)?);
     let unheard = mixes::unheard(conn, now, &affinity, &library, &HashSet::new(), if req.artists.is_empty() { TASTE_SEEDS } else { library.len().min(TASTE_SEEDS) })?;
 
     // A small library comes round again sooner than a large one
@@ -178,13 +210,16 @@ pub fn next(conn: &Connection, req: &WaveRequest, now: i64, seed: u64) -> Result
     let seeds = seeds(conn, if req.artists.is_empty() { &sitting.finished } else { &[] }, &known, now)?;
 
     let mut before: Vec<TrackKey> = req.recent.iter().filter_map(|id| all_keys.get(id).cloned()).collect();
-    let turn = 1 + (rng.next_f64() * (UNHEARD_EVERY - 1) as f64) as usize;
+    let fresh = req.fresh.unwrap_or(FRESH);
+    // the new songs are spread evenly, and a station just started opens with a loved one
+    let phase = if req.recent.is_empty() { 0.0 } else { rng.next_f64() };
+    let is_new = |slot: usize| (phase + (slot + 1) as f64 * fresh).floor() > (phase + slot as f64 * fresh).floor();
     let mut items = Vec::new();
     for slot in 0..limit {
         let apart_by = spacing + slot;
         let picked = if only_new {
             take(&mut new, &before, apart_by)
-        } else if req.fresh.map_or_else(|| slot % UNHEARD_EVERY == turn, |fraction| rng.next_f64() < fraction) {
+        } else if is_new(slot) {
             take(&mut new, &before, apart_by).or_else(|| take(&mut known, &before, apart_by))
         } else {
             take(&mut known, &before, apart_by).or_else(|| take(&mut new, &before, apart_by))

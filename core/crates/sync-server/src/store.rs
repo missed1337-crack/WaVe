@@ -6,7 +6,7 @@ use argon2::password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, Salt
 use argon2::Argon2;
 use nuvo_sync::key::{self, Key};
 use nuvo_sync::{
-    Accepted, AdminAdded, AdminDetails, AdminOverview, AdminPlaylist, AdminTop, AdminUser, Change, MAX_AVATAR_BYTES, MAX_CHANGES, MAX_KEY_BYTES, MAX_PASSWORD_BYTES, MAX_PLAYS, MAX_VALUE_BYTES, MIN_PASSWORD_CHARS, PAGE_BYTES, PAGE_RECORDS, Page, Play, Profile, Pushed, Record, Session, picture_mime,
+    Accepted, AdminAdded, AdminDetails, AdminOverview, AdminPlaylist, AdminTop, AdminUser, Change, MAX_AVATAR_BYTES, MAX_CHANGES, MAX_KEY_BYTES, MAX_PASSWORD_BYTES, MAX_PLAYS, MAX_VALUE_BYTES, MIN_PASSWORD_CHARS, MAX_PLAY_DETAIL_BYTES, MAX_PLAY_TRACK_BYTES, PAGE_BYTES, PAGE_RECORDS, Page, Play, Plays, PlaysPage, Profile, Pushed, Record, Removed, Session, picture_mime,
 };
 use rusqlite::{Connection, OptionalExtension, params};
 use sha2::{Digest, Sha256};
@@ -132,12 +132,43 @@ impl Store {
                artist TEXT NOT NULL,
                played_ms INTEGER NOT NULL,
                PRIMARY KEY (user_id, started_at, track)
+             ) WITHOUT ROWID;
+             CREATE TABLE IF NOT EXISTS play_tracks (
+               user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+               track TEXT NOT NULL,
+               value TEXT NOT NULL,
+               PRIMARY KEY (user_id, track)
+             ) WITHOUT ROWID;
+             CREATE TABLE IF NOT EXISTS play_removals (
+               user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+               seq INTEGER NOT NULL,
+               from_ms INTEGER,
+               to_ms INTEGER,
+               at INTEGER NOT NULL,
+               PRIMARY KEY (user_id, seq)
              ) WITHOUT ROWID;",
         )?;
         // a database from before the bans
         if conn.prepare("SELECT 1 FROM pragma_table_info('users') WHERE name = 'banned_at'")?.query([])?.next()?.is_none() {
             conn.execute_batch("ALTER TABLE users ADD COLUMN banned_at INTEGER")?;
         }
+        // a database from when the history was only looked at, not handed out to the account's devices
+        if conn.prepare("SELECT 1 FROM pragma_table_info('plays') WHERE name = 'seq'")?.query([])?.next()?.is_none() {
+            conn.execute_batch(
+                "BEGIN;
+                 ALTER TABLE users ADD COLUMN play_seq INTEGER NOT NULL DEFAULT 0;
+                 ALTER TABLE plays ADD COLUMN seq INTEGER NOT NULL DEFAULT 0;
+                 ALTER TABLE plays ADD COLUMN tz INTEGER NOT NULL DEFAULT 0;
+                 ALTER TABLE plays ADD COLUMN detail TEXT;
+                 CREATE TEMP TABLE numbered (user_id INTEGER, started_at INTEGER, track TEXT, n INTEGER, PRIMARY KEY (user_id, started_at, track)) WITHOUT ROWID;
+                 INSERT INTO numbered SELECT user_id, started_at, track, row_number() OVER (PARTITION BY user_id ORDER BY started_at, track) FROM plays;
+                 UPDATE plays SET seq = n.n FROM numbered n WHERE n.user_id = plays.user_id AND n.started_at = plays.started_at AND n.track = plays.track;
+                 DROP TABLE numbered;
+                 UPDATE users SET play_seq = (SELECT coalesce(max(seq), 0) FROM plays WHERE user_id = users.id);
+                 COMMIT;",
+            )?;
+        }
+        conn.execute_batch("CREATE INDEX IF NOT EXISTS plays_seq ON plays(user_id, seq)")?;
         Ok(Self { conn: Mutex::new(conn) })
     }
 
@@ -310,23 +341,50 @@ impl Store {
         self.tidy()
     }
 
-    pub fn add_plays(&self, user: i64, plays: &[Play]) -> Result<(), StoreError> {
-        if plays.len() > MAX_PLAYS {
+    pub fn add_plays(&self, user: i64, sent: &Plays) -> Result<(), StoreError> {
+        let Plays { plays, tracks } = sent;
+        if plays.len() > MAX_PLAYS || tracks.len() > MAX_PLAYS {
             return Err(StoreError::Invalid("too many plays in one request"));
         }
         let latest = now_ms() + DAY_MS;
         let mut conn = self.conn();
         let tx = conn.transaction()?;
+        let mut seq: i64 = tx.query_row("SELECT play_seq FROM users WHERE id = ?1", [user], |row| row.get(0))?;
         for play in plays {
             // a clock gone wrong is no reason to refuse the rest
             if play.track.is_empty() || !(1..=latest).contains(&play.started_at) {
                 continue;
             }
+            let tz = play.tz_offset_min.clamp(-24 * 60, 24 * 60);
+            // heard without a connection before the listener took that time off the history on another device
+            let removed: bool = tx.query_row(
+                &format!("SELECT EXISTS(SELECT 1 FROM play_removals r WHERE r.user_id = ?1 AND {})", within("?2", "?3")),
+                params![user, play.started_at, tz],
+                |row| row.get(0),
+            )?;
+            if removed {
+                continue;
+            }
+            let detail = play.detail.as_ref().map(ToString::to_string).filter(|text| text.len() <= MAX_PLAY_DETAIL_BYTES);
+            let new = tx.execute(
+                "INSERT INTO plays (user_id, started_at, track, title, artist, played_ms, seq, tz, detail) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+                 ON CONFLICT DO UPDATE SET seq = excluded.seq, tz = excluded.tz, detail = excluded.detail WHERE detail IS NULL AND excluded.detail IS NOT NULL",
+                params![user, play.started_at, short(&play.track), short(&play.title), short(&play.artist), play.played_ms.clamp(0, DAY_MS), seq + 1, tz, detail],
+            )?;
+            seq += new as i64;
+        }
+        for track in tracks {
+            let (Some(id), text) = (track["id"].as_str(), track.to_string()) else { continue };
+            if text.len() > MAX_PLAY_TRACK_BYTES {
+                continue;
+            }
             tx.execute(
-                "INSERT OR IGNORE INTO plays (user_id, started_at, track, title, artist, played_ms) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-                params![user, play.started_at, short(&play.track), short(&play.title), short(&play.artist), play.played_ms.clamp(0, DAY_MS)],
+                "INSERT INTO play_tracks (user_id, track, value) SELECT ?1, ?2, ?3 WHERE EXISTS(SELECT 1 FROM plays WHERE user_id = ?1 AND track = ?2)
+                 ON CONFLICT DO UPDATE SET value = excluded.value WHERE value <> excluded.value",
+                params![user, id, text],
             )?;
         }
+        tx.execute("UPDATE users SET play_seq = ?2 WHERE id = ?1", params![user, seq])?;
         tx.execute(
             "DELETE FROM plays WHERE user_id = ?1 AND started_at < (SELECT started_at FROM plays WHERE user_id = ?1 ORDER BY started_at DESC LIMIT 1 OFFSET ?2)",
             params![user, MAX_USER_PLAYS - 1],
@@ -335,9 +393,70 @@ impl Store {
         Ok(())
     }
 
+    /// The numbering goes on from where it was: a device that has read this far must not miss what comes next.
     pub fn remove_plays(&self, user: i64) -> Result<(), StoreError> {
-        self.conn().execute("DELETE FROM plays WHERE user_id = ?1", [user])?;
+        let mut conn = self.conn();
+        let tx = conn.transaction()?;
+        for table in ["plays", "play_tracks", "play_removals"] {
+            tx.execute(&format!("DELETE FROM {table} WHERE user_id = ?1"), [user])?;
+        }
+        tx.commit()?;
         Ok(())
+    }
+
+    /// The account's other devices take the same part off when they read on.
+    pub fn remove_some_plays(&self, user: i64, removed: &Removed) -> Result<(), StoreError> {
+        let mut conn = self.conn();
+        let tx = conn.transaction()?;
+        let seq: i64 = tx.query_row("UPDATE users SET play_seq = play_seq + 1 WHERE id = ?1 RETURNING play_seq", [user], |row| row.get(0))?;
+        // everything up to now covers every smaller part asked for before
+        if removed.from.is_none() && removed.to.is_none() {
+            tx.execute("DELETE FROM play_removals WHERE user_id = ?1 AND at <= ?2", params![user, removed.at])?;
+        }
+        tx.execute("INSERT INTO play_removals (user_id, seq, from_ms, to_ms, at) VALUES (?1, ?2, ?3, ?4, ?5)", params![user, seq, removed.from, removed.to, removed.at])?;
+        tx.execute(
+            &format!("DELETE FROM plays WHERE user_id = ?1 AND EXISTS(SELECT 1 FROM play_removals r WHERE r.user_id = ?1 AND r.seq = ?2 AND {})", within("plays.started_at", "plays.tz")),
+            params![user, seq],
+        )?;
+        tx.execute("DELETE FROM play_tracks WHERE user_id = ?1 AND track NOT IN (SELECT track FROM plays WHERE user_id = ?1)", [user])?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    pub fn plays(&self, user: i64, after: i64) -> Result<PlaysPage, StoreError> {
+        let conn = self.conn();
+        let latest: i64 = conn.query_row("SELECT play_seq FROM users WHERE id = ?1", [user], |row| row.get(0))?;
+        let mut rows: Vec<(i64, Play)> = conn
+            .prepare("SELECT seq, track, title, artist, started_at, played_ms, tz, detail FROM plays WHERE user_id = ?1 AND seq > ?2 ORDER BY seq LIMIT ?3")?
+            .query_map(params![user, after, MAX_PLAYS as i64 + 1], |row| {
+                let detail: Option<String> = row.get(7)?;
+                let play = Play {
+                    track: row.get(1)?,
+                    title: row.get(2)?,
+                    artist: row.get(3)?,
+                    started_at: row.get(4)?,
+                    played_ms: row.get(5)?,
+                    tz_offset_min: row.get(6)?,
+                    detail: detail.and_then(|text| serde_json::from_str(&text).ok()),
+                };
+                Ok((row.get(0)?, play))
+            })?
+            .collect::<Result<_, _>>()?;
+        let more = rows.len() > MAX_PLAYS;
+        rows.truncate(MAX_PLAYS);
+        let seq = if more { rows.last().map_or(latest, |(seq, _)| *seq) } else { latest };
+        let removed = conn
+            .prepare("SELECT from_ms, to_ms, at FROM play_removals WHERE user_id = ?1 AND seq > ?2 AND seq <= ?3 ORDER BY seq")?
+            .query_map(params![user, after, seq], |row| Ok(Removed { from: row.get(0)?, to: row.get(1)?, at: row.get(2)? }))?
+            .collect::<Result<_, _>>()?;
+        let mut known = conn.prepare("SELECT value FROM play_tracks WHERE user_id = ?1 AND track = ?2")?;
+        let ids: std::collections::BTreeSet<&str> = rows.iter().map(|(_, play)| play.track.as_str()).collect();
+        let mut tracks = Vec::new();
+        for id in ids {
+            let text: Option<String> = known.query_row(params![user, id], |row| row.get(0)).optional()?;
+            tracks.extend(text.and_then(|text| serde_json::from_str(&text).ok()));
+        }
+        Ok(PlaysPage { plays: rows.into_iter().map(|(_, play)| play).collect(), tracks, removed, seq, latest, more })
     }
 
     pub fn admin_overview(&self) -> Result<AdminOverview, StoreError> {
@@ -364,7 +483,7 @@ impl Store {
         )?;
         let recent = conn
             .prepare("SELECT track, title, artist, started_at, played_ms FROM plays WHERE user_id = ?1 ORDER BY started_at DESC LIMIT 100")?
-            .query_map([id], |row| Ok(Play { track: row.get(0)?, title: row.get(1)?, artist: row.get(2)?, started_at: row.get(3)?, played_ms: row.get(4)? }))?
+            .query_map([id], |row| Ok(Play { track: row.get(0)?, title: row.get(1)?, artist: row.get(2)?, started_at: row.get(3)?, played_ms: row.get(4)?, ..Play::default() }))?
             .collect::<Result<_, _>>()?;
         let top = |sql: &str| -> Result<Vec<AdminTop>, StoreError> {
             let mut stmt = conn.prepare(sql)?;
@@ -402,7 +521,8 @@ impl Store {
 
     pub fn page(&self, user: i64, after: i64) -> Result<Page, StoreError> {
         let conn = self.conn();
-        let (library, latest): (String, i64) = conn.query_row("SELECT library, seq FROM users WHERE id = ?1", [user], |row| Ok((row.get(0)?, row.get(1)?)))?;
+        let (library, latest, plays): (String, i64, i64) =
+            conn.query_row("SELECT library, seq, play_seq FROM users WHERE id = ?1", [user], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?;
         let mut stmt = conn.prepare("SELECT key, value, seq FROM records WHERE user_id = ?1 AND seq > ?2 ORDER BY seq")?;
         let mut rows = stmt.query(params![user, after])?;
         let (mut records, mut bytes, mut more) = (Vec::new(), 0, false);
@@ -416,7 +536,7 @@ impl Store {
             let value = raw.map(|text| serde_json::from_str(&text)).transpose().map_err(|err| StoreError::Internal(err.to_string()))?;
             records.push(Record { key: row.get(0)?, value, seq: row.get(2)? });
         }
-        Ok(Page { library, latest, records, more, profile: Some(profile(&conn, user)?) })
+        Ok(Page { library, latest, records, more, profile: Some(profile(&conn, user)?), plays: Some(plays) })
     }
 
     pub fn push(&self, user: i64, changes: &[Change]) -> Result<Pushed, StoreError> {
@@ -516,6 +636,11 @@ fn text(row: &rusqlite::Row, at: usize) -> rusqlite::Result<Option<String>> {
         rusqlite::types::ValueRef::Text(bytes) => Some(String::from_utf8_lossy(bytes).into_owned()),
         _ => None,
     })
+}
+
+/// Whether a removal `r` covers a play; its days are those of the clock the play was heard by.
+fn within(started_at: &str, tz: &str) -> String {
+    format!("{started_at} <= r.at AND (r.from_ms IS NULL OR {started_at} - {tz} * 60000 >= r.from_ms) AND (r.to_ms IS NULL OR {started_at} - {tz} * 60000 < r.to_ms)")
 }
 
 fn short(text: &str) -> String {

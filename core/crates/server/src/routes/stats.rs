@@ -140,9 +140,11 @@ async fn delete(State(state): State<AppState>, JsonBody(body): JsonBody<StatsDel
         .db
         .call(move |c| {
             let events = listening::delete(c, range)?;
+            crate::sync::removed_here(c, range)?;
             *lock(&history) = History::default();
             Ok(events)
         })
         .await?;
+    state.sync.wake();
     Ok(Json(StatsDeleted { events }))
 }

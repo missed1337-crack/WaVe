@@ -20,7 +20,7 @@ export function useWaveStyles(wanted = true): { taste: TasteArtist[]; styles: Wa
       async (rows) => {
         if (signal.aborted) return;
         setTaste(rows);
-        const pending = rows.filter((row) => !row.genres.length).slice(0, 12);
+        const pending = rows.filter((row) => !row.genres.length).slice();
         const load = async () => {
           while (!signal.aborted && pending.length) {
             const row = pending.shift()!;
@@ -34,14 +34,29 @@ export function useWaveStyles(wanted = true): { taste: TasteArtist[]; styles: Wa
     );
     return () => controller.abort();
   }, [wanted]);
-  const total = taste.reduce((sum, row) => sum + row.weight, 0);
-  const styles = [...new Set(taste.flatMap((row) => row.genres))]
-    .filter(Boolean)
-    .map((name) => {
-      const rows = taste.filter((row) => row.genres.includes(name));
-      return { name, artists: rows.map((row) => row.name), percent: Math.round((100 * rows.reduce((sum, row) => sum + row.weight, 0)) / total) };
-    })
-    .sort((a, b) => b.percent - a.percent)
-    .slice(0, MOST);
-  return { taste, styles };
+  return { taste, styles: stylesOf(taste) };
+}
+
+/** An artist of several styles counts for each of them in part, so the shares of the styles shown add up to 100. */
+export function stylesOf(taste: readonly TasteArtist[]): WaveStyle[] {
+  const styles = new Map<string, { artists: string[]; weight: number }>();
+  for (const row of taste) {
+    const genres = [...new Set(row.genres)].filter(Boolean);
+    for (const name of genres) {
+      const style = styles.get(name) ?? { artists: [], weight: 0 };
+      style.artists.push(row.name);
+      style.weight += row.weight / genres.length;
+      styles.set(name, style);
+    }
+  }
+  const top = [...styles].sort(([, a], [, b]) => b.weight - a.weight).slice(0, MOST);
+  const total = top.reduce((sum, [, style]) => sum + style.weight, 0);
+  if (total <= 0) return [];
+  const exact = top.map(([, style]) => (100 * style.weight) / total);
+  const percents = exact.map(Math.floor);
+  const rest = 100 - percents.reduce((sum, value) => sum + value, 0);
+  // what rounding took goes to the shares that lost most
+  const lost = exact.map((value, index) => ({ index, by: value - percents[index] })).sort((a, b) => b.by - a.by);
+  for (const { index } of lost.slice(0, rest)) percents[index] += 1;
+  return top.map(([name, { artists }], index) => ({ name, artists, percent: percents[index] }));
 }

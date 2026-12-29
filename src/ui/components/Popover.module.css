@@ -188,8 +188,12 @@
   }
 }
 
+:global(:root[data-platform="android"]) .frame {
+  margin: 0 var(--n-sheet-gap) calc(var(--n-sheet-gap) + var(--sys-bottom, 0px));
+}
+
 :global(:root[data-platform="android"]) .panel {
-  border-radius: 28px 28px 0 0;
+  border-radius: var(--n-sheet-r);
   background: var(--n-pane-thick);
   -webkit-backdrop-filter: var(--n-pane-blur);
   backdrop-filter: var(--n-pane-blur);
@@ -201,7 +205,7 @@
 }
 
 :global(:root[data-platform="android"]) .content {
-  padding: 20px 20px calc(20px + var(--sys-bottom, 0px));
+  padding: 20px var(--n-sheet-pad) var(--n-sheet-pad);
 }
 
 :global(:root[data-platform="android"]) .title {
@@ -216,8 +220,8 @@
 :global(:root[data-platform="android"]) .header {
   flex-wrap: wrap;
   position: relative;
-  margin: -20px -20px 12px;
-  padding: 26px 20px 0;
+  margin: -20px calc(-1 * var(--n-sheet-pad)) 12px;
+  padding: 26px var(--n-sheet-pad) 0;
   touch-action: none;
 }
 
@@ -238,12 +242,12 @@
 
 @keyframes sheet-up {
   from {
-    transform: translateY(100%);
+    transform: translateY(calc(100% + var(--n-sheet-gap) + var(--sys-bottom, 0px)));
   }
 }
 
 @keyframes sheet-down {
   to {
-    transform: translateY(100%);
+    transform: translateY(calc(100% + var(--n-sheet-gap) + var(--sys-bottom, 0px)));
   }
 }

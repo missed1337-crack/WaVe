@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.22
+
+- The fade between songs is heard again: it also works while one song repeats, skips the silence at the ends of songs, and works with the Next button once the next song has loaded (not while one song repeats).
+- My Wave plays half loved songs and half new ones, and leads with what you play most often. The shares of the styles add up to 100%.
+- Statistics can count every device of your account. Turn it on in Statistics; the earlier history of a device joins only if you ask for it.
+- The panels on the phone float over the page and are rounded alike, together with what is inside them.
+
+### По-русски
+
+- Затухание между песнями снова слышно: оно работает и на повторе одной песни, пропускает тишину в конце песен. По кнопке «Дальше» оно тоже срабатывает, если следующая песня уже загрузилась и не включён повтор одной песни.
+- «Моя волна» играет поровну любимое и новое, а в любимом первым идёт то, что вы слушаете чаще всего. Проценты у стилей теперь дают в сумме 100.
+- Статистика может считать все устройства вашего аккаунта. Включается на странице «Статистика», а прошлая история устройства добавляется, только если вы сами этого захотите.
+- Панели на телефоне висят над страницей и скруглены одинаково, вместе с кнопками внутри.
+
 ## 1.0.21
 
 - Rows of the library and the menus of the player and the wave are larger, and the light always lies on the row a click takes.

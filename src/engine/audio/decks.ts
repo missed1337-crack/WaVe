@@ -14,6 +14,12 @@ export const PREPARE_CAP_MS = 5000;
 export const GAPLESS_MS = 10;
 export const PLAIN_TAIL_MS = 30;
 export const MANUAL_SKIP_MS = 120;
+/** With the fade on, a skip by hand fades too, but does not hold the listener up. */
+export const MANUAL_FADE_MAX_MS = 4000;
+export const PREPARE_RETRY_MS = 2000;
+export const AUDIBLE_WAIT_MS = 4000;
+/** A silent end is cut by no more than this. */
+export const MAX_SILENCE_MS = 20_000;
 export const FINISH_EXTRA_MS = 50;
 export const MASK_FALLBACK_MS = 120;
 export const LOOKAHEAD_START_MS = 30;
@@ -30,7 +36,6 @@ export interface TransitionInput {
   rate: number;
   crossfadeSeconds: number;
   nextReady: boolean;
-  albumInOrder: boolean;
   tempo: { current: Tempo; next: Tempo };
   reverb: { current: number | null; next: number | null };
   repeat: RepeatMode;
@@ -59,7 +64,9 @@ export interface DecksDeps {
   cacheUrl(trackId: string): string;
   isFullyCached(trackId: string): Promise<boolean>;
   dropCached(trackId: string): Promise<void>;
-  transitionContext(): Pick<TransitionInput, "crossfadeSeconds" | "albumInOrder" | "repeat" | "abLoop" | "sleepAtTrackEnd"> & {
+  /** Where the sound of a cached song starts and ends; a fade over silence would not be heard. */
+  audible?(trackId: string): Promise<Span | null>;
+  transitionContext(): Pick<TransitionInput, "crossfadeSeconds" | "repeat" | "abLoop" | "sleepAtTrackEnd"> & {
     reverbNext: number | null;
     reverbCurrent: number | null;
   };
@@ -134,6 +141,9 @@ export class DeckController implements DeckPort {
   private policy: TransitionPolicy = defaultPolicy;
   private spanResolver: SpanResolver = (_id, durationMs) => ({ startMs: 0, endMs: durationMs });
   private lastFadeMs = GAPLESS_MS;
+  private notCachedAt: { trackId: string; at: number } | null = null;
+  private readonly audible = new Map<string, Promise<Span | null>>();
+  private readonly heard = new Map<string, Span>();
   private pauseTimer: ReturnType<typeof setTimeout> | null = null;
   // the place a loading song will start from; a seek moves it until the element is on the new file
   private starting: { token: number; positionMs: number } | null = null;
@@ -553,7 +563,11 @@ export class DeckController implements DeckPort {
       return;
     }
     if (type === "playing" && !this.switching) this.fade(deck, 1, FADE_MS);
-    if (type === "timeupdate" || type === "seeked") this.maybePrepare();
+    if (type === "timeupdate" || type === "seeked") {
+      this.maybePrepare();
+      const fadeMs = this.fadeWantedMs();
+      if (fadeMs > 0 && this.candidate && !this.switching && this.remainingWallMs() < fadeMs + PREPARE_LEAD_MS + MAX_SILENCE_MS) void this.measureActive();
+    }
     if (type === "timeupdate" || type === "seeked") this.rearm();
     const event: DeckEvent = {
       type,
@@ -581,6 +595,47 @@ export class DeckController implements DeckPort {
     return this.spanResolver(deck.trackId ?? "", durationMs);
   }
 
+  private fadeWantedMs(): number {
+    return this.deps.transitionContext().crossfadeSeconds * 1000;
+  }
+
+  /** The span without the silence at its ends, known only for songs that were measured. */
+  private heardSpan(deck: Deck): Span {
+    const span = this.spanOf(deck);
+    const heard = this.heard.get(deck.trackId ?? "");
+    if (!heard || this.fadeWantedMs() <= 0) return span;
+    const [startMs, endMs] = [Math.max(span.startMs, heard.startMs), Math.min(span.endMs, heard.endMs)];
+    return endMs > startMs ? { startMs, endMs } : span;
+  }
+
+  private measure(trackId: string): Promise<Span | null> {
+    const known = this.audible.get(trackId);
+    if (known || !this.deps.audible) return known ?? Promise.resolve(null);
+    const measuring = this.deps.audible(trackId).then(
+      (span) => {
+        if (span) this.heard.set(trackId, span);
+        return span;
+      },
+      (error: unknown) => {
+        this.deps.log("the ends of the song could not be measured", error);
+        return null;
+      },
+    );
+    this.audible.set(trackId, measuring);
+    for (const old of [...this.audible.keys()].slice(0, -8)) {
+      this.audible.delete(old);
+      this.heard.delete(old);
+    }
+    return measuring;
+  }
+
+  /** The song playing now may be in the cache only near its end. */
+  private async measureActive(): Promise<void> {
+    const trackId = this.active.trackId;
+    if (!trackId || !this.deps.audible || this.audible.has(trackId) || !(await this.deps.isFullyCached(trackId))) return;
+    if ((await this.measure(trackId)) && this.active.trackId === trackId && !this.disposed) this.rearm();
+  }
+
   private remainingWallMs(): number {
     const deck = this.active;
     const span = this.spanOf(deck);
@@ -590,8 +645,10 @@ export class DeckController implements DeckPort {
   private maybePrepare(): void {
     const candidate = this.candidate;
     if (!candidate || this.prepared || this.switching || !this.graph) return;
-    const fadeMs = this.deps.transitionContext().crossfadeSeconds * 1000;
-    if (this.remainingWallMs() >= fadeMs + PREPARE_LEAD_MS) return;
+    // with the fade on the next song waits ready from the start, so a skip by hand can fade as well
+    const early = this.remainingWallMs() >= this.fadeWantedMs() + PREPARE_LEAD_MS;
+    const missed = this.notCachedAt?.trackId === candidate.trackId && performance.now() - this.notCachedAt.at < PREPARE_RETRY_MS;
+    if (early && (this.fadeWantedMs() <= 0 || missed)) return;
     void this.prepare(candidate);
   }
 
@@ -602,10 +659,15 @@ export class DeckController implements DeckPort {
     this.prepared = prepared;
     try {
       if (!(await this.deps.isFullyCached(candidate.trackId))) {
+        this.notCachedAt = { trackId: candidate.trackId, at: performance.now() };
         if (this.prepared === prepared) this.prepared = null;
         return;
       }
       if (controller.signal.aborted) return;
+      if (this.fadeWantedMs() > 0) {
+        await Promise.race([this.measure(candidate.trackId), new Promise<void>((resolve) => this.later(resolve, AUDIBLE_WAIT_MS))]);
+        if (controller.signal.aborted) return;
+      }
       const element = deck.element;
       deck.trackId = candidate.trackId;
       deck.token = -1;
@@ -620,7 +682,7 @@ export class DeckController implements DeckPort {
       const ready = waitFor(element, "canplaythrough", controller.signal, PREPARE_CAP_MS);
       element.src = this.deps.cacheUrl(candidate.trackId);
       await ready;
-      const start = this.spanResolver(candidate.trackId, element.duration * 1000).startMs;
+      const start = this.heardSpan(deck).startMs;
       const seeked = waitFor(element, "seeked", controller.signal, PREPARE_CAP_MS);
       element.currentTime = start / 1000;
       await seeked;
@@ -658,12 +720,11 @@ export class DeckController implements DeckPort {
     const rate = active.element.playbackRate || 1;
     const context = this.deps.transitionContext();
     const plan = this.policy({
-      current: this.spanOf(active),
-      next: this.spanOf(prepared.deck),
+      current: this.heardSpan(active),
+      next: this.heardSpan(prepared.deck),
       rate,
       crossfadeSeconds: context.crossfadeSeconds,
       nextReady: true,
-      albumInOrder: context.albumInOrder,
       tempo: { current: this.tempo, next: prepared.candidate.tempo },
       reverb: { current: context.reverbCurrent, next: context.reverbNext },
       repeat: context.repeat,
@@ -683,7 +744,7 @@ export class DeckController implements DeckPort {
 
   switchNow(entryId: string, token: number): boolean {
     if (!this.prepared?.ready || this.prepared.candidate.entryId !== entryId || this.switching) return false;
-    this.startSwitch("crossfade", MANUAL_SKIP_MS, token);
+    this.startSwitch("crossfade", Math.max(MANUAL_SKIP_MS, Math.min(this.fadeWantedMs(), MANUAL_FADE_MAX_MS)), token);
     return true;
   }
 

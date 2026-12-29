@@ -12,7 +12,7 @@ use axum::http::{Extensions, HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post, put};
 use axum::{Json, Router};
-use nuvo_sync::{AdminDetails, AdminOverview, Ban, Credentials, Hello, MAX_PUSH_BYTES, NewPassword, PROTOCOL, Page, Plays, Problem, Profile, Push, Pushed, Registration, Rename, Session};
+use nuvo_sync::{AdminDetails, AdminOverview, Ban, Credentials, Hello, MAX_PUSH_BYTES, NewPassword, PROTOCOL, Page, Plays, PlaysPage, Problem, Profile, Push, Pushed, Registration, Removed, Rename, Session};
 use tokio::sync::Semaphore;
 
 use limit::Attempts;
@@ -95,7 +95,8 @@ pub fn router(store: Store, options: Options) -> Router {
         .route("/v1/admin/overview", get(admin_overview))
         .route("/v1/admin/users/{id}", get(admin_details).delete(admin_delete))
         .route("/v1/admin/users/{id}/ban", put(admin_ban))
-        .route("/v1/plays", post(add_plays).delete(remove_plays))
+        .route("/v1/plays", get(plays).post(add_plays).delete(remove_plays))
+        .route("/v1/plays/remove", post(remove_some_plays))
         .route("/v1/logout", post(logout))
         .route("/v1/account/name", put(rename))
         .route("/v1/account/password", put(change_password))
@@ -199,7 +200,7 @@ async fn admin_delete(State(app): State<App>, headers: HeaderMap, Path(id): Path
 
 async fn add_plays(State(app): State<App>, headers: HeaderMap, Json(body): Json<Plays>) -> Result<StatusCode, ApiError> {
     let token = token(&headers)?;
-    blocking(&app, move |store| store.add_plays(store.session(&token)?, &body.plays)).await?;
+    blocking(&app, move |store| store.add_plays(store.session(&token)?, &body)).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -207,6 +208,17 @@ async fn remove_plays(State(app): State<App>, headers: HeaderMap) -> Result<Stat
     let token = token(&headers)?;
     blocking(&app, move |store| store.remove_plays(store.session(&token)?)).await?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+async fn remove_some_plays(State(app): State<App>, headers: HeaderMap, Json(body): Json<Removed>) -> Result<StatusCode, ApiError> {
+    let token = token(&headers)?;
+    blocking(&app, move |store| store.remove_some_plays(store.session(&token)?, &body)).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+async fn plays(State(app): State<App>, headers: HeaderMap, Query(query): Query<After>) -> Result<Json<PlaysPage>, ApiError> {
+    let token = token(&headers)?;
+    Ok(Json(blocking(&app, move |store| store.plays(store.session(&token)?, query.after)).await?))
 }
 
 async fn rename(State(app): State<App>, headers: HeaderMap, Json(body): Json<Rename>) -> Result<Json<Profile>, ApiError> {

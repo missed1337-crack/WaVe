@@ -1,5 +1,5 @@
 import { phone } from "../../ports/platform";
-import { useMemo, useState, type JSX } from "react";
+import { useEffect, useMemo, useRef, useState, type JSX } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "../../components/Button";
 import { Cover } from "../../components/Cover";
@@ -11,7 +11,9 @@ import { Popover } from "../../components/Popover";
 import { Sheet } from "../../components/Sheet";
 import { useToastStore } from "../../feedback/toastStore";
 import { Icon } from "../../icons/Icon";
+import { ShareSheet } from "../../account/ShareSheet";
 import { usePageBackdrop } from "../../ports/backdrop";
+import { sharePlays, syncErrorKey, useSync } from "../../ports/sync";
 import { useTranslation, type TFunction } from "../../ports/i18n";
 import { playlistHref } from "../../app/hrefs";
 import {
@@ -434,6 +436,7 @@ function CustomRange({
 function DeleteSheet({ target, stats, onClose }: { target: "range" | "all" | null; stats: StatsOverview | null; onClose: () => void }): JSX.Element {
   const { t, locale } = useTranslation();
   const [pending, setPending] = useState(false);
+  const everywhere = useSync()?.account?.sharePlays === true;
   const days: StatsDays = target === "range" && stats?.range.from ? { from: stats.range.from, to: stats.range.to } : {};
   const confirm = async () => {
     if (pending) return;
@@ -460,8 +463,30 @@ function DeleteSheet({ target, stats, onClose }: { target: "range" | "all" | nul
       ]}
     >
       <p className={styles.sheetText}>{target === "all" ? t("ui.stats.delete_all_text") : t("ui.stats.delete_range_text", { span })}</p>
+      {everywhere ? <p className={styles.sheetText}>{t("ui.stats.delete_everywhere")}</p> : null}
       <p className={styles.sheetText}>{t("ui.stats.delete_recs")}</p>
     </Sheet>
+  );
+}
+
+/** Whose listening the page counts: this device's, or that of every device of the account. */
+function AccountLine(): JSX.Element | null {
+  const { t } = useTranslation();
+  const account = useSync()?.account;
+  const [asking, setAsking] = useState(false);
+  if (!account) return null;
+  const addPast = () =>
+    void sharePlays(true, true).catch((error: unknown) => useToastStore.getState().show({ message: t(syncErrorKey(error)), variant: "error" }));
+  return (
+    <div className={`${styles.paused} ${styles.scope}`} data-testid="stats-account">
+      <span>{t(account.sharePlays ? "ui.stats.account_line" : "ui.stats.device_line")}</span>
+      {account.sharePlays && account.sharePast ? null : (
+        <Button variant="text" onClick={account.sharePlays ? addPast : () => setAsking(true)}>
+          {t(account.sharePlays ? "ui.stats.account_past" : "ui.stats.account_on")}
+        </Button>
+      )}
+      <ShareSheet open={asking} onClose={() => setAsking(false)} />
+    </div>
   );
 }
 
@@ -477,6 +502,13 @@ export function Stats(): JSX.Element {
   const days = useMemo(() => rangeDays(range, today, custom), [range, today, custom]);
   const { data, failed, reload } = useStatsOverview(days);
   const { paused, setPaused } = useStatsPaused();
+  // what another device played has just arrived
+  const changes = useSync()?.changes;
+  const counted = useRef(changes);
+  useEffect(() => {
+    if (counted.current !== undefined && counted.current !== changes) reload();
+    counted.current = changes;
+  }, [changes, reload]);
   const [moreAnchor, setMoreAnchor] = useState<HTMLElement | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [customAnchor, setCustomAnchor] = useState<HTMLElement | null>(null);
@@ -601,6 +633,7 @@ export function Stats(): JSX.Element {
             </Button>
           </div>
         ) : null}
+        <AccountLine />
       </Enter>
       {content}
       {data && state !== "never" ? <p className={styles.private}>{t("ui.stats.private")}</p> : null}

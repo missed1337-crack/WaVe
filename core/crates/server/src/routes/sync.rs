@@ -57,7 +57,9 @@ async fn admin_delete(State(state): State<AppState>, Path(id): Path<i64>) -> Res
 }
 
 async fn share_plays(State(state): State<AppState>, JsonBody(body): JsonBody<SyncPlays>) -> Result<Json<SyncStatus>, ApiError> {
-    Ok(Json(sync::share_plays(&state, body.share).await?))
+    let status = sync::share_plays(&state, body.share, body.past).await?;
+    state.sync.wake();
+    Ok(Json(status))
 }
 
 async fn sign_in(State(state): State<AppState>, JsonBody(form): JsonBody<SyncSignIn>) -> Result<Json<SyncStatus>, ApiError> {

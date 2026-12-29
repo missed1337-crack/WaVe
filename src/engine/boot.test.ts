@@ -27,7 +27,6 @@ const deps = (): BootDeps => ({
   eqBands: [],
   transitionContext: () => ({
     crossfadeSeconds: 0,
-    albumInOrder: false,
     repeat: "off",
     abLoop: false,
     sleepAtTrackEnd: false,

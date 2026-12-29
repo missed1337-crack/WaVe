@@ -52,9 +52,11 @@ export function placeOn(anchor: HTMLElement | null, width: number, height: numbe
   return { left, edge, below, originX: centre - left, room: Math.max(0, below ? roomBelow : roomAbove) };
 }
 
-/** On a phone every popover is a sheet on the bottom edge, as wide as the screen. */
+/** On a phone every popover is a sheet at the bottom, as wide as the screen but for `--n-sheet-gap` on each side. */
+const SHEET_GAP_PX = 8;
+const sheetWidth = () => window.innerWidth - 2 * SHEET_GAP_PX;
 const SHEET_SHARE = 0.86;
-const onBottom = (): Place => ({ left: 0, edge: 0, below: false, originX: window.innerWidth / 2, room: window.innerHeight * SHEET_SHARE });
+const onBottom = (): Place => ({ left: 0, edge: 0, below: false, originX: sheetWidth() / 2, room: window.innerHeight * SHEET_SHARE });
 
 const SLIVER_PX = 44;
 const FRESH_MS = 1000;
@@ -79,7 +81,7 @@ function PopoverPanel({
   phase,
 }: PopoverProps & { phase: "in" | "out" }) {
   const { t } = useTranslation();
-  const width = phone ? window.innerWidth : wanted;
+  const width = phone ? sheetWidth() : wanted;
   const panelRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);

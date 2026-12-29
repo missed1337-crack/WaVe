@@ -95,6 +95,9 @@ pub struct Page {
     /// The name and picture as they are now: another device may have changed them.
     #[serde(default)]
     pub profile: Option<Profile>,
+    /// The newest `seq` of the history of listening; none from a server that does not hand it out.
+    #[serde(default)]
+    pub plays: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -143,7 +146,7 @@ pub struct Credentials {
 }
 
 /// One listening of a song, sent only by an account that agreed to it.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Play {
     pub track: String,
@@ -151,13 +154,43 @@ pub struct Play {
     pub artist: String,
     pub started_at: i64,
     pub played_ms: i64,
+    #[serde(default)]
+    pub tz_offset_min: i64,
+    /// The rest of the event for the other devices of the account; the server does not look inside.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detail: Option<Value>,
 }
 
 pub const MAX_PLAYS: usize = 500;
+pub const MAX_PLAY_DETAIL_BYTES: usize = 2 * 1024;
+/// A song described longer than this travels by its name alone.
+pub const MAX_PLAY_TRACK_BYTES: usize = 8 * 1024;
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Plays {
     pub plays: Vec<Play>,
+    /// The songs of these plays as the library knows them, each with its `id`.
+    #[serde(default)]
+    pub tracks: Vec<Value>,
+}
+
+/// A part of the history taken off everywhere: what started up to `at`, between two moments of the listener's own clock.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Removed {
+    pub from: Option<i64>,
+    pub to: Option<i64>,
+    pub at: i64,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct PlaysPage {
+    pub plays: Vec<Play>,
+    pub tracks: Vec<Value>,
+    pub removed: Vec<Removed>,
+    /// Where the next page starts.
+    pub seq: i64,
+    pub latest: i64,
+    pub more: bool,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

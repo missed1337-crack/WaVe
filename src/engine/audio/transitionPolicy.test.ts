@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TransitionInput } from "./decks";
-import { albumInOrder, crossfadePolicy, seamFlags } from "./transitionPolicy";
-import type { QueueEntry } from "../types";
+import { crossfadePolicy, seamFlags } from "./transitionPolicy";
 
 const TEMPO = { rate: 1, semitones: 0, linked: true } as TransitionInput["tempo"]["current"];
 
@@ -11,20 +10,12 @@ const input = (over: Partial<TransitionInput> = {}): TransitionInput => ({
   rate: 1,
   crossfadeSeconds: 6,
   nextReady: true,
-  albumInOrder: false,
   tempo: { current: TEMPO, next: TEMPO },
   reverb: { current: null, next: null },
   repeat: "off",
   abLoop: false,
   sleepAtTrackEnd: false,
   ...over,
-});
-
-const entry = (id: string, album?: string): QueueEntry => ({
-  entryId: id,
-  order: 0,
-  origin: "list",
-  track: { id, title: id, artists: "A", coverUrl: "", durationMs: 1, ...(album ? { album: { id: album, title: album } } : {}) },
 });
 
 describe("crossfadePolicy", () => {
@@ -41,10 +32,14 @@ describe("crossfadePolicy", () => {
     expect(crossfadePolicy(input({ crossfadeSeconds: 6 })).kind).toBe("crossfade");
   });
 
-  it("keeps the exact seam for an album in order, repeat one, A-B loop and the sleep stop", () => {
-    for (const over of [{ albumInOrder: true }, { repeat: "one" as const }, { abLoop: true }, { sleepAtTrackEnd: true }]) {
+  it("keeps the exact seam for an A-B loop and the sleep stop", () => {
+    for (const over of [{ abLoop: true }, { sleepAtTrackEnd: true }]) {
       expect(crossfadePolicy(input(over)).kind).toBe("gapless");
     }
+  });
+
+  it("fades a repeated song into itself", () => {
+    expect(crossfadePolicy(input({ repeat: "one" })).kind).toBe("crossfade");
   });
 
   it("never fades longer than half of a short track", () => {
@@ -57,19 +52,6 @@ describe("crossfadePolicy", () => {
 
   it("falls back to a plain switch when the next deck is not ready", () => {
     expect(crossfadePolicy(input({ nextReady: false })).kind).toBe("plain");
-  });
-});
-
-describe("albumInOrder", () => {
-  it("is true for two neighbours of one album in list order", () => {
-    expect(albumInOrder({ entries: [entry("a", "x"), entry("b", "x")], index: 0, shuffle: false })).toBe(true);
-  });
-
-  it("is false with shuffle, another album, a missing album or no next entry", () => {
-    expect(albumInOrder({ entries: [entry("a", "x"), entry("b", "x")], index: 0, shuffle: true })).toBe(false);
-    expect(albumInOrder({ entries: [entry("a", "x"), entry("b", "y")], index: 0, shuffle: false })).toBe(false);
-    expect(albumInOrder({ entries: [entry("a"), entry("b")], index: 0, shuffle: false })).toBe(false);
-    expect(albumInOrder({ entries: [entry("a", "x")], index: 0, shuffle: false })).toBe(false);
   });
 });
 

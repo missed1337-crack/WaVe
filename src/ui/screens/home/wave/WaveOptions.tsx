@@ -3,7 +3,7 @@ import { useSearchArtists } from "../../../ports/search";
 import { Icon } from "../../../icons/Icon";
 import { Sheet } from "../../../components/Sheet";
 import { useTranslation } from "../../../ports/i18n";
-import { chosenWave, waveTuning, type WaveMode, type Tuning } from "../../../ports/recs";
+import { chosenWave, FRESH_SHARES, waveTuning, type WaveMode, type Tuning } from "../../../ports/recs";
 import { SettingGroup } from "../../settings/controls";
 import { useWaveStyles } from "./useWaveStyles";
 import styles from "./WaveHero.module.css";
@@ -149,7 +149,7 @@ function WaveFields({ mode, draft, change, withStyles = false }: { mode: WaveMod
         <>
           <h3>{t("ui.waveOptions.fresh")}</h3>
           <div className={styles.fresh}>
-            {[0.1, undefined, 0.7].map((value, i) => (
+            {FRESH_SHARES.map((value, i) => (
               <button type="button" key={i} aria-pressed={draft.fresh === value} onClick={() => change({ ...draft, fresh: value })}>
                 {[t("ui.waveOptions.familiar"), t("ui.waveOptions.balance"), t("ui.waveOptions.more")][i]}
                 <small>{[t("ui.waveOptions.ten"), t("ui.waveOptions.rhythm"), t("ui.waveOptions.seventy")][i]}</small>

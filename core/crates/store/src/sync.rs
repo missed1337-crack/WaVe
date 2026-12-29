@@ -5,15 +5,15 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use nuvo_contracts::TrackFields;
+use nuvo_contracts::{TrackFields, local_hour_weekday, source_of};
 use nuvo_crypto::{base64_decode, base64_encode};
 use nuvo_sync::key::{self, Key};
-use nuvo_sync::{Accepted, Change, MAX_CHANGES, MAX_PLAYS, Play, Record};
+use nuvo_sync::{Accepted, Change, MAX_CHANGES, MAX_PLAY_TRACK_BYTES, MAX_PLAYS, Play, Plays, PlaysPage, Record};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::{Value, json};
 
 use crate::playlists::{COVER_MIMES, MAX_COVER_BYTES, SORT_MODES};
-use crate::{StoreError, tracks};
+use crate::{StoreError, events, listening, tracks};
 
 /// Leaves room for the JSON around the values.
 const PUSH_BYTES: usize = 4 * 1024 * 1024;
@@ -166,23 +166,94 @@ pub fn last_play(conn: &Connection) -> Result<i64, StoreError> {
 
 /// What was listened to after the event `after` and not before the user agreed to share it, and the last event looked at.
 /// Songs from files stay on this device, and so does what the history itself hides.
-pub fn plays_after(conn: &Connection, after: i64, since: i64) -> Result<(Vec<Play>, i64), StoreError> {
+pub fn plays_after(conn: &Connection, after: i64, since: i64) -> Result<(Plays, i64), StoreError> {
     // a cleared history counts its events from one again
     let after = if last_play(conn)? < after { 0 } else { after };
     let mut stmt = conn.prepare(
-        "SELECT e.id, e.track_id, t.title, t.artist, e.started_at, e.played_ms,
+        "SELECT e.id, e.track_id, t.title, t.artist, e.started_at, e.played_ms, e.tz_offset_min, t.snapshot_json,
+           e.session_id, e.duration_ms, e.end_reason, e.context, e.context_id, e.position_in_session, e.loop_count, e.seek_back, e.seek_forward_ms, e.source,
            e.started_at >= ?2 AND t.source != 'local' AND coalesce(e.source, '') != 'local' AND (e.played_ms >= 3000 OR e.end_reason = 'complete')
          FROM play_events e JOIN tracks t ON t.id = e.track_id WHERE e.id > ?1 ORDER BY e.id LIMIT ?3",
     )?;
-    let (mut plays, mut last) = (Vec::new(), after);
+    let (mut plays, mut songs, mut last) = (Vec::new(), BTreeMap::new(), after);
     let mut rows = stmt.query(params![after, since, MAX_PLAYS as i64])?;
     while let Some(row) = rows.next()? {
         last = row.get(0)?;
-        if row.get(6)? {
-            plays.push(Play { track: row.get(1)?, title: row.get(2)?, artist: row.get(3)?, started_at: row.get(4)?, played_ms: row.get(5)? });
+        if !row.get::<_, bool>(18)? {
+            continue;
         }
+        let (track, snapshot): (String, String) = (row.get(1)?, row.get(7)?);
+        if snapshot.len() <= MAX_PLAY_TRACK_BYTES && !songs.contains_key(&track) {
+            songs.insert(track.clone(), parsed(snapshot)?);
+        }
+        let detail = json!({
+            "session": row.get::<_, String>(8)?, "durationMs": row.get::<_, Option<i64>>(9)?, "endReason": row.get::<_, String>(10)?,
+            "context": row.get::<_, Option<String>>(11)?, "contextId": row.get::<_, Option<String>>(12)?, "position": row.get::<_, Option<i64>>(13)?,
+            "loops": row.get::<_, i64>(14)?, "seekBack": row.get::<_, bool>(15)?, "seekForwardMs": row.get::<_, i64>(16)?, "source": row.get::<_, Option<String>>(17)?,
+        });
+        let (title, artist) = (row.get(2)?, row.get(3)?);
+        plays.push(Play { track, title, artist, started_at: row.get(4)?, played_ms: row.get(5)?, tz_offset_min: row.get(6)?, detail: Some(detail) });
     }
-    Ok((plays, last))
+    Ok((Plays { plays, tracks: songs.into_values().collect() }, last))
+}
+
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Heard {
+    pub added: usize,
+    pub removed: i64,
+}
+
+/// What the account's other devices played, and what was taken off the history on one of them.
+/// A play of this device comes back as well: it is known by its song and moment.
+pub fn merge_plays(conn: &Connection, page: &PlaysPage, now: i64) -> Result<Heard, StoreError> {
+    let mut out = Heard::default();
+    for part in &page.removed {
+        out.removed += listening::remove(conn, part.from, part.to, part.at)?;
+    }
+    let songs: HashMap<&str, &Value> = page.tracks.iter().filter_map(|song| Some((song["id"].as_str()?, song))).collect();
+    let tx = conn.unchecked_transaction()?;
+    for play in &page.plays {
+        let known: bool = tx.query_row("SELECT EXISTS(SELECT 1 FROM play_events WHERE track_id = ?1 AND started_at = ?2)", params![play.track, play.started_at], |row| row.get(0))?;
+        if known || source_of(&play.track) == "local" {
+            continue;
+        }
+        let detail = play.detail.clone().unwrap_or_default();
+        let (text, number) = (|name: &str| detail[name].as_str(), |name: &str| detail[name].as_i64());
+        if !tracks::snapshot_exists(&tx, &play.track)? {
+            // an older version of the app sent only the names
+            let plain = json!({ "id": play.track, "title": play.title, "artists": [{ "id": "", "name": play.artist }], "durationMs": number("durationMs").unwrap_or(play.played_ms) });
+            if tracks::upsert(&tx, songs.get(play.track.as_str()).copied().unwrap_or(&plain), now).is_err() {
+                continue;
+            }
+        }
+        let (hour, weekday) = local_hour_weekday(play.started_at, play.tz_offset_min);
+        let day = play.started_at.div_euclid(86_400_000);
+        out.added += tx.execute(
+            "INSERT OR IGNORE INTO play_events (track_id, session_id, started_at, played_ms, duration_ms, end_reason, context, context_id,
+                                      position_in_session, hour, weekday, loop_count, seek_back, seek_forward_ms, tz_offset_min, source)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)",
+            params![
+                play.track,
+                text("session").map_or_else(|| format!("account:{day}"), str::to_string),
+                play.started_at,
+                play.played_ms.max(0),
+                number("durationMs"),
+                text("endReason").filter(|reason| events::END_REASONS.contains(reason)).unwrap_or("stop"),
+                text("context"),
+                text("contextId"),
+                number("position"),
+                hour,
+                weekday,
+                number("loops").unwrap_or(0).max(0),
+                detail["seekBack"].as_bool().unwrap_or(false),
+                number("seekForwardMs").unwrap_or(0).max(0),
+                play.tz_offset_min,
+                text("source").filter(|source| events::SOURCES.contains(source)).unwrap_or(source_of(&play.track)),
+            ],
+        )?;
+    }
+    tx.commit()?;
+    Ok(out)
 }
 
 /// Playlists go first: a song arriving before its playlist has nowhere to go.

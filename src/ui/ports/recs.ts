@@ -22,7 +22,7 @@ export type { HomeMix, NotInterestedResult, NotInterestedScope, RecsFailure, Sup
 export type { Suggested } from "@/engine/continuation";
 export { waveMode, type RankReason, type Track, type WaveMode } from "@/engine/types";
 
-export { chosenWave, waveTuning, type Tuning } from "@/engine/waveTuning";
+export { chosenWave, FRESH_SHARES, waveTuning, type Tuning } from "@/engine/waveTuning";
 export interface TasteArtist {
   name: string;
   weight: number;

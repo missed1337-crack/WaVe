@@ -249,6 +249,14 @@ describe("listening and the administrator", () => {
     expect(syncStatus.getState().status?.account?.sharePlays).toBe(false);
   });
 
+  it("the earlier history joins only when asked for", async () => {
+    await show(panel, status({ account: { ...anna, sharePlays: true, sharePast: false } }));
+    mocks.coreRequest.mockResolvedValueOnce(status({ account: { ...anna, sharePlays: true, sharePast: true } }));
+    await press("ui.account.share_past");
+    expect(mocks.coreRequest.mock.lastCall).toEqual(["PUT", "/v1/sync/plays", { share: true, past: true }]);
+    expect(button("ui.account.share_past")).toBeUndefined();
+  });
+
   it("offers the admin window to the administrator only", async () => {
     await show(panel, status({ account: anna }));
     expect(button("ui.admin.title")).toBeUndefined();

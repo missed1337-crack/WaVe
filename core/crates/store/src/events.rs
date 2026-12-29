@@ -3,8 +3,8 @@ use rusqlite::{Connection, params};
 
 use crate::{StoreError, listening, scrobbles, tracks};
 
-const END_REASONS: [&str; 6] = ["complete", "skip", "next", "seek", "error", "stop"];
-const SOURCES: [&str; 4] = ["youtube", "soundcloud", "cache", "local"];
+pub(crate) const END_REASONS: [&str; 6] = ["complete", "skip", "next", "seek", "error", "stop"];
+pub(crate) const SOURCES: [&str; 4] = ["youtube", "soundcloud", "cache", "local"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Recorded {

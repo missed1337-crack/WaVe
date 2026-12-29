@@ -35,6 +35,11 @@
   --n-r-m: 14px;
   --n-r-l: 18px;
   --n-r-pill: 999px;
+  /* a sheet on the phone floats this far from the edges; its blocks are rounded by the sheet's corner less the padding */
+  --n-sheet-gap: 8px;
+  --n-sheet-r: 28px;
+  --n-sheet-pad: 14px;
+  --n-sheet-in: 14px;
   --n-active-glow: none;
   --n-active-icon-glow: none;
 

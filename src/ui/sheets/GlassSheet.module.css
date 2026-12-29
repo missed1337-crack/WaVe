@@ -178,17 +178,17 @@
 :global(:root[data-platform="android"]) .layer {
   grid-template-columns: minmax(0, 1fr);
   place-items: end stretch;
-  padding: 0;
+  padding: 0 var(--n-sheet-gap) calc(var(--n-sheet-gap) + var(--sys-bottom, 0px));
 }
 
 :global(:root[data-platform="android"]) .panel {
   --shift: 40px;
   max-width: none !important;
-  max-height: calc(100dvh - var(--sys-top, 0px) - 24px);
-  padding: 22px 20px calc(20px + var(--sys-bottom, 0px));
+  max-height: calc(100dvh - var(--sys-top, 0px) - var(--sys-bottom, 0px) - 32px);
+  padding: 22px 18px 18px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: 24px 24px 0 0;
+  border-radius: var(--n-sheet-r);
   background: var(--n-pane-sheen), var(--n-pane-thick);
   -webkit-backdrop-filter: var(--n-pane-blur);
   backdrop-filter: var(--n-pane-blur);

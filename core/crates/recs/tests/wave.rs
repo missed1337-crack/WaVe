@@ -47,12 +47,12 @@ fn listener() -> (tempfile::TempDir, Connection) {
 }
 
 #[test]
-fn my_wave_plays_loved_songs_with_a_few_unheard_and_keeps_artists_apart() {
+fn my_wave_plays_loved_and_unheard_songs_by_halves_and_keeps_artists_apart() {
     let (_dir, conn) = listener();
     for seed in 0..20 {
         let wave = wave::next(&conn, &request("mine", &[]), NOW, seed).unwrap();
         let new = ids(&wave).iter().filter(|id| id.starts_with('n')).count();
-        assert_eq!((wave.items.len(), new), (8, 2), "seed {seed}: one song in four is new");
+        assert_eq!((wave.items.len(), new), (8, 4), "seed {seed}: every other song is new");
         assert!(ids(&wave)[0].starts_with('k'), "the station opens with a song the listener loves");
         let names = artists(&wave);
         assert!(names.windows(2).all(|w| w[0] != w[1]), "{names:?}");
@@ -60,6 +60,35 @@ fn my_wave_plays_loved_songs_with_a_few_unheard_and_keeps_artists_apart() {
     }
     let rows: HashSet<Vec<String>> = (0..20).map(|seed| ids(&wave::next(&conn, &request("mine", &[]), NOW, seed).unwrap())).collect();
     assert!(rows.len() > 15, "each start is another row of songs");
+}
+
+#[test]
+fn the_halves_hold_over_a_long_sitting() {
+    let (_dir, conn) = listener();
+    let (mut recent, mut new) = (Vec::new(), 0);
+    for batch in 0..8 {
+        let mut req = request("mine", &recent);
+        req.limit = Some(5);
+        let wave = wave::next(&conn, &req, NOW, batch).unwrap();
+        new += wave.items.iter().filter(|i| i.reason.kind == "new").count();
+        recent.extend(ids(&wave));
+    }
+    assert!((17..=23).contains(&new), "{new} of {} are new", recent.len());
+}
+
+#[test]
+fn what_is_played_most_often_comes_first() {
+    let (_dir, conn) = listener();
+    for n in 0..30 {
+        play(&conn, &format!("k7-{}", n % 4), "Known 7", "often", NOW - 30 * DAY + n * 1000, json!({}));
+    }
+    // liked, but hardly ever played
+    library::like(&conn, "k1-0", Some(snapshot("k1-0", "Song k1-0", "Known 1")), NOW - 30 * DAY).unwrap();
+    let count = |name: &str| (0..80).filter(|seed| artists(&wave::next(&conn, &request("mine", &[]), NOW, *seed).unwrap()).iter().any(|n| n == name)).count();
+    let (often, liked) = (count("Known 7"), count("Known 2"));
+    assert!(often > liked * 3 / 2, "often {often}, seldom {liked}");
+    let taste = wave::taste(&conn, NOW).unwrap();
+    assert_eq!((taste[0]["name"].as_str(), taste[0]["weight"].as_f64()), (Some("Known 7"), Some(34.0)));
 }
 
 #[test]

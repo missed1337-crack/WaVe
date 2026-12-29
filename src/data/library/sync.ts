@@ -11,6 +11,8 @@ export interface SyncStatus {
     admin: boolean;
     /** Whether listening goes to the server; null until the user answered. */
     sharePlays: boolean | null;
+    /** What this device played before the answer was added as well. */
+    sharePast?: boolean;
   } | null;
   running: boolean;
   lastSyncAt: number | null;
@@ -100,7 +102,8 @@ export const readAdminOverview = (): Promise<SyncAdminOverview> => coreRequest("
 export const readAdminDetails = (id: number): Promise<SyncAdminDetails> => coreRequest("GET", `/v1/sync/admin/${id}`);
 export const banUser = (id: number, banned: boolean): Promise<void> => coreRequest("PUT", `/v1/sync/admin/${id}/ban`, { banned });
 export const deleteUser = (id: number): Promise<void> => coreRequest("DELETE", `/v1/sync/admin/${id}`);
-export const sharePlays = async (share: boolean): Promise<SyncStatus> => take(await coreRequest<SyncStatus>("PUT", "/v1/sync/plays", { share }));
+export const sharePlays = async (share: boolean, past = false): Promise<SyncStatus> =>
+  take(await coreRequest<SyncStatus>("PUT", "/v1/sync/plays", past ? { share, past } : { share }));
 
 export async function syncNow(): Promise<void> {
   await coreRequest("POST", "/v1/sync/now");

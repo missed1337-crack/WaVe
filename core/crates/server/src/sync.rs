@@ -1,5 +1,5 @@
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 use axum::body::Bytes;
@@ -8,7 +8,7 @@ use nuvo_crypto::{base64_decode, base64_encode};
 use nuvo_store::settings::{self, Secrets};
 use nuvo_store::{Connection, StoreError, now_ms, sync};
 use nuvo_sync::{
-    Accepted, AdminDetails, AdminOverview, Ban, Credentials, DEFAULT_PORT, MAX_AVATAR_BYTES, NewPassword, Page, Plays, Problem, Profile, Push, Pushed, Record, Rename, Session, picture_mime,
+    Accepted, AdminDetails, AdminOverview, Ban, Credentials, DEFAULT_PORT, MAX_AVATAR_BYTES, NewPassword, Page, PlaysPage, Problem, Profile, Push, Pushed, Record, Removed, Rename, Session, picture_mime,
 };
 use reqwest::{Method, Url};
 use serde::de::DeserializeOwned;
@@ -43,6 +43,8 @@ pub struct SyncService {
     running: AtomicBool,
     paused: AtomicBool,
     changes: AtomicU64,
+    /// How far the account's history goes on the server, as of the last look; below zero where the server keeps it to itself.
+    plays: AtomicI64,
     seen: std::sync::Mutex<Option<Instant>>,
 }
 
@@ -57,6 +59,7 @@ impl SyncService {
             running: AtomicBool::new(false),
             paused: AtomicBool::new(false),
             changes: AtomicU64::new(0),
+            plays: AtomicI64::new(-1),
             seen: std::sync::Mutex::new(None),
         }
     }
@@ -119,6 +122,15 @@ struct Share {
     since: i64,
     /// The last event of the history that was sent.
     sent: i64,
+    /// How far the history of the whole account was read.
+    #[serde(default)]
+    read: i64,
+    /// The listener added what this device played before the answer.
+    #[serde(default)]
+    past: bool,
+    /// Taken off the history here and not yet on the server.
+    #[serde(default)]
+    removed: Vec<Removed>,
 }
 
 #[derive(Debug)]
@@ -279,6 +291,7 @@ pub async fn status(state: &AppState) -> Result<SyncStatus, ApiError> {
             user: account.user,
             avatar: account.avatar,
             admin: account.admin,
+            share_past: account.share.as_ref().is_some_and(|share| share.on && share.past),
             share_plays: account.share.map(|share| share.on),
         }),
         running: state.sync.running.load(Ordering::SeqCst),
@@ -477,7 +490,11 @@ pub async fn sync_now(state: &AppState) -> Result<(), SyncError> {
     let _running = Running::new(&state.sync.running);
     let mut result = rounds(state, &data, account, &token).await;
     if result.is_ok() {
-        result = match send_plays(state, &data, &token).await {
+        let mut plays = send_plays(state, &data, &token).await;
+        if plays.is_ok() {
+            plays = read_plays(state, &data, &token).await;
+        }
+        result = match plays {
             // the library is what matters: a server that does not take plays is no trouble with the sync
             Err(SyncError::Outdated | SyncError::Refused { .. } | SyncError::NotOurs) => Ok(()),
             sent => sent,
@@ -502,34 +519,107 @@ pub async fn sync_now(state: &AppState) -> Result<(), SyncError> {
     result
 }
 
+/// Changes what the listener answered, if there still is an answer.
+async fn change_share(data: &Unlocked, change: impl FnOnce(&mut Share) + Send + 'static) -> Result<(), StoreError> {
+    data.db
+        .call(move |c| {
+            let Some(mut account) = read_account(c)? else { return Ok(()) };
+            if let Some(share) = &mut account.share {
+                change(share);
+            }
+            write_account(c, &account)
+        })
+        .await
+}
+
+/// A part of the history was taken off on this device: the server and the other devices follow.
+pub fn removed_here(conn: &Connection, range: Option<(i64, i64)>) -> Result<(), StoreError> {
+    let Some(mut account) = read_account(conn)? else { return Ok(()) };
+    let Some(share) = account.share.as_mut().filter(|share| share.on) else { return Ok(()) };
+    let (from, to) = nuvo_store::listening::day_bounds(range);
+    share.removed.push(Removed { from, to, at: now_ms() });
+    write_account(conn, &account)
+}
+
+async fn send_removed(state: &AppState, data: &Unlocked, token: &str) -> Result<(), SyncError> {
+    loop {
+        let next = data.db.call(|c| Ok(read_account(c)?.and_then(|account| Some((account.url, account.share.filter(|share| share.on)?.removed.into_iter().next()?))))).await?;
+        let Some((url, part)) = next else { return Ok(()) };
+        ask::<()>(state, &url, Method::POST, "/v1/plays/remove", Some(token), Some(&part)).await?;
+        change_share(data, move |share| share.removed.retain(|other| *other != part)).await?;
+    }
+}
+
+/// What the account's other devices played comes into the history here.
+async fn read_plays(state: &AppState, data: &Unlocked, token: &str) -> Result<(), SyncError> {
+    loop {
+        let Some((url, read)) = data.db.call(|c| Ok(read_account(c)?.and_then(|account| Some((account.url, account.share.filter(|share| share.on)?.read))))).await? else {
+            return Ok(());
+        };
+        let latest = state.sync.plays.load(Ordering::SeqCst);
+        if latest < 0 || latest == read {
+            return Ok(());
+        }
+        // a server put back from an older copy numbers on from an earlier place
+        let read = if latest < read { 0 } else { read };
+        let page: PlaysPage = ask(state, &url, Method::GET, &format!("/v1/plays?after={read}"), Some(token), NOTHING).await?;
+        let more = page.more;
+        state.sync.plays.store(page.latest, Ordering::SeqCst);
+        let heard = data
+            .db
+            .call(move |c| {
+                let all_sent = |c: &Connection| Ok::<_, StoreError>(read_account(c)?.and_then(|account| account.share).is_some_and(|share| share.sent == sync::last_play(c).unwrap_or(-1)));
+                let sent = all_sent(c)?;
+                let heard = sync::merge_plays(c, &page, now_ms())?;
+                let Some(mut account) = read_account(c)? else { return Ok(heard) };
+                if let Some(share) = &mut account.share {
+                    share.read = page.seq;
+                    // what just came from the server does not go back to it
+                    if sent {
+                        share.sent = sync::last_play(c)?;
+                    }
+                }
+                write_account(c, &account)?;
+                Ok(heard)
+            })
+            .await?;
+        if heard.removed > 0 {
+            *data.history.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = nuvo_store::listening::History::default();
+        }
+        if heard.removed > 0 || heard.added > 0 {
+            state.sync.changes.fetch_add(1, Ordering::SeqCst);
+        }
+        if !more {
+            return Ok(());
+        }
+    }
+}
+
 async fn send_plays(state: &AppState, data: &Unlocked, token: &str) -> Result<(), SyncError> {
+    match send_removed(state, data, token).await {
+        Ok(()) | Err(SyncError::Outdated) => {}
+        failed => return failed,
+    }
     loop {
         let read = data
             .db
             .call(|c| {
-                let Some(Account { url, share: Some(Share { on: true, since, sent }), .. }) = read_account(c)? else { return Ok(None) };
+                let Some(Account { url, share: Some(Share { on: true, since, sent, .. }), .. }) = read_account(c)? else { return Ok(None) };
                 let (plays, last) = sync::plays_after(c, sent, since)?;
                 Ok((last != sent).then_some((url, plays, last)))
             })
             .await?;
         let Some((url, plays, last)) = read else { return Ok(()) };
-        if !plays.is_empty() {
-            ask::<()>(state, &url, Method::POST, "/v1/plays", Some(token), Some(&Plays { plays })).await?;
+        if !plays.plays.is_empty() {
+            ask::<()>(state, &url, Method::POST, "/v1/plays", Some(token), Some(&plays)).await?;
         }
-        data.db
-            .call(move |c| {
-                let Some(mut account) = read_account(c)? else { return Ok(()) };
-                if let Some(share) = &mut account.share {
-                    share.sent = last;
-                }
-                write_account(c, &account)
-            })
-            .await?;
+        change_share(data, move |share| share.sent = last).await?;
     }
 }
 
 /// Turning it off also takes what was sent back from the server; without the server's word it stays on.
-pub async fn share_plays(state: &AppState, on: bool) -> Result<SyncStatus, ApiError> {
+/// `past` adds what this device played before the answer.
+pub async fn share_plays(state: &AppState, on: bool, past: bool) -> Result<SyncStatus, ApiError> {
     {
         let _turn = state.sync.turn.lock().await;
         let (account, token) = session(state).await?;
@@ -543,10 +633,14 @@ pub async fn share_plays(state: &AppState, on: bool) -> Result<SyncStatus, ApiEr
                 .db
                 .call(move |c| {
                     let Some(mut account) = read_account(c)? else { return Ok(()) };
-                    account.share = Some(Share { on, since: now_ms(), sent: sync::last_play(c)? });
+                    account.share = Some(Share { on, since: now_ms(), sent: sync::last_play(c)?, read: 0, past: false, removed: Vec::new() });
                     write_account(c, &account)
                 })
                 .await?;
+        }
+        if on && past {
+            let data = state.data()?;
+            change_share(&data, |share| (share.since, share.sent, share.past) = (0, 0, true)).await?;
         }
     }
     status(state).await
@@ -628,6 +722,7 @@ async fn pull(state: &AppState, data: &Unlocked, account: &mut Account, token: &
         let (mut records, mut cursor): (Vec<Record>, i64) = (Vec::new(), account.cursor);
         let (library, latest, profile) = loop {
             let page: Page = ask(state, &account.url, Method::GET, &format!("/v1/records?after={cursor}"), Some(token), NOTHING).await?;
+            state.sync.plays.store(page.plays.unwrap_or(-1), Ordering::SeqCst);
             cursor = page.records.last().map_or(cursor, |record| record.seq);
             records.extend(page.records);
             if !page.more {

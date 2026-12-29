@@ -897,7 +897,7 @@ pub struct ExportEvent {
     pub loop_count: i64,
 }
 
-fn day_bounds(range: Option<(i64, i64)>) -> (Option<i64>, Option<i64>) {
+pub fn day_bounds(range: Option<(i64, i64)>) -> (Option<i64>, Option<i64>) {
     range.map_or((None, None), |(from, to)| (Some(from * DAY_MS), Some((to + 1) * DAY_MS)))
 }
 
@@ -934,17 +934,22 @@ pub fn export_events(conn: &Connection, range: Option<(i64, i64)>) -> Result<Vec
 
 pub fn delete(conn: &Connection, range: Option<(i64, i64)>) -> Result<i64, StoreError> {
     let (from, to) = day_bounds(range);
+    remove(conn, from, to, i64::MAX)
+}
+
+/// Takes off what started up to `until` between two moments of the listener's own clock.
+pub fn remove(conn: &Connection, from: Option<i64>, to: Option<i64>, until: i64) -> Result<i64, StoreError> {
     conn.execute_batch("PRAGMA secure_delete = ON")?;
     let tx = conn.unchecked_transaction()?;
     tx.execute_batch(
         "CREATE TEMP TABLE IF NOT EXISTS stats_doomed (id INTEGER PRIMARY KEY, track_id TEXT NOT NULL, started_at INTEGER NOT NULL);
          DELETE FROM temp.stats_doomed;",
     )?;
-    tx.execute(&format!("INSERT INTO temp.stats_doomed SELECT e.id, e.track_id, e.started_at FROM play_events e WHERE {IN_RANGE}"), params![from, to])?;
+    tx.execute(&format!("INSERT INTO temp.stats_doomed SELECT e.id, e.track_id, e.started_at FROM play_events e WHERE {IN_RANGE} AND e.started_at <= ?3"), params![from, to, until])?;
     let events = tx.execute("DELETE FROM play_events WHERE id IN (SELECT id FROM temp.stats_doomed)", [])? as i64;
     tx.execute("DELETE FROM scrobble_queue WHERE played_at IN (SELECT started_at / 1000 FROM temp.stats_doomed)", [])?;
     tx.execute("DELETE FROM suppressions WHERE origin = 'scrub_skip' AND created_at IN (SELECT started_at FROM temp.stats_doomed)", [])?;
-    if range.is_none() {
+    if from.is_none() && to.is_none() {
         tx.execute("DELETE FROM rec_model", [])?;
     }
     tx.execute_batch(

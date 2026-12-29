@@ -74,7 +74,7 @@ export async function bootPlayer(ports: () => Promise<PlayerBootPorts>): Promise
     { connectSound, engineSound },
     { eqBands },
     { connectCompat },
-    { albumInOrder, crossfadePolicy, seamFlags },
+    { crossfadePolicy, seamFlags },
     { useAbLoopStore },
     { useSleepStore },
   ] = await Promise.all([
@@ -109,7 +109,6 @@ export async function bootPlayer(ports: () => Promise<PlayerBootPorts>): Promise
       const view = booted.engine.getView();
       return {
         crossfadeSeconds: booted.engine.crossfadeSeconds,
-        albumInOrder: albumInOrder(view),
         repeat: view.repeat,
         ...seamFlags(useAbLoopStore.getState(), useSleepStore.getState()),
         reverbCurrent: null,
