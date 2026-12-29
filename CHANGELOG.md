@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.2
+
+- Speed, equaliser and the other pop-up windows: no grey scroll bar at the edge when the window grows, for example when reverb is turned on.
+
+### По-русски
+
+- «Скорость», эквалайзер и другие всплывающие окна: у края больше не появляется серая полоса, когда окно увеличивается, например при включении реверберации.
+
 ## 1.2.1
 
 - Equaliser: the field for a preset's name is as wide as the list, has no thick outline cut off at the edge, and a button that saves it.
