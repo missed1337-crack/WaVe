@@ -1938,6 +1938,7 @@
     },
     "beta": {
       "name": "Beta",
+      "menu": "Open menu",
       "glass": "Glass",
       "glass_line": "How the player, menus and every window look.",
       "glass_frosted": "Frosted",

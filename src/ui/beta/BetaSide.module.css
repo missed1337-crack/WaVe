@@ -1,0 +1,211 @@
+/* 14px of air and 88px of pane: BETA_SIDE in BetaSide.tsx */
+.side {
+  position: absolute;
+  inset: 14px auto 14px 14px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 88px;
+  padding: 16px 8px 10px;
+  border-radius: 32px;
+  background: var(--n-pane-sheen), var(--desktop-bar);
+  -webkit-backdrop-filter: var(--desktop-blur);
+  backdrop-filter: var(--desktop-blur);
+  box-shadow: var(--n-panel-rim), 0 22px 44px -28px rgb(0 0 0 / 70%);
+  user-select: none;
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  margin-bottom: 4px;
+}
+
+.group {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  isolation: isolate;
+}
+
+.item {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 60px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  color: var(--n-ink-2);
+  font: 600 11px/1.1 var(--n-font);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color 0.25s,
+    background-color 0.2s;
+}
+
+.item:is(:hover, [aria-expanded="true"]):not([aria-current]) {
+  background: color-mix(in srgb, var(--n-ink) 10%, transparent);
+  color: var(--n-ink);
+}
+
+.item[aria-current="page"] {
+  color: var(--n-field);
+}
+
+.item > .light {
+  background: var(--n-ink);
+  box-shadow: none;
+}
+
+.item > svg,
+.name {
+  position: relative;
+}
+
+.name {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.middle {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.pins {
+  display: grid;
+  gap: 8px;
+}
+
+.pin {
+  display: grid;
+  overflow: hidden;
+  border-radius: 15px;
+}
+
+.round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--n-ink-2);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    opacity 0.2s;
+}
+
+.round:is(:hover, [aria-pressed="true"], [aria-expanded="true"]):not(:disabled) {
+  background: color-mix(in srgb, var(--n-ink) 12%, transparent);
+  color: var(--n-ink);
+}
+
+.item:focus-visible,
+.round:focus-visible,
+.pin:focus-visible,
+.mark:focus-visible {
+  outline: 2px solid var(--n-ring, var(--n-ink));
+  outline-offset: -2px;
+}
+
+/* the strip over the page: where one came from, the search while it is open, the window */
+.top {
+  position: absolute;
+  inset: 0 0 auto var(--rail-space, 0px);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 62px;
+  padding: 0 12px 0 14px;
+  user-select: none;
+}
+
+.moves {
+  display: flex;
+}
+
+.moves .round {
+  width: 38px;
+  height: 38px;
+}
+
+.moves .round:disabled {
+  opacity: 0;
+}
+
+.search {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  width: min(560px, 60%);
+  margin: 0 auto;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.search[data-open],
+.search:has([data-phase="out"]) {
+  visibility: visible;
+  opacity: 1;
+}
+
+.search:has([data-phase="out"]):not([data-open]) {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .side {
+    animation: side-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .item > svg,
+  .round > svg,
+  .pin {
+    transition: scale 0.4s cubic-bezier(0.2, 1.7, 0.35, 1);
+  }
+
+  .item:hover > svg,
+  .round:hover:not(:disabled) > svg,
+  .pin:hover {
+    scale: 1.1;
+  }
+
+  .item:active > svg,
+  .round:active:not(:disabled) > svg,
+  .pin:active {
+    scale: 0.88;
+  }
+}
+
+@keyframes side-in {
+  from {
+    opacity: 0;
+    transform: translateX(-110px);
+  }
+}

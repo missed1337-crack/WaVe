@@ -383,7 +383,7 @@
   position: absolute;
   inset: 9% 0 auto;
   z-index: -2;
-  font-size: min(16.5vw, 34vh);
+  font-size: min(17.5cqw, 34vh);
   font-weight: 600;
   letter-spacing: -0.065em;
   line-height: 1;

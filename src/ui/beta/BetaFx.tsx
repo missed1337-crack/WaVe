@@ -52,7 +52,7 @@ function useSparks(canvasRef: React.RefObject<HTMLCanvasElement | null>): void {
     let ink = "#fff";
 
     const draw = (at: number) => {
-      const seconds = Math.min(0.05, last ? (at - last) / 1000 : 0.016);
+      const seconds = Math.min(0.3, last ? (at - last) / 1000 : 0.016);
       last = at;
       context.clearRect(0, 0, canvas.width, canvas.height);
       bits = bits.filter((bit) => (bit.age += seconds) < bit.life);

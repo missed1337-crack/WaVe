@@ -1,0 +1,126 @@
+.dock {
+  position: absolute;
+  inset-inline: calc(16px + var(--sys-left, 0px)) calc(16px + var(--sys-right, 0px));
+  bottom: calc(8px + var(--sys-bottom, 0px));
+  z-index: 65;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 66px;
+  user-select: none;
+}
+
+:global(:root[data-keyboard]) .dock {
+  display: none;
+}
+
+.pill,
+.search {
+  box-sizing: border-box;
+  background: var(--n-pop);
+  -webkit-backdrop-filter: var(--n-pop-blur);
+  backdrop-filter: var(--n-pop-blur);
+  box-shadow: var(--n-panel-shadow-s);
+  color: var(--n-ink);
+}
+
+.pill {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.search {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  transition: scale 0.35s cubic-bezier(0.2, 1.5, 0.35, 1);
+}
+
+.search[aria-current] {
+  background: var(--n-control, var(--n-ink));
+  color: var(--n-on-control, var(--n-field));
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  box-sizing: border-box;
+  height: 66px;
+  padding: 7px;
+}
+
+.tab {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: color-mix(in srgb, var(--n-ink) 72%, transparent);
+}
+
+.tab[aria-current] {
+  color: var(--n-ink);
+}
+
+.tab > svg,
+.arrows {
+  position: relative;
+  transition: scale 0.35s cubic-bezier(0.2, 1.5, 0.35, 1);
+}
+
+.tab:active > :is(svg, .arrows),
+.search:active {
+  scale: 0.86;
+}
+
+.lit {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--n-ink) 16%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--n-ink) 18%, transparent);
+}
+
+.arrows {
+  display: grid;
+}
+
+.menu {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  padding: 8px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  height: 50px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: var(--n-ink);
+  font: 600 16px/1.2 var(--n-font);
+  text-align: start;
+  text-decoration: none;
+}
+
+.row[aria-current],
+.row:active {
+  background: color-mix(in srgb, var(--n-ink) 13%, transparent);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+}

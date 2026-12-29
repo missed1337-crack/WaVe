@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.3
+
+- Beta on the phone: the bottom bar that grows into the menu, the separate search and the small player are back.
+- Beta on a computer: the menu stands along the left edge, every section with its name.
+- Beta on a computer: the player looks like a capsule again, with a round cover that does not spin.
+
+### По-русски
+
+- Бета на телефоне: вернулись нижняя панель, которая вырастает в меню, отдельный поиск и мини-плеер.
+- Бета на компьютере: меню теперь стоит слева, у каждого раздела подпись.
+- Бета на компьютере: плеер снова выглядит как капсула, с круглой обложкой, которая не крутится.
+
 ## 1.4.2
 
 - Beta: the player is one long pane again, with the cover standing still.

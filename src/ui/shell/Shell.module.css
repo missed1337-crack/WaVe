@@ -119,12 +119,12 @@
 
 /* the beta: the page runs up under the floating pill and melts there */
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .content {
-  top: 66px;
+  top: 58px;
   mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 124px), transparent calc(100% - 44px));
 }
 
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .column {
   --n-gutter: max(12px, calc((100cqw - 1560px) / 2));
   --page-inset-bottom: 98px;
-  padding: 24px var(--n-gutter) 116px;
+  padding: 18px var(--n-gutter) 116px;
 }

@@ -278,4 +278,4 @@
 }
 
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .panel { bottom: 104px; }
-:global(:root[data-interface="beta"]:not([data-platform="android"])) .panel { top: 80px; right: 14px; }
+:global(:root[data-interface="beta"]:not([data-platform="android"])) .panel { top: 64px; right: 14px; }
