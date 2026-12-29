@@ -19,6 +19,8 @@ import { arrangeMixes, likeArtists, mixText, starterGenres } from "./homeModel";
 import { MixCard } from "./MixCard";
 import { GenreShelf, LikeShelf, ShuffleShelf, SongsForYou, StyleShelf } from "./Shelves";
 import { ColdStartSlot, HiddenLinkSlot } from "./slots";
+import { CoverWall, MixBoard } from "../../beta/BetaHome";
+import { useBeta } from "../../shell/interfaceMode";
 import { WaveHero } from "./wave/WaveHero";
 import styles from "./Home.module.css";
 
@@ -98,6 +100,7 @@ function AlphaWelcome({ ru, open, setOpen }: { ru: boolean; open: boolean; setOp
 export function Home(): JSX.Element | null {
   const { t, locale } = useTranslation();
   const navigate = useNavigate();
+  const beta = useBeta();
   const account = useSync()?.account;
   const [filter, setFilter] = useState("all");
   const all = useHomeMixes();
@@ -120,11 +123,13 @@ export function Home(): JSX.Element | null {
     sections.push({ key: "cold-start", node: <ColdStartSlot />, own: true });
     for (const { genre, query } of starterGenres(locale)) sections.push({ key: `genre:${genre}`, node: <GenreShelf genre={genre} query={query} /> });
   }
-  if (ring.length > 0) sections.push({ key: "discover", node: <DiscoverArc tracks={ring} /> });
+  if (ring.length > 0) sections.push({ key: "discover", node: beta ? <CoverWall tracks={ring} /> : <DiscoverArc tracks={ring} /> });
   if (mixes.length > 0) {
     sections.push({
       key: "mixes",
-      node: (
+      node: beta ? (
+        <MixBoard mixes={mixes} onOpen={(mix) => open(`/collection?type=playlist&id=${encodeURIComponent(mix.id)}`)} />
+      ) : (
         <div className={styles.mixes} data-reveal="">
           {mixes.map((mix, index) => (
             <MixCard
@@ -170,9 +175,12 @@ export function Home(): JSX.Element | null {
     { id: "artists", name: ru ? "Артисты" : "Artists", show: (k: string) => k.startsWith("like:") },
   ].filter(g => sections.some(s => g.show(s.key)));
   const selected = groups.find(g => g.id === filter) ?? groups[0];
+  // the beta opens with the wave as a stage; its tabs stand under it and never take it away
+  const stage = beta ? sections.find((section) => section.key === "wave") : undefined;
   return (
     <div className={styles.home} data-offline={offline ? "" : undefined}>
       <Welcome ru={ru} online={!offline} />
+      {stage?.node}
       <header className={styles.welcome}>
         <h1 data-beta-title=""><span>{account ? (ru ? "Привет, " : "Hi, ") + account.user : ru ? "Для вас" : "For you"}</span></h1>
         <div className={look.sectionSwitch}>
@@ -185,7 +193,7 @@ export function Home(): JSX.Element | null {
         </div>
       </header>
       <div key={selected.id} className={styles.feed}>
-      {sections.filter(s => selected.show(s.key)).map((section, index) =>
+      {sections.filter(s => s !== stage && selected.show(s.key)).map((section, index) =>
         section.own ? (
           <div key={section.key}>{section.node}</div>
         ) : (

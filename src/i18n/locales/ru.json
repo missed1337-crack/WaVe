@@ -2020,11 +2020,10 @@
     },
     "beta": {
       "name": "Бета",
-      "menu": "Открыть меню",
       "glass": "Стекло",
       "glass_line": "Каким будут плеер, меню и все окна.",
       "glass_frosted": "Матовое",
-      "glass_frosted_line": "Плотное, с мелким зерном",
+      "glass_frosted_line": "Плотное и молочное, со светом сверху",
       "glass_clear": "Прозрачное",
       "glass_clear_line": "Как линза",
       "glass_blur": "Мягкое",

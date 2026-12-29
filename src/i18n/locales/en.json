@@ -1938,11 +1938,10 @@
     },
     "beta": {
       "name": "Beta",
-      "menu": "Open the menu",
       "glass": "Glass",
       "glass_line": "How the player, menus and every window look.",
       "glass_frosted": "Frosted",
-      "glass_frosted_line": "Dense, with a fine grain",
+      "glass_frosted_line": "Thick and milky, lit from above",
       "glass_clear": "Clear",
       "glass_clear_line": "Like a lens",
       "glass_blur": "Blur",

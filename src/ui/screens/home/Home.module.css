@@ -97,3 +97,15 @@
 :global(:root[data-interface="amoled"]) .welcome h1 { font-weight:800; letter-spacing:-.05em; margin-bottom:16px; }
 :global(:root[data-interface="amoled"]) .feed { gap:30px; }
 .welcome > div { width:fit-content; padding:4px; box-sizing:border-box; }
+
+:global(:root[data-interface="beta"]) .home { gap: 34px; }
+:global(:root[data-interface="beta"]) .feed { gap: clamp(44px, 6vw, 84px); }
+:global(:root[data-interface="beta"]) .welcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding: 0;
+}
+:global(:root[data-interface="beta"]) .welcome h1 { margin: 0; font-size: clamp(28px, 3.6vw, 52px); font-weight: 600; letter-spacing: -0.045em; line-height: 1.1; }

@@ -204,10 +204,14 @@
 
 .pane[data-pane="frosted"] {
   grid-column: 1 / -1;
-  background: var(--beta-grain), linear-gradient(160deg, rgb(20 26 24 / 34%), rgb(20 22 20 / 22%));
-  -webkit-backdrop-filter: blur(26px) saturate(1.25);
-  backdrop-filter: blur(26px) saturate(1.25);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 28%), inset 0 1px 18px rgb(255 255 255 / 10%);
+  background: radial-gradient(120% 100% at 50% -20%, rgb(255 255 255 / 30%), transparent 72%), rgb(255 255 255 / 17%);
+  -webkit-backdrop-filter: blur(34px) saturate(1.8);
+  backdrop-filter: blur(34px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 62%),
+    inset 0 0 0 1px rgb(255 255 255 / 20%),
+    inset 0 -22px 34px -24px rgb(255 255 255 / 46%),
+    0 16px 36px -18px rgb(0 0 0 / 50%);
 }
 
 .pane[data-pane="clear"] {

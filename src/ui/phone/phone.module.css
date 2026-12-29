@@ -385,12 +385,3 @@
 [aria-pressed="true"] .cc { background:white; }
 
 .toolButton > span:not(.cc) { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-
-:global(:root[data-interface="beta"]) .mini {
-  border-radius: 36px;
-  border-color: transparent;
-  padding-left: 11px;
-  background: var(--n-pane-sheen), var(--n-pop);
-  box-shadow: var(--n-panel-shadow-s);
-}
-:global(:root[data-interface="beta"]) .miniProgress { inset: auto 30px 0; }

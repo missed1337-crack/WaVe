@@ -1,6 +1,7 @@
 import { useAmoled, useBeta } from "./interfaceMode";
 import { BetaLayer } from "../beta/BetaFx";
-import { BetaDock } from "../phone/BetaDock";
+import { BetaTop } from "../beta/BetaTop";
+import { BetaDeck } from "../phone/BetaDeck";
 import { recognitionEnabled } from "@/features";
 import {
   useCallback,
@@ -113,7 +114,7 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
   const trackLoaded = useSyncExternalStore(watchEngine, engineHasTrack, () => false);
   const amoled = useAmoled();
   const beta = useBeta();
-  const side = (useCustomizationStore((state) => state.navigation) === "side" || amoled) && !phone;
+  const side = (useCustomizationStore((state) => state.navigation) === "side" || amoled) && !beta && !phone;
   const railOpen = useCustomizationStore((state) => state.railOpen);
   const space = railSpace(side, railOpen);
 
@@ -233,8 +234,8 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
       exit="hidden"
       transition={{ ease: EASE.in, duration: seconds(DURATION_MS.quick) }}
     >
-      {phone ? <PhoneBar /> : <TopBar />}
-      {phone ? beta ? <BetaDock /> : <TabBar /> : null}
+      {phone ? <PhoneBar /> : beta ? <BetaTop /> : <TopBar />}
+      {phone ? beta ? <BetaDeck locked={gated} /> : <TabBar /> : null}
     </motion.div>
   );
 
@@ -256,7 +257,7 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
           </div>
         </ShellScrollContext.Provider>
       </div>
-      {gated ? null : phone ? karaokeShown ? null : <MiniPlayer /> : <Island />}
+      {gated ? null : phone ? karaokeShown || beta ? null : <MiniPlayer /> : <Island />}
       {gated || karaokeShown || studioPhase ? null : <LookPreview />}
       {overlays}
       <ImportsHost />

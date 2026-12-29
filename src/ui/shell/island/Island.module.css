@@ -331,21 +331,56 @@
 @media(max-width:1250px){.well{gap:0}.well button{width:28px}.volume{width:54px}}
 @media(max-width:860px){.bar[data-controls="centre"]{grid-template-columns:minmax(0,1fr) 212px 202px}}
 
-:global(:root[data-interface="beta"]) .bar {
-  border-radius: 33px;
+/* the beta: a capsule in the middle, everything on one line, the cover turns like a record */
+:global(:root[data-interface="beta"]) .bar.bar[data-controls] {
+  inset: auto max(16px, calc((100% - 1180px) / 2)) 16px;
+  grid-template-columns: minmax(190px, 290px) minmax(0, 1fr) auto;
+  grid-template-areas: "now centre actions";
+  height: 78px;
+  padding: 0 8px 0 10px;
+  border-radius: 39px;
   border-color: transparent;
-  padding-inline: 6px;
+  box-shadow: 0 26px 60px -26px rgb(0 0 0 / 80%);
 }
 
+:global(:root[data-interface="beta"]) .bar .now { grid-area: now; padding: 0; }
+:global(:root[data-interface="beta"]) .bar .actions { grid-area: actions; }
+:global(:root[data-interface="beta"]) .bar[data-controls] .centre {
+  grid-area: centre;
+  display: flex;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+:global(:root[data-interface="beta"]) .centre > :last-child { flex: 1; min-width: 40px; margin-inline: 44px 40px; }
+:global(:root[data-interface="beta"]) .transport { gap: 4px; }
+:global(:root[data-interface="beta"]) .open > :first-child { width: 58px !important; height: 58px !important; border-radius: 50% !important; }
+:global(:root[data-interface="beta"]) .title { font-size: 15px; }
+
 :global(:root[data-interface="beta"]) .play {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
   transition: transform 0.45s cubic-bezier(0.2, 1.7, 0.35, 1);
 }
 
-:global(:root[data-interface="beta"]) .play:hover { transform: scale(1.14); }
+:global(:root[data-interface="beta"]) .play:hover { transform: scale(1.12); }
 :global(:root[data-interface="beta"]) .play:active { transform: scale(0.86); }
+
+@media (max-width: 1160px) {
+  :global(:root[data-interface="beta"]) .bar.bar[data-controls] { grid-template-columns: minmax(170px, 230px) minmax(0, 1fr) auto; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   :global(:root[data-interface="beta"]) .play { position: relative; }
+
+  :global(:root[data-interface="beta"]:not([data-reduce-effects])) .open > :first-child {
+    animation: record 14s linear infinite paused;
+  }
+
+  :global(:root[data-interface="beta"]) .bar:has(.play[data-playing]) .open > :first-child {
+    animation-play-state: running;
+  }
 
   :global(:root[data-interface="beta"]) .play[data-playing]::after {
     content: "";
@@ -358,7 +393,11 @@
   }
 }
 
+@keyframes record {
+  to { transform: rotate(360deg); }
+}
+
 @keyframes play-ring {
   from { opacity: 0.8; }
-  to { opacity: 0; transform: scale(1.75); }
+  to { opacity: 0; transform: scale(1.5); }
 }

@@ -359,3 +359,9 @@
   font-weight: 600;
   padding-bottom: 0.1em;
 }
+
+:global(:root[data-interface="beta"]) .pageTitle {
+  font-size: clamp(46px, 8.4vw, 124px);
+  letter-spacing: -0.06em;
+  line-height: 1;
+}

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.0
+
+- The beta design is laid out anew. On a computer the menu is one floating pill at the top and the player is a capsule on one line. Home opens with a stage as wide as the window, then come two moving rows of covers, mixes as posters of different sizes and songs as a chart.
+- On the phone the whole bottom is one pane: the song, the pages and a round button with the cover that plays. Swipe the song left or right for the next or previous one, up for the player.
+- Frosted glass is made again: thick, milky and lit from above, without the grain.
+- Library, playlists and artists have big titles and cards of glass in the beta.
+
+### По-русски
+
+- Бета-дизайн собран заново. На компьютере меню стало одной парящей капсулой сверху, а плеер помещается в одну строку. Главная открывается сценой во всю ширину окна, ниже два движущихся ряда обложек, миксы плитками разного размера и песни в виде чарта.
+- На телефоне весь низ стал одной панелью: песня, разделы и круглая кнопка с обложкой, которая включает музыку. Смахните песню влево или вправо, чтобы переключить, вверх, чтобы открыть плеер.
+- Матовое стекло сделано заново: плотное, молочное, со светом сверху и без зерна.
+- В бете у медиатеки, плейлистов и артистов крупные заголовки и карточки из стекла.
+
 ## 1.3.0
 
 - Beta design: Settings, Theme, Interface, Beta. Three kinds of glass (frosted, clear, blur), figures drawn with dots that move with the music (columns, a planet and others), a floating menu, a new sign-in screen, and on the phone a bottom bar that grows into the menu.

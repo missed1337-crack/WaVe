@@ -15,12 +15,14 @@
   --desktop-edge: color-mix(in srgb, #fff 16%, transparent) !important;
 }
 
-/* grainy: a dense pane with a fine tooth */
+/* sandblasted: thick, milky, lit from above. No visible grain, nothing behind it can be made out */
 :root[data-ui="nuvo"][data-interface="beta"][data-glass="frosted"]:not([data-reduce-effects]) {
-  --float: color-mix(in srgb, var(--float-tint) 50%, transparent) !important;
-  --float-blur: blur(38px) saturate(1.35) !important;
-  --desktop-bar: color-mix(in srgb, var(--float-tint) 34%, transparent) !important;
-  --n-pane-sheen: var(--beta-grain), linear-gradient(160deg, color-mix(in srgb, #fff 12%, transparent), transparent 42%) !important;
+  --beta-milk: color-mix(in srgb, var(--float-tint) 84%, #fff);
+  --float: color-mix(in srgb, var(--beta-milk) 62%, transparent) !important;
+  --float-blur: blur(56px) saturate(1.7) !important;
+  --desktop-bar: color-mix(in srgb, var(--beta-milk) 46%, transparent) !important;
+  --n-panel-rim: inset 0 1px 0 rgb(255 255 255 / 34%), inset 0 0 0 1px rgb(255 255 255 / 11%), inset 0 -18px 30px -22px rgb(255 255 255 / 22%) !important;
+  --n-pane-sheen: radial-gradient(120% 90% at 50% -30%, rgb(255 255 255 / 17%), transparent 70%) !important;
 }
 
 /* like a lens: almost nothing between the eye and the page, only bent light at the edges */
@@ -165,4 +167,21 @@
   40% {
     transform: scale(1.2) rotate(-7deg);
   }
+}
+
+/* headings of the pages and shelves */
+:root[data-interface="beta"] [data-shelf] h2,
+:root[data-interface="beta"] [data-shelf-waiting] h2 {
+  font-size: clamp(28px, 3.6vw, 52px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+
+:root[data-interface="beta"] :is([data-shelf], [data-shelf-waiting]) > div:first-child > svg {
+  display: none;
+}
+
+:root[data-interface="beta"] [data-song] > button > span:first-child {
+  border-radius: 28px !important;
 }
