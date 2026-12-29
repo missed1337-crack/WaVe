@@ -131,7 +131,7 @@ export function TastePicker({ start, action, rows, artists = false, least = 1, c
         <ul className={styles.found} aria-label={t("ui.tour.start.taste_suggestions")}>
           {found.map((item, index) => (
             <li key={item.id} style={{ "--i": index } as CSSProperties}>
-              <button type="button" className={styles.row} disabled={full} onClick={() => add(item)}>
+              <button type="button" className={styles.row} data-kind={item.kind} disabled={full} onClick={() => add(item)}>
                 <Cover src={item.cover} size={36} shape={item.kind === "artist" ? "circle" : "square"} radius={9} />
                 <span className={styles.text}>
                   <b>{item.title}</b>

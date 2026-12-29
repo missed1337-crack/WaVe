@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.25
+
+- The highlight of a found artist is no longer cut at the edges and follows the round picture.
+- The menu of a song without lyrics is redone: a short text, one main button and three equal buttons with icons.
+
+### По-русски
+
+- Подсветка найденного артиста больше не обрезается по краям и повторяет форму круглой аватарки.
+- Меню песни без текста сделано заново: короткий текст, одна главная кнопка и три одинаковые кнопки со значками.
+
 ## 1.0.24
 
 - My Wave starts anew for everyone: the styles counted from past listening are reset, and only new plays, new likes and the picked artists count. Likes, playlists and statistics stay.

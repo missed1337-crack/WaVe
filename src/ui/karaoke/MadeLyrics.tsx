@@ -93,6 +93,11 @@ export function AddLyrics({ track }: { track: LyricsTrack }): JSX.Element {
   const timing = useWordTiming();
   const offer = makerOffer(timing, useMadeLyrics(), track.id, "none");
   const sources = useLyricsSources(track);
+  const ways = [
+    { icon: "search", label: "ui.lyrics.find", run: () => openLyricsTool(track, "find") },
+    { icon: "edit", label: "ui.karaoke.make.paste", run: sources.paste },
+    { icon: "folder", label: "ui.karaoke.make.file", run: sources.pickFile },
+  ] as const;
   if (offer.kind === "working") {
     return (
       <div className={styles.quiet}>
@@ -102,33 +107,27 @@ export function AddLyrics({ track }: { track: LyricsTrack }): JSX.Element {
   }
   return (
     <div className={styles.quiet}>
-      <p>{offer.kind === "failed" ? failureText(offer, t) : t("ui.karaoke.no_lyrics")}</p>
+      <h2 className={styles.emptyTitle}>{t("ui.karaoke.no_lyrics")}</h2>
+      {offer.kind === "failed" ? <p role="alert">{failureText(offer, t)}</p> : null}
       {offer.kind !== "none" ? (
         <div className={styles.maker}>
-          <button type="button" className={styles.addLyrics} data-add-lyrics="" onClick={() => void makeLyrics(timing, track.id, "none")}>
+          <p>
+            {t("ui.karaoke.make.write_note")}
+            {offer.kind === "offer" && offer.downloadMb ? " " + t("ui.karaoke.make.download", { mb: offer.downloadMb }) : null}
+          </p>
+          <button type="button" className={styles.write} data-add-lyrics="" onClick={() => void makeLyrics(timing, track.id, "none")}>
+            <Icon name="microphone" size={18} />
             {t("ui.karaoke.make.write")}
           </button>
-          <p className={styles.makerNote}>
-            {t("ui.karaoke.make.write_note")}
-            {offer.kind === "offer" && offer.downloadMb ? <span>{t("ui.karaoke.make.download", { mb: offer.downloadMb })}</span> : null}
-          </p>
         </div>
       ) : null}
       <div className={styles.sources}>
-        <button
-          type="button"
-          className={offer.kind === "none" ? styles.addLyrics : styles.textButton}
-          data-add-lyrics=""
-          onClick={() => openLyricsTool(track, "find")}
-        >
-          {t("ui.lyrics.find")}
-        </button>
-        <button type="button" className={offer.kind === "none" ? styles.addLyrics : styles.textButton} data-add-lyrics="" onClick={sources.paste}>
-          {t("ui.karaoke.make.paste")}
-        </button>
-        <button type="button" className={offer.kind === "none" ? styles.addLyrics : styles.textButton} onClick={sources.pickFile}>
-          {t("ui.karaoke.make.file")}
-        </button>
+        {ways.map(({ icon, label, run }) => (
+          <button key={icon} type="button" className={styles.way} data-add-lyrics="" onClick={run}>
+            <Icon name={icon} size={20} />
+            <span>{t(label)}</span>
+          </button>
+        ))}
       </div>
       {sources.error ? <p role="alert">{sources.error}</p> : null}
       {sources.picker}

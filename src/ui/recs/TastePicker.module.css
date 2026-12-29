@@ -131,7 +131,7 @@
 }
 
 .found {
-  margin: 8px -6px 0;
+  margin: 8px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -149,9 +149,10 @@
   width: 100%;
   min-width: 0;
   height: 48px;
-  padding: 0 10px 0 6px;
+  padding: 0 14px 0 6px;
   border: 0;
-  border-radius: var(--n-r-m);
+  /* follows the corner of the cover, 6px further out */
+  border-radius: 15px;
   background: transparent;
   color: var(--n-ink);
   text-align: start;
@@ -160,6 +161,10 @@
     background-color var(--n-t-quick) var(--n-ease-out),
     transform var(--n-t-quick) var(--n-ease-out),
     opacity var(--n-t-quick) var(--n-ease-out);
+}
+
+.row[data-kind="artist"] {
+  border-radius: var(--n-r-pill);
 }
 
 .row:hover:not(:disabled),
