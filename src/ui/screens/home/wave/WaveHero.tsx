@@ -10,6 +10,7 @@ import { useTranslation } from "../../../ports/i18n";
 import { playerEngine, usePlayerStore } from "../../../ports/player";
 import { chosenWave, waveTuning, startWave, waveMode, type WaveMode } from "../../../ports/recs";
 import { WaveEye } from "./WaveEye";
+import { FavoritesEditor } from "../../../recs/Favorites";
 import styles from "./WaveHero.module.css";
 
 export function WaveHero(): JSX.Element {
@@ -25,6 +26,7 @@ export function WaveHero(): JSX.Element {
   }, []);
   const tuneRef = useRef<HTMLButtonElement>(null);
   const [picking, setPicking] = useState(false);
+  const [choosing, setChoosing] = useState(false);
   const [asked, setAsked] = useState(false);
   const { styles: genres } = useWaveStyles(asked);
   const [starting, setStarting] = useState(false);
@@ -63,6 +65,7 @@ export function WaveHero(): JSX.Element {
       onSelect: () => choose(genre.artists, genre.name),
     })),
     "separator",
+    { label: t("ui.taste_ask.title"), icon: "artist", onSelect: () => setChoosing(true) },
     { label: t("ui.waveOptions.moreOptions"), icon: "settings", onSelect: () => setEditing(true) },
   ];
 
@@ -106,6 +109,7 @@ export function WaveHero(): JSX.Element {
           </button>
           <Menu open={picking} anchor={tuneRef.current} items={items} onClose={() => setPicking(false)} />
         </div>
+        <FavoritesEditor open={choosing} close={() => setChoosing(false)} />
         <WaveOptions open={editing} mode={chosen} close={() => setEditing(false)} listen={() => void start(chosen)} />
       </div>
     </section>

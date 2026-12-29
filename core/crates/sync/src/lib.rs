@@ -28,7 +28,8 @@ pub fn picture_mime(bytes: &[u8]) -> Option<&'static str> {
     }
 }
 
-/// `like:<track>`, `saved:<kind>:<id>`, `playlist:<id>`, `item:<playlist>:<item>`, `cover:<playlist>`.
+/// `like:<track>`, `saved:<kind>:<id>`, `playlist:<id>`, `item:<playlist>:<item>`, `cover:<playlist>`,
+/// `taste:artists` (the favourite artists).
 pub mod key {
     pub fn like(track: &str) -> String {
         format!("like:{track}")
@@ -50,6 +51,9 @@ pub mod key {
         format!("cover:{playlist}")
     }
 
+    /// Only a server whose `Page` says `taste` takes it.
+    pub const FAVORITES: &str = "taste:artists";
+
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
     pub enum Key<'a> {
         Like(&'a str),
@@ -57,9 +61,13 @@ pub mod key {
         Playlist(&'a str),
         Item(&'a str, &'a str),
         Cover(&'a str),
+        Favorites,
     }
 
     pub fn parse(key: &str) -> Option<Key<'_>> {
+        if key == FAVORITES {
+            return Some(Key::Favorites);
+        }
         let (family, rest) = key.split_once(':')?;
         if rest.is_empty() {
             return None;
@@ -98,6 +106,9 @@ pub struct Page {
     /// The newest `seq` of the history of listening; none from a server that does not hand it out.
     #[serde(default)]
     pub plays: Option<i64>,
+    /// The server takes the favourite artists; one from before them refuses the whole push.
+    #[serde(default)]
+    pub taste: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

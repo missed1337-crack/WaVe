@@ -5,8 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const mocks = vi.hoisted(() => ({ seed: vi.fn() }));
-vi.mock("../ports/recs", () => ({ seedFavorites: mocks.seed }));
+const mocks = vi.hoisted(() => ({ save: vi.fn(), chosen: [] as unknown[] | null, sync: { account: null } as object | null }));
+vi.mock("../ports/favorites", () => ({ saveFavorites: mocks.save, useFavorites: () => mocks.chosen }));
+vi.mock("../ports/sync", () => ({ useSync: () => mocks.sync }));
 vi.mock("../ports/i18n", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("./TastePicker", () => ({
   TastePicker: ({ start, artists, least }: { start(picks: unknown[]): Promise<boolean>; artists: boolean; least: number }) => (
@@ -31,7 +32,9 @@ const press = async (text: string) => act(async () => [...document.querySelector
 
 beforeEach(() => {
   localStorage.clear();
-  mocks.seed.mockReset().mockResolvedValue([]);
+  mocks.save.mockReset().mockResolvedValue(true);
+  mocks.chosen = [];
+  mocks.sync = { account: null };
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
@@ -46,12 +49,24 @@ describe("TasteAsk", () => {
     await launch();
     expect(shown()?.getAttribute("data-pick")).toBe("true:3");
     await press("pick");
-    expect(mocks.seed).toHaveBeenCalledOnce();
+    expect(mocks.save).toHaveBeenCalledOnce();
     expect(localStorage.getItem(KEY)).toBe("3");
   });
 
+  it("does not ask when another device of the account has chosen, nor before the first meeting with it", async () => {
+    mocks.chosen = [{ id: "a", title: "A", cover: "" }];
+    await launch();
+    expect(shown()).toBeNull();
+    act(() => root.unmount());
+    root = createRoot(host);
+    mocks.chosen = [];
+    mocks.sync = { account: {}, lastSyncAt: null, lastError: null };
+    await launch();
+    expect(shown()).toBeNull();
+  });
+
   it("asks again when the picks could not be saved", async () => {
-    mocks.seed.mockRejectedValue(new Error("offline"));
+    mocks.save.mockResolvedValue(false);
     await launch();
     await press("pick");
     expect(localStorage.getItem(KEY)).toBeNull();

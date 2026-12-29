@@ -35,7 +35,7 @@ fn a_wave_that_learns_anew_forgets_old_plays_and_starts_from_the_picked_artists(
     assert_eq!(wave::next(&conn, &request("mine", &[]), NOW, 1).unwrap().items.len(), 8);
 
     let picks: Vec<Value> = ["Known 3", "Picked"].iter().flat_map(|a| (0..3).map(move |s| snapshot(&format!("{a}-{s}").replace(' ', "_"), &format!("{a} hit {s}"), a))).collect();
-    starters::replace(&conn, &picks, NOW).unwrap();
+    starters::replace(&conn, &[], &picks, NOW).unwrap();
     let names = |conn: &Connection| wave::taste(conn, NOW).unwrap().iter().map(|t| t["name"].as_str().unwrap().to_string()).collect::<HashSet<_>>();
     assert_eq!(names(&conn), HashSet::from(["Known 3".to_string(), "Picked".to_string()]));
     let mut req = request("mine", &[]);

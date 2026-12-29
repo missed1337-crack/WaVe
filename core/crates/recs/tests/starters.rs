@@ -19,10 +19,10 @@ fn playlist(conn: &Connection, title: &str, tracks: Vec<Value>) -> String {
 #[test]
 fn starters_become_seeds() {
     let (_dir, conn) = common::open();
-    assert!(starters::replace(&conn, &[], NOW).is_err());
+    assert!(starters::replace(&conn, &[], &[], NOW).is_err());
     let many: Vec<Value> = (0..16).map(|i| snapshot(&format!("m{i}"), "M", "X")).collect();
-    assert!(starters::replace(&conn, &many, NOW).is_err());
-    assert_eq!(starters::replace(&conn, &picks(), NOW).unwrap(), 3);
+    assert!(starters::replace(&conn, &[], &many, NOW).is_err());
+    assert_eq!(starters::replace(&conn, &[], &picks(), NOW).unwrap(), 3);
     assert_eq!(pool::stale_seeds(&conn, NOW, pool::YT_RADIO).unwrap(), ["st1", "st2", "st3"]);
 
     play(&conn, "own", "Me", "s", NOW - DAY, json!({}));
@@ -35,7 +35,7 @@ fn playlist_tracks_are_seeds_after_starters_unless_the_playlist_is_excluded() {
     playlist(&conn, "Mine", vec![snapshot("p1", "P1", "Pia")]);
     let gym = playlist(&conn, "Gym", vec![snapshot("g1", "G1", "Gus")]);
     rewards::set_excluded(&conn, "playlist", &gym, true).unwrap();
-    starters::replace(&conn, &picks()[..1], NOW).unwrap();
+    starters::replace(&conn, &[], &picks()[..1], NOW).unwrap();
     assert_eq!(pool::stale_seeds(&conn, NOW, pool::YT_RADIO).unwrap(), ["st1", "p1"]);
 }
 
@@ -43,7 +43,7 @@ fn playlist_tracks_are_seeds_after_starters_unless_the_playlist_is_excluded() {
 fn new_to_you_grows_from_starters_and_never_offers_a_playlist_track() {
     let (_dir, conn) = common::open();
     playlist(&conn, "Mine", vec![snapshot("p1", "P1", "Pia")]);
-    starters::replace(&conn, &picks(), NOW).unwrap();
+    starters::replace(&conn, &[], &picks(), NOW).unwrap();
     let list = [snapshot("n1", "Nova", "Nova"), snapshot("n2", "Orbit", "Orbit"), snapshot("n3", "Comet", "Comet"), snapshot("p1", "P1", "Pia")];
     pool::replace(&conn, "st1", pool::YT_RADIO, &list, NOW - 10).unwrap();
     let all = serde_json::to_value(mixes::daily_mixes(&conn, NOW).unwrap()).unwrap();
@@ -57,7 +57,7 @@ fn new_to_you_grows_from_starters_and_never_offers_a_playlist_track() {
 #[test]
 fn malformed_starter_snapshots_are_rejected_and_leave_the_old_ones() {
     let (_dir, conn) = common::open();
-    assert_eq!(starters::replace(&conn, &picks(), NOW).unwrap(), 3);
+    assert_eq!(starters::replace(&conn, &[], &picks(), NOW).unwrap(), 3);
     let long = "x".repeat(301);
     let mut crowd = snapshot("ok1", "Fine", "Sol");
     crowd["artists"] = Value::Array((0..17).map(|i| json!({"id": format!("a{i}"), "name": "A"})).collect());
@@ -72,10 +72,10 @@ fn malformed_starter_snapshots_are_rejected_and_leave_the_old_ones() {
         crowd,
     ];
     for pick in bad {
-        let err = starters::replace(&conn, &[snapshot("good1", "G", "Sol"), pick.clone()], NOW);
+        let err = starters::replace(&conn, &[], &[snapshot("good1", "G", "Sol"), pick.clone()], NOW);
         assert!(err.is_err(), "rejected: {pick}");
     }
-    assert_eq!(starters::replace(&conn, &[snapshot("sc:123", "Cloud", "Sol"), snapshot("dQw4w9WgXcQ", "Tube", "Sol")], NOW).unwrap(), 2);
+    assert_eq!(starters::replace(&conn, &[], &[snapshot("sc:123", "Cloud", "Sol"), snapshot("dQw4w9WgXcQ", "Tube", "Sol")], NOW).unwrap(), 2);
     let kept: i64 = conn.query_row("SELECT count(*) FROM rec_starters", [], |r| r.get(0)).unwrap();
     assert_eq!(kept, 2, "a rejected request changes nothing");
 }

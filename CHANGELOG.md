@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.26
+
+- Favourite artists can be changed at any time: in the menu of My Wave and in Settings, on the wave's page.
+- Favourite artists are kept in the account: every device where you are signed in has the same list.
+- Three more equalizer presets: Hardstyle, Reggaeton and Classical. The scroll bar beside the presets is gone.
+
+### По-русски
+
+- Любимых артистов можно изменить в любой момент: в меню «Моей волны» и в настройках волны.
+- Любимые артисты хранятся в аккаунте: на всех устройствах, где вы вошли, список один и тот же.
+- Ещё три пресета эквалайзера: Hardstyle, Reggaeton и «Классика». Полоса прокрутки рядом с пресетами убрана.
+
 ## 1.0.25
 
 - The highlight of a found artist is no longer cut at the edges and follows the round picture.

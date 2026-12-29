@@ -405,4 +405,8 @@ CREATE INDEX scrobble_queue_service_due ON scrobble_queue(service, next_attempt_
 INSERT OR REPLACE INTO settings_kv (key, value_json)
   SELECT 'wave.since', CASE WHEN EXISTS(SELECT 1 FROM play_events) OR EXISTS(SELECT 1 FROM liked_tracks)
     THEN CAST(CAST(strftime('%s', 'now') AS INTEGER) * 1000 AS TEXT) ELSE '1798502400000' END;
+"#, r#"
+-- An older version passed over the account's favourite artists: the server's records are read once more.
+UPDATE settings_kv SET value_json = json_set(value_json, '$.cursor', 0)
+  WHERE key = 'sync_account' AND json_valid(value_json) AND json_type(value_json) = 'object';
 "#];

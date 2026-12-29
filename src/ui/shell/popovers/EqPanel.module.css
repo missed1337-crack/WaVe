@@ -334,7 +334,7 @@
 
 .bands {height:32px}
 .band strong {display:block;text-align:center;color:var(--n-ink);font-weight:600}
-.presets {max-height:222px;overflow:auto;scrollbar-width:thin}
+.presets {max-height:222px;overflow:auto;scrollbar-width:none}
 .presetToggle {display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:14px;background:var(--n-fill);color:var(--n-ink);font:var(--n-type-label);border:0;cursor:pointer}
 .presetToggle span {margin-left:auto;max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .presetToggle small {color:var(--n-ink-3)}

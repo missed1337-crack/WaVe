@@ -41,7 +41,7 @@ export interface RecsClient {
   undo(suppressionId: number): Promise<true | RecsFailure>;
   homeMixes(): Promise<HomeMix[]>;
   suppressions(): Promise<Suppression[] | RecsFailure>;
-  saveStarters(tracks: Track[]): Promise<true | RecsFailure>;
+  saveStarters(tracks: Track[], artists?: readonly { id: string; title: string; cover: string }[]): Promise<true | RecsFailure>;
 }
 
 export function createRecsClient(base: string, doFetch: typeof fetch): RecsClient {
@@ -117,12 +117,12 @@ export function createRecsClient(base: string, doFetch: typeof fetch): RecsClien
         return "unavailable";
       }
     },
-    async saveStarters(tracks) {
+    async saveStarters(tracks, artists) {
       try {
         const response = await doFetch(`${base}/v1/recs/starters`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ tracks: tracks.map(toSnapshot) }),
+          body: JSON.stringify({ tracks: tracks.map(toSnapshot), artists }),
         });
         if (response.ok) return true;
         return response.status === 423 ? "locked" : "unavailable";

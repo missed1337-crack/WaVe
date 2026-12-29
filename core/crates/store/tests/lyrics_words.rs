@@ -45,7 +45,7 @@ fn word_timing_stored_before_sources_becomes_synced() {
          ALTER TABLE scrobble_queue DROP COLUMN service;",
     )
     .unwrap();
-    conn.pragma_update(None, "user_version", MIGRATIONS.len() as i64 - 3).unwrap();
+    conn.pragma_update(None, "user_version", MIGRATIONS.len() as i64 - 5).unwrap();
     drop(conn);
     let conn = open_connection(&dir.path().join("library.db"), &common::KEY, &dir.path().join("backups")).unwrap();
     let kept = Timing { source_hash: "h".into(), model: "whisper-base".into(), confidence: None, content: "<tt/>".into() };

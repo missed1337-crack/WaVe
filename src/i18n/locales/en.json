@@ -55,6 +55,9 @@
       "trap": "Trap",
       "rnb": "R&B",
       "piano": "Piano",
+      "hardstyle": "Hardstyle",
+      "reggaeton": "Reggaeton",
+      "classical": "Classical",
       "flat": "Flat",
       "bass_boost": "Bass boost",
       "bass_reducer": "Less bass",
@@ -1916,6 +1919,10 @@
       "swipe": "Swipe to dismiss"
     },
     "taste_ask": {
+      "edit": "Change",
+      "choose": "Choose",
+      "none": "Nobody is chosen yet.",
+      "edit_text": "My Wave starts from them. All devices of your account share this list.",
       "title": "Favourite artists",
       "text": "My Wave starts anew. Pick at least three artists and it will follow your taste. Likes, playlists and statistics stay.",
       "placeholder": "Artist name",

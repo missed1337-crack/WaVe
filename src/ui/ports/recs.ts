@@ -125,6 +125,7 @@ export interface FavoritePick {
   kind: "song" | "artist";
   id: string;
   title: string;
+  cover?: string;
 }
 
 const STARTER_LIMIT = 15;
@@ -185,7 +186,10 @@ export async function seedFavorites(picks: FavoritePick[]): Promise<Track[]> {
   const seen = new Set<string>();
   const tracks = interleaved.filter((track) => !seen.has(track.id) && seen.add(track.id)).slice(0, STARTER_LIMIT);
   if (tracks.length === 0) throw new Error("no starters found");
-  const saved = await recs.saveStarters(tracks);
+  const saved = await recs.saveStarters(
+    tracks,
+    picks.flatMap(({ kind, id, title, cover }) => (kind === "artist" ? [{ id, title, cover: cover ?? "" }] : [])),
+  );
   if (saved !== true) throw new Error(`starters not saved: ${saved}`);
   recsChanged.dispatchEvent(new Event("change"));
   void warmHome([...new Set(lists.flatMap((list) => list.slice(0, 1).map((track) => track.id)))]);

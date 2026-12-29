@@ -23,7 +23,7 @@ export const FLAT: EqGains = EQ_FREQUENCIES.map(() => 0);
 
 export type BuiltInPreset =
   "flat" | "bass_boost" | "bass_reducer" | "vocal" | "treble_boost" | "loudness" | "electronic" | "rock" | "hip_hop" | "acoustic" | "podcast" | "night"
-  | "sped_up" | "nightcore" | "slowed" | "slowed_reverb" | "daycore" | "phonk" | "drift" | "garage" | "dnb" | "deep_house" | "jazz" | "metal" | "indie" | "ambient" | "synthwave" | "lofi" | "cinema" | "trap" | "rnb" | "piano";
+  | "sped_up" | "nightcore" | "slowed" | "slowed_reverb" | "daycore" | "phonk" | "drift" | "garage" | "dnb" | "deep_house" | "jazz" | "metal" | "indie" | "ambient" | "synthwave" | "lofi" | "cinema" | "trap" | "rnb" | "piano" | "hardstyle" | "reggaeton" | "classical";
 
 export const BUILT_IN_PRESETS: Record<BuiltInPreset, EqGains> = {
   flat: FLAT,
@@ -47,6 +47,9 @@ export const BUILT_IN_PRESETS: Record<BuiltInPreset, EqGains> = {
   trap: [6, 5, 2, -1, -1, 1, 2, 0, 4, 3],
   rnb: [3, 4, 2, 0, 1, 3, 2, 1, 1, 0],
   piano: [-2, -1, 0, 2, 2, 1, 2, 3, 2, 1],
+  hardstyle: [5, 6, 3, -1, -2, 1, 3, 3, 2, 1],
+  reggaeton: [4, 5, 3, 0, -1, 1, 2, 1, 2, 2],
+  classical: [1, 1, 0, 0, 0, 0, 1, 2, 3, 3],
   bass_boost: [6, 5, 4, 2, 0, 0, 0, 0, 0, 0],
   bass_reducer: [-6, -5, -4, -2, 0, 0, 0, 0, 0, 0],
   vocal: [-2, -2, -1, 1, 3, 4, 3, 1, 0, -1],

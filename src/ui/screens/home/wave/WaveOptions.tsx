@@ -5,6 +5,7 @@ import { Sheet } from "../../../components/Sheet";
 import { useTranslation } from "../../../ports/i18n";
 import { chosenWave, FRESH_SHARES, waveTuning, type WaveMode, type Tuning } from "../../../ports/recs";
 import { SettingGroup } from "../../settings/controls";
+import { FavoritesList } from "../../../recs/Favorites";
 import { useWaveStyles } from "./useWaveStyles";
 import styles from "./WaveHero.module.css";
 
@@ -35,6 +36,9 @@ export function WaveSettings() {
             ))}
           </div>
         </div>
+      </SettingGroup>
+      <SettingGroup label={t("ui.taste_ask.title")}>
+        <FavoritesList />
       </SettingGroup>
       <SettingGroup label={t("ui.waveOptions.title")}>
         <div className={styles.page}>

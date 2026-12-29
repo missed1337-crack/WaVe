@@ -9,7 +9,7 @@ use nuvo_recs::{pool, rank, rewards, starters, suppress, wave};
 use nuvo_soundcloud::{SoundCloud, map};
 use nuvo_store::{alternatives, now_ms, tracks};
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::error::ApiError;
 use crate::extract::JsonBody;
@@ -23,7 +23,7 @@ pub fn routes() -> Router<AppState> {
         .route("/v1/recs/seeds", get(seeds))
         .route("/v1/recs/pool", put(replace_pool))
         .route("/v1/recs/pool/sc-related", post(sc_related))
-        .route("/v1/recs/starters", put(save_starters))
+        .route("/v1/recs/starters", get(favorites).put(save_starters))
         .route("/v1/recs/not-interested", post(not_interested))
         .route("/v1/recs/suppressions", get(suppressions))
         .route("/v1/recs/suppressions/{id}", delete(remove_suppression))
@@ -165,10 +165,18 @@ async fn soundcloud_upload(sc: &SoundCloud, snapshot: &Value) -> Result<Option<S
 #[derive(Deserialize)]
 struct StartersBody {
     tracks: Vec<Value>,
+    #[serde(default)]
+    artists: Vec<Value>,
+}
+
+/// The favourite artists of the account; `updatedAt` is null until some are chosen.
+async fn favorites(State(state): State<AppState>) -> Result<Json<Value>, ApiError> {
+    let chosen = state.data()?.db.call(|c| nuvo_store::favorites::adopt(c, now_ms())).await?;
+    Ok(Json(chosen.map_or_else(|| json!({ "artists": [], "updatedAt": null }), |value| json!({ "artists": value["artists"], "updatedAt": value["updatedAt"] }))))
 }
 
 async fn save_starters(State(state): State<AppState>, JsonBody(body): JsonBody<StartersBody>) -> Result<StatusCode, ApiError> {
     let data = state.data()?;
-    data.db.call(move |c| starters::replace(c, &body.tracks, now_ms())).await?;
+    data.db.call(move |c| starters::replace(c, &body.artists, &body.tracks, now_ms())).await?;
     Ok(StatusCode::NO_CONTENT)
 }

@@ -1,15 +1,10 @@
 import { useState, type JSX } from "react";
-import { Sheet } from "../components/Sheet";
+import { useFavorites } from "../ports/favorites";
 import { useTranslation } from "../ports/i18n";
-import { seedFavorites, type FavoritePick } from "../ports/recs";
+import { useSync } from "../ports/sync";
 import { useTour } from "../tour/tourStore";
-import { TastePicker } from "./TastePicker";
-import { markTasteAsked, markTasteLater, tasteWanted } from "./tasteAsked";
-import styles from "./TasteAsk.module.css";
-
-const ROWS = 5;
-/** Fewer would leave the wave with too few songs to go round. */
-const LEAST = 3;
+import { FavoritesSheet } from "./FavoritesSheet";
+import { markTasteLater, tasteWanted } from "./tasteAsked";
 
 /** Home closes and opens again as the listener moves about; "Later" holds until the next launch. */
 let putOff = false;
@@ -19,33 +14,23 @@ export function TasteAsk({ ready }: { ready: boolean }): JSX.Element {
   const { t } = useTranslation();
   const touring = useTour((state) => state.phase !== "off");
   const [wanted, setWanted] = useState(() => !putOff && tasteWanted());
+  const artists = useFavorites();
+  const sync = useSync();
+  // a device just signed in gets the account's choice in a moment
+  const settled = sync !== null && (sync.account === null || sync.lastSyncAt !== null || sync.lastError !== null);
 
-  const start = async (picks: FavoritePick[]) => {
-    try {
-      await seedFavorites(picks);
-    } catch {
-      return false;
-    }
-    markTasteAsked();
-    setWanted(false);
-    return true;
-  };
   const later = () => {
     putOff = true;
     markTasteLater();
     setWanted(false);
   };
-
   return (
-    <Sheet
-      glass
-      open={wanted && ready && !touring && tasteWanted()}
-      onClose={later}
-      title={t("ui.taste_ask.title")}
-      actions={[{ label: t("ui.taste_ask.later"), onClick: later }]}
-    >
-      <p className={styles.text}>{t("ui.taste_ask.text")}</p>
-      <TastePicker artists least={LEAST} rows={ROWS} action={t("ui.taste_ask.use")} start={start} className={styles.picker} />
-    </Sheet>
+    <FavoritesSheet
+      open={wanted && ready && !touring && settled && artists?.length === 0 && tasteWanted()}
+      text={t("ui.taste_ask.text")}
+      leave={t("ui.taste_ask.later")}
+      onLeave={later}
+      onSaved={() => setWanted(false)}
+    />
   );
 }

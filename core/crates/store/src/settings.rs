@@ -34,6 +34,7 @@ pub const LYRICS_WORD_TIMING: &str = "lyrics_word_timing";
 
 /// My Wave knows only what happened after this moment.
 pub const WAVE_SINCE: &str = "wave.since";
+pub const WAVE_FAVORITES: &str = "wave.favorites";
 pub const STATS_PAUSED: &str = "stats.paused";
 
 pub const APPEARANCE_THEMES: &str = "appearance.themes";

@@ -87,7 +87,7 @@ describe("TastePicker", () => {
     expect(host.textContent).toContain("ui.tour.start.taste_busy");
     expect(go().disabled).toBe(true);
     await act(async () => finish(true));
-    expect(mocks.start).toHaveBeenCalledWith([{ kind: "song", id: "s1", title: "Teardrop" }]);
+    expect(mocks.start).toHaveBeenCalledWith([{ kind: "song", id: "s1", title: "Teardrop", cover: "" }]);
     expect(host.textContent).toContain("ui.tour.start.taste_done");
     expect(input().disabled).toBe(true);
   });

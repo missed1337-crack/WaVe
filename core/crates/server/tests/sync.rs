@@ -500,3 +500,52 @@ async fn the_history_is_one_for_all_devices_of_an_account() {
     assert_eq!((heard(&pc).await.0, heard(&phone).await.0), (2, 0), "the past is gone, the plays dated after the deletion are not");
     server.task.abort();
 }
+
+async fn choose(device: &TestCore, names: &[&str]) {
+    let artists: Vec<Value> = names.iter().map(|name| json!({ "id": format!("id-{name}"), "title": name, "cover": "https://example.com/a.jpg" })).collect();
+    let tracks: Vec<Value> = names.iter().map(|name| json!({ "id": format!("hit-{name}"), "title": "Hit", "artists": [{ "id": format!("id-{name}"), "name": name }], "durationMs": 1000 })).collect();
+    ok(device, "PUT", "/v1/recs/starters", Some(json!({ "artists": artists, "tracks": tracks }))).await;
+}
+
+async fn chosen(device: &TestCore) -> Vec<String> {
+    let list = ok(device, "GET", "/v1/recs/starters", None).await;
+    list["artists"].as_array().unwrap().iter().map(|artist| artist["title"].as_str().unwrap().to_string()).collect()
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn favourite_artists_are_the_same_on_all_devices_of_an_account() {
+    let (server, pc, phone) = pair().await;
+    assert!(chosen(&pc).await.is_empty());
+    choose(&pc, &["Ann", "Bob", "Cid"]).await;
+    sync(&[&pc, &phone]).await;
+    assert_eq!(chosen(&phone).await, ["Ann", "Bob", "Cid"]);
+    // the wave of the other device goes by them as well
+    let taste = ok(&phone, "GET", "/v1/recs/wave/taste", None).await;
+    assert_eq!(taste.as_array().unwrap().len(), 3);
+
+    choose(&phone, &["Dan", "Bob", "Eve"]).await;
+    sync(&[&phone, &pc]).await;
+    assert_eq!(chosen(&pc).await, ["Dan", "Bob", "Eve"]);
+
+    // a new device takes the account's choice over its own
+    let tablet = core();
+    choose(&tablet, &["Zed"]).await;
+    sign_in(&tablet, &server, false).await;
+    sync(&[&tablet, &pc]).await;
+    assert_eq!(chosen(&tablet).await, ["Dan", "Bob", "Eve"]);
+    assert_eq!(chosen(&pc).await, ["Dan", "Bob", "Eve"]);
+    assert!(ok(&pc, "GET", "/v1/sync/status", None).await["lastError"].is_null());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_server_that_does_not_know_favourite_artists_is_not_sent_them() {
+    let device = core();
+    choose(&device, &["Ann"]).await;
+    let data = device.state.data().unwrap();
+    let keys = |taste: bool| {
+        let data = data.clone();
+        async move { data.db.call(move |c| nuvo_store::sync::pending(c, taste)).await.unwrap().changes.into_iter().map(|change| change.key).collect::<Vec<_>>() }
+    };
+    assert!(keys(false).await.is_empty());
+    assert_eq!(keys(true).await, ["taste:artists"]);
+}

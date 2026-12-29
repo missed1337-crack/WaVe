@@ -21,16 +21,18 @@ interface TastePickerProps {
   rows: number;
   /** Only artists are offered. */
   artists?: boolean;
+  /** Artists chosen before, to be changed. */
+  chosen?: readonly { id: string; title: string; cover: string }[];
   /** How many picks it takes to start. */
   least?: number;
   className?: string;
 }
 
-export function TastePicker({ start, action, rows, artists = false, least = 1, className }: TastePickerProps): JSX.Element {
+export function TastePicker({ start, action, rows, artists = false, chosen = [], least = 1, className }: TastePickerProps): JSX.Element {
   const { t } = useTranslation();
   const online = useStreamingReachable();
   const [query, setQuery] = useState("");
-  const [picks, setPicks] = useState<Seed[]>([]);
+  const [picks, setPicks] = useState<Seed[]>(() => chosen.map((artist) => ({ kind: "artist", subtitle: "", ...artist })));
   const [state, setState] = useState<"idle" | "busy" | "sent" | "failed">("idle");
   const placeholder = t(artists ? "ui.taste_ask.placeholder" : "ui.tour.start.taste_placeholder");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -81,7 +83,7 @@ export function TastePicker({ start, action, rows, artists = false, least = 1, c
 
   const send = async () => {
     setState("busy");
-    const ok = await start(picks.map(({ kind, id, title }) => ({ kind, id, title })));
+    const ok = await start(picks.map(({ kind, id, title, cover }) => ({ kind, id, title, cover })));
     setState(ok ? "sent" : "failed");
   };
 

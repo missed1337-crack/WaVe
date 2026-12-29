@@ -6,6 +6,7 @@ pub mod cache_index;
 pub mod downloads;
 pub mod events;
 pub mod export;
+pub mod favorites;
 pub mod flags;
 pub mod library;
 pub mod listening;

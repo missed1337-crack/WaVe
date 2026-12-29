@@ -1,8 +1,0 @@
-.text {
-  margin: 0 0 14px;
-}
-
-/* the list grows as the listener types: the sheet keeps its height */
-.picker {
-  min-height: 330px;
-}

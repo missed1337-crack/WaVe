@@ -13,7 +13,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::{Value, json};
 
 use crate::playlists::{COVER_MIMES, MAX_COVER_BYTES, SORT_MODES};
-use crate::{StoreError, events, listening, tracks};
+use crate::{StoreError, events, favorites, listening, tracks};
 
 /// Leaves room for the JSON around the values.
 const PUSH_BYTES: usize = 4 * 1024 * 1024;
@@ -116,6 +116,9 @@ fn local_prints(conn: &Connection) -> Result<BTreeMap<String, String>, StoreErro
         let (id, at) = row?;
         out.insert(key::cover(&id), at.to_string());
     }
+    if let Some(at) = favorites::read(conn)?.and_then(|value| value["updatedAt"].as_i64()) {
+        out.insert(key::FAVORITES.into(), at.to_string());
+    }
     out.retain(|key, _| key.len() <= nuvo_sync::MAX_KEY_BYTES && key::parse(key).is_some());
     Ok(out)
 }
@@ -157,6 +160,7 @@ fn value_of(conn: &Connection, key: Key) -> Result<Option<Value>, StoreError> {
                 Ok(json!({ "mime": row.get::<_, String>(0)?, "data": base64_encode(&row.get::<_, Vec<u8>>(1)?), "updatedAt": row.get::<_, i64>(2)? }))
             })
             .optional()?,
+        Key::Favorites => favorites::read(conn)?,
     })
 }
 
@@ -266,8 +270,8 @@ fn rank(key: &str) -> u8 {
     }
 }
 
-/// The next batch of changes made here since both sides last agreed.
-pub fn pending(conn: &Connection) -> Result<Pending, StoreError> {
+/// The next batch of changes made here since both sides last agreed. `taste`: the server takes the favourite artists.
+pub fn pending(conn: &Connection, taste: bool) -> Result<Pending, StoreError> {
     let (local, base) = (local_prints(conn)?, base(conn)?);
     let mut keys: Vec<(&String, i64)> = local
         .iter()
@@ -281,6 +285,7 @@ pub fn pending(conn: &Connection) -> Result<Pending, StoreError> {
         Some(Key::Item(playlist, _) | Key::Cover(playlist)) => local.contains_key(&key::playlist(playlist)),
         _ => true,
     }));
+    keys.retain(|(key, _)| taste || key.as_str() != key::FAVORITES);
     keys.sort_by(|a, b| (rank(a.0), a.0).cmp(&(rank(b.0), b.0)));
     let total = keys.len();
     let mut out = Pending { changes: Vec::new(), prints: HashMap::new(), more: false };
@@ -451,6 +456,7 @@ impl Merge<'_> {
                 self.conn.execute("DELETE FROM playlist_items WHERE playlist_id = ?1 AND id = ?2", [playlist, item])?
             }
             Key::Cover(playlist) => self.conn.execute("DELETE FROM playlist_covers WHERE playlist_id = ?1", [playlist])?,
+            Key::Favorites => favorites::clear(self.conn)?,
             Key::Playlist(_) => 0,
         };
         self.local.remove(key);
@@ -499,6 +505,11 @@ impl Merge<'_> {
                     params![playlist, value["mime"].as_str(), bytes, at("updatedAt")],
                 )?;
             }
+            Key::Favorites => {
+                if let Some(chosen) = favorites::from_record(value) {
+                    favorites::store(self.conn, &chosen, now)?;
+                }
+            }
             Key::Playlist(_) => {}
         }
         self.local.insert(key.to_string(), print.clone());
@@ -522,6 +533,7 @@ impl Merge<'_> {
                     && value["data"].as_str().and_then(base64_decode).is_some_and(|bytes| !bytes.is_empty() && bytes.len() <= MAX_COVER_BYTES);
                 value["updatedAt"].as_i64().filter(|_| fine).map(|at| at.to_string())
             }
+            Key::Favorites => favorites::from_record(value).map(|chosen| chosen["updatedAt"].to_string()),
             Key::Playlist(_) => None,
         }
     }

@@ -102,7 +102,7 @@ describe("StartStep", () => {
       button("ui.tour.start.taste_use")!.click();
       await Promise.resolve();
     });
-    expect(mocks.seed).toHaveBeenCalledWith([{ kind: "song", id: "s1", title: "Teardrop" }]);
+    expect(mocks.seed).toHaveBeenCalledWith([{ kind: "song", id: "s1", title: "Teardrop", cover: "" }]);
     expect(host.textContent).toContain("ui.tour.start.taste_done");
     expect(useTour.getState().started).toBe(true);
   });

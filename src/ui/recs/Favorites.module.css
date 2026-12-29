@@ -1,0 +1,51 @@
+.text {
+  margin: 0 0 14px;
+}
+
+/* the list grows as the listener types: the sheet keeps its height */
+.picker {
+  min-height: 330px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px 16px;
+}
+
+.artists {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.artists li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 100%;
+  height: 40px;
+  padding: 0 14px 0 6px;
+  border-radius: var(--n-r-pill);
+  background: var(--n-fill);
+  color: var(--n-ink);
+  font: var(--n-type-label);
+}
+
+.artists li > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.none {
+  margin: 0;
+  color: var(--n-ink-2);
+  font: var(--n-type-body);
+}

@@ -45,6 +45,8 @@ pub struct SyncService {
     changes: AtomicU64,
     /// How far the account's history goes on the server, as of the last look; below zero where the server keeps it to itself.
     plays: AtomicI64,
+    /// The server takes the favourite artists.
+    taste: AtomicBool,
     seen: std::sync::Mutex<Option<Instant>>,
 }
 
@@ -60,6 +62,7 @@ impl SyncService {
             paused: AtomicBool::new(false),
             changes: AtomicU64::new(0),
             plays: AtomicI64::new(-1),
+            taste: AtomicBool::new(false),
             seen: std::sync::Mutex::new(None),
         }
     }
@@ -666,7 +669,10 @@ async fn rounds(state: &AppState, data: &Unlocked, mut account: Account, token: 
     let mut conflicts = 0;
     loop {
         pull(state, data, &mut account, token).await?;
-        let batch = data.db.call(sync::pending).await?;
+        let batch = {
+            let taste = state.sync.taste.load(Ordering::SeqCst);
+            data.db.call(move |c| sync::pending(c, taste)).await?
+        };
         if batch.changes.is_empty() {
             return Ok(());
         }
@@ -723,6 +729,7 @@ async fn pull(state: &AppState, data: &Unlocked, account: &mut Account, token: &
         let (library, latest, profile) = loop {
             let page: Page = ask(state, &account.url, Method::GET, &format!("/v1/records?after={cursor}"), Some(token), NOTHING).await?;
             state.sync.plays.store(page.plays.unwrap_or(-1), Ordering::SeqCst);
+            state.sync.taste.store(page.taste, Ordering::SeqCst);
             cursor = page.records.last().map_or(cursor, |record| record.seq);
             records.extend(page.records);
             if !page.more {
@@ -812,7 +819,7 @@ pub fn spawn(state: AppState) {
 
 /// Routes whose success changes what is synced.
 pub fn is_library_write(method: &axum::http::Method, path: &str) -> bool {
-    method != axum::http::Method::GET && ["/v1/me/library", "/v1/me/playlists"].iter().any(|prefix| path.starts_with(prefix))
+    method != axum::http::Method::GET && ["/v1/me/library", "/v1/me/playlists", "/v1/recs/starters"].iter().any(|prefix| path.starts_with(prefix))
 }
 
 #[cfg(test)]

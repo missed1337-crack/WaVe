@@ -536,7 +536,7 @@ impl Store {
             let value = raw.map(|text| serde_json::from_str(&text)).transpose().map_err(|err| StoreError::Internal(err.to_string()))?;
             records.push(Record { key: row.get(0)?, value, seq: row.get(2)? });
         }
-        Ok(Page { library, latest, records, more, profile: Some(profile(&conn, user)?), plays: Some(plays) })
+        Ok(Page { library, latest, records, more, profile: Some(profile(&conn, user)?), plays: Some(plays), taste: true })
     }
 
     pub fn push(&self, user: i64, changes: &[Change]) -> Result<Pushed, StoreError> {
