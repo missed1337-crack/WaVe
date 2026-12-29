@@ -55,6 +55,8 @@ import { ShareSheetHost } from "../sheets/ShareSheet";
 import { SourceSheetHost } from "../sheets/SourceSheet";
 import { NoteSheetHost } from "../sheets/NoteSheet";
 import { TrimSheetHost } from "../sheets/TrimSheet";
+import { SizeEditor } from "../sizes/SizeEditor";
+import { menuSpace, sizeSheet, useSizes, type Frame } from "../sizes/sizes";
 import { Island } from "./island/Island";
 import { useHistoryKeys, useScrollMemory } from "./history";
 import { bindNavigate, isEntityRoute } from "./navigate";
@@ -117,7 +119,10 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
   const beta = useBeta();
   const side = (useCustomizationStore((state) => state.navigation) === "side" || amoled) && !phone;
   const railOpen = useCustomizationStore((state) => state.railOpen);
-  const space = beta && side ? BETA_SIDE : railSpace(side, railOpen);
+  const sizes = useSizes((state) => state.sizes);
+  const frame: Frame = { phone, beta, side, railOpen };
+  const space = menuSpace(beta && side ? BETA_SIDE : railSpace(side, railOpen), sizes, frame);
+  const sheet = sizeSheet(sizes, frame, space);
 
   const onKaraokeRoute = pathname === KARAOKE_PATH;
   const studioPhase = usePresence(useStudioOpen() && !phone);
@@ -133,7 +138,7 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
   useLayoutEffect(() => {
     const from = drawnSpace.current - space;
     drawnSpace.current = space;
-    if (from === 0 || reducedEffectsNow()) return;
+    if (from === 0 || reducedEffectsNow() || useSizes.getState().editing) return;
     for (const box of scroller.current?.parentElement?.querySelectorAll(BESIDE_RAIL) ?? []) {
       box.animate([{ transform: `translateX(${from}px)` }, { transform: "none" }], {
         duration: DURATION_MS.base,
@@ -248,10 +253,11 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
       style={side ? ({ "--rail-space": `${space}px` } as CSSProperties) : undefined}
       onScroll={pinWindow}
     >
+      {sheet ? <style>{sheet}</style> : null}
       {!amoled && <Field />}
       {phone && !gated && <WarmPhoneCovers />}
       <AnimatePresence>{chrome}</AnimatePresence>
-      <div ref={scroller} className={`${styles.content} n-scroll`} data-beside-rail data-locked={karaokeShown || modal.searchOpen ? "" : undefined}>
+      <div ref={scroller} className={`${styles.content} n-scroll`} data-beside-rail data-zone="page" data-locked={karaokeShown || modal.searchOpen ? "" : undefined}>
         <ShellScrollContext.Provider value={scroller}>
           <div className={styles.column} data-page>
             {onKaraokeRoute ? underlay : children}
@@ -270,6 +276,7 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
       <LyricsToolsHost />
       <TourLayer />
       <BetaLayer />
+      <SizeEditor frame={frame} />
       <KaraokeOverlay open={fullscreen} onClose={() => setFullscreen(false)} />
       {studioPhase ? <Studio phase={studioPhase} /> : null}
       {!fullscreen && onKaraokeRoute ? (

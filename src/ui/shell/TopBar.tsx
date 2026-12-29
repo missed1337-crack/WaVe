@@ -105,7 +105,7 @@ export function TopBar(): JSX.Element {
   }
 
   return (
-    <header ref={header} className={styles.bar} data-window-drag>
+    <header ref={header} className={styles.bar} data-zone="menu" data-window-drag>
       <div className={styles.start}>
         <a href="#/" className={styles.mark} aria-label="WaVe" data-no-window-drag onClick={(event) => go(event, "/")}>
           <img data-wave-logo="" src={waveLogo} width={34} height={34} alt="" />

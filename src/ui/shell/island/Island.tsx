@@ -227,6 +227,7 @@ export function Island(): JSX.Element | null {
   return (
     <div
       className={styles.bar}
+      data-zone="player"
       data-island=""
       data-controls={controls}
       data-notice={notice || player.outputSilent ? "" : undefined}

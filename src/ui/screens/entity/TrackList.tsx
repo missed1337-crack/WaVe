@@ -217,7 +217,7 @@ export function TrackList({
           const key = trackKey(match);
           const current = track.id === currentId;
           const lifted = drag.isDragging && drag.dragIndex === item.index;
-          const top = lifted ? drag.pointerPos.y - listTop - drag.grabOffset.y : item.start - scrollMargin + offsetOf(item.index);
+          const top = lifted ? (drag.pointerPos.y - listTop - drag.grabOffset.y) / drag.scale : item.start - scrollMargin + offsetOf(item.index);
           const reason = unavailable?.(track) ?? undefined;
           return (
             <div

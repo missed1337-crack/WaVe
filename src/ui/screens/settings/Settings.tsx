@@ -156,6 +156,7 @@ export function Settings(): JSX.Element | null {
         aria-modal="true"
         aria-labelledby="settings-title"
         className={styles.panel}
+        data-zone="settings"
         data-state={phase}
         data-inside={inside ? "" : undefined}
         onKeyDown={(event) => trapTab(event, event.currentTarget)}

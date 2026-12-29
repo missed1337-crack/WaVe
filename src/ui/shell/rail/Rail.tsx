@@ -148,7 +148,7 @@ export function Rail({ ref }: { ref: Ref<HTMLElement> }): JSX.Element {
   const openText = t(open ? "ui.nav.hide_names" : "ui.nav.show_names");
 
   return (
-    <aside ref={ref} className={styles.rail} data-open={open ? "" : undefined} data-window-drag>
+    <aside ref={ref} className={styles.rail} data-zone="menu" data-open={open ? "" : undefined} data-window-drag>
       <a href="#/" className={styles.mark} aria-label="WaVe" data-no-window-drag onClick={(event) => go(event, "/")}>
         <img data-wave-logo="" src={waveLogo} width={34} height={34} alt="" />
       </a>

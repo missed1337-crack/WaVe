@@ -51,6 +51,7 @@ export function ModalPanel({ open, onClose, labelledBy, dismissible = true, quie
         aria-labelledby={labelledBy}
         tabIndex={-1}
         className={classes.panel}
+        data-zone="windows"
         style={style}
         data-state={phase}
         onKeyDown={(event) => trapTab(event, event.currentTarget)}

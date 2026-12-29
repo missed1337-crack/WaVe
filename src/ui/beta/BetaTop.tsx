@@ -39,7 +39,7 @@ export function BetaTop(): JSX.Element {
   };
 
   return (
-    <header className={styles.top} data-lens="" data-window-drag>
+    <header className={styles.top} data-lens="" data-zone="menu" data-window-drag>
       <div className={styles.start} data-no-window-drag>
         <a href="#/" className={styles.mark} aria-label="WaVe" onClick={(event) => go(event, "/")}>
           <img data-wave-logo="" src={waveLogo} width={32} height={32} alt="" />

@@ -40,6 +40,8 @@ const VISUAL_PARTS = PARTS.map((part) => part.id);
 const VISUAL_PARAMS = [...new Set(PARTS.flatMap((part) => (part.controls ?? []).map((control) => control.split(".")[1])))];
 
 const DYNAMIC: Record<string, string[]> = {
+  "ui.sizes.zone_": ["all", "menu", "player", "title", "covers", "mixes", "shelves", "page", "queue", "settings", "popups", "windows"],
+  "ui.sizes.knob_": ["size", "width", "height", "icons", "text", "cover", "list"],
   "ui.beta.glass_": ["clear", "clear_line", "blur", "blur_line"],
   "ui.beta.picture_": ["wave", "columns", "planet", "hands", "chrome", "statue", "petals"],
   "ui.beta.glow_": ["moon", "blue", "blood", "toxic", "gold", "violet"],

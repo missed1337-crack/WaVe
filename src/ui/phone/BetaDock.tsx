@@ -60,7 +60,7 @@ export function BetaDock(): JSX.Element {
   ];
 
   return (
-    <div ref={dock} className={styles.dock}>
+    <div ref={dock} className={styles.dock} data-zone="menu">
       <motion.nav
         className={styles.pill}
         data-lens=""

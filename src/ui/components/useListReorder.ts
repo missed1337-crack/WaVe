@@ -25,6 +25,8 @@ export interface ListReorder<T> {
   dropIndex: number | null;
   pointerPos: Point;
   grabOffset: Point;
+  /** Screen pixels in one pixel of the list: the user sizes parts of the app. */
+  scale: number;
   handleCardGrab(index: number, item: T, event: ReactPointerEvent): void;
 }
 
@@ -36,6 +38,10 @@ interface Drag {
 }
 
 const ORIGIN: Point = { x: 0, y: 0 };
+
+function scaleOf(node: HTMLElement | null): number {
+  return node?.offsetWidth ? node.getBoundingClientRect().width / node.offsetWidth || 1 : 1;
+}
 
 export function dropIndexAt(pointerY: number, listTop: number, grabOffsetY: number, itemHeight: number, count: number): number {
   const centre = pointerY - listTop - grabOffsetY + itemHeight / 2;
@@ -94,7 +100,7 @@ export function useListReorder<T>({ items, scrollContainerRef, listContainerRef,
         dragIndex,
         grabOffset,
         pointerPos: { x: event.clientX, y: event.clientY },
-        dropIndex: dropIndexAt(event.clientY, listTop(), grabOffset.y, height, count),
+        dropIndex: dropIndexAt(event.clientY, listTop(), grabOffset.y, height * scaleOf(listContainerRef.current), count),
       });
     };
     const finish = (commit: boolean) => {
@@ -146,7 +152,7 @@ export function useListReorder<T>({ items, scrollContainerRef, listContainerRef,
         if (step !== 0) {
           scroller.scrollTop += step;
           const top = listContainerRef.current?.getBoundingClientRect().top ?? 0;
-          const dropIndex = dropIndexAt(pointerY.current, top, active.grabOffset.y, latest.current.itemHeight, latest.current.count);
+          const dropIndex = dropIndexAt(pointerY.current, top, active.grabOffset.y, latest.current.itemHeight * scaleOf(listContainerRef.current), latest.current.count);
           if (dropIndex !== active.dropIndex) update({ ...active, dropIndex });
         }
       }
@@ -162,6 +168,7 @@ export function useListReorder<T>({ items, scrollContainerRef, listContainerRef,
     dropIndex: drag?.dropIndex ?? null,
     pointerPos: drag?.pointerPos ?? ORIGIN,
     grabOffset: drag?.grabOffset ?? ORIGIN,
+    scale: dragging ? scaleOf(listContainerRef.current) : 1,
     handleCardGrab,
   };
 }

@@ -1,6 +1,9 @@
 import { BetaSettings } from "../../beta/BetaSettings";
 import { selectInterface, useAmoled, useBeta } from "../../shell/interfaceMode";
 import { useId, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from "react";
+import { Button } from "../../components/Button";
+import { useSizes } from "../../sizes/sizes";
+import { useModalStore } from "../../ports/navigation";
 import { Icon } from "../../icons/Icon";
 import { CUSTOM_PREFIX, useAppearanceStore } from "../../ports/appearance";
 import { phone } from "../../ports/platform";
@@ -217,6 +220,24 @@ export function ThemeSection(): JSX.Element {
           <Segmented label={modeTitle} value={amoled ? "amoled" : beta ? "beta" : "classic"} onChange={selectInterface}
             options={[{ value: "classic", label: "WaVe" }, { value: "beta", label: t("ui.beta.name") }, { value: "amoled", label: "AMOLED" }]} />
         } />
+        <SettingRow
+          title={t("ui.sizes.title")}
+          description={t("ui.sizes.line")}
+          titleKey="ui.sizes.title"
+          descKey="ui.sizes.line"
+          explained
+          control={
+            <Button
+              size="s"
+              onClick={() => {
+                useModalStore.getState().closeSettings();
+                useSizes.setState({ editing: true });
+              }}
+            >
+              {t("ui.sizes.open")}
+            </Button>
+          }
+        />
       </SettingGroup>
       {beta && <BetaSettings />}
       {!amoled && <>

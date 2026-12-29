@@ -7,6 +7,7 @@ import { useSwipeDown } from "../phone/swipeDown";
 import { useTranslation } from "../ports/i18n";
 import { phone } from "../ports/platform";
 import { IconButton } from "./IconButton";
+import { useZoneScale } from "../sizes/sizes";
 import { clamp, EDGE_PX, LAYER_ATTRIBUTE, trapTab, useLayer, usePresence } from "./layers";
 import styles from "./Popover.module.css";
 
@@ -58,6 +59,15 @@ const sheetWidth = () => window.innerWidth - 2 * SHEET_GAP_PX;
 const SHEET_SHARE = 0.86;
 const onBottom = (): Place => ({ left: 0, edge: 0, below: false, originX: sheetWidth() / 2, room: window.innerHeight * SHEET_SHARE });
 
+/** The frame counts in its own pixels, whatever size the user gave it. */
+const unscaled = (place: Place, scale: number): Place => ({
+  ...place,
+  left: place.left / scale,
+  edge: place.edge / scale,
+  originX: place.originX / scale,
+  room: place.room / scale,
+});
+
 const SLIVER_PX = 44;
 const FRESH_MS = 1000;
 
@@ -81,7 +91,8 @@ function PopoverPanel({
   phase,
 }: PopoverProps & { phase: "in" | "out" }) {
   const { t } = useTranslation();
-  const width = phone ? sheetWidth() : wanted;
+  const scale = useZoneScale("popups");
+  const width = phone ? sheetWidth() / scale : wanted;
   const panelRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -111,11 +122,11 @@ function PopoverPanel({
 
   useLayoutEffect(() => {
     if (height === null) return;
-    const update = () => setPlace(phone ? onBottom() : placeOn(anchor, width, height));
+    const update = () => setPlace(unscaled(phone ? onBottom() : placeOn(anchor, width * scale, height * scale), scale));
     update();
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
-  }, [anchor, width, height]);
+  }, [anchor, width, height, scale]);
 
   useEffect(() => {
     if (!place || settled) return;
@@ -152,6 +163,7 @@ function PopoverPanel({
     <div
       className={className ? `${styles.frame} ${className}` : styles.frame}
       style={frameStyle}
+      data-zone="popups"
       data-settled={settled ? "" : undefined}
       {...{ [LAYER_ATTRIBUTE]: "" }}
     >

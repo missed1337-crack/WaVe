@@ -5,6 +5,7 @@ import type { IconName } from "../icons";
 import { POPOVER_SHIFT_PX } from "../motion";
 import { Scrim } from "../phone/Scrim";
 import { phone } from "../ports/platform";
+import { useZoneScale } from "../sizes/sizes";
 import { clamp, EDGE_PX, LAYER_ATTRIBUTE, useLayer, usePresence } from "./layers";
 import styles from "./Menu.module.css";
 
@@ -58,6 +59,7 @@ export function isMenuGroup(item: MenuItem): item is MenuGroup {
 
 export function Menu({ open, anchor, onClose, items, at, className }: MenuProps): JSX.Element | null {
   const phase = usePresence(open);
+  const scale = useZoneScale("popups");
   const panelRef = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<Place | null>(null);
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -82,11 +84,11 @@ export function Menu({ open, anchor, onClose, items, at, className }: MenuProps)
     }
     // Keep the last anchor position through the exit animation.
     if (!open) return;
-    const update = () => setPlace(placeMenu(anchor, at, panel.offsetWidth, panel.offsetHeight));
+    const update = () => setPlace(placeMenu(anchor, at, panel.offsetWidth * scale, panel.offsetHeight * scale));
     update();
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
-  }, [mounted, open, anchor, at, items, expanded]);
+  }, [mounted, open, anchor, at, items, expanded, scale]);
 
   const light = useCallback((node: HTMLElement | null) => {
     setLit(node ? { node, left: node.offsetLeft, top: node.offsetTop, width: node.offsetWidth, height: node.offsetHeight, danger: node.hasAttribute("data-danger") } : null);
@@ -142,8 +144,8 @@ export function Menu({ open, anchor, onClose, items, at, className }: MenuProps)
   };
 
   const style = {
-    left: place?.left ?? 0,
-    top: place?.top ?? 0,
+    left: (place?.left ?? 0) / scale,
+    top: (place?.top ?? 0) / scale,
     transformOrigin: `${place?.flipX ? "100%" : "0"} ${place?.flipY ? "100%" : "0"}`,
     "--shift": `${place?.flipY ? POPOVER_SHIFT_PX : -POPOVER_SHIFT_PX}px`,
   } as CSSProperties;
@@ -189,6 +191,7 @@ export function Menu({ open, anchor, onClose, items, at, className }: MenuProps)
     <div
       ref={panelRef}
       role="menu"
+      data-zone="popups"
       tabIndex={-1}
       className={className ? `${styles.menu} ${className}` : styles.menu}
       style={style}

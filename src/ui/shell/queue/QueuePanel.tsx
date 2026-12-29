@@ -97,14 +97,15 @@ export function QueuePanel(): JSX.Element | null {
   useSwipeDown({ panel: panelRef, grip: "[data-grip]", enabled: phone && open, onClose: () => setOpen(false) });
 
   if (phase === null) return null;
-  const listTop = grab.listTop + grab.scrollTop - grab.now;
-  const lifted = reorder.dragIndex === null ? 0 : reorder.pointerPos.y - reorder.grabOffset.y - listTop - reorder.dragIndex * ROW_HEIGHT;
+  const listTop = grab.listTop + (grab.scrollTop - grab.now) * reorder.scale;
+  const lifted = reorder.dragIndex === null ? 0 : (reorder.pointerPos.y - reorder.grabOffset.y - listTop) / reorder.scale - reorder.dragIndex * ROW_HEIGHT;
 
   const panel = (
     <aside
       ref={panelRef}
       id={QUEUE_ID}
       className={styles.panel}
+      data-zone="queue"
       style={{ "--queue-width": `${QUEUE_PANEL.width}px`, "--queue-radius": `${QUEUE_PANEL.radius}px`, "--row": `${ROW_HEIGHT}px` } as CSSProperties}
       aria-label={t("ui.queue.title")}
       data-state={phase}

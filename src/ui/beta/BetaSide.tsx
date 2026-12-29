@@ -63,7 +63,7 @@ export function BetaSide(): JSX.Element {
 
   return (
     <>
-      <aside className={styles.side} data-lens="" data-window-drag>
+      <aside className={styles.side} data-lens="" data-zone="menu" data-window-drag>
         <a href="#/" className={styles.mark} aria-label="WaVe" data-no-window-drag onClick={(event) => go(event, "/")}>
           <img data-wave-logo="" src={waveLogo} width={32} height={32} alt="" />
         </a>

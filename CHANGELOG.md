@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.5
+
+- A size editor: Settings, Theme, Size editor. Press any part of the app and pull its edge or corner, or move the sliders: the menu, the player, the headline, covers, mixes, shelves, pages, the queue, settings, pop-ups and other windows, or everything at once. Works in every design, on a computer and on a phone; each device keeps its own sizes.
+
+### По-русски
+
+- Редактор размеров: «Настройки», «Тема», «Редактор размеров». Нажмите на любую часть приложения и тяните за край или угол, либо двигайте ползунки: меню, плеер, заголовок, обложки, миксы, подборки, страницы, очередь, настройки, всплывающие меню и остальные окна, или всё сразу. Работает во всех оформлениях, на компьютере и на телефоне; у каждого устройства размеры свои.
+
 ## 1.4.4
 
 - Beta: clear glass is a real lens now. The page shows through it, bent and split into colours along the rim. Frosted glass is gone; clear and blur stay.

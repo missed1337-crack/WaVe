@@ -36,7 +36,7 @@ export function TabBar(): JSX.Element {
   ];
   const dragHandlers = useTabBarDrag(tabs.findIndex(tab => tab.id === active));
   return (
-    <div {...dragHandlers} className={styles.dock} onDragStart={event => event.preventDefault()}>
+    <div {...dragHandlers} className={styles.dock} data-zone="menu" onDragStart={event => event.preventDefault()}>
       <nav className={styles.tabs} aria-label={t("ui.nav.label")}>
         {tabs.map(({ id, label, href }) => (
           <a

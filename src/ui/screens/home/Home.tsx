@@ -198,7 +198,7 @@ export function Home(): JSX.Element | null {
           <div key={section.key}>{section.node}</div>
         ) : (
           <Enter key={section.key} index={index} screen="home">
-            {section.node}
+            <div data-zone={section.key === "discover" && beta ? "covers" : section.key === "mixes" ? "mixes" : section.key === "wave" ? undefined : "shelves"}>{section.node}</div>
           </Enter>
         ),
       )}
