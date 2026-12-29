@@ -43,20 +43,6 @@
   --n-pane-sheen: linear-gradient(color-mix(in srgb, #fff 7%, transparent), transparent) !important;
 }
 
-:root[data-interface="beta"]:not([data-platform="android"]) [data-island]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--n-pane-sheen);
-  box-shadow: var(--n-panel-rim);
-  pointer-events: none;
-}
-
-:root[data-bends][data-glass="clear"]:not([data-reduce-effects]) [data-island] {
-  backdrop-filter: url("#beta-lens") blur(3px) saturate(1.7);
-}
-
 /* covers lean towards the pointer */
 :root[data-interface="beta"] :is([data-mix], [data-song], [data-flip], [data-tilt]) {
   transform: perspective(760px) rotateX(0deg) rotateY(0deg);

@@ -120,7 +120,7 @@
 /* the beta: the page runs up under the floating pill and melts there */
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .content {
   top: 58px;
-  mask-image: linear-gradient(transparent, #000 22px);
+  mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 124px), transparent calc(100% - 44px));
 }
 
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .column {

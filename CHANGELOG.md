@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.1
+
+- Beta: the player on the computer is made again out of three panes, the song, the controls and the tools. The progress line is thicker and swells under the pointer.
+- Beta: the cover no longer spins, neither on the computer nor on the phone.
+
+### По-русски
+
+- Бета: плеер на компьютере собран заново из трёх панелей: песня, управление и инструменты. Полоса песни стала толще и растёт под курсором.
+- Бета: обложка больше не крутится ни на компьютере, ни на телефоне.
+
 ## 1.4.0
 
 - The beta design is laid out anew. On a computer the menu is one floating pill at the top and the player is a capsule on one line. Home opens with a stage as wide as the window, then come two moving rows of covers, mixes as posters of different sizes and songs as a chart.

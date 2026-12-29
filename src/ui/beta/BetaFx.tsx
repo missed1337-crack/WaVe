@@ -172,7 +172,7 @@ function useTilt(): void {
 
 const SPRING = "cubic-bezier(.2,1.3,.35,1)";
 
-/** The next song turns its cover over in the player and lifts its name in. */
+/** The next song lets its cover appear in the player and lifts its name in. */
 function useSongTurn(): void {
   const id = usePlayerStore((state) => state.currentTrack?.id);
   const before = useRef(id);
@@ -182,7 +182,7 @@ function useSongTurn(): void {
     if (!id || reducedEffectsNow()) return;
     for (const player of document.querySelectorAll("[data-island]")) {
       const cover = player.querySelector("img")?.parentElement;
-      cover?.animate([{ transform: "perspective(400px) rotateY(-110deg) scale(.7)", filter: "blur(4px)" }, { transform: "none", filter: "none" }], { duration: 760, easing: SPRING });
+      cover?.animate([{ opacity: 0, transform: "scale(.88)" }, { opacity: 1, transform: "none" }], { duration: 460, easing: "cubic-bezier(.16,1,.3,1)" });
       const words = player.querySelector("[data-island-title]")?.parentElement ?? cover?.nextElementSibling;
       words?.animate([{ opacity: 0, transform: "translateY(12px)", filter: "blur(6px)" }, { opacity: 1, transform: "none", filter: "none" }], { duration: 520, delay: 90, fill: "backwards", easing: "cubic-bezier(.16,1,.3,1)" });
     }

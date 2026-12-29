@@ -276,3 +276,5 @@
     opacity: 0;
   }
 }
+
+:global(:root[data-interface="beta"]:not([data-platform="android"])) .panel { bottom: 104px; }

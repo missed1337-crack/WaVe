@@ -331,73 +331,70 @@
 @media(max-width:1250px){.well{gap:0}.well button{width:28px}.volume{width:54px}}
 @media(max-width:860px){.bar[data-controls="centre"]{grid-template-columns:minmax(0,1fr) 212px 202px}}
 
-/* the beta: a capsule in the middle, everything on one line, the cover turns like a record */
+/* the beta: three panes side by side, the song, the controls and the tools */
 :global(:root[data-interface="beta"]) .bar.bar[data-controls] {
-  inset: auto max(16px, calc((100% - 1180px) / 2)) 16px;
-  grid-template-columns: minmax(190px, 290px) minmax(0, 1fr) auto;
+  inset: auto max(16px, calc((100% - 1560px) / 2)) 16px;
+  grid-template-columns: minmax(230px, 340px) minmax(0, 1fr) auto;
   grid-template-areas: "now centre actions";
-  height: 78px;
-  padding: 0 8px 0 10px;
-  border-radius: 39px;
-  border-color: transparent;
-  box-shadow: 0 26px 60px -26px rgb(0 0 0 / 80%);
+  gap: 10px;
+  height: 76px;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
 }
 
-:global(:root[data-interface="beta"]) .bar .now { grid-area: now; padding: 0; }
-:global(:root[data-interface="beta"]) .bar .actions { grid-area: actions; }
-:global(:root[data-interface="beta"]) .bar[data-controls] .centre {
+:global(:root[data-interface="beta"]) .bar.bar :is(.now, .centre, .actions) {
+  box-sizing: border-box;
+  height: 100%;
+  border-radius: 24px;
+  background: var(--n-pane-sheen), var(--desktop-bar);
+  -webkit-backdrop-filter: var(--desktop-blur);
+  backdrop-filter: var(--desktop-blur);
+  box-shadow: var(--n-panel-rim), 0 22px 44px -26px rgb(0 0 0 / 80%);
+  pointer-events: auto;
+}
+
+:global(:root[data-interface="beta"][data-bends][data-glass="clear"]:not([data-reduce-effects])) .bar.bar :is(.now, .centre, .actions) {
+  backdrop-filter: url("#beta-lens") blur(3px) saturate(1.7);
+}
+
+:global(:root[data-interface="beta"]) .bar.bar .now { grid-area: now; gap: 8px; padding: 0 12px 0 8px; }
+:global(:root[data-interface="beta"]) .bar.bar .open { flex: 1; gap: 14px; }
+:global(:root[data-interface="beta"]) .bar.bar .open > :first-child { width: 60px !important; height: 60px !important; border-radius: 17px !important; }
+:global(:root[data-interface="beta"]) .bar.bar .text { flex: 1; }
+:global(:root[data-interface="beta"]) .bar.bar .title { font-size: 15px; }
+
+:global(:root[data-interface="beta"]) .bar.bar .centre {
   grid-area: centre;
   display: flex;
+  justify-content: flex-start;
   gap: 8px;
-  padding: 0 12px;
+  padding: 0 20px 0 12px;
 }
 
-:global(:root[data-interface="beta"]) .centre > :last-child { flex: 1; min-width: 40px; margin-inline: 44px 40px; }
+:global(:root[data-interface="beta"]) .bar.bar .centre > :last-child { flex: 1; min-width: 40px; margin-inline: 46px 38px; }
+:global(:root[data-interface="beta"]) .bar.bar .actions { grid-area: actions; padding: 0 12px; }
 :global(:root[data-interface="beta"]) .transport { gap: 4px; }
-:global(:root[data-interface="beta"]) .open > :first-child { width: 58px !important; height: 58px !important; border-radius: 50% !important; }
-:global(:root[data-interface="beta"]) .title { font-size: 15px; }
 
-:global(:root[data-interface="beta"]) .play {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  transition: transform 0.45s cubic-bezier(0.2, 1.7, 0.35, 1);
+:global(:root[data-interface="beta"]) .bar.bar .play {
+  width: 64px;
+  height: 48px;
+  border-radius: 17px;
+  transition:
+    border-radius 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.4s cubic-bezier(0.2, 1.6, 0.35, 1);
 }
 
-:global(:root[data-interface="beta"]) .play:hover { transform: scale(1.12); }
-:global(:root[data-interface="beta"]) .play:active { transform: scale(0.86); }
+/* the button is a rounded block while it waits and a full oval while the song plays */
+:global(:root[data-interface="beta"]) .bar.bar .play[data-playing] { border-radius: 24px; }
+:global(:root[data-interface="beta"]) .play:hover { transform: scale(1.05); }
+:global(:root[data-interface="beta"]) .play:active { transform: scale(0.92); }
 
-@media (max-width: 1160px) {
-  :global(:root[data-interface="beta"]) .bar.bar[data-controls] { grid-template-columns: minmax(170px, 230px) minmax(0, 1fr) auto; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :global(:root[data-interface="beta"]) .play { position: relative; }
-
-  :global(:root[data-interface="beta"]:not([data-reduce-effects])) .open > :first-child {
-    animation: record 14s linear infinite paused;
-  }
-
-  :global(:root[data-interface="beta"]) .bar:has(.play[data-playing]) .open > :first-child {
-    animation-play-state: running;
-  }
-
-  :global(:root[data-interface="beta"]) .play[data-playing]::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--n-ink) 60%, transparent);
-    animation: play-ring 2.2s ease-out infinite;
-    pointer-events: none;
-  }
-}
-
-@keyframes record {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes play-ring {
-  from { opacity: 0.8; }
-  to { opacity: 0; transform: scale(1.5); }
+@media (max-width: 1240px) {
+  :global(:root[data-interface="beta"]) .bar.bar[data-controls] { grid-template-columns: minmax(210px, 310px) minmax(0, 1fr) auto; }
+  :global(:root[data-interface="beta"]) .bar.bar .centre { padding-inline: 8px 14px; }
 }

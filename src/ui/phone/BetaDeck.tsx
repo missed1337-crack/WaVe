@@ -84,7 +84,7 @@ export function BetaDeck({ locked }: { locked: boolean }): JSX.Element {
   };
 
   return (
-    <div className={styles.deck} data-playing={playing ? "" : undefined} style={{ "--played": played } as CSSProperties}>
+    <div className={styles.deck} style={{ "--played": played } as CSSProperties}>
       <AnimatePresence initial={false}>
         {track ? (
           <motion.div
