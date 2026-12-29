@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.27
+
+- The admin panel is no longer blue: it has the glass of the other windows.
+
+### По-русски
+
+- Админ-панель больше не синяя: у неё такое же стекло, как у остальных окон.
+
 ## 1.0.26
 
 - Favourite artists can be changed at any time: in the menu of My Wave and in Settings, on the wave's page.
