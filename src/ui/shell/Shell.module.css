@@ -71,6 +71,21 @@
   border-radius: 0;
 }
 
+/* An iPhone leaves an empty strip under the website (src/web/homeScreen.ts): the page melts into its colour */
+:global(:root[data-short]) :is(.shell, .karaoke)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 45;
+  height: 72px;
+  background: linear-gradient(transparent, #070907);
+  pointer-events: none;
+}
+
+:global(:root[data-short]) .karaoke::after {
+  z-index: 0;
+}
+
 
 
 :global(:root[data-platform="android"]) .content {

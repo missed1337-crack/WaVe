@@ -24,6 +24,7 @@ const noHoverOnPhones: Plugin = {
 const START = `
 <style>
   html { background: #070907; --sys-top: env(safe-area-inset-top, 0px); --sys-bottom: env(safe-area-inset-bottom, 0px); --sys-left: env(safe-area-inset-left, 0px); --sys-right: env(safe-area-inset-right, 0px); }
+  html[data-short] { --sys-bottom: 0px; }
   html, body { overscroll-behavior: none; }
   #wave-start { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; color: #e9ede4; font: 600 15px system-ui, sans-serif; }
   #wave-start img { width: 84px; height: 84px; border-radius: 22px; animation: wave-start 1.6s ease-in-out infinite alternate; }
@@ -50,7 +51,7 @@ const page: Plugin = {
         meta({ name: "theme-color", content: "#070907" }),
         meta({ name: "mobile-web-app-capable", content: "yes" }),
         meta({ name: "apple-mobile-web-app-capable", content: "yes" }),
-        meta({ name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" }),
+        meta({ name: "apple-mobile-web-app-status-bar-style", content: "black" }),
         meta({ name: "apple-mobile-web-app-title", content: "WaVe" }),
         meta({ name: "format-detection", content: "telephone=no" }),
         link({ rel: "manifest", href: "/manifest.webmanifest" }),

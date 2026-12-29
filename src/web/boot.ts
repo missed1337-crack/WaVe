@@ -3,6 +3,7 @@ import { createAndroidShell } from "../android/shell";
 import { gatewayFetch, routeElement } from "../android/web";
 import { CORE_ORIGIN, onPhone, onWeb, outgrown } from "../coreOrigin";
 import { createWebBridge, sendSongs } from "./bridge";
+import { watchHomeScreen } from "./homeScreen";
 
 declare const __APP_VERSION__: string;
 
@@ -93,6 +94,7 @@ function startWeb(): Promise<void> {
   };
   document.documentElement.dataset.web = "";
   if (onPhone) document.documentElement.dataset.platform = "android";
+  watchHomeScreen();
   let resized: ReturnType<typeof setTimeout> | undefined;
   window.addEventListener("resize", () => {
     clearTimeout(resized);

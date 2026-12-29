@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.29
+
+- Website on an iPhone's Home Screen: no black strip cut off under the page. An icon added anew fills the whole screen.
+
+### По-русски
+
+- Сайт на экране «Домой» айфона: внизу больше нет обрезанной чёрной полосы. Если добавить значок заново, страница займёт весь экран.
+
 ## 1.0.28
 
 - Statistics: a song whose cover did not come with the account's history gets it.

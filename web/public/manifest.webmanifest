@@ -4,7 +4,7 @@
   "description": "Музыка на своей волне",
   "lang": "ru",
   "id": "/",
-  "start_url": "/",
+  "start_url": "/?bar",
   "scope": "/",
   "display": "standalone",
   "background_color": "#070907",
