@@ -18,6 +18,7 @@ import { trackMenuItems, type TrackMenuActions } from "../entity/trackMenu";
 import { openLyricsTool } from "../lyrics/lyricsTools";
 import { MediaRow } from "../MediaRow";
 import { openArtist } from "../../shell/openArtist";
+import { SongCover } from "./SongCover";
 import styles from "./Stats.module.css";
 
 export const trackHref = (id: string) => `/stats/track?id=${encodeURIComponent(id)}`;
@@ -133,7 +134,7 @@ export function SongRows({ rows, meta, ranked = false }: SongRowsProps): JSX.Ele
                   void playerEngine.playTrack(track, playable, CONTEXT, "");
                 }}
               >
-                <Cover src={row.coverUrl ?? ""} size={48} radius={11} fetchPriority="low" />
+                <SongCover id={row.id} src={row.coverUrl} size={48} radius={11} fetchPriority="low" />
                 <span className={styles.playGlyph}>
                   <Icon name="play" size={20} />
                 </span>

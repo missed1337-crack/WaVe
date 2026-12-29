@@ -9,8 +9,8 @@ $line = Get-Content "$project/.env.local" | Where-Object { $_ -match '^VITE_NUVO
 $url = [uri](($line -split '=',2)[1].Trim().Trim('"').Trim("'"))
 if ($url.Scheme -ne 'https' -or !$url.Host) { throw 'Missing HTTPS server address' }
 $base = $url.GetLeftPart([UriPartial]::Authority) + '/releases'
-$files = foreach ($suffix in 'Android-universal.apk','DotMatrix-Setup.exe') {
-    Get-Item -LiteralPath "$root/Builds/WaVe-$version-$suffix"
+$files = foreach ($suffix in '-Android-universal.apk','.exe') {
+    Get-Item -LiteralPath "$root/Builds/WaVe-$version$suffix"
 }
 Write-Host "[1/4] Preparing WaVe $version (Windows + Android)"
 & "$project/scripts/package-sync-release.ps1"

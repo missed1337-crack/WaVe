@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { CORE_BASE_URL } from "@/engine/boot";
+import { keepSong } from "@/engine/index";
 import { lyrics } from "@/lyrics";
 import { usePlayerStore } from "./player";
 
@@ -127,8 +128,15 @@ export async function setWordTiming(enabled: boolean): Promise<void> {
   await reloadLyrics();
 }
 
+/** The daemon listens to a kept song, so the one on screen is brought to it while it waits. */
+export function bringSong(trackId: string): void {
+  const track = usePlayerStore.getState().currentTrack;
+  if (track?.id === trackId) void keepSong(track);
+}
+
 export async function timeWords(trackId: string, best = prefersFullModel(view?.models ?? [])): Promise<void> {
   asked.add(trackId);
+  bringSong(trackId);
   const response = await request("POST", `/v1/tracks/${encodeURIComponent(trackId)}/lyrics/word-timing`, { best });
   if (response?.ok) await refresh();
 }

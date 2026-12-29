@@ -249,6 +249,22 @@ describe("listening and the administrator", () => {
     expect(syncStatus.getState().status?.account?.sharePlays).toBe(false);
   });
 
+  it("turning it on in the menu asks the question first, turning it off does not", async () => {
+    await show(<>{panel}{app}</>, status({ account: { ...anna, sharePlays: false } }));
+    act(() => syncStatus.setState({ status: status({ account: { ...anna, sharePlays: false } }) }));
+    const toggle = () => document.querySelector<HTMLElement>('[role="switch"]')!;
+    const calls = mocks.coreRequest.mock.calls.filter(([method]) => method === "PUT").length;
+    await act(async () => toggle().click());
+    expect(document.body.textContent).toContain("ui.account.share_text");
+    expect(mocks.coreRequest.mock.calls.filter(([method]) => method === "PUT")).toHaveLength(calls);
+    mocks.coreRequest.mockResolvedValueOnce(status({ account: { ...anna, sharePlays: true, sharePast: true } }));
+    await press("ui.account.share_yes");
+    expect(mocks.coreRequest.mock.lastCall).toEqual(["PUT", "/v1/sync/plays", { share: true }]);
+    mocks.coreRequest.mockResolvedValueOnce(status({ account: { ...anna, sharePlays: false } }));
+    await act(async () => toggle().click());
+    expect(mocks.coreRequest.mock.lastCall).toEqual(["PUT", "/v1/sync/plays", { share: false }]);
+  });
+
   it("the earlier history joins only when asked for", async () => {
     await show(panel, status({ account: { ...anna, sharePlays: true, sharePast: false } }));
     mocks.coreRequest.mockResolvedValueOnce(status({ account: { ...anna, sharePlays: true, sharePast: true } }));

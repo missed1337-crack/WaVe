@@ -3,7 +3,7 @@ import type { CatalogPort } from "./adapters";
 import type { Alternative } from "./sources/ports";
 import { bootEngine, type BootDeps, type Booted } from "./boot";
 import type { Engine } from "./engine";
-import type { PlayerView, RepeatMode } from "./types";
+import { isLocalId, type PlayerView, type RepeatMode, type Track } from "./types";
 
 let booted: Booted | null = null;
 
@@ -69,6 +69,14 @@ export type { SpectrumFrame, SpectrumListener } from "./audio/spectrum";
 
 export function kickDownloads(): void {
   booted?.downloads.kick();
+}
+
+const KEEP_MS = 4 * 60_000;
+
+/** Keeps the whole song on this device; one that only streams is otherwise kept after a while or not at all. */
+export async function keepSong(track: Track): Promise<boolean> {
+  if (!booted || isLocalId(track.id)) return true;
+  return booted.precache.ensureCached(track, AbortSignal.timeout(KEEP_MS)).catch(() => false);
 }
 
 export async function chooseSource(trackId: string, alternative: Omit<Alternative, "reason"> | null): Promise<void> {

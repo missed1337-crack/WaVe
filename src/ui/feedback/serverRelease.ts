@@ -16,6 +16,6 @@ export async function serverRelease() {
   const current = app.version.split(".").map(Number);
   const diff = version.split(".").map((n,i) => Number(n) - current[i]).find(n => n !== 0);
   if (!diff || diff < 0) return null;
-  const file = app.platform === "android" ? "Android-universal.apk" : "DotMatrix-Setup.exe";
-  return {version, url: server + "/releases/WaVe-" + version + "-" + file};
+  const file = app.platform === "android" ? "-Android-universal.apk" : ".exe";
+  return {version, url: server + "/releases/WaVe-" + version + file};
 }

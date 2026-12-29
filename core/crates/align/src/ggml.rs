@@ -91,7 +91,7 @@ impl Tensor {
             for (i, value) in out.iter_mut().enumerate() {
                 let row = &self.bytes[(chunk * 64 + i) * row_bytes..][..row_bytes];
                 *value = match self.kind {
-                    Kind::Q8_0 => row.as_chunks::<Q8_0_BYTES>().0.iter().zip(x.as_chunks::<Q8_0_BLOCK>().0).map(|(block, x)| half_at(block) * block[2..].iter().zip(x).map(|(q, x)| f32::from(*q as i8) * x).sum::<f32>()).sum(),
+                    Kind::Q8_0 => packed_dot(row, x),
                     kind => kind.decode(row).iter().zip(x).map(|(w, x)| w * x).sum(),
                 };
             }
@@ -104,6 +104,43 @@ impl Tensor {
         let row_bytes = self.bytes.len() / self.shape[0];
         self.kind.decode(&self.bytes[range.start * row_bytes..range.end * row_bytes])
     }
+}
+
+const LANES: usize = 8;
+
+/// A row of 8-bit weights times `x`, with the widest instructions this processor has.
+fn packed_dot(row: &[u8], x: &[f32]) -> f32 {
+    #[cfg(target_arch = "x86_64")]
+    {
+        #[target_feature(enable = "avx2")]
+        fn wide(row: &[u8], x: &[f32]) -> f32 {
+            packed_dot_lanes(row, x)
+        }
+        if std::is_x86_feature_detected!("avx2") {
+            // SAFETY: the processor has just been asked for the feature
+            return unsafe { wide(row, x) };
+        }
+    }
+    packed_dot_lanes(row, x)
+}
+
+/// Separate sums per lane: one running sum has a fixed order, so the compiler may not vectorise it.
+#[inline(always)]
+fn packed_dot_lanes(row: &[u8], x: &[f32]) -> f32 {
+    let mut total = [0.0f32; LANES];
+    for (block, x) in row.as_chunks::<Q8_0_BYTES>().0.iter().zip(x.as_chunks::<Q8_0_BLOCK>().0) {
+        let scale = quick_half(block);
+        let mut sums = [0.0f32; LANES];
+        for (weights, x) in block[2..].as_chunks::<LANES>().0.iter().zip(x.as_chunks::<LANES>().0) {
+            for lane in 0..LANES {
+                sums[lane] += f32::from(weights[lane] as i8) * x[lane];
+            }
+        }
+        for lane in 0..LANES {
+            total[lane] += scale * sums[lane];
+        }
+    }
+    total.iter().sum()
 }
 
 pub struct ModelFile {
@@ -202,6 +239,15 @@ fn floats(bytes: &[u8]) -> Vec<f32> {
     bytes.as_chunks::<4>().0.iter().map(|b| f32::from_le_bytes(*b)).collect()
 }
 
+/// The same as `half_at` for the finite numbers scales are, without a call per block.
+#[inline(always)]
+fn quick_half(bytes: &[u8]) -> f32 {
+    let bits = u32::from(u16::from_le_bytes([bytes[0], bytes[1]]));
+    // the exponents start 112 apart
+    let size = f32::from_bits((bits & 0x7fff) << 13) * f32::from_bits((112 + 127) << 23);
+    if bits & 0x8000 != 0 { -size } else { size }
+}
+
 fn half_at(bytes: &[u8]) -> f32 {
     half::f16::from_le_bytes([bytes[0], bytes[1]]).to_f32()
 }
@@ -285,6 +331,13 @@ mod tests {
         assert_eq!(tensor.matvec(&x), expected);
         let floats = Tensor { shape: vec![1, 2], kind: Kind::F32, bytes: [2.0f32, 3.0].iter().flat_map(|v| v.to_le_bytes()).collect() };
         assert_eq!(floats.matvec(&[1.0, 10.0]), [32.0]);
+    }
+
+    #[test]
+    fn quick_halves_are_the_exact_ones() {
+        for bits in (0..=u16::MAX).filter(|bits| half::f16::from_bits(*bits).is_finite()) {
+            assert_eq!(quick_half(&bits.to_le_bytes()), half::f16::from_bits(bits).to_f32());
+        }
     }
 
     #[test]

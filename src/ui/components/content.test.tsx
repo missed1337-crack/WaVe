@@ -53,7 +53,7 @@ describe("Cover", () => {
     expect(host.querySelector("img")).toBeNull();
   });
 
-  it("retries once after 250 ms, then keeps the placeholder (covers test 28)", () => {
+  it("retries ever later, then keeps the placeholder until the connection is back (covers test 28)", () => {
     vi.useFakeTimers();
     const url = "https://i.ytimg.com/vi/id/hqdefault.jpg";
     mount(<Cover src={url} size={40} />);
@@ -70,8 +70,18 @@ describe("Cover", () => {
     expect(second).not.toBe(first);
     expect(second.getAttribute("src")).toBe(url);
 
-    fire(second, new Event("error"));
+    for (const wait of [2_000, 8_000, 30_000]) {
+      const failed = host.querySelector("img")!;
+      fire(failed, new Event("error"));
+      act(() => vi.advanceTimersByTime(wait - 1));
+      expect(host.querySelector("img")).toBe(failed);
+      act(() => vi.advanceTimersByTime(1));
+      expect(host.querySelector("img")).not.toBe(failed);
+    }
+    fire(host.querySelector("img")!, new Event("error"));
     expect(host.querySelector("img")).toBeNull();
+    act(() => void window.dispatchEvent(new Event("online")));
+    expect(host.querySelector("img")?.getAttribute("src")).toBe(url);
     expect((host.firstElementChild as HTMLElement).style.width).toBe("40px");
   });
 

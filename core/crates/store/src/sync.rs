@@ -217,6 +217,11 @@ pub fn merge_plays(conn: &Connection, page: &PlaysPage, now: i64) -> Result<Hear
     let songs: HashMap<&str, &Value> = page.tracks.iter().filter_map(|song| Some((song["id"].as_str()?, song))).collect();
     let tx = conn.unchecked_transaction()?;
     for play in &page.plays {
+        let song = songs.get(play.track.as_str()).copied();
+        // the song may have come by its name alone before
+        if song.is_some() && source_of(&play.track) != "local" && tracks::snapshot_exists(&tx, &play.track)? && !tracks::complete(&tx, &play.track, song)? {
+            let _ = tracks::upsert(&tx, song.unwrap_or(&Value::Null), now);
+        }
         let known: bool = tx.query_row("SELECT EXISTS(SELECT 1 FROM play_events WHERE track_id = ?1 AND started_at = ?2)", params![play.track, play.started_at], |row| row.get(0))?;
         if known || source_of(&play.track) == "local" {
             continue;
@@ -226,7 +231,7 @@ pub fn merge_plays(conn: &Connection, page: &PlaysPage, now: i64) -> Result<Hear
         if !tracks::snapshot_exists(&tx, &play.track)? {
             // an older version of the app sent only the names
             let plain = json!({ "id": play.track, "title": play.title, "artists": [{ "id": "", "name": play.artist }], "durationMs": number("durationMs").unwrap_or(play.played_ms) });
-            if tracks::upsert(&tx, songs.get(play.track.as_str()).copied().unwrap_or(&plain), now).is_err() {
+            if tracks::upsert(&tx, song.unwrap_or(&plain), now).is_err() {
                 continue;
             }
         }
@@ -540,7 +545,7 @@ impl Merge<'_> {
 
     /// This device's own snapshot of a song is as good as the other one's.
     fn keep_track(&self, id: &str, snapshot: &Value) -> Result<(), StoreError> {
-        if !tracks::snapshot_exists(self.conn, id)? {
+        if !tracks::complete(self.conn, id, Some(snapshot))? {
             tracks::upsert(self.conn, snapshot, self.now)?;
         }
         Ok(())

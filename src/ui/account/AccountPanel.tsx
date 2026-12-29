@@ -24,7 +24,7 @@ import {
   WRONG_PASSWORD_KEY,
   type SyncStatus,
 } from "../ports/sync";
-import { useAdminWindow } from "./adminState";
+import { useAdminWindow, useShareQuestion } from "./adminState";
 import { Avatar } from "./Avatar";
 import { SignInForm } from "./SignInForm";
 import styles from "./account.module.css";
@@ -187,20 +187,24 @@ function SignedIn({ account, warning, settled, onClose, children }: SignedInProp
             />
           ) : null}
           <div className={styles.share}>
-            <Toggle checked={account.sharePlays === true} disabled={busy} label={t("ui.account.share")} onChange={(share) => void run(() => sharePlays(share))} />
-            <p className={styles.hint}>{t("ui.account.share_hint")}</p>
+            <Toggle
+              checked={account.sharePlays === true}
+              disabled={busy}
+              label={t("ui.account.share")}
+              onChange={(share) => {
+                if (!share) return void run(() => sharePlays(false));
+                onClose();
+                useShareQuestion.setState({ open: true });
+              }}
+            />
           </div>
-          {account.sharePlays ? (
-            <>
-              {account.sharePast ? null : <Row icon="clock" label={t("ui.account.share_past")} onClick={() => void run(() => sharePlays(true, true))} />}
-              <p className={styles.hint}>{t(account.sharePast ? "ui.account.share_past_done" : "ui.account.share_past_hint")}</p>
-            </>
+          {account.sharePlays && !account.sharePast ? (
+            <Row icon="clock" label={t("ui.account.share_past")} onClick={() => void run(() => sharePlays(true, true))} />
           ) : null}
         </>
       ) : null}
       {children}
       <Row icon="export" label={t("settings.sync.sign_out")} onClick={() => void signOut()} />
-      <p className={styles.note}>{t("ui.account.what")}</p>
     </>
   );
 }

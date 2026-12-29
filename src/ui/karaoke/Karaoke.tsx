@@ -673,7 +673,7 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
             <Marquee id={`${track?.id}|${track?.artists}`}>
               {(copy) => (
                 <>
-                  {phone && <Icon name="track" size={16} />}
+                  {phone && <Icon name="track" size={18} />}
                   {track ? <ArtistLinks track={track} focusable={!copy} /> : null}
                 </>
               )}

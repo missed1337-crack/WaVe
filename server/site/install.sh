@@ -65,8 +65,8 @@ old_releases(){
   [ -d "$releases" ] && [ -n "$keep" ] || return 0
   for path in "$releases"/*; do
     name=${path##*/}
-    [[ $name =~ ^(WaVe|Nuvo)-([0-9]+\.[0-9]+\.[0-9]+)-[A-Za-z0-9_.-]+\.(apk|exe)(\.tmp)?$ ]] || continue
-    if [ "${BASH_REMATCH[2]}" != "$keep" ] || [ -n "${BASH_REMATCH[4]}" ]; then printf '%s\n' "$path"; fi
+    [[ $name =~ ^(WaVe|Nuvo)-([0-9]+\.[0-9]+\.[0-9]+)(-[A-Za-z0-9_.-]+)?\.(apk|exe)(\.tmp)?$ ]] || continue
+    if [ "${BASH_REMATCH[2]}" != "$keep" ] || [ -n "${BASH_REMATCH[5]}" ]; then printf '%s\n' "$path"; fi
   done
 }
 drop_old_releases(){

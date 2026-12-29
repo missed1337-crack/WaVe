@@ -9,9 +9,9 @@ vi.mock("../ports/sync", () => ({
 }));
 
 describe("WaVe releases", () => {
-  it.each([["win32","DotMatrix-Setup.exe"],["android","Android-universal.apk"]])("selects the %s build", async (platform,suffix) => {
+  it.each([["win32",".exe"],["android","-Android-universal.apk"]])("selects the %s build", async (platform,suffix) => {
     release.platform = platform;
-    expect((await serverRelease())?.url).toBe("https://example.test/releases/WaVe-0.6.34-" + suffix);
+    expect((await serverRelease())?.url).toBe("https://example.test/releases/WaVe-0.6.34" + suffix);
   });
   it.each(["0.6.8","0.6.9"])("ignores %s", async version => {
     release.version = version;

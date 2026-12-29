@@ -25,6 +25,7 @@ const timing = vi.hoisted(() => ({
   made: null as null | { models: string[]; job?: { trackId: string; source: string; model: string; state: string; progress: number } },
   setWordTiming: vi.fn(async () => undefined),
   timeWords: vi.fn(async () => undefined),
+  bringSong: vi.fn(),
   cancel: vi.fn(async () => undefined),
   request: vi.fn(async () => null),
   auto: vi.fn(),
@@ -105,6 +106,7 @@ vi.mock("../ports/wordTiming", () => ({
   useAutoWordTiming: timing.auto,
   setWordTiming: timing.setWordTiming,
   timeWords: timing.timeWords,
+  bringSong: timing.bringSong,
   cancelWordTiming: timing.cancel,
   request: timing.request,
   refresh: vi.fn(async () => undefined),
@@ -565,7 +567,9 @@ describe("word timing in the lyrics view", () => {
     timing.made = { models: ["whisper-base"] };
     const plain = mount(<Karaoke onClose={() => undefined} />);
     expect(control(plain.host)?.title).toBe("ui.karaoke.make.time_hint_plain");
+    timing.bringSong.mockClear();
     await act(async () => control(plain.host)?.click());
+    expect(timing.bringSong).toHaveBeenCalledWith("t1");
     expect(timing.request).toHaveBeenCalledWith("POST", "/v1/tracks/t1/lyrics/made", { source: "aligned", best: false });
     expect(timing.setWordTiming).not.toHaveBeenCalled();
     plain.unmount();

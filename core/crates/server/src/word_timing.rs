@@ -23,10 +23,10 @@ use crate::tool_update;
 const MAX_AUDIO_SECONDS: u32 = 20 * 60;
 const MAX_AUDIO_BYTES: u64 = 256 * 1024 * 1024;
 /// A job that runs longer is stopped; base takes seconds and small about a minute on a common CPU.
-const TIME_BUDGET: Duration = Duration::from_secs(10 * 60);
+const TIME_BUDGET: Duration = Duration::from_secs(20 * 60);
 const DECODE_TIMEOUT: Duration = Duration::from_secs(120);
 /// A streamed track reaches the audio cache a little after it starts playing.
-const AUDIO_WAIT: Duration = Duration::from_secs(90);
+const AUDIO_WAIT: Duration = Duration::from_secs(4 * 60);
 const AUDIO_POLL: Duration = Duration::from_secs(2);
 
 pub const MODELS: [&Pinned; 2] = [&WHISPER_BASE, &WHISPER_SMALL];

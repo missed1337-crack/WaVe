@@ -52,6 +52,13 @@ pub(crate) fn snapshot_exists(conn: &Connection, id: &str) -> Result<bool, Store
     Ok(conn.query_row("SELECT EXISTS(SELECT 1 FROM tracks WHERE id = ?1)", [id], |row| row.get(0))?)
 }
 
+/// The song is here, and there is nothing in `other` that it lacks: one that came by its name alone has no picture.
+pub(crate) fn complete(conn: &Connection, id: &str, other: Option<&Value>) -> Result<bool, StoreError> {
+    let pictured: Option<bool> = conn.query_row("SELECT coalesce(cover_url, '') != '' FROM tracks WHERE id = ?1", [id], |row| row.get(0)).optional()?;
+    let offered = || other.is_some_and(|song| song["id"].as_str() == Some(id) && song["cover"]["url"].as_str().is_some_and(|url| !url.is_empty()));
+    Ok(pictured.is_some_and(|pictured| pictured || !offered()))
+}
+
 pub(crate) fn parse(raw: &str) -> Result<Value, StoreError> {
     Ok(serde_json::from_str(raw)?)
 }

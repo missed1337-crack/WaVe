@@ -12,8 +12,8 @@ old_releases(){
   [ -d "$releases" ] && [ -n "$keep" ] || return 0
   for path in "$releases"/*; do
     name=${path##*/}
-    [[ $name =~ ^(WaVe|Nuvo)-([0-9]+\.[0-9]+\.[0-9]+)-[A-Za-z0-9_.-]+\.(apk|exe)(\.tmp)?$ ]] || continue
-    if [ "${BASH_REMATCH[2]}" != "$keep" ] || [ -n "${BASH_REMATCH[4]}" ]; then printf '%s\n' "$path"; fi
+    [[ $name =~ ^(WaVe|Nuvo)-([0-9]+\.[0-9]+\.[0-9]+)(-[A-Za-z0-9_.-]+)?\.(apk|exe)(\.tmp)?$ ]] || continue
+    if [ "${BASH_REMATCH[2]}" != "$keep" ] || [ -n "${BASH_REMATCH[5]}" ]; then printf '%s\n' "$path"; fi
   done
 }
 drop_old_releases(){
@@ -56,11 +56,15 @@ if [[ -f $app && -f $env_file ]] && ! cmp -s "$new" "$app"; then
   fi
 fi
 
-for suffix in Android-universal.apk DotMatrix-Setup.exe; do
-  file="WaVe-$version-$suffix"
+for suffix in -Android-universal.apk .exe; do
+  file="WaVe-$version$suffix"
   install -m 644 "$file" "$dir/$file.tmp"
   mv -f "$dir/$file.tmp" "$dir/$file"
-  ln -sf "$file" "$dir/Nuvo-$version-$suffix"
+done
+# the names the apps already installed ask for
+ln -sf "WaVe-$version-Android-universal.apk" "$dir/Nuvo-$version-Android-universal.apk"
+for name in WaVe Nuvo; do
+  ln -sf "WaVe-$version.exe" "$dir/$name-$version-DotMatrix-Setup.exe"
 done
 printf '{"version":"%s"}\n' "$version" > "$dir/latest.json.tmp"
 chmod 644 "$dir/latest.json.tmp"

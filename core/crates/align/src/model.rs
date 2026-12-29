@@ -3,6 +3,7 @@
 use std::collections::HashMap;
 
 use gemm::{Parallelism, gemm};
+use rayon::prelude::*;
 
 use crate::AlignError;
 use crate::ggml::{Hparams, ModelFile, Tensor};
@@ -278,7 +279,7 @@ impl Whisper {
         assert_eq!(mel.len(), bands * frames, "mel window size");
         let columns = im2col(frames, bands, 1, |t, c| mel[c * frames + t]);
         let mut x = self.conv1.forward(&columns, frames);
-        x.iter_mut().for_each(|v| *v = gelu(*v));
+        gelu_all(&mut x);
         let positions = self.hparams.n_audio_ctx;
         let columns = im2col(positions, width, 2, |t, c| x[t * width + c]);
         let mut x = self.conv2.forward(&columns, positions);
@@ -391,7 +392,7 @@ impl Whisper {
             add(x, &attention.out.forward(&mixed, rows));
         }
         let mut hidden = block.mlp_in.forward(&block.mlp_ln.forward(x), rows);
-        hidden.iter_mut().for_each(|v| *v = gelu(*v));
+        gelu_all(&mut hidden);
         add(x, &block.mlp_out.forward(&hidden, rows));
     }
 }
@@ -430,25 +431,72 @@ fn attend(q: &[f32], k: &[f32], v: &[f32], rows: usize, cols: usize, heads: usiz
         product(View::columns(q, rows, from, size, width), View::columns(k, cols, from, size, width), true, &mut scores, cols);
         scores.iter_mut().for_each(|s| *s *= scale);
         keep(head, &scores);
-        for (row, values) in scores.chunks_exact_mut(cols).enumerate() {
+        let weigh = |(row, values): (usize, &mut [f32])| {
             if causal {
                 values[row + cols - rows + 1..].fill(f32::NEG_INFINITY);
             }
             softmax(values);
+        };
+        if rows < PARALLEL_ROWS {
+            scores.chunks_exact_mut(cols).enumerate().for_each(weigh);
+        } else {
+            scores.par_chunks_exact_mut(cols).enumerate().for_each(weigh);
         }
         product(View::new(&scores, rows, cols), View::columns(v, cols, from, size, width), false, &mut out[from..], width);
     }
     out
 }
 
+/// Fewer rows than this are not worth waking the other threads for.
+const PARALLEL_ROWS: usize = 64;
+
 pub fn softmax(values: &mut [f32]) {
-    let top = values.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-    let mut sum = 0.0;
-    for v in values.iter_mut() {
-        *v = (*v - top).exp();
-        sum += *v;
+    let top = highest(values);
+    values.iter_mut().for_each(|v| *v = exp(*v - top));
+    let share = 1.0 / sum(values);
+    values.iter_mut().for_each(|v| *v *= share);
+}
+
+const LANES: usize = 8;
+
+/// A running result per lane, which the compiler can vectorise; one alone has a fixed order.
+fn folded(values: &[f32], start: f32, join: impl Fn(f32, f32) -> f32) -> f32 {
+    let (chunks, rest) = values.as_chunks::<LANES>();
+    let mut lanes = [start; LANES];
+    for chunk in chunks {
+        for lane in 0..LANES {
+            lanes[lane] = join(lanes[lane], chunk[lane]);
+        }
     }
-    values.iter_mut().for_each(|v| *v /= sum);
+    lanes.iter().chain(rest).fold(start, |a, b| join(a, *b))
+}
+
+pub fn highest(values: &[f32]) -> f32 {
+    folded(values, f32::NEG_INFINITY, |a, b| if b > a { b } else { a })
+}
+
+pub fn sum(values: &[f32]) -> f32 {
+    folded(values, 0.0, |a, b| a + b)
+}
+
+/// `e^x` for `x <= 0`, off by a few units in the last place. The system's own runs one value at a
+/// time, and a song takes billions of them.
+#[inline(always)]
+pub fn exp(x: f32) -> f32 {
+    const LOWEST: f32 = -87.0;
+    // adding it leaves the nearest whole number in the low bits
+    const ROUND: f32 = 12_582_912.0;
+    let clamped = if x > LOWEST { x } else { LOWEST };
+    let shifted = clamped * std::f32::consts::LOG2_E + ROUND;
+    let whole = shifted - ROUND;
+    let r = clamped - whole * 0.693_359_4 + whole * 2.121_944_4e-4;
+    let series = 1.0 + r * (1.0 + r * (0.5 + r * (1.0 / 6.0 + r * (1.0 / 24.0 + r * (1.0 / 120.0 + r * (1.0 / 720.0))))));
+    let power = f32::from_bits((shifted.to_bits() << 23).wrapping_add(127 << 23));
+    if x > LOWEST { series * power } else { 0.0 }
+}
+
+fn gelu_all(values: &mut [f32]) {
+    values.par_chunks_mut(4096).for_each(|part| part.iter_mut().for_each(|v| *v = gelu(*v)));
 }
 
 fn gelu(x: f32) -> f32 {
@@ -459,7 +507,7 @@ fn gelu(x: f32) -> f32 {
 fn erf(x: f32) -> f32 {
     let t = 1.0 / (1.0 + 0.327_591_1 * x.abs());
     let poly = t * (0.254_829_6 + t * (-0.284_496_74 + t * (1.421_413_7 + t * (-1.453_152_1 + t * 1.061_405_4))));
-    (1.0 - poly * (-x * x).exp()).copysign(x)
+    (1.0 - poly * exp(-x * x)).copysign(x)
 }
 
 #[cfg(test)]
@@ -475,6 +523,16 @@ mod tests {
         assert_eq!(out, [19.0, 22.0, 43.0, 50.0]);
         product(View { data: &a, rows: 2, cols: 2, stride: 3 }, View::new(&b, 2, 2), true, &mut out, 2);
         assert_eq!(out, [17.0, 23.0, 39.0, 53.0]);
+    }
+
+    #[test]
+    fn the_quick_exponent_matches_the_exact_one() {
+        for step in 0..8_600 {
+            let x = step as f32 * -0.01;
+            let exact = f64::from(x).exp();
+            assert!((f64::from(exp(x)) - exact).abs() <= exact * 1e-6, "{x}");
+        }
+        assert_eq!((exp(0.0), exp(-100.0), exp(f32::NEG_INFINITY)), (1.0, 0.0, 0.0));
     }
 
     #[test]

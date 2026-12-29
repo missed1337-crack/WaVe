@@ -1,7 +1,7 @@
 import { useState, type JSX } from "react";
 import { useSync } from "../ports/sync";
 import { AdminWindow } from "./AdminWindow";
-import { useAdminWindow } from "./adminState";
+import { useAdminWindow, useShareQuestion } from "./adminState";
 import { ShareSheet } from "./ShareSheet";
 
 /** What the account opens over the app: it outlives the account's own small panel. */
@@ -20,10 +20,16 @@ export function AccountWindows(): JSX.Element {
 function ShareQuestion(): JSX.Element {
   const status = useSync();
   const [later, setLater] = useState(false);
+  const asked = useShareQuestion((state) => state.open);
+  const account = status?.account;
+  const settled = status?.lastError !== "signed_out" && status?.lastError !== "banned";
   return (
     <ShareSheet
-      open={!later && status?.account?.sharePlays === null && status.lastError !== "signed_out" && status.lastError !== "banned"}
-      onClose={() => setLater(true)}
+      open={settled && !!account && (asked || (!later && account.sharePlays === null))}
+      onClose={() => {
+        setLater(true);
+        useShareQuestion.setState({ open: false });
+      }}
     />
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import {
   POLL_MS,
+  bringSong,
   cancelWordTiming,
   isRunning,
   reloadLyrics,
@@ -101,6 +102,7 @@ export async function makeLyrics(timing: WordTimingView | null, trackId: string,
     if (!timing?.enabled) await setWordTiming(true);
     return timeWords(trackId);
   }
+  bringSong(trackId);
   const model = source === "transcribed" ? writingModel() : timingModel(made?.models ?? []);
   const response = await request("POST", `/v1/tracks/${encodeURIComponent(trackId)}/lyrics/made`, { source, best: model === "whisper-small" });
   if (response?.ok) await refreshMade();

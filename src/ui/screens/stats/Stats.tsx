@@ -2,7 +2,6 @@ import { phone } from "../../ports/platform";
 import { useEffect, useMemo, useRef, useState, type JSX } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "../../components/Button";
-import { Cover } from "../../components/Cover";
 import { EmptyState } from "../../components/EmptyState";
 import { Enter } from "../../components/Enter";
 import { Lens } from "../../components/Lens";
@@ -52,6 +51,7 @@ import {
   weekdays,
   type RangeKey,
 } from "./statsModel";
+import { SongCover } from "./SongCover";
 import styles from "./Stats.module.css";
 
 const TOP_SHOWN = 10;
@@ -121,7 +121,7 @@ function Lead({ stats, range }: { stats: StatsOverview; range: RangeKey }): JSX.
       </div>
       {top && track ? (
         <button type="button" className={styles.leadSong} onClick={() => navigateWithTransition(navigate, trackHref(top.id))}>
-          <Cover src={top.coverUrl ?? ""} size={112} radius={14} />
+          <SongCover id={top.id} src={top.coverUrl} size={112} radius={14} />
           <span className={styles.leadSongText}>
             <span className={styles.leadSongLabel}>{t("ui.stats.most_played")}</span>
             <span className={styles.leadSongTitle}>{top.title}</span>

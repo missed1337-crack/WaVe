@@ -9,8 +9,8 @@ if ($LASTEXITCODE) { throw 'Server archive extraction failed' }
 $dir = Join-Path $stage 'nuvo-sync-ubuntu'
 Copy-Item -LiteralPath "$project/server/linux/install.sh","$project/server/linux/publish.sh" -Destination $dir
 Set-Content -LiteralPath "$dir/VERSION" -Value $version -Encoding ascii -NoNewline
-$lines = foreach ($suffix in 'Android-universal.apk','DotMatrix-Setup.exe') {
-    $file = "WaVe-$version-$suffix"
+$lines = foreach ($suffix in '-Android-universal.apk','.exe') {
+    $file = "WaVe-$version$suffix"
     Copy-Item -LiteralPath "$root/Builds/$file" -Destination $dir
     (Get-FileHash -LiteralPath "$dir/$file").Hash.ToLowerInvariant() + '  ' + $file
 }

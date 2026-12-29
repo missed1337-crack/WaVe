@@ -6,15 +6,18 @@ use std::io::Write;
 use crate::AlignError;
 use crate::align::{Line, TimedLine};
 use crate::mel::{SAMPLE_RATE, WINDOW_SAMPLES, log_mel};
-use crate::model::{Cache, Cross, Whisper, softmax};
+use crate::model::{Cache, Cross, Whisper, exp, highest, softmax, sum};
 use crate::tokenizer::{EOT, FIRST_LANGUAGE, FIRST_TIMESTAMP, LANGUAGES, NO_SPEECH, SOT, TRANSCRIBE, TRANSLATE};
 
 const TIMESTAMP_MS: u32 = 20;
 const MAX_INITIAL_TIMESTAMP: u32 = 50;
 const MAX_SAMPLED: usize = 224;
-const TEMPERATURES: [f32; 6] = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0];
+const TEMPERATURES: [f32; 3] = [0.0, 0.4, 0.8];
 /// Text that packs better than this is a repetition loop.
 const MAX_COMPRESSION: f32 = 2.4;
+/// So repetitive before its end that no ending would settle it.
+const HOPELESS_COMPRESSION: f32 = 4.0;
+const LOOP_CHECK_TOKENS: usize = 32;
 const MIN_AVG_LOGPROB: f32 = -1.0;
 const MIN_NO_SPEECH: f32 = 0.6;
 const MIN_KEPT_LOGPROB: f32 = -1.5;
@@ -179,6 +182,9 @@ fn sample(model: &Whisper, cross: &Cross, mut cache: Cache, mut logits: Vec<f32>
             heard_at((token - FIRST_TIMESTAMP) * TIMESTAMP_MS);
         }
         tokens.push(token);
+        if tokens.len() % LOOP_CHECK_TOKENS == 0 && compression_ratio(&model.tokenizer.decode(&tokens)) > HOPELESS_COMPRESSION {
+            break;
+        }
         logits = model.step(&[token], cross, &mut cache);
     }
     let compression = compression_ratio(&model.tokenizer.decode(&tokens));
@@ -211,20 +217,24 @@ fn timestamp_rules(logits: &mut [f32], sampled: &[u32], last_timestamp: u32, bla
         ban(logits, first..(floor as usize).min(vocab));
     }
     let log_probs = log_softmax(logits);
-    let top = log_probs[first..].iter().copied().fold(f32::NEG_INFINITY, f32::max);
+    let top = highest(&log_probs[first..]);
     if top == f32::NEG_INFINITY {
         return;
     }
-    let timestamps = top + log_probs[first..].iter().map(|p| (p - top).exp()).sum::<f32>().ln();
-    if timestamps > log_probs[..first].iter().copied().fold(f32::NEG_INFINITY, f32::max) {
+    let timestamps = top + sum_of_exp(&log_probs[first..], top).ln();
+    if timestamps > highest(&log_probs[..first]) {
         ban(logits, 0..first);
     }
 }
 
 fn log_softmax(logits: &[f32]) -> Vec<f32> {
-    let top = logits.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-    let log_sum = logits.iter().map(|v| (v - top).exp()).sum::<f32>().ln() + top;
+    let top = highest(logits);
+    let log_sum = sum_of_exp(logits, top).ln() + top;
     logits.iter().map(|v| v - log_sum).collect()
+}
+
+fn sum_of_exp(values: &[f32], top: f32) -> f32 {
+    sum(&values.iter().map(|v| exp(v - top)).collect::<Vec<_>>())
 }
 
 fn argmax(values: &[f32]) -> u32 {

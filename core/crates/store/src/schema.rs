@@ -409,4 +409,10 @@ INSERT OR REPLACE INTO settings_kv (key, value_json)
 -- An older version passed over the account's favourite artists: the server's records are read once more.
 UPDATE settings_kv SET value_json = json_set(value_json, '$.cursor', 0)
   WHERE key = 'sync_account' AND json_valid(value_json) AND json_type(value_json) = 'object';
+"#, r#"
+-- Songs that came with the account's history by their names alone get their pictures: both are read once more.
+UPDATE settings_kv SET value_json = json_set(value_json, '$.cursor', 0)
+  WHERE key = 'sync_account' AND json_valid(value_json) AND json_type(value_json) = 'object';
+UPDATE settings_kv SET value_json = json_set(value_json, '$.share.read', 0)
+  WHERE key = 'sync_account' AND json_valid(value_json) AND json_type(value_json, '$.share') = 'object';
 "#];

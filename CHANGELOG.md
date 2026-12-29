@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.0.28
+
+- Statistics: a song whose cover did not come with the account's history gets it.
+- A cover that did not load because of a weak connection is tried again, not left empty.
+- Writing down the words works: the song is brought to the device first, and listening to it takes many times less.
+- The profile menu is free of long texts; what shared statistics send is said when they are turned on.
+- The Windows installer is named simply `WaVe-<version>.exe`.
+- The note beside the artist in the phone player is even and level with the name.
+
+### По-русски
+
+- Статистика: песня, у которой вместе с историей аккаунта не пришла обложка, получает её.
+- Обложка, которая не загрузилась из-за слабой связи, загружается повторно, а не остаётся пустой.
+- Запись текста заработала: песня сначала загружается на устройство, а прослушивание идёт в разы быстрее.
+- В меню профиля нет длинных текстов; что отправляет общая статистика, сказано при её включении.
+- Установщик для Windows называется просто `WaVe-<версия>.exe`.
+- Нота рядом с исполнителем в плеере на телефоне ровная и стоит вровень с именем.
+
 ## 1.0.27
 
 - The admin panel is no longer blue: it has the glass of the other windows.

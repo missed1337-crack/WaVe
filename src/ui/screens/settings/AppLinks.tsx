@@ -6,8 +6,8 @@ import { SettingGroup } from "./controls";
 import styles from "./sections.module.css";
 
 const APPS = [
-  { name: "Windows", file: "DotMatrix-Setup.exe" },
-  { name: "Android", file: "Android-universal.apk" },
+  { name: "Windows", file: ".exe" },
+  { name: "Android", file: "-Android-universal.apk" },
 ];
 
 /** The website offers the apps that lie beside it on the server. */
@@ -26,7 +26,7 @@ export function AppLinks(): JSX.Element | null {
   return (
     <SettingGroup label={locale === "ru" ? "Приложения WaVe" : "WaVe apps"}>
       {APPS.map((app) => (
-        <button key={app.name} type="button" className={styles.action} onClick={() => openExternal(`${location.origin}/releases/WaVe-${version}-${app.file}`)}>
+        <button key={app.name} type="button" className={styles.action} onClick={() => openExternal(`${location.origin}/releases/WaVe-${version}${app.file}`)}>
           {(locale === "ru" ? "Скачать для " : "Download for ") + app.name}
           <Icon name="download" size={16} className={styles.actionIcon} />
         </button>

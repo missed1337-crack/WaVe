@@ -1,6 +1,6 @@
 {
   "name": "wave-player",
-  "version": "1.0.27",
+  "version": "1.0.28",
   "private": true,
   "type": "module",
   "description": "WaVe, a local-first desktop music player",
@@ -198,6 +198,7 @@
       ]
     },
     "nsis": {
+      "artifactName": "${productName}-${version}.${ext}",
       "oneClick": true,
       "perMachine": false,
       "createDesktopShortcut": "always",

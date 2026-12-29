@@ -1037,6 +1037,8 @@
 :global(:root[data-platform="android"]) .seek .track { scale:none; }
 :global(:root[data-platform="android"]) .artist svg {
   display:inline-block;
+  position:relative;
+  top:-2px;
   vertical-align:middle;
   margin-right:6px;
   padding:3px;
