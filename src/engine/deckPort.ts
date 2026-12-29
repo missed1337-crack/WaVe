@@ -30,6 +30,8 @@ export interface DeckCandidate {
 export interface DeckPort {
   load(load: DeckLoad): Promise<void>;
   pause(): Promise<void>;
+  /** With the fade on: the song playing now dies away by itself while another one, picked by hand, is found. False when it must be paused instead. */
+  leave?(): boolean;
   resume(): Promise<void>;
   seek(positionMs: number): void;
   reset(): void;

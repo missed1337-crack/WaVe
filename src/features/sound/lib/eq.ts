@@ -1,4 +1,4 @@
-export const EQ_FREQUENCIES = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000] as const;
+export const EQ_FREQUENCIES = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000] as const;
 export const EQ_MIN_DB = -12;
 export const EQ_MAX_DB = 12;
 export const EQ_Q = 1.1;
@@ -74,7 +74,7 @@ export function snapGain(db: number, fine = false): number {
   return Object.is(result, -0) ? 0 : result;
 }
 
-// Band centres plus a log grid, so overlapping boosts and the shelf plateaus past 31 Hz and 16 kHz count
+// Band centres plus a log grid, so overlapping boosts and the shelf plateaus past 32 Hz and 16 kHz count
 const PREAMP_PROBE = new Float32Array([...EQ_FREQUENCIES, ...logFrequencies(64)]);
 
 export function autoPreamp(gains: EqGains): number {

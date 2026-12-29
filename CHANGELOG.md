@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0
+
+- Equaliser: the line passes exactly through the values you set, with even spacing. A second view with sliders, one tap away. The first two bands are now 32 and 64 Hz.
+- Smooth transition: a song picked by hand, or the previous one, now blends in too. If the next song has not loaded yet, the current one fades out instead of breaking off. It also works with only YouTube or only SoundCloud chosen.
+
+### По-русски
+
+- Эквалайзер: линия проходит ровно через выставленные значения, точки стоят на равном расстоянии. Появился второй вид, с ползунками: он включается кнопкой рядом с пресетами. Первые две полосы теперь 32 и 64 Гц.
+- Плавный переход работает и когда вы сами выбираете песню или возвращаетесь к предыдущей. Если следующая ещё не загрузилась, текущая плавно затихает, а не обрывается. Работает и когда выбран только YouTube или только SoundCloud.
+
 ## 1.0.30
 
 - Menus, windows, tips and the admin panel are all of one glass, and its colour follows the theme: the wallpaper, the cover or your own accent.

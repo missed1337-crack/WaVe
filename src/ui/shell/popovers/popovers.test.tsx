@@ -382,13 +382,26 @@ describe("Equalizer", () => {
 
   it("names the hovered band in a tip, with no gain numbers", () => {
     mount(<SoundPopover tab="eq" />);
-    const handle = slider("ui.eq.bands.62, sound.hz 62")!;
+    const handle = slider("ui.eq.bands.64, sound.hz 64")!;
     act(() => {
       handle.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
     });
     const tip = host.querySelector("[data-on]")!;
-    expect(tip.textContent).toBe("ui.eq.bands.62");
+    expect(tip.textContent).toBe("ui.eq.bands.64");
     expect(host.textContent).not.toMatch(/[+-]\d+\.\d/);
+  });
+
+  it("shows the same values as sliders and remembers the choice", () => {
+    mount(<SoundPopover tab="eq" />);
+    expect(host.querySelector('path[fill^="url(#eq-wave"]')).not.toBeNull();
+    act(() => host.querySelector<HTMLButtonElement>('[aria-label="ui.eq.view_sliders"]')!.click());
+    expect(host.querySelector('path[fill^="url(#eq-wave"]')).toBeNull();
+    expect(host.querySelectorAll('[role="slider"]')).toHaveLength(10);
+    key(slider("ui.eq.bands.125, sound.hz 125")!, "ArrowUp");
+    expect(mocks.sound.setGains).toHaveBeenCalled();
+    expect(localStorage.getItem("wave.eq.view")).toBe("sliders");
+    act(() => host.querySelector<HTMLButtonElement>('[aria-label="ui.eq.view_curve"]')!.click());
+    expect(host.querySelector('path[fill^="url(#eq-wave"]')).not.toBeNull();
   });
 
   it("edits the track's own curve when the track has one", () => {

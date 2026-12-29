@@ -126,7 +126,7 @@
   height: 10px;
   border: 1.75px solid var(--curve);
   border-radius: 50%;
-  background: var(--n-field);
+  background: var(--n-pop-solid);
   outline: none;
   cursor: ns-resize;
   /* position lives in translate, which applies outside scale, so a scaled handle stays centred on the curve */
@@ -357,4 +357,167 @@
 :global(:root[data-platform="android"]) .presets {
   max-height: 232px;
   scrollbar-width: none;
+}
+
+.under {
+  display: flex;
+  gap: 8px;
+}
+
+.under .presetToggle {
+  flex: 1;
+  min-width: 0;
+}
+
+.views {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--n-fill);
+}
+
+.views button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--n-ink-3);
+  cursor: pointer;
+  outline: none;
+}
+
+.views button:hover {
+  color: var(--n-ink);
+}
+
+.views button:focus-visible {
+  box-shadow: var(--n-focus-glow);
+}
+
+.views button[aria-pressed="true"] {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+}
+
+/* as tall as the line with its numbers, so the panel does not jump between the two */
+.sliders {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  height: 164px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font: 500 10.5px/14px var(--n-font);
+  font-variant-numeric: tabular-nums;
+}
+
+.column strong {
+  color: var(--curve);
+  font-weight: 600;
+}
+
+.column strong[data-zero],
+.hz {
+  color: var(--n-ink-3);
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  align-self: stretch;
+  cursor: pointer;
+  outline: none;
+  touch-action: none;
+}
+
+.track::before,
+.fill {
+  position: absolute;
+  left: 50%;
+  width: 4px;
+  border-radius: 2px;
+  transform: translateX(-50%);
+  content: "";
+  pointer-events: none;
+}
+
+.track::before {
+  inset-block: 0;
+  background: color-mix(in srgb, var(--n-ink) 12%, transparent);
+}
+
+.fill {
+  background: var(--curve);
+  transition:
+    top var(--n-t-base) var(--n-ease-out),
+    bottom var(--n-t-base) var(--n-ease-out);
+}
+
+.knob {
+  position: absolute;
+  left: 50%;
+  width: 16px;
+  height: 12px;
+  border-radius: 5px;
+  background: var(--curve);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 30%);
+  translate: -50% -50%;
+  cursor: ns-resize;
+  transition:
+    top var(--n-t-base) var(--n-ease-out),
+    scale var(--n-t-quick) var(--n-ease-out);
+}
+
+/* a finger needs more than the knob itself */
+.knob::before {
+  position: absolute;
+  inset: -8px -6px;
+  content: "";
+}
+
+.track:hover .knob,
+.track[data-active] .knob {
+  scale: 1.12;
+}
+
+.track:focus-visible .knob {
+  box-shadow: var(--n-focus-glow);
+}
+
+.eq[data-dragging] :is(.knob, .fill) {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .knob,
+  .fill {
+    transition: none;
+  }
+}
+
+:global(:root[data-platform="android"]) .views {
+  border-radius: var(--n-sheet-in);
+}
+
+:global(:root[data-platform="android"]) .views button {
+  width: 44px;
+}
+
+:global(:root[data-platform="android"]) .sliders {
+  height: 200px;
+}
+
+:global(:root[data-platform="android"]) .knob {
+  width: 20px;
+  height: 14px;
 }

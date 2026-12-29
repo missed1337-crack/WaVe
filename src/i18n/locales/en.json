@@ -190,8 +190,8 @@
     },
     "eq": {
       "bands": {
-        "31": "Sub-bass",
-        "62": "Bass",
+        "32": "Sub-bass",
+        "64": "Bass",
         "125": "Upper bass",
         "250": "Low mids",
         "500": "Mids",
@@ -201,6 +201,8 @@
         "8000": "Brilliance",
         "16000": "Air"
       },
+      "view_curve": "Line",
+      "view_sliders": "Sliders",
       "curve": "Equalizer curve",
       "clip": "The signal is clipping"
     },

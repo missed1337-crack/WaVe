@@ -16,6 +16,8 @@ export const PLAIN_TAIL_MS = 30;
 export const MANUAL_SKIP_MS = 120;
 /** With the fade on, a skip by hand fades too, but does not hold the listener up. */
 export const MANUAL_FADE_MAX_MS = 4000;
+/** A song started by hand comes in softly, but soon. */
+export const SOFT_START_MAX_MS = 1500;
 export const PREPARE_RETRY_MS = 2000;
 export const AUDIBLE_WAIT_MS = 4000;
 /** A silent end is cut by no more than this. */
@@ -137,6 +139,11 @@ export class DeckController implements DeckPort {
   private finishTimer: ReturnType<typeof setTimeout> | null = null;
   private switching = false;
   private outgoing: Deck | null = null;
+  // the song left by hand, still dying away on the idle deck
+  private leaving: { deck: Deck; timer: ReturnType<typeof setTimeout> } | null = null;
+  // the song is dying away at its end because nothing is ready to blend with it
+  private tail = false;
+  private softStartMs = 0;
   private latencies: number[] = [];
   private policy: TransitionPolicy = defaultPolicy;
   private spanResolver: SpanResolver = (_id, durationMs) => ({ startMs: 0, endMs: durationMs });
@@ -247,6 +254,8 @@ export class DeckController implements DeckPort {
     this.resolvePause = null;
     const deck = this.active;
     const previous = deck.source;
+    this.tail = false;
+    if (load.play && deck.trackId !== null && deck.trackId !== load.trackId) this.softStartMs = this.softStart();
     const start = { token: load.token, positionMs: load.positionMs };
     this.starting = start;
     deck.token = load.token;
@@ -290,7 +299,48 @@ export class DeckController implements DeckPort {
     if (wasPlaying && deck.token === load.token) this.onElementEvent(deck, "playing");
   }
 
+  private softStart(): number {
+    return Math.min(this.fadeWantedMs() / 2, SOFT_START_MAX_MS);
+  }
+
+  leave(): boolean {
+    const fadeMs = Math.min(this.fadeWantedMs(), MANUAL_FADE_MAX_MS);
+    const deck = this.active;
+    if (fadeMs <= 0 || !this.graph || this.switching || this.leaving || this.pauseTimer || deck.element.paused) return false;
+    this.discardPrepared();
+    this.tail = false;
+    this.fade(deck, 0, fadeMs);
+    const timer = setTimeout(() => {
+      this.leaving = null;
+      deck.element.pause();
+      this.maybePrepare();
+    }, fadeMs + FINISH_EXTRA_MS);
+    this.leaving = { deck, timer };
+    const next = this.idle;
+    next.token = -1;
+    next.trackId = null;
+    this.activeIndex = next.index;
+    this.softStartMs = this.softStart();
+    for (const listener of this.elementListeners) listener(next.element);
+    return true;
+  }
+
+  private endLeaving(): void {
+    const leaving = this.leaving;
+    if (!leaving) return;
+    clearTimeout(leaving.timer);
+    this.fade(leaving.deck, 0, PLAIN_TAIL_MS);
+    // the deck stays taken until it is silent, so nothing is prepared on it meanwhile
+    leaving.timer = setTimeout(() => {
+      this.leaving = null;
+      leaving.deck.element.pause();
+    }, PLAIN_TAIL_MS);
+  }
+
   async pause(): Promise<void> {
+    this.endLeaving();
+    this.tail = false;
+    this.softStartMs = 0;
     if (this.armTimer) clearTimeout(this.armTimer);
     this.armTimer = null;
     const decks = this.switching && this.outgoing ? [this.active, this.outgoing] : [this.active];
@@ -336,6 +386,9 @@ export class DeckController implements DeckPort {
 
   reset(): void {
     this.cancelTransition(true);
+    this.endLeaving();
+    this.tail = false;
+    this.softStartMs = 0;
     const deck = this.active;
     deck.element.pause();
     deck.element.removeAttribute("src");
@@ -490,8 +543,9 @@ export class DeckController implements DeckPort {
     this.disposed = true;
     this.discardPrepared();
     this.maskCancel?.();
-    for (const timer of [this.armTimer, this.finishTimer, this.pauseTimer, ...this.loose]) if (timer) clearTimeout(timer);
+    for (const timer of [this.armTimer, this.finishTimer, this.pauseTimer, this.leaving?.timer, ...this.loose]) if (timer) clearTimeout(timer);
     this.armTimer = this.finishTimer = this.pauseTimer = null;
+    this.leaving = null;
     this.loose.clear();
     this.resolvePause?.();
     this.resolvePause = null;
@@ -562,13 +616,24 @@ export class DeckController implements DeckPort {
       this.startSwitch("plain", 0);
       return;
     }
-    if (type === "playing" && !this.switching) this.fade(deck, 1, FADE_MS);
+    if (type === "playing" && !this.switching) {
+      this.tail = false;
+      this.fade(deck, 1, Math.max(FADE_MS, this.softStartMs));
+      this.softStartMs = 0;
+    }
+    if (type === "seeked" && this.tail) {
+      this.tail = false;
+      this.fade(deck, 1, FADE_MS);
+    }
     if (type === "timeupdate" || type === "seeked") {
       this.maybePrepare();
       const fadeMs = this.fadeWantedMs();
       if (fadeMs > 0 && this.candidate && !this.switching && this.remainingWallMs() < fadeMs + PREPARE_LEAD_MS + MAX_SILENCE_MS) void this.measureActive();
     }
-    if (type === "timeupdate" || type === "seeked") this.rearm();
+    if (type === "timeupdate" || type === "seeked") {
+      this.rearm();
+      this.fadeTail();
+    }
     const event: DeckEvent = {
       type,
       token: deck.token,
@@ -642,9 +707,24 @@ export class DeckController implements DeckPort {
     return (span.endMs - deck.element.currentTime * 1000) / (deck.element.playbackRate || 1);
   }
 
+  /** Nothing is ready to blend with the end of this song: it dies away alone instead of breaking off. */
+  private fadeTail(): void {
+    const deck = this.active;
+    const wantedMs = this.fadeWantedMs();
+    if (wantedMs <= 0 || this.tail || this.prepared?.ready || this.switching || this.pauseTimer || deck.element.paused || !this.graph) return;
+    const span = this.heardSpan(deck);
+    const rate = deck.element.playbackRate || 1;
+    const leftMs = (span.endMs - deck.element.currentTime * 1000) / rate;
+    if (leftMs <= PLAIN_TAIL_MS || leftMs > Math.min(wantedMs, (span.endMs - span.startMs) / rate / 2)) return;
+    const { abLoop, sleepAtTrackEnd } = this.deps.transitionContext();
+    if (abLoop || sleepAtTrackEnd) return;
+    this.tail = true;
+    this.fade(deck, 0, leftMs);
+  }
+
   private maybePrepare(): void {
     const candidate = this.candidate;
-    if (!candidate || this.prepared || this.switching || !this.graph) return;
+    if (!candidate || this.prepared || this.leaving || this.switching || !this.graph) return;
     // with the fade on the next song waits ready from the start, so a skip by hand can fade as well
     const early = this.remainingWallMs() >= this.fadeWantedMs() + PREPARE_LEAD_MS;
     const missed = this.notCachedAt?.trackId === candidate.trackId && performance.now() - this.notCachedAt.at < PREPARE_RETRY_MS;
@@ -779,8 +859,15 @@ export class DeckController implements DeckPort {
     } else {
       const { fadeIn, fadeOut } = equalPower();
       inParam.setValueCurveAtTime(fadeIn, now, envelope / 1000);
-      outParam.setValueCurveAtTime(fadeOut, now, envelope / 1000);
+      // a song already dying away goes on from where it is
+      const level = this.tail ? outParam.value : 1;
+      outParam.setValueCurveAtTime(
+        fadeOut.map((value) => value * level),
+        now,
+        envelope / 1000,
+      );
     }
+    this.tail = false;
     this.switching = true;
     this.outgoing = outgoing;
     this.activeIndex = incoming.index;

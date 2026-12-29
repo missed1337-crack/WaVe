@@ -530,6 +530,49 @@ describe("transitions (sound part B slots)", () => {
     expect(s.decks.soundBus.currentFadeMs()).toBe(3000);
   });
 
+  it("a song picked by hand comes in softly while the old one dies away", async () => {
+    const s = setup({ crossfadeSeconds: 3, policy: crossfadePolicy });
+    await playing(s, "a");
+    expect(s.decks.leave()).toBe(true);
+    expect(s.decks.holds(1)).toBe(false);
+    expect(s.elements[0].paused).toBe(false);
+    await playing(s, "c", 2);
+    const [old, fresh] = s.context.ofType("source").map((src) => (src.outputs[0] as FakeGain).gain.last("curve")!);
+    expect([old.duration, old.curve!.at(-1)]).toEqual([3, 0]);
+    expect([fresh.duration, fresh.curve!.at(-1)]).toEqual([1.5, 1]);
+    expect([s.elements[0].paused, s.elements[1].paused]).toEqual([false, false]);
+    await vi.advanceTimersByTimeAsync(3100);
+    expect([s.elements[0].paused, s.elements[1].paused]).toEqual([true, false]);
+  });
+
+  it("without the fade a song picked by hand is paused as before", async () => {
+    const s = setup();
+    await playing(s, "a");
+    expect(s.decks.leave()).toBe(false);
+  });
+
+  it("a pause silences the song that is dying away too", async () => {
+    const s = setup({ crossfadeSeconds: 3, policy: crossfadePolicy });
+    await playing(s, "a");
+    s.decks.leave();
+    await playing(s, "c", 2);
+    void s.decks.pause();
+    await vi.advanceTimersByTimeAsync(200);
+    expect([s.elements[0].paused, s.elements[1].paused]).toEqual([true, true]);
+  });
+
+  it("with nothing ready to blend with, the end dies away alone and a seek back brings the sound back", async () => {
+    const s = setup({ crossfadeSeconds: 3, policy: crossfadePolicy });
+    await playing(s, "a");
+    s.elements[0].currentTime = 198;
+    s.elements[0].dispatch("timeupdate");
+    const gain = (s.context.ofType("source")[0].outputs[0] as FakeGain).gain;
+    expect([gain.last("curve")!.duration, gain.last("curve")!.curve!.at(-1)]).toEqual([2, 0]);
+    s.elements[0].currentTime = 100;
+    s.elements[0].dispatch("seeked");
+    expect(gain.last("curve")!.curve!.at(-1)).toBe(1);
+  });
+
   it("a reorder discards the preparation; a failed one drops the cache entry", async () => {
     const s = setup();
     await nearEnd(s);

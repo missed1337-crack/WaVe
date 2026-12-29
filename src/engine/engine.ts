@@ -834,7 +834,7 @@ export class Engine {
     const previousTrack = Q.current(this.queue)?.track.id;
     // the old song must not play on while the new one is still being resolved
     if (this.status === "playing" && this.load && this.deps.decks.holds(this.load.token) && this.load.entryId !== entry.entryId) {
-      void this.deps.decks.pause().catch(() => undefined);
+      if (!this.deps.decks.leave?.()) void this.deps.decks.pause().catch(() => undefined);
     }
     this.load?.controller.abort();
     this.token += 1;
@@ -1701,7 +1701,8 @@ export class Engine {
     const pair = `${here?.entryId ?? ""}>${next?.entryId ?? ""}>${startReached}`;
     if (pair === this.nextPair) return;
     this.nextPair = pair;
-    const allowCache = musicSource() === "all" || !this.deps.online() || (next && primarySource(next.track.id) === "local");
+    const service = next ? primarySource(next.track.id) : null;
+    const allowCache = musicSource() === "all" || !this.deps.online() || service === "local" || service === musicSource();
     this.deps.precache?.setNext(allowCache ? (next?.track ?? null) : null);
     // a repeat of the same entry keeps playing at its own speed; only a new song takes the new-song speed
     const tempo = next && next.entryId === here?.entryId ? this.tempo : next ? this.tempoFor(next.track) : this.tempo;
