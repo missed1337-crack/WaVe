@@ -1,7 +1,7 @@
 .panel {
   composes: panel from "../../components/Popover.module.css";
   --radius: var(--queue-radius);
-  background: var(--n-chrome);
+  background: var(--float);
   backdrop-filter: var(--n-pane-blur);
   --from: calc(100% - 1px) 0 0 calc(100% - 44px);
   position: fixed;
@@ -180,7 +180,7 @@
   width: auto;
   overflow: hidden;
   border-radius: 28px;
-  background: var(--n-pane-sheen), color-mix(in srgb, color-mix(in srgb, var(--n-accent) 10%, var(--n-pop-solid)) 94%, transparent);
+  background: var(--n-pane-sheen), var(--float-dense);
   -webkit-backdrop-filter: var(--n-pane-blur);
   backdrop-filter: var(--n-pane-blur);
 }

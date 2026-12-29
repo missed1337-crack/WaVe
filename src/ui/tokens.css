@@ -263,6 +263,42 @@
   --desktop-dialog: var(--n-raised);
 }
 
+/* One glass for everything that opens over the page. Its tint is the page's own: the wallpaper or the cover behind it
+   (--page-tone, field/pageTone.ts), else the theme's ground, with the accent mixed in when the user picked one. */
+:root[data-ui="nuvo"] {
+  --float-ground: var(--n-field);
+  --float-tint: var(--float-ground);
+}
+:root[data-ui="nuvo"][data-panels="clear"] { --float-ground: #1a1a1b; }
+:root[data-ui="nuvo"][data-panels="clear"][data-theme="light"] { --float-ground: #fff; }
+:root[data-ui="nuvo"][data-panels][data-tone] { --float-ground: color-mix(in oklab, var(--page-tone) 46%, #08090a); }
+:root[data-ui="nuvo"][data-panels][data-tone][data-theme="light"] { --float-ground: color-mix(in oklab, var(--page-tone) 18%, #fff); }
+:root[data-ui="nuvo"][data-panels="default"]:not([data-tone]) { --float-tint: color-mix(in oklab, var(--n-accent) 9%, var(--float-ground)); }
+:root[data-ui="nuvo"][data-panels="tinted"] { --float-tint: color-mix(in oklab, var(--n-accent) 20%, var(--float-ground)); }
+:root[data-ui="nuvo"][data-panels][data-panels][data-panels] {
+  --float: color-mix(in srgb, var(--float-tint) 56%, transparent);
+  --float-dense: color-mix(in srgb, var(--float-tint) 70%, transparent);
+  --float-solid: color-mix(in srgb, var(--float-tint) 92%, var(--n-ink));
+  --float-blur: blur(30px) saturate(1.5);
+  --n-pop: var(--float);
+  --n-pop-blur: var(--float-blur);
+  --n-pop-solid: var(--float-solid);
+  --n-sheet: var(--float-solid);
+  --n-pane: color-mix(in srgb, var(--float-tint) 46%, transparent);
+  --n-pane-thick: var(--float);
+  --n-pane-blur: var(--float-blur);
+  --desktop-tint: var(--float-tint);
+  --desktop-bar: color-mix(in srgb, var(--float-tint) 24%, transparent);
+  --desktop-dialog: var(--float);
+  --desktop-blur: var(--float-blur);
+}
+:root[data-ui="nuvo"][data-panels][data-panels][data-panels][data-reduce-effects] {
+  --float: var(--float-solid);
+  --float-dense: var(--float-solid);
+  --float-blur: none;
+  --desktop-bar: var(--float-solid);
+}
+
 /* AMOLED is independent of the saved palette and sampled cover colours. */
 :root[data-ui="nuvo"][data-interface="amoled"] {
   color-scheme: dark;
@@ -282,6 +318,10 @@
   --n-chrome: #101010 !important;
   --n-glass: #151515 !important;
   --n-glass-thick: #191919 !important;
+  --float: #161616 !important;
+  --float-dense: #131313 !important;
+  --float-solid: #161616 !important;
+  --float-blur: none !important;
   --n-pop: #161616 !important;
   --n-pop-solid: #161616 !important;
   --n-pane: #101010 !important;

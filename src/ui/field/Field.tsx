@@ -8,6 +8,7 @@ import { isWindowVisible, onWindowVisibilityChange } from "../ports/window";
 import { HALFTONE, useLook } from "../ports/theme";
 import { Banner } from "./Banner";
 import { FloatingInk } from "./FloatingInk";
+import { readVideoTone, setPageTone, toneOfPicture, usePageTone } from "./pageTone";
 import { FLOOR_BLUR, dimFloor, sampleCells, setWallpaperCells, useWallpaperCells } from "./wallpaperTone";
 import { useCalmStore } from "./calm";
 import { DotField } from "./DotField";
@@ -65,7 +66,7 @@ export function Field(): JSX.Element {
         <Wallpaper src={wallpaper} />
       ) : cover ? (
         <>
-          {reduced ? null : <Backdrop src={cover} dark={dark} blur={options?.blur ?? 32} dim={options?.dim ?? 0} tall={sky !== undefined} />}
+          {reduced ? null : <Backdrop src={cover} dark={dark} blur={options?.blur ?? 32} dim={options?.dim ?? 0} tall={sky !== undefined} toned={!dotted} />}
           {sky && !dotted ? <Sky cover={cover} mode={sky} dark={dark} /> : null}
         </>
       ) : null}
@@ -81,11 +82,13 @@ type CoverLayer = { generation: number; src: string };
 
 const COVER_IMG = { alt: "", crossOrigin: "anonymous", draggable: false, decoding: "async" } as const;
 
-function Backdrop({ src, dark, blur, dim, tall }: { src: string; dark: boolean; blur: number; dim: number; tall: boolean }) {
+function Backdrop({ src, dark, blur, dim, tall, toned }: { src: string; dark: boolean; blur: number; dim: number; tall: boolean; toned: boolean }) {
   const [stack, setStack] = useState<CoverLayer[]>([{ generation: 0, src }]);
   const [visible, setVisible] = useState(-1);
   const [foot, setFoot] = useState<Rgb | null>(null);
   const top = stack[stack.length - 1];
+  // under the dots the page keeps the theme's own colour
+  usePageTone(toned ? foot : null);
 
   if (top.src !== src) setStack([top, { generation: top.generation + 1, src }]);
 
@@ -126,20 +129,33 @@ export function useDimFloor(): number {
   return dimFloor(cells, useLook().mode === "dark");
 }
 
+/** Until the wallpaper is read, or if it cannot be: grey glass, which suits any of them. */
+const NO_TONE = [96, 96, 98];
+
 function useWallpaperSample(src: string): void {
   useEffect(() => {
     if (wallpaperKind(src) === "video") {
       setWallpaperCells(null);
-      return;
+      setPageTone(NO_TONE);
+      const stop = readVideoTone(src, (tone) => setPageTone(tone ?? NO_TONE));
+      return () => {
+        stop();
+        setPageTone(null);
+      };
     }
     let live = true;
     const picture = new Image();
     picture.crossOrigin = "anonymous";
-    picture.addEventListener("load", () => live && setWallpaperCells(sampleCells(picture)));
+    picture.addEventListener("load", () => {
+      if (!live) return;
+      setWallpaperCells(sampleCells(picture));
+      setPageTone(toneOfPicture(picture) ?? NO_TONE);
+    });
     picture.src = src;
     return () => {
       live = false;
       setWallpaperCells(null);
+      setPageTone(null);
     };
   }, [src]);
 }

@@ -83,7 +83,7 @@
   box-sizing: border-box;
   border-radius: var(--n-r-l);
   /* solid: the dim already quiets the page, and a blur under every card would stack filters */
-  background: var(--n-raised);
+  background: var(--n-pop-solid);
   box-shadow: var(--n-shadow-raised);
   color: var(--n-ink);
 }

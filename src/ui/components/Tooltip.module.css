@@ -13,9 +13,9 @@
   padding: 4px 10px;
   border-radius: 14px;
   /* opaque: tooltips show over open popovers, which own the one backdrop filter */
-  background: color-mix(in srgb, var(--n-island) 86%, #fff);
+  background: var(--n-pop-solid);
   box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.45);
-  color: var(--n-island-ink);
+  color: var(--n-ink);
   font: 500 12px/1.25 var(--n-font);
   white-space: normal;
   overflow-wrap: anywhere;

@@ -202,9 +202,9 @@
   flex-direction: column;
   overflow: hidden;
   border-radius: 20px;
-  background: color-mix(in srgb, var(--n-raised) 70%, transparent);
-  -webkit-backdrop-filter: blur(60px) saturate(1.5);
-  backdrop-filter: blur(60px) saturate(1.5);
+  background: var(--float-dense);
+  -webkit-backdrop-filter: var(--float-blur);
+  backdrop-filter: var(--float-blur);
   box-shadow: var(--n-sheet-shadow);
   color: var(--n-ink);
   font-family: var(--n-font);

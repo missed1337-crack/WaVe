@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.30
+
+- Menus, windows, tips and the admin panel are all of one glass, and its colour follows the theme: the wallpaper, the cover or your own accent.
+
+### По-русски
+
+- Все меню, окна, подсказки и админ-панель теперь из одного стекла, и его цвет подстраивается под тему: под фоновую картинку или видео, обложку или выбранный вами цвет.
+
 ## 1.0.29
 
 - Website on an iPhone's Home Screen: no black strip cut off under the page. An icon added anew fills the whole screen.

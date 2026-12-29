@@ -19,8 +19,7 @@
   overflow: hidden;
   --admin-tint: color-mix(in srgb, var(--n-ink) 7%, transparent);
   /* the glass of the other windows, only denser: over the plain one the numbers were grey on grey */
-  background: var(--n-pane-sheen), linear-gradient(var(--admin-dense), var(--admin-dense)), var(--n-pane-thick);
-  --admin-dense: rgb(14 14 15 / 62%);
+  background: var(--n-pane-sheen), var(--float-dense);
   box-shadow: var(--n-pane-shadow);
 }
 
@@ -246,8 +245,4 @@
 
 :global(:root[data-platform="android"]) .figures {
   grid-template-columns: 1fr 1fr;
-}
-
-:global(:root[data-theme="light"]) .layer .panel {
-  --admin-dense: rgb(255 255 255 / 62%);
 }
