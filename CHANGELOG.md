@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1
+
+- Equaliser: the field for a preset's name is as wide as the list, has no thick outline cut off at the edge, and a button that saves it.
+
+### По-русски
+
+- Эквалайзер: поле для названия пресета теперь во всю ширину, без толстой обрезанной обводки, а рядом есть кнопка сохранения.
+
 ## 1.2.0
 
 - Equaliser: the line passes exactly through the values you set, with even spacing. A second view with sliders, one tap away. The first two bands are now 32 and 64 Hz.

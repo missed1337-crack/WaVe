@@ -460,7 +460,7 @@ export function EqPanel(): JSX.Element {
             </button>
           </span>
         ))}
-        <div className={styles.save}>
+        <div className={styles.save} data-naming={naming ? "" : undefined}>
           {naming ? (
             <>
               {nameTaken ? (
@@ -487,6 +487,17 @@ export function EqPanel(): JSX.Element {
                 }}
                 onBlur={closeNaming}
               />
+              <button
+                type="button"
+                className={styles.confirm}
+                aria-label={t("sound.save_preset")}
+                disabled={cleanName === "" || nameTaken}
+                // the field must not lose focus first: that would close it
+                onPointerDown={(event) => event.preventDefault()}
+                onClick={submitName}
+              >
+                <Icon name="check" size={16} />
+              </button>
             </>
           ) : (
             <button type="button" className={styles.saveChip} onClick={() => setNaming({ mode: "save" })}>

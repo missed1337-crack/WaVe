@@ -275,31 +275,61 @@
   background: transparent;
 }
 
+.save[data-naming] {
+  display: flex;
+  justify-self: stretch;
+  gap: 8px;
+}
+
 .name {
-  display: block;
+  flex: 1;
   box-sizing: border-box;
-  width: 132px;
-  height: 26px;
-  padding: 0 9px;
-  border: 0;
-  border-radius: var(--n-r-pill);
-  background: color-mix(in srgb, var(--n-ink) 7%, transparent);
+  min-width: 0;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--n-fill);
   color: var(--n-ink);
-  font: 500 12px/1 var(--n-font);
+  font: var(--n-type-label);
   outline: none;
-  transition: box-shadow var(--n-t-quick) var(--n-ease-out);
+  transition: border-color var(--n-t-quick) var(--n-ease-out);
 }
 
 .name::placeholder {
   color: var(--n-ink-3);
 }
 
-.name:focus {
-  box-shadow: var(--n-focus-glow);
+/* the list clips whatever stands outside it, so the mark of focus is the field's own thin edge */
+.name:focus,
+.name:focus-visible {
+  border-color: color-mix(in srgb, var(--n-ink) 22%, transparent);
+  outline: none;
+  box-shadow: none;
 }
 
 .name[data-taken] {
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--n-danger-ink) 22%, transparent);
+  border-color: var(--n-danger-ink);
+}
+
+.confirm {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  cursor: pointer;
+  transition: opacity var(--n-t-quick) var(--n-ease-out);
+}
+
+.confirm:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .taken {
@@ -324,8 +354,13 @@
   }
 }
 
-:global(:root[data-platform="android"]) .name {
-  height: 36px;
+:global(:root[data-platform="android"]) :is(.name, .confirm) {
+  height: 48px;
+  border-radius: var(--n-sheet-in);
+}
+
+:global(:root[data-platform="android"]) .confirm {
+  width: 48px;
 }
 
 :global(:root[data-platform="android"]) .ownIcon {
