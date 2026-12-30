@@ -36,10 +36,29 @@ import styles from "./account.module.css";
 type Editor = "name" | "password";
 type Account = NonNullable<SyncStatus["account"]>;
 
-function Row({ icon, label, expanded, onClick }: { icon: IconName; label: string; expanded?: boolean; onClick(): void }): JSX.Element {
+interface RowProps {
+  icon: IconName;
+  label: string;
+  /** Set for a row that opens an editor under itself. */
+  expanded?: boolean;
+  danger?: boolean;
+  onClick(): void;
+}
+
+function Row({ icon, label, expanded, danger, onClick }: RowProps): JSX.Element {
   return (
-    <button type="button" className={styles.row} aria-expanded={expanded} onClick={onClick}>
-      <Icon name={icon} size={16} />
+    <button type="button" className={styles.row} aria-expanded={expanded} data-danger={danger ? "" : undefined} onClick={onClick}>
+      <Icon name={icon} size={20} />
+      <span>{label}</span>
+      {expanded === undefined ? null : <Icon name="forward" size={16} className={styles.turn} />}
+    </button>
+  );
+}
+
+function Tile({ icon, label, onClick }: { icon: IconName; label: string; onClick(): void }): JSX.Element {
+  return (
+    <button type="button" className={styles.tile} onClick={onClick}>
+      <Icon name={icon} size={24} />
       <span>{label}</span>
     </button>
   );
@@ -55,16 +74,10 @@ export function AccountPanel({ onClose }: { onClose(): void }): JSX.Element {
 
   const account = status?.account ?? null;
   const signedOut = status?.lastError === "signed_out";
-  const profiles = (
-    <Row
-      icon="grid"
-      label={t("ui.profiles.switch")}
-      onClick={() => {
-        onClose();
-        openProfiles();
-      }}
-    />
-  );
+  const profiles = () => {
+    onClose();
+    openProfiles();
+  };
   return (
     <div className={styles.panel}>
       {account ? (
@@ -74,15 +87,17 @@ export function AccountPanel({ onClose }: { onClose(): void }): JSX.Element {
           warning={status?.lastError ? t(`settings.sync.state.${status.lastError}`) : null}
           settled={!signedOut && status?.lastError !== "banned"}
           onClose={onClose}
+          onProfiles={profiles}
         >
           {signedOut ? <SignInForm account={account} /> : null}
-          {profiles}
         </SignedIn>
       ) : (
         <>
           <p className={styles.note}>{t("ui.account.welcome_line")}</p>
           <SignInForm account={null} />
-          {profiles}
+          <div className={styles.card}>
+            <Row icon="grid" label={t("ui.profiles.switch")} onClick={profiles} />
+          </div>
         </>
       )}
     </div>
@@ -95,10 +110,11 @@ interface SignedInProps {
   /** The server knows this device: name, password and picture can be changed. */
   settled: boolean;
   onClose(): void;
+  onProfiles(): void;
   children: ReactNode;
 }
 
-function SignedIn({ account, warning, settled, onClose, children }: SignedInProps): JSX.Element {
+function SignedIn({ account, warning, settled, onClose, onProfiles, children }: SignedInProps): JSX.Element {
   const { t } = useTranslation();
   const syncing = useSync()?.running;
   const tier = useTier();
@@ -143,10 +159,10 @@ function SignedIn({ account, warning, settled, onClose, children }: SignedInProp
         <button type="button" className={styles.picture} aria-label={t("ui.account.picture")} disabled={busy || !settled} onClick={() => void pick()}>
           {tier ? (
             <span className={plans.ringed} data-tier={tier}>
-              <Avatar account={account} size={72} />
+              <Avatar account={account} size={60} />
             </span>
           ) : (
-            <Avatar account={account} size={72} />
+            <Avatar account={account} size={60} />
           )}
           {settled ? (
             <span className={styles.pictureBadge} aria-hidden="true">
@@ -160,31 +176,20 @@ function SignedIn({ account, warning, settled, onClose, children }: SignedInProp
           </span>
           {tier ? <PlanBadge tier={tier} /> : null}
         </span>
+        {settled ? (
+          <button
+            type="button"
+            className={styles.sync}
+            data-running={syncing ? "" : undefined}
+            aria-label={t(syncing ? "settings.sync.running" : "settings.sync.now")}
+            title={t(syncing ? "settings.sync.running" : "settings.sync.now")}
+            disabled={busy || syncing}
+            onClick={() => void run(syncNow)}
+          >
+            <Icon name="refresh" size={20} />
+          </button>
+        ) : null}
       </div>
-      <Row
-        icon="verified-badge"
-        label={t("ui.plans.row")}
-        onClick={() => {
-          onClose();
-          usePlans.setState({ open: true });
-        }}
-      />
-      {settled && account.admin ? (
-        <Row
-          icon="stats"
-          label={t("ui.admin.title")}
-          onClick={() => {
-            onClose();
-            useAdminWindow.setState({ open: true });
-          }}
-        />
-      ) : null}
-      {settled ? (
-        <button type="button" className={styles.row} disabled={busy || syncing} onClick={() => void run(syncNow)}>
-          <Icon name="refresh" size={16} />
-          <span aria-live="polite">{t(syncing ? "settings.sync.running" : "settings.sync.now")}</span>
-        </button>
-      ) : null}
       {warning ? (
         <p className={styles.warning} role="status">
           {warning}
@@ -195,10 +200,30 @@ function SignedIn({ account, warning, settled, onClose, children }: SignedInProp
           {t(errorKey)}
         </p>
       ) : null}
+      {children}
+      <div className={styles.tiles}>
+        <Tile
+          icon="verified-badge"
+          label={t("ui.plans.row")}
+          onClick={() => {
+            onClose();
+            usePlans.setState({ open: true });
+          }}
+        />
+        <Tile icon="grid" label={t("ui.account.profiles")} onClick={onProfiles} />
+        {settled && account.admin ? (
+          <Tile
+            icon="stats"
+            label={t("ui.admin.title")}
+            onClick={() => {
+              onClose();
+              useAdminWindow.setState({ open: true });
+            }}
+          />
+        ) : null}
+      </div>
       {settled ? (
-        <>
-          <Row icon="image" label={t("ui.account.picture")} onClick={() => void pick()} />
-          {account.avatar ? <Row icon="trash" label={t("ui.account.remove_picture")} onClick={() => void run(removeAccountPicture)} /> : null}
+        <div className={styles.card}>
           <Row icon="edit" label={t("ui.account.rename")} expanded={editor === "name"} onClick={toggle("name")} />
           {editor === "name" ? (
             <NameEditor name={account.user} busy={busy} onSave={(name) => void run(() => renameAccount(name), saved("ui.account.renamed"))} />
@@ -210,7 +235,9 @@ function SignedIn({ account, warning, settled, onClose, children }: SignedInProp
               onSave={(current, next) => void run(() => changeSyncPassword(current, next), saved("ui.account.password_changed"), "ui.account.wrong_current")}
             />
           ) : null}
+          {account.avatar ? <Row icon="image" label={t("ui.account.remove_picture")} onClick={() => void run(removeAccountPicture)} /> : null}
           <div className={styles.share}>
+            <Icon name="stats" size={20} />
             <Toggle
               checked={account.sharePlays === true}
               disabled={busy}
@@ -222,13 +249,11 @@ function SignedIn({ account, warning, settled, onClose, children }: SignedInProp
               }}
             />
           </div>
-          {account.sharePlays && !account.sharePast ? (
-            <Row icon="clock" label={t("ui.account.share_past")} onClick={() => void run(() => sharePlays(true, true))} />
-          ) : null}
-        </>
+        </div>
       ) : null}
-      {children}
-      <Row icon="export" label={t("settings.sync.sign_out")} onClick={() => void signOut()} />
+      <div className={styles.card}>
+        <Row danger icon="export" label={t("settings.sync.sign_out")} onClick={() => void signOut()} />
+      </div>
     </>
   );
 }

@@ -1,5 +1,7 @@
+import { FIGURES, MARCH } from "./sceneFigures";
+
 /** The figures made of dots. Each is a small 3D scene lit in a coarse grid; a second pass turns the light of every cell into a dot. */
-export const SCENE_IDS = ["columns", "planet", "hands", "chrome", "statue", "petals"] as const;
+export const SCENE_IDS = ["columns", "planet", "hands", "chrome", "statue", "petals", "david", "temple", "amphora", "helmet", "wings", "skull"] as const;
 export type SceneId = (typeof SCENE_IDS)[number];
 
 const VERTEX = `attribute vec2 position;
@@ -29,23 +31,6 @@ float box(vec3 p, vec3 b, float r) { vec3 q = abs(p) - b + r; return length(max(
 float rod(vec3 p, float h, float r) { vec2 d = vec2(length(p.xz) - r, abs(p.y) - h); return min(max(d.x, d.y), 0.0) + length(max(d, 0.0)); }
 float torus(vec3 p, float R, float r) { return length(vec2(length(p.xz) - R, p.y)) - r; }
 float limb(vec3 p, vec3 a, vec3 b, float ra, float rb) { vec3 q = p - a, d = b - a; float h = clamp(dot(q, d) / dot(d, d), 0.0, 1.0); return length(q - d * h) - mix(ra, rb, h); }
-`;
-
-const MARCH = `
-vec3 normal(vec3 p) {
-  vec2 e = vec2(0.004, 0.0);
-  return normalize(vec3(map(p + e.xyy) - map(p - e.xyy), map(p + e.yxy) - map(p - e.yxy), map(p + e.yyx) - map(p - e.yyx)));
-}
-float march(vec3 from, vec3 ray) {
-  float far = 0.0;
-  for (int i = 0; i < 72; i++) {
-    float near = map(from + ray * far);
-    if (near < 0.002) return far;
-    far += near * STEP;
-    if (far > 14.0) break;
-  }
-  return -1.0;
-}
 `;
 
 const COLUMNS = `
@@ -280,14 +265,17 @@ vec4 scene(vec2 uv) {
   return vec4(vec3(light * smoothstep(0.0, 0.6, enter)), 1.0 - tint);
 }`;
 
-const BODY: Record<SceneId, string> = { columns: COLUMNS, planet: PLANET, hands: HANDS, chrome: CHROME, statue: STATUE, petals: PETALS };
+const BODY: Record<SceneId, string> = { columns: COLUMNS, planet: PLANET, hands: HANDS, chrome: CHROME, statue: STATUE, petals: PETALS, ...FIGURES };
 
-const LIGHT = (id: SceneId) => `${HEAD}${BODY[id]}
+const LIGHT = (id: SceneId) =>
+  `${HEAD}${BODY[id]}
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2.0 - size) / size.y;
   vec4 c = scene(uv * ZOOM);
   gl_FragColor = vec4(clamp(c.rgb, 0.0, 1.0), clamp(c.a, 0.0, 1.0));
-}`.replace("ZOOM", "zoom").replace("uniform float enter;", "uniform float enter;\nuniform float zoom;");
+}`
+    .replace("ZOOM", "zoom")
+    .replace("uniform float enter;", "uniform float enter;\nuniform float zoom;");
 
 // ordered dithering: a cell is lit when its light passes the threshold of its place in the pattern
 const DOTS = `precision highp float;
@@ -353,7 +341,20 @@ function build(gl: WebGLRenderingContext, fragment: string): WebGLProgram | null
 }
 
 /** What has to fit when the place is higher than wide, in halves of its width. */
-const WIDE: Record<SceneId, number> = { columns: 1.5, planet: 1.45, hands: 1.25, chrome: 1.3, statue: 1.0, petals: 1 };
+const WIDE: Record<SceneId, number> = {
+  columns: 1.5,
+  planet: 1.45,
+  hands: 1.25,
+  chrome: 1.3,
+  statue: 1.0,
+  petals: 1,
+  david: 0.95,
+  temple: 1.4,
+  amphora: 0.95,
+  helmet: 1.0,
+  wings: 1.35,
+  skull: 0.95,
+};
 
 export function createSceneRenderer(canvas: HTMLCanvasElement, id: SceneId): SceneRenderer | null {
   const gl = canvas.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: true, depth: false, powerPreference: "low-power" });
@@ -400,6 +401,7 @@ export function createSceneRenderer(canvas: HTMLCanvasElement, id: SceneId): Sce
       set(dots, "accent", accent[0], accent[1], accent[2]);
     },
     draw({ time, bass, high, look, enter }) {
+      gl.bindTexture(gl.TEXTURE_2D, null);
       gl.bindFramebuffer(gl.FRAMEBUFFER, target);
       gl.viewport(0, 0, gridX, gridY);
       gl.useProgram(lit);
@@ -410,6 +412,7 @@ export function createSceneRenderer(canvas: HTMLCanvasElement, id: SceneId): Sce
       set(lit, "enter", enter);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.bindTexture(gl.TEXTURE_2D, picture);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.useProgram(dots);
       set(dots, "bass", bass);

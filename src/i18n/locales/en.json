@@ -495,7 +495,6 @@
       "seek": "Position",
       "loop": "Loop {from} to {to}",
       "loop_start": "Loop from {from}, end not set",
-      "sound": "Sound",
       "state": {
         "offline": "Offline",
         "radio_queue": "Radio",
@@ -566,7 +565,7 @@
       "more": "More",
       "no_match": "Nothing matches “{query}”.",
       "open": "Open",
-      "pin": "Pin to the top bar",
+      "pin": "Pin to the menu",
       "play": "Play",
       "remove": "Remove from library",
       "retry": "Try again",
@@ -577,7 +576,7 @@
       "tab_local": "On this computer",
       "tabs": "Library sections",
       "title": "Library",
-      "unpin": "Unpin from the top bar",
+      "unpin": "Unpin from the menu",
       "view_grid": "Grid",
       "view_list": "List",
       "you": "You",
@@ -723,10 +722,7 @@
       "stats": "Statistics",
       "pinned": "Pinned",
       "forward": "Forward",
-      "search": "Search",
-      "show_names": "Show names",
-      "hide_names": "Hide names",
-      "playing": "{title}, playing"
+      "search": "Search"
     },
     "new_playlist": {
       "cancel": "Cancel",
@@ -1340,7 +1336,7 @@
         "title": "A short start",
         "watch": "Take the tour",
         "search": "Search",
-        "search_line": "Top bar or Ctrl K: songs, artists, links and actions",
+        "search_line": "The menu on the left or Ctrl K: songs, artists, links and actions",
         "sound": "Sound",
         "sound_line": "Equalizer, speed and sleep timer in the player bar",
         "library": "Library",
@@ -1438,7 +1434,7 @@
         "sleep": "The sleep timer stops playback for you",
         "speed": "Change speed and pitch here",
         "recognize_sources": "Listen through the microphone, catch what this computer plays, pick a file, or paste a link to a video",
-        "search_bar": "Search lives in the top bar. Ctrl K opens it from anywhere",
+        "search_bar": "Search lives in the menu. Ctrl K opens it from anywhere",
         "palette": "Songs, artists and links show up as you type. Actions live here too: lyrics, equalizer, settings",
         "nav_recognize": "Hear a song you don’t know? Recognize names it",
         "lyrics": "Press the cover for full-screen lyrics. F opens them from anywhere",
@@ -1632,7 +1628,6 @@
       "account_line": "Shared by all your devices where it is on.",
       "device_line": "Only this device is counted now.",
       "account_on": "Count all devices",
-      "account_past": "Add the earlier history",
       "delete_everywhere": "They will also be removed from the server and from your other devices where shared statistics is on.",
       "private": "Stored encrypted on this device. It goes to the server only if you allowed that in your account.",
       "failed_title": "The statistics could not load",
@@ -1809,7 +1804,6 @@
     },
     "phone": {
       "lyrics": "Lyrics",
-      "sound": "Sound",
       "add": "Add",
       "queue": "Queue",
       "scene_tune": "Tune",
@@ -1827,14 +1821,14 @@
         "play_white": "White",
         "play_cover": "From the cover",
         "play_accent": "Theme colour",
-        "centred": "Title in the middle",
-        "labels": "Labels under the buttons"
+        "centred": "Title in the middle"
       }
     },
     "account": {
       "title": "Account",
       "welcome": "Sign in to WaVe",
       "welcome_line": "Your liked songs, playlists and picture live in your account and are the same on every device.",
+      "profiles": "Profiles",
       "skip": "Continue without an account",
       "picture": "Change picture",
       "remove_picture": "Remove picture",
@@ -1848,8 +1842,7 @@
       "password_hint": "Your other devices will have to sign in again.",
       "save": "Save",
       "wrong_current": "The current password is wrong.",
-      "share": "One statistics for all devices",
-      "share_past": "Add the earlier history of this device",
+      "share": "Shared statistics",
       "share_title": "Turn on shared statistics?",
       "share_text": "Statistics and My Wave will count what you play on all your devices. For that your listening is kept on the WaVe server, and its administrator can see which songs you play, when and for how long. Normally only new listening counts, from now on. “With the earlier one” also adds what was played on this device before. Your likes and playlists are already on the server, and the administrator can see them too. You can change this at any time in the account window.",
       "share_yes": "Turn on",
@@ -1884,6 +1877,16 @@
       "ownClear": "Clear"
     },
     "admin": {
+      "search": "Find by name",
+      "show_all": "All",
+      "show_here": "Online",
+      "show_plan": "With a plan",
+      "show_banned": "Banned",
+      "nobody": "Nobody found.",
+      "here": "Online now",
+      "fresh": "New in 7 days",
+      "most": "Who listens most",
+      "now": "just now",
       "title": "Admin panel",
       "back": "Back to the list",
       "refresh": "Refresh",
@@ -1895,7 +1898,6 @@
       "records": "Records on the server",
       "week": "Last 7 days",
       "likes": "Likes",
-      "user_line": "Plays: {plays} · {time} · likes: {likes} · playlists: {playlists}",
       "seen": "Last seen: {when}",
       "registered": "Registered: {when}",
       "times": "× {n}",
@@ -1984,7 +1986,6 @@
       "depth": "Density"
     },
     "beta": {
-      "name": "Beta",
       "menu": "Open menu",
       "glass": "Glass",
       "glass_line": "How the player, menus and every window look.",
@@ -2001,6 +2002,12 @@
       "picture_chrome": "Chrome",
       "picture_statue": "Statue",
       "picture_petals": "Petals",
+      "picture_david": "David",
+      "picture_temple": "Temple",
+      "picture_amphora": "Amphora",
+      "picture_helmet": "Helmet",
+      "picture_wings": "Wings",
+      "picture_skull": "Skull",
       "glow": "Glow",
       "glow_line": "The colour of the light behind the pages.",
       "glow_hidden": "Your wallpaper covers it now.",
@@ -2043,14 +2050,14 @@
         "has_1": "Everything in Free",
         "has_2": "A Plus badge next to your name",
         "has_3": "A living ring around your picture",
-        "has_4": "The Hands and Chrome figures"
+        "has_4": "The Hands, Chrome and Wings figures"
       },
       "pro": {
         "name": "Pro",
         "line": "The whole look of WaVe, without limits.",
         "has_1": "Everything in Plus",
         "has_2": "A Pro badge and a shimmering name",
-        "has_3": "The Statue and Petals figures",
+        "has_3": "The Statue, Petals and Helmet figures",
         "has_4": "Four more glow colours"
       }
     },
@@ -2851,8 +2858,7 @@
       "tools": "yt-dlp, ffmpeg, deno",
       "help": "bug, issue, support, feedback",
       "look_quality": "performance, visuals, quality, battery, smooth, cpu, slow, lag",
-      "pocket": "pocket, mini player, small window, always on top, float",
-      "dots": "visualizer, halftone, background, dots"
+      "pocket": "pocket, mini player, small window, always on top, float"
     },
     "look_quality": {
       "title": "Look on this computer",
@@ -2877,13 +2883,6 @@
         "white": "White",
         "violet": "Violet"
       }
-    },
-    "dots": {
-      "title": "Dot field",
-      "description": "Dots behind the app that move with the music",
-      "auto": "With Dot-Matrix",
-      "always": "Always",
-      "never": "Off"
     },
     "sync": {
       "now": "Sync now",

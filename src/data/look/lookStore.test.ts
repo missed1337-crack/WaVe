@@ -37,7 +37,6 @@ describe("look store migration", () => {
     expect(migrateLegacyLook(old)).toEqual({
       preset: "frost",
       accent: null,
-      dots: "auto",
       showSource: true,
       clearPanels: false,
       coverGlow: false,
@@ -48,8 +47,7 @@ describe("look store migration", () => {
       backgroundFit: "cover",
       themeBeforePreset: "light",
       playerControls: "centre",
-      navigation: "top",
-      railOpen: false,
+      navigation: "side",
     });
   });
 
@@ -100,9 +98,9 @@ describe("retired presets", () => {
   });
 
   it("the picked accent is kept as a HEX colour, and anything else follows the theme", async () => {
-    localStorage.setItem(LOOK_KEY, JSON.stringify({ state: { ...LOOK_DEFAULTS, accent: "#92f24a", dots: "never" }, version: 3 }));
+    localStorage.setItem(LOOK_KEY, JSON.stringify({ state: { ...LOOK_DEFAULTS, accent: "#92f24a" }, version: 3 }));
     const { useLookStore } = await import("./lookStore");
-    expect(useLookStore.getState()).toMatchObject({ accent: "#92f24a", dots: "never" });
+    expect(useLookStore.getState()).toMatchObject({ accent: "#92f24a" });
     useLookStore.getState().setAccent("red; background: url(x)");
     expect(useLookStore.getState().accent).toBeNull();
   });
@@ -127,12 +125,12 @@ describe("retired presets", () => {
     expect((await import("./lookStore")).useLookStore.getState().playerControls).toBe("centre");
   });
 
-  it("keeps the side navigation and reads anything else as the top bar", async () => {
-    localStorage.setItem(LOOK_KEY, JSON.stringify({ state: { ...LOOK_DEFAULTS, navigation: "side" }, version: 2 }));
-    expect((await import("./lookStore")).useLookStore.getState().navigation).toBe("side");
-    vi.resetModules();
-    localStorage.setItem(LOOK_KEY, JSON.stringify({ state: { ...LOOK_DEFAULTS, navigation: "left" }, version: 2 }));
+  it("keeps the top bar and reads anything else as the side navigation", async () => {
+    localStorage.setItem(LOOK_KEY, JSON.stringify({ state: { ...LOOK_DEFAULTS, navigation: "top" }, version: 4 }));
     expect((await import("./lookStore")).useLookStore.getState().navigation).toBe("top");
+    vi.resetModules();
+    localStorage.setItem(LOOK_KEY, JSON.stringify({ state: { ...LOOK_DEFAULTS, navigation: "left" }, version: 4 }));
+    expect((await import("./lookStore")).useLookStore.getState().navigation).toBe("side");
   });
 });
 

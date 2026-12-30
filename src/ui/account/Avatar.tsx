@@ -8,7 +8,8 @@ export function Avatar({ account, size }: { account: SyncStatus["account"]; size
   const src = account ? avatarUrl(account) : null;
   const [broken, setBroken] = useState<string | null>(null);
   const style = { width: size, height: size, fontSize: Math.round(size * 0.44) };
-  if (src && broken !== src) return <img data-account-avatar="" className={styles.avatar} style={style} src={src} alt="" draggable={false} onError={() => setBroken(src)} />;
+  if (src && broken !== src)
+    return <img data-account-avatar="" className={styles.avatar} style={style} src={src} alt="" draggable={false} onError={() => setBroken(src)} />;
   return (
     <span data-account-avatar="" className={styles.avatar} style={style} aria-hidden="true">
       {account ? [...account.user][0].toUpperCase() : <Icon name="artist" size={size > 40 ? 24 : 20} />}

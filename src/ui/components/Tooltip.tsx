@@ -7,6 +7,13 @@ const HOVER_DELAY_MS = 500;
 const GAP_PX = 8;
 const EDGE_PX = 8;
 
+/** Whether the last thing done was a press; a focus that follows it was not asked for with the keys. */
+let byPointer = false;
+if (typeof document !== "undefined") {
+  document.addEventListener("pointerdown", () => (byPointer = true), true);
+  document.addEventListener("keydown", () => (byPointer = false), true);
+}
+
 export function Tooltip({
   text,
   side = "above",
@@ -56,7 +63,9 @@ export function Tooltip({
   };
 
   const onFocus = (event: FocusEvent<HTMLSpanElement>) => {
-    if (!pressed.current && !phone) setAnchor(event.target as HTMLElement);
+    const target = event.target as HTMLElement;
+    // a window that opens after a click puts the focus on its first button; nobody asked for its hint
+    if (!pressed.current && !phone && !byPointer) setAnchor(target);
   };
 
   const onBlur = () => {

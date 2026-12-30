@@ -1,5 +1,4 @@
 import { BetaSettings } from "../../beta/BetaSettings";
-import { selectInterface, useBeta } from "../../shell/interfaceMode";
 import { useId, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "../../components/Button";
 import { useSizes } from "../../sizes/sizes";
@@ -201,24 +200,16 @@ export function LanguageSection(): JSX.Element {
 
 export function ThemeSection(): JSX.Element {
   const { t } = useTranslation();
-  const beta = useBeta();
-  const modeTitle = useTranslation().locale === "ru" ? "Интерфейс" : "Interface";
   const clearPanels = useCustomizationStore((state) => state.clearPanels);
   const setClearPanels = useCustomizationStore((state) => state.setClearPanels);
   const accentFromCover = useCustomizationStore((state) => state.accentFromCover);
   const setAccentFromCover = useCustomizationStore((state) => state.setAccentFromCover);
-  const dots = useCustomizationStore((state) => state.dots);
-  const setDots = useCustomizationStore((state) => state.setDots);
   const navigation = useCustomizationStore((state) => state.navigation);
   const setNavigation = useCustomizationStore((state) => state.setNavigation);
 
   return (
     <>
       <SettingGroup>
-        <SettingRow title={modeTitle} control={
-          <Segmented label={modeTitle} value={beta ? "beta" : "classic"} onChange={selectInterface}
-            options={[{ value: "classic", label: "WaVe" }, { value: "beta", label: t("ui.beta.name") }]} />
-        } />
         <SettingRow
           title={t("ui.sizes.title")}
           description={t("ui.sizes.line")}
@@ -238,7 +229,7 @@ export function ThemeSection(): JSX.Element {
           }
         />
       </SettingGroup>
-      {beta && <BetaSettings />}
+      <BetaSettings />
       <SettingGroup>
         <SettingBlock
           title={t("settings.preset.title")}
@@ -291,25 +282,6 @@ export function ThemeSection(): JSX.Element {
           title={t("settings.preset.clear_panels")}
           titleKey="settings.preset.clear_panels"
           control={<Switch label={t("settings.preset.clear_panels")} checked={clearPanels} onChange={setClearPanels} />}
-        />
-        <SettingRow
-          title={t("settings.dots.title")}
-          description={t("settings.dots.description")}
-          titleKey="settings.dots.title"
-          descKey="settings.dots.description"
-          explained
-          control={
-            <Segmented
-              label={t("settings.dots.title")}
-              options={[
-                { value: "auto", label: t("settings.dots.auto") },
-                { value: "always", label: t("settings.dots.always") },
-                { value: "never", label: t("settings.dots.never") },
-              ]}
-              value={dots}
-              onChange={setDots}
-            />
-          }
         />
         <SettingRow
           title={t("settings.preset.accent_from_cover")}

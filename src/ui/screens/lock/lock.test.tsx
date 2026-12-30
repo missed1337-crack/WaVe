@@ -82,7 +82,7 @@ beforeEach(() => {
   mocks.phrase.mockRejectedValue(Object.assign(new Error("gone"), { status: 404 }));
   mocks.empty.mockResolvedValue(false);
   mocks.restore.mockResolvedValue(undefined);
-  window.matchMedia = ((query: string) => ({ matches: query.includes("reduce") && mocks.reduced })) as unknown as typeof window.matchMedia;
+  window.matchMedia = ((query: string) => ({ matches: query.includes("reduce") && mocks.reduced, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
   HTMLElement.prototype.animate = animate as unknown as HTMLElement["animate"];
   host = document.createElement("div");
   document.body.append(host);

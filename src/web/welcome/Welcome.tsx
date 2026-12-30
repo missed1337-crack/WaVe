@@ -200,7 +200,7 @@ export function Welcome({ onEnter, onOpen }: { onEnter(): Promise<void>; onOpen(
           <ul className={styles.figures}>
             {SCENE_IDS.map((id) => (
               <li key={id}>
-                <Figure scene={id} cell={3} />
+                <Figure scene={id} cell={3} small />
                 {t.figures.names[id]}
               </li>
             ))}

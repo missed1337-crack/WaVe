@@ -22,8 +22,10 @@ const RANK: Record<Tier, number> = { plus: 1, pro: 2 };
 const NEEDS: Partial<Record<Picture | Glow, Tier>> = {
   hands: "plus",
   chrome: "plus",
+  wings: "plus",
   statue: "pro",
   petals: "pro",
+  helmet: "pro",
   blood: "pro",
   toxic: "pro",
   gold: "pro",

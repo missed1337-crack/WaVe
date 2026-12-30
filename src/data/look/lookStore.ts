@@ -17,14 +17,12 @@ export type WallpaperFit = "cover" | "contain";
 export type PlayerControls = "centre" | "side";
 export type Navigation = "top" | "side";
 /** The dot field behind the app: with the Dot-Matrix style only, under every style, or not at all. */
-export type Dots = "auto" | "always" | "never";
 export const WALLPAPER_BASE = `${STORED_ORIGIN}/wallpaper/`;
 
 export interface LookFields {
   preset: PresetId;
   /** The accent picked over the theme's own; null follows the theme. */
   accent: string | null;
-  dots: Dots;
   showSource: boolean;
   coverGlow: boolean;
   clearPanels: boolean;
@@ -36,13 +34,11 @@ export interface LookFields {
   themeBeforePreset: ThemeChoice | null;
   playerControls: PlayerControls;
   navigation: Navigation;
-  railOpen: boolean;
 }
 
 export const LOOK_DEFAULTS: LookFields = {
   preset: "matrix",
   accent: null,
-  dots: "auto",
   showSource: true,
   coverGlow: true,
   clearPanels: false,
@@ -54,7 +50,6 @@ export const LOOK_DEFAULTS: LookFields = {
   themeBeforePreset: null,
   playerControls: "centre",
   navigation: "side",
-  railOpen: false,
 };
 
 export const RETIRED_PRESETS: Record<string, PresetId> = {
@@ -124,7 +119,6 @@ function moveLegacy(): void {
 interface LookState extends LookFields {
   setPreset(preset: PresetId): void;
   setAccent(accent: string | null): void;
-  setDots(dots: Dots): void;
   setShowSource(on: boolean): void;
   setCoverGlow(on: boolean): void;
   setClearPanels(on: boolean): void;
@@ -136,7 +130,6 @@ interface LookState extends LookFields {
   setThemeBeforePreset(theme: ThemeChoice | null): void;
   setPlayerControls(controls: PlayerControls): void;
   setNavigation(navigation: Navigation): void;
-  setRailOpen(open: boolean): void;
   resetAll(): void;
 }
 
@@ -148,7 +141,6 @@ export const useLookStore = create<LookState>()(
       ...LOOK_DEFAULTS,
       setPreset: (preset) => set({ preset }),
       setAccent: (accent) => set({ accent: isAccent(accent) ? accent : null }),
-      setDots: (dots) => set({ dots }),
       setShowSource: (showSource) => set({ showSource }),
       setCoverGlow: (coverGlow) => set({ coverGlow }),
       setClearPanels: (clearPanels) => set({ clearPanels }),
@@ -160,7 +152,6 @@ export const useLookStore = create<LookState>()(
       setThemeBeforePreset: (themeBeforePreset) => set({ themeBeforePreset }),
       setPlayerControls: (playerControls) => set({ playerControls }),
       setNavigation: (navigation) => set({ navigation }),
-      setRailOpen: (railOpen) => set({ railOpen }),
       resetAll: () =>
         set({
           backgroundImage: null,
@@ -182,7 +173,6 @@ export const useLookStore = create<LookState>()(
       partialize: ({
         preset,
         accent,
-        dots,
         showSource,
         coverGlow,
         clearPanels,
@@ -194,11 +184,9 @@ export const useLookStore = create<LookState>()(
         themeBeforePreset,
         playerControls,
         navigation,
-        railOpen,
       }) => ({
         preset,
         accent,
-        dots,
         showSource,
         coverGlow,
         clearPanels,
@@ -210,7 +198,6 @@ export const useLookStore = create<LookState>()(
         themeBeforePreset,
         playerControls,
         navigation,
-        railOpen,
       }),
       merge: (saved, current) => {
         const stored = (saved ?? {}) as Partial<LookFields>;
@@ -220,12 +207,10 @@ export const useLookStore = create<LookState>()(
           preset: migratePresetId(stored.preset) ?? current.preset,
           clearPanels: stored.clearPanels === true,
           accent: isAccent(stored.accent) ? stored.accent : null,
-          dots: stored.dots === "always" || stored.dots === "never" ? stored.dots : "auto",
           backgroundBlur: isNumber(stored.backgroundBlur) ? clampBlur(stored.backgroundBlur) : current.backgroundBlur,
           backgroundDim: isNumber(stored.backgroundDim) ? clampDim(stored.backgroundDim) : current.backgroundDim,
           playerControls: stored.playerControls === "side" ? "side" : "centre",
           navigation: stored.navigation === "top" ? "top" : "side",
-          railOpen: stored.railOpen === true,
           backgroundImage: isWallpaper(stored.backgroundImage) ? stored.backgroundImage : null,
           backgroundFit: stored.backgroundFit === "contain" ? "contain" : "cover",
         };

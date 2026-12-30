@@ -537,7 +537,7 @@
 .figures {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 12px;
+  gap: 30px 12px;
   margin-top: 48px;
 }
 

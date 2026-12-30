@@ -55,6 +55,12 @@ export function usePlayerView<T>(selector: (view: PlayerView) => T): T {
   return useSyncExternalStore(subscribeToPlayer, () => selector(engine.getView()));
 }
 
+const subscribeIfStarted = (listener: () => void) => booted?.engine.subscribe(listener) ?? (() => undefined);
+const isPlaying = () => booted?.engine.getView().status === "playing";
+
+/** False before the engine stands: the sign-in and the error page are drawn without it. */
+export const usePlaying = (): boolean => useSyncExternalStore(subscribeIfStarted, isPlaying);
+
 export function nextRepeat(mode: RepeatMode, station: boolean): RepeatMode {
   const order: RepeatMode[] = station ? ["off", "one"] : ["off", "all", "one"];
   return order[(order.indexOf(mode) + 1) % order.length];

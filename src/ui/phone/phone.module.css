@@ -30,8 +30,6 @@
 }
 
 .barButton,
-.searchTab,
-.tab,
 .miniOpen,
 .miniPlay,
 .toolButton {
@@ -52,119 +50,6 @@
 
 .barButton:active {
   background: var(--n-hover);
-}
-
-.dock {
-  position: absolute;
-  inset-inline: calc(16px + var(--sys-left, 0px)) calc(16px + var(--sys-right, 0px));
-  bottom: calc(8px + var(--sys-bottom, 0px));
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 66px;
-  user-select: none;
-  touch-action: none;
-  transform: translate3d(0, var(--tabs-offset, 0px), 0);
-}
-
-.tabs {
-  position: relative;
-  flex: 1 1 auto;
-  padding: 5px 4px;
-  isolation: isolate;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: minmax(0, 1fr);
-  height: 66px;
-  box-sizing: border-box;
-  border-radius: 999px;
-  border: 0.5px solid rgba(255, 255, 255, 0.16);
-  overflow: hidden;
-  background: var(--n-pane);
-  -webkit-backdrop-filter: var(--n-pane-blur);
-  backdrop-filter: var(--n-pane-blur);
-  box-shadow: 0 12px 36px -18px rgba(0, 0, 0, 0.5);
-}
-
-.dock[data-dragging] {
-  z-index: 65;
-}
-
-.dock[data-dragging] .tabs,
-.dock[data-dragging] .searchTab {
-  backdrop-filter: none;
-  background: color-mix(in srgb, #fff 12%, var(--n-pane-thick));
-}
-
-:root[data-keyboard] .dock {
-  display: none;
-}
-
-.tab {
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  color: var(--n-ink-2);
-  text-decoration: none;
-}
-
-.tabIcon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-}
-
-.tabs::before {
-  content: "";
-  position: absolute;
-  inset: 5px auto 5px 4px;
-  width: calc((100% - 8px) / 4);
-  border-radius: 999px;
-  background: var(--n-drop);
-  box-shadow: var(--n-drop-rim);
-  pointer-events: none;
-  transform-origin: left center;
-  transform: translate3d(var(--slide, 0%), 0, 0) scale(var(--stretch, 1), calc(1 + (var(--lift, 1) - 1) * 1.9));
-  opacity: 0;
-  transition: opacity 120ms;
-}
-.tabs:has([aria-current])::before,
-.dock[data-sliding] .tabs::before { opacity: 1; }
-.tab { position: relative; }
-/* the held drop is taller than the bar, and the tab under it is seen larger, as through a lens */
-.dock[data-sliding] .tabs { overflow: visible; }
-.dock[data-sliding] .tabs::before { box-shadow: var(--n-drop-rim), 0 12px 26px -10px rgb(0 0 0 / 55%); }
-.tab[data-lit] { color: var(--n-ink); }
-.dock[data-sliding] .tab[data-lit] .tabIcon { transform: scale(1.24); }
-@media (prefers-reduced-motion: reduce) {
-  .tabs::before { transition: none; }
-  .dock[data-sliding] .tab[data-lit] .tabIcon { transform: none; }
-}
-
-.searchTab {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 66px;
-  height: 66px;
-  box-sizing: border-box;
-  border: 0.5px solid rgba(255, 255, 255, 0.16);
-  border-radius: 50%;
-  background: var(--n-pane);
-  -webkit-backdrop-filter: var(--n-pane-blur);
-  backdrop-filter: var(--n-pane-blur);
-  box-shadow: 0 12px 36px -18px rgba(0, 0, 0, 0.5);
-  color: var(--n-ink-2);
-  text-decoration: none;
-}
-
-.searchTab[aria-current="page"] {
-  background: var(--n-drop);
-  box-shadow: var(--n-drop-rim);
-  color: var(--n-ink);
 }
 
 .mini {
@@ -324,25 +209,6 @@
 
 .miniButton[data-liked] > svg {
   filter: var(--n-active-icon-glow);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .tabIcon { transition: transform .2s; }
-  .tab:active .tabIcon { transform: scale(.92); }
-}
-
-
-
-.dock .tabIcon > svg, .dock .searchTab > svg { width:26px; height:26px; }
-@media (prefers-reduced-motion:no-preference) {
-  .searchTab { transition:background-color .24s, color .24s, transform .18s; }
-  .searchTab:active { transform:scale(.88); }
-  .searchTab[aria-current="page"] > svg { animation:search-pop .42s cubic-bezier(.22,.85,.3,1); }
-}
-@keyframes search-pop {
-  0% { transform:scale(.65) rotate(-25deg); }
-  60% { transform:scale(1.16) rotate(5deg); }
-  100% { transform:scale(1); }
 }
 
 .addTrack { grid-area:add; place-self:end center; margin-bottom:5px; min-width:44px; height:48px; }

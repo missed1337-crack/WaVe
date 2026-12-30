@@ -10,7 +10,13 @@ import plans from "../plans/plans.module.css";
 import { Avatar } from "./Avatar";
 import styles from "./account.module.css";
 
-export function AccountButton({ className, nameClass }: { className: string; /** Set where the name is written beside the picture. */ nameClass?: string }): JSX.Element {
+export function AccountButton({
+  className,
+  nameClass,
+}: {
+  className: string;
+  /** Set where the name is written beside the picture. */ nameClass?: string;
+}): JSX.Element {
   const { t } = useTranslation();
   const status = useSync();
   const tier = useTier();
@@ -50,7 +56,7 @@ export function AccountButton({ className, nameClass }: { className: string; /**
           ) : null}
         </button>
       </Tooltip>
-      <Popover className={styles.accountFrame} open={open && !gated} anchor={anchor.current} onClose={close} title={label} width={320}>
+      <Popover className={styles.accountFrame} open={open && !gated} anchor={anchor.current} onClose={close} title={label} width={380}>
         <AccountPanel onClose={close} />
       </Popover>
     </>

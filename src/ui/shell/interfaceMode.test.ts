@@ -6,24 +6,16 @@ beforeEach(() => {
   vi.resetModules();
 });
 
-it("keeps the chosen design after a reload and lets the user return to WaVe", async () => {
-  (await import("./interfaceMode")).selectInterface("beta");
-  expect(document.documentElement.dataset.interface).toBe("beta");
-  vi.resetModules();
-  const mode = await import("./interfaceMode");
-  expect(mode.useBeta.getState()).toBe(true);
-  mode.selectInterface("classic");
-  expect(document.documentElement.dataset.interface).toBe("classic");
-});
-
 it.each([
-  ["amoled", "dark"],
+  ["classic", "light"],
+  ["beta", "light"],
   ["pure", "light"],
-])("brings whoever had the design %s back to WaVe", async (gone, theme) => {
-  localStorage.setItem("wave.interface", gone);
+  ["amoled", "dark"],
+])("shows the one design to whoever had %s", async (had, theme) => {
+  localStorage.setItem("wave.interface", had);
   localStorage.setItem("theme", "light");
   await import("./interfaceMode");
-  expect(document.documentElement.dataset.interface).toBe("classic");
-  expect(localStorage.getItem("wave.interface")).toBe("classic");
+  expect(document.documentElement.dataset.interface).toBe("beta");
+  expect(localStorage.getItem("wave.interface")).toBeNull();
   expect(localStorage.getItem("theme")).toBe(theme);
 });

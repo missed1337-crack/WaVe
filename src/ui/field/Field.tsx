@@ -5,17 +5,15 @@ import { useCoverSrc } from "../ports/covers";
 import { usePlayingCover } from "../ports/player";
 import { useCustomizationStore, wallpaperKind } from "../ports/settings";
 import { isWindowVisible, onWindowVisibilityChange } from "../ports/window";
-import { HALFTONE, useLook } from "../ports/theme";
+import { useLook } from "../ports/theme";
 import { Banner } from "./Banner";
 import { FloatingInk } from "./FloatingInk";
 import { readVideoTone, setPageTone, toneOfPicture, usePageTone } from "./pageTone";
 import { FLOOR_BLUR, dimFloor, sampleCells, setWallpaperCells, useWallpaperCells } from "./wallpaperTone";
 import { useCalmStore } from "./calm";
-import { DotField } from "./DotField";
 import { Sky } from "./Sky";
 import { useEffectsStore, useReducedEffects } from "../effects";
 import { BetaSky } from "../beta/BetaSky";
-import { useBeta } from "../shell/interfaceMode";
 import styles from "./Field.module.css";
 
 const FADE_MS = 380;
@@ -51,7 +49,6 @@ export function Field(): JSX.Element {
   const look = useLook();
   const wallpaper = useCustomizationStore((s) => s.backgroundImage && liveUrl(s.backgroundImage));
   const coverGlow = useCustomizationStore((s) => s.coverGlow);
-  const dots = useCustomizationStore((s) => (s.dots === "auto" ? s.preset === HALFTONE : s.dots === "always"));
   const calm = useCalmStore((s) => s.count > 0);
   const reduced = useReducedEffects();
   const pageCover = usePageBackdropStore((s) => s.coverUrl);
@@ -60,22 +57,19 @@ export function Field(): JSX.Element {
   const sky = options?.sky;
   const cover = useCoverSrc(coverGlow && !calm && (sky || !reduced) ? (pageCover ?? (playing || undefined)) : undefined);
   const dark = look.mode === "dark";
-  const beta = useBeta();
-  const dotted = dots && !wallpaper && !beta;
   return (
-    <div className={styles.field} aria-hidden="true" data-mode={look.mode} data-dotted={dotted ? "" : undefined}>
+    <div className={styles.field} aria-hidden="true" data-mode={look.mode}>
       <FloatingInk />
       {wallpaper ? (
         <Wallpaper src={wallpaper} />
-      ) : beta && !sky && !options?.banner && !options?.portrait ? (
+      ) : !sky && !options?.banner && !options?.portrait ? (
         <BetaSky />
       ) : cover ? (
         <>
-          {reduced ? null : <Backdrop src={cover} dark={dark} blur={options?.blur ?? 32} dim={options?.dim ?? 0} tall={sky !== undefined} toned={!dotted} />}
-          {sky && !dotted ? <Sky cover={cover} mode={sky} dark={dark} /> : null}
+          {reduced ? null : <Backdrop src={cover} dark={dark} blur={options?.blur ?? 32} dim={options?.dim ?? 0} tall={sky !== undefined} />}
+          {sky ? <Sky cover={cover} mode={sky} dark={dark} /> : null}
         </>
       ) : null}
-      {dots && !beta ? <DotField dark={dark} /> : null}
       {options?.banner ? <Banner key={options.banner} src={options.banner} portrait={false} /> : null}
       {options?.portrait ? <Banner key={options.portrait} src={options.portrait} portrait /> : null}
     </div>
@@ -87,13 +81,12 @@ type CoverLayer = { generation: number; src: string };
 
 const COVER_IMG = { alt: "", crossOrigin: "anonymous", draggable: false, decoding: "async" } as const;
 
-function Backdrop({ src, dark, blur, dim, tall, toned }: { src: string; dark: boolean; blur: number; dim: number; tall: boolean; toned: boolean }) {
+function Backdrop({ src, dark, blur, dim, tall }: { src: string; dark: boolean; blur: number; dim: number; tall: boolean }) {
   const [stack, setStack] = useState<CoverLayer[]>([{ generation: 0, src }]);
   const [visible, setVisible] = useState(-1);
   const [foot, setFoot] = useState<Rgb | null>(null);
   const top = stack[stack.length - 1];
-  // under the dots the page keeps the theme's own colour
-  usePageTone(toned ? foot : null);
+  usePageTone(foot);
 
   if (top.src !== src) setStack([top, { generation: top.generation + 1, src }]);
 

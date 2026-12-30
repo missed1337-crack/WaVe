@@ -31,20 +31,27 @@ const inTurn = (make: () => void): void => {
 
 export const calm = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** A phone gives a page only a few drawing contexts, so the figures of a row draw in turn on this one. */
+let common: HTMLCanvasElement | null = null;
+
 export interface FigureProps {
   scene: SceneId;
   /** The size of one dot's place, in pixels of the page. */
   cell?: number;
+  /** One of many: draws through the shared context. */
+  small?: boolean;
   className?: string;
 }
 
 /** One of the player's own figures. It gets a drawing context only once it is seen. */
-export function Figure({ scene, cell = 5, className }: FigureProps): JSX.Element {
+export function Figure({ scene, cell = 5, small = false, className }: FigureProps): JSX.Element {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
+    const onto = small ? canvas.getContext("2d") : null;
+    const surface = onto ? (common ??= document.createElement("canvas")) : canvas;
     const still = calm();
     const look: [number, number] = [0, 0];
     const goal = [0, 0];
@@ -56,10 +63,25 @@ export function Figure({ scene, cell = 5, className }: FigureProps): JSX.Element
     let gone = false;
     let visible = false;
 
-    const paint = () => renderer?.draw({ time, bass: still ? 0 : beat.bass, high: still ? 0 : beat.high, look, enter: 1 - (1 - Math.min(1, entered)) ** 3 });
+    const paint = () => {
+      if (!renderer) return;
+      if (onto && (surface.width !== canvas.width || surface.height !== canvas.height)) {
+        surface.width = canvas.width;
+        surface.height = canvas.height;
+      }
+      renderer.draw({ time, bass: still ? 0 : beat.bass, high: still ? 0 : beat.high, look, enter: 1 - (1 - Math.min(1, entered)) ** 3 });
+      if (!onto) return;
+      onto.clearRect(0, 0, canvas.width, canvas.height);
+      onto.drawImage(surface, 0, 0);
+    };
     const size = () => {
       const ratio = Math.min(MAX_RATIO, devicePixelRatio || 1);
-      renderer?.resize(Math.max(1, Math.round(canvas.clientWidth * ratio)), Math.max(1, Math.round(canvas.clientHeight * ratio)), Math.max(2, Math.round(cell * ratio)));
+      const [width, height] = [canvas.clientWidth, canvas.clientHeight].map((side) => Math.max(1, Math.round(side * ratio)));
+      if (onto) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+      renderer?.resize(width, height, Math.max(2, Math.round(cell * ratio)));
       paint();
     };
     const tick = (at: number) => {
@@ -77,7 +99,7 @@ export function Figure({ scene, cell = 5, className }: FigureProps): JSX.Element
       const box = canvas.getBoundingClientRect();
       const aim = (value: number) => Math.max(-1, Math.min(1, value));
       goal[0] = aim((event.clientX - (box.left + box.width / 2)) / (innerWidth / 2));
-      goal[1] = aim(((box.top + box.height / 2) - event.clientY) / (innerHeight / 2));
+      goal[1] = aim((box.top + box.height / 2 - event.clientY) / (innerHeight / 2));
     };
     const run = () => {
       cancelAnimationFrame(handle);
@@ -91,7 +113,7 @@ export function Figure({ scene, cell = 5, className }: FigureProps): JSX.Element
         near.disconnect();
         inTurn(() => {
           if (gone) return;
-          renderer = createSceneRenderer(canvas, scene);
+          renderer = createSceneRenderer(surface, scene);
           renderer?.colours(INK, scene === "petals" ? RED : PALE);
           size();
           run();
@@ -117,7 +139,7 @@ export function Figure({ scene, cell = 5, className }: FigureProps): JSX.Element
       sizes.disconnect();
       renderer?.dispose();
     };
-  }, [scene, cell]);
+  }, [scene, cell, small]);
 
   return <canvas ref={ref} aria-hidden="true" className={className ? `${styles.figure} ${className}` : styles.figure} />;
 }

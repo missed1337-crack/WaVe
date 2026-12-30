@@ -199,7 +199,7 @@ text=file.read_text()
 text=re.sub(r'(?ms)^[ \t]*# START WAVE WEB\n.*?^[ \t]*# END WAVE WEB\n[ \t]*','',text)
 pos=text.index('handle /releases/')
 snippet="""# START WAVE WEB
-    @wavePage path / /index.html /assets/* /worker.html /manifest.webmanifest /icon-*.png
+    @wavePage path / /index.html /assets/* /worker.html /manifest.webmanifest /icon-*.png /shots/*
     handle @wavePage {
         encode zstd gzip
         reverse_proxy 127.0.0.1:4769

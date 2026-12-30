@@ -78,7 +78,6 @@ export const SETTING_ITEMS: SettingItem[] = [
   row("Theme", "settings.page.mode", "settings.theme.description", "dark"),
   titled("Theme", "settings.navigation", "navigation"),
   titled("Theme", "settings.accent", "accent"),
-  titled("Theme", "settings.dots", "dots"),
   row("Theme", "settings.preset.clear_panels"),
   row("Theme", "settings.preset.accent_from_cover", "settings.preset.accent_from_cover_description", "accent"),
   row("Theme", "appearance.css.title", "appearance.css.warning", "css"),

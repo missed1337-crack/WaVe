@@ -110,7 +110,7 @@ export function SongChart({ songs, onPlay }: { songs: Track[]; onPlay(index: num
   return (
     <ol className={styles.chart}>
       {songs.map((track, index) => (
-        <li key={track.id} className={styles.song} style={{ "--i": index } as CSSProperties} data-chart-song={track.id} onContextMenu={menu.onContextMenu(track)}>
+        <li key={track.id} className={styles.song} style={{ "--i": index } as CSSProperties} data-song={track.id} onContextMenu={menu.onContextMenu(track)}>
           <button type="button" className={styles.open} aria-label={`${track.title}, ${track.artists}`} onClick={() => onPlay(index)} />
           <span className={styles.place} aria-hidden="true">{index + 1}</span>
           <Cover src={track.coverUrl} size={58} radius={18} />

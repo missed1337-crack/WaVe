@@ -1,4 +1,4 @@
-import { useBeta } from "./interfaceMode";
+import "./interfaceMode";
 import { BetaLayer } from "../beta/BetaFx";
 import { BETA_SIDE, BetaSide } from "../beta/BetaSide";
 import { BetaTop } from "../beta/BetaTop";
@@ -22,7 +22,6 @@ import { useShallow } from "zustand/react/shallow";
 import { hasOpenLayer, usePresence } from "../components/layers";
 import { useScrollActivity } from "../components/useScrollActivity";
 import { Field } from "../field/Field";
-import { railSpace } from "../geometry";
 import { reducedEffectsNow } from "../effects";
 import { DURATION_MS, EASE, seconds } from "../motion";
 import { useTranslation } from "../ports/i18n";
@@ -39,7 +38,6 @@ import { useCustomizationStore } from "../ports/settings";
 import { usePhoneBack } from "../phone/back";
 import { MiniPlayer } from "../phone/MiniPlayer";
 import { PhoneBar } from "../phone/PhoneBar";
-import { TabBar } from "../phone/TabBar";
 import { useAppShortcuts } from "../ports/shortcuts";
 import { useToolDownloadToast } from "./useToolDownloadToast";
 import { useAppIconSync, useLookSync } from "../ports/theme";
@@ -65,7 +63,6 @@ import { bindNavigate, isEntityRoute } from "./navigate";
 import { ShellScrollContext } from "./scroller";
 import { useShellStore } from "./shellStore";
 import styles from "./Shell.module.css";
-import { TopBar } from "./TopBar";
 import { TourLayer } from "../tour/TourLayer";
 import { ProfilePicker } from "./profiles/ProfilePicker";
 import { useProfilesStore } from "../ports/profiles";
@@ -80,7 +77,8 @@ const STAY_IN_PLACE = { replace: true } as const;
 const LEGACY_SCROLLERS = ".overflow-y-auto";
 
 const CHROME = { hidden: { opacity: 0 }, shown: { opacity: 1 } };
-const BESIDE_RAIL = "header[data-window-drag], [data-island], [data-beside-rail]";
+// not the header: Windows takes the place where a handle of the window stood when it began to move, and presses go astray
+const BESIDE_RAIL = "[data-island], [data-beside-rail]";
 
 const watchEngine = (notify: () => void) => playerEngine.subscribe(notify);
 const engineHasTrack = () => playerEngine.getSnapshot().currentTrack !== null;
@@ -117,12 +115,10 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
   const { fullscreen, setFullscreen } = usePlayerStore(useShallow(({ fullscreen, setFullscreen }) => ({ fullscreen, setFullscreen })));
   const gated = useGateStore((store) => store.locked);
   const trackLoaded = useSyncExternalStore(watchEngine, engineHasTrack, () => false);
-  const beta = useBeta();
   const side = useCustomizationStore((state) => state.navigation) === "side" && !phone;
-  const railOpen = useCustomizationStore((state) => state.railOpen);
   const sizes = useSizes((state) => state.sizes);
-  const frame: Frame = { phone, beta, side, railOpen };
-  const space = menuSpace(beta && side ? BETA_SIDE : railSpace(side, railOpen), sizes, frame);
+  const frame: Frame = { phone, side };
+  const space = menuSpace(side ? BETA_SIDE : 0, sizes, frame);
   const tones = useSizes((state) => state.tones);
   const sheet = sizeSheet(sizes, frame, space, tones);
 
@@ -243,8 +239,8 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
       exit="hidden"
       transition={{ ease: EASE.in, duration: seconds(DURATION_MS.quick) }}
     >
-      {phone ? <PhoneBar /> : beta ? side ? <BetaSide /> : <BetaTop /> : <TopBar />}
-      {phone ? beta ? <BetaDock /> : <TabBar /> : null}
+      {phone ? <PhoneBar /> : side ? <BetaSide /> : <BetaTop />}
+      {phone ? <BetaDock /> : null}
     </motion.div>
   );
 

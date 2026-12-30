@@ -6,7 +6,6 @@ import { phone } from "../ports/platform";
 import { WindowButtons } from "../shell/WindowButtons";
 import { BetaScene } from "../beta/BetaScene";
 import { useBetaShown } from "../beta/betaStore";
-import { useBeta } from "../shell/interfaceMode";
 import styles from "./StateCard.module.css";
 
 interface StateCardProps {
@@ -28,7 +27,6 @@ export function StateCard({ title, line, role = "dialog", busy = false, shake = 
   const titleId = useId();
   const lineId = useId();
   const cardRef = useRef<HTMLDivElement>(null);
-  const beta = useBeta();
   const { picture } = useBetaShown();
 
   useLayer(true, cardRef, { onEscape: () => undefined });
@@ -40,17 +38,15 @@ export function StateCard({ title, line, role = "dialog", busy = false, shake = 
   }, [shake]);
 
   return createPortal(
-    <div className={styles.layer} data-beta={beta ? "" : undefined} {...{ [LAYER_ATTRIBUTE]: "" }}>
+    <div className={styles.layer} data-beta="" {...{ [LAYER_ATTRIBUTE]: "" }}>
       {phone ? null : (
         <div className={styles.top} data-window-drag>
           <WindowButtons tray />
         </div>
       )}
-      {beta ? (
-        <div className={styles.scene}>
-          <BetaScene scene={picture === "wave" ? "columns" : picture} />
-        </div>
-      ) : null}
+      <div className={styles.scene}>
+        <BetaScene scene={picture === "wave" ? "columns" : picture} />
+      </div>
       <div
         ref={cardRef}
         role={role}

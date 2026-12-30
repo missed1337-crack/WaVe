@@ -13,11 +13,12 @@
 }
 
 .layer .panel {
-  max-width: 680px;
+  max-width: 1020px;
   height: min(760px, calc(100dvh - 48px));
   padding: 16px 0 0;
   overflow: hidden;
   --admin-tint: color-mix(in srgb, var(--n-ink) 7%, transparent);
+  --admin-over: color-mix(in srgb, var(--n-ink) 11%, transparent);
   /* the glass of the other windows, only denser: over the plain one the numbers were grey on grey */
   background: var(--n-pane-sheen), var(--float-dense);
   box-shadow: var(--n-pane-shadow);
@@ -34,7 +35,11 @@
   flex: none;
   align-items: center;
   gap: 6px;
-  padding: 0 14px 12px 20px;
+  padding: 0 14px 14px 20px;
+}
+
+.head:has(> button:first-child) {
+  padding-left: 14px;
 }
 
 :global(:root[data-platform="android"]) .head {
@@ -56,37 +61,127 @@
   text-overflow: ellipsis;
 }
 
-.body {
+/* narrow: the figures, the people under them; or one person */
+.split {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  gap: 14px;
   min-height: 0;
-  padding: 0 20px calc(20px + var(--sys-bottom, 0px));
+  padding: 0 14px calc(20px + var(--sys-bottom, 0px));
   overflow-y: auto;
   overscroll-behavior: contain;
   user-select: text;
 }
 
-.figures {
+.main {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(116px, 1fr));
-  gap: 8px;
-  margin: 0 0 14px;
+  grid-auto-rows: max-content;
+  order: -1;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
 }
 
-.figures > div {
-  padding: 12px 14px;
-  border-radius: 18px;
+.split[data-chosen] .people {
+  display: none;
+}
+
+.split:not([data-chosen]) .most {
+  display: none;
+}
+
+@media (min-width: 860px) {
+  .split {
+    display: grid;
+    grid-template-columns: 312px minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .split[data-chosen] .people {
+    display: block;
+  }
+
+  .split:not([data-chosen]) .most {
+    display: grid;
+  }
+
+  .people,
+  .main {
+    grid-row: 1;
+    min-height: 0;
+    padding: 0 14px calc(20px + var(--sys-bottom, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .people {
+    grid-column: 1;
+  }
+
+  .main {
+    grid-column: 2;
+    order: 0;
+    padding-inline: 6px 20px;
+  }
+}
+
+/* people */
+.find {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.chips {
+  display: flex;
+  gap: 5px;
+}
+
+.chips > button {
+  display: inline-flex;
+  align-items: center;
+  flex: 1 1 auto;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 999px;
   background: var(--admin-tint);
+  color: var(--n-ink);
+  font: 500 12.5px/1 var(--n-font);
+  white-space: nowrap;
+  cursor: pointer;
 }
 
-.figures dt {
-  color: var(--n-ink-2);
-  font: 500 12px/1.3 var(--n-font);
-}
-
-.figures dd {
-  margin: 4px 0 0;
-  font: 750 19px/1.2 var(--n-font);
+.chips > button > i {
+  color: var(--n-ink-3);
+  font-style: normal;
   font-variant-numeric: tabular-nums;
+}
+
+.chips > button:hover {
+  background: var(--admin-over);
+}
+
+.chips > button[aria-pressed="true"] {
+  background: var(--n-control, var(--n-ink));
+  color: var(--n-on-control, var(--n-field));
+}
+
+.chips > button[aria-pressed="true"] > i {
+  color: inherit;
+  opacity: 0.7;
+}
+
+:global(:root[data-platform="android"]) .chips > button {
+  height: 38px;
+  padding: 0 6px;
+  font-size: 13.5px;
 }
 
 .list {
@@ -104,9 +199,9 @@
   width: 100%;
   align-items: center;
   gap: 12px;
-  padding: 9px 10px;
+  padding: 8px 10px;
   border: 0;
-  border-radius: 16px;
+  border-radius: 18px;
   background: transparent;
   color: var(--n-ink);
   font: 500 13px/1.4 var(--n-font);
@@ -117,15 +212,36 @@
   cursor: pointer;
 }
 
-.user:hover,
-.user:focus-visible {
-  outline: none;
+.user:is(:hover, :focus-visible) {
   background: var(--admin-tint);
 }
 
-.user > svg {
+.user[aria-pressed="true"] {
+  background: var(--admin-over);
+}
+
+.letter {
+  position: relative;
+  display: grid;
   flex: none;
-  color: var(--n-ink-3);
+  place-items: center;
+  width: var(--letter);
+  height: var(--letter);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--n-ink) 13%, transparent);
+  color: var(--n-ink);
+  font: 650 calc(var(--letter) * 0.42) / 1 var(--n-font);
+}
+
+.letter[data-here]::after {
+  position: absolute;
+  right: 3%;
+  bottom: 3%;
+  width: calc(6px + var(--letter) * 0.1);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #30d158;
+  content: "";
 }
 
 .text {
@@ -137,14 +253,11 @@
 .text > * {
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.line .text > * {
   white-space: nowrap;
 }
 
 .text > b {
-  font-weight: 700;
+  font-weight: 650;
   font-size: 14px;
 }
 
@@ -154,6 +267,224 @@
   font-size: 12.5px;
 }
 
+/* figures */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.figures > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: 13px 15px;
+  border-radius: 20px;
+  background: var(--admin-tint);
+}
+
+.figures dt {
+  color: var(--n-ink-2);
+  font: 500 12.5px/1.3 var(--n-font);
+}
+
+.figures dd {
+  margin: 0 0 3px;
+  font: 750 19px/1.25 var(--n-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (min-width: 860px) {
+  .figures {
+    grid-template-columns: repeat(var(--across, 3), minmax(0, 1fr));
+  }
+
+  .figures dd {
+    font-size: 22px;
+  }
+}
+
+.pane {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--admin-tint);
+}
+
+/* who listens most */
+.most > h3 {
+  margin: 0;
+  font: 650 15px/1.3 var(--n-font);
+}
+
+.most > ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.most button {
+  display: grid;
+  grid-template-columns: minmax(0, 130px) minmax(0, 1fr) 92px;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--n-ink);
+  font: 500 13px/1.3 var(--n-font);
+  text-align: start;
+  cursor: pointer;
+}
+
+.most button:is(:hover, :focus-visible) {
+  background: var(--admin-tint);
+}
+
+.most b {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.most button > span:last-child {
+  color: var(--n-ink-2);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.bar {
+  height: 8px;
+}
+
+.bar > i {
+  display: block;
+  min-width: 4px;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--n-control, var(--n-ink));
+}
+
+/* one person */
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 24px;
+  background: var(--admin-tint);
+}
+
+.hero > div {
+  min-width: 0;
+}
+
+.hero h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0;
+  font: 750 20px/1.25 var(--n-font);
+  overflow-wrap: anywhere;
+}
+
+.hero p {
+  margin: 4px 0 0;
+  color: var(--n-ink-2);
+  font: 500 12.5px/1.45 var(--n-font);
+}
+
+.hero .banned {
+  margin-top: 6px;
+}
+
+.plan {
+  display: grid;
+  gap: 12px;
+}
+
+.plan > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font: 650 15px/1.3 var(--n-font);
+}
+
+.plan > header > span {
+  color: var(--n-ink-2);
+  font: 500 12.5px/1.4 var(--n-font);
+}
+
+.tier {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.terms,
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 860px) {
+  .terms {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.actions {
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in srgb, var(--n-ink) 9%, transparent);
+}
+
+:is(.terms, .actions, .tier) > button {
+  background: var(--admin-tint);
+}
+
+:is(.terms, .actions) > button {
+  justify-content: center;
+  width: 100%;
+  height: 40px;
+  padding-inline: 8px;
+}
+
+:is(.terms, .actions, .tier) > button:hover:not(:disabled) {
+  background: var(--admin-over);
+}
+
+:is(.tier, .actions) > .erase {
+  color: var(--n-danger-ink);
+}
+
+:global(:root[data-platform="android"]) :is(.terms, .actions) > button {
+  height: 46px;
+}
+
+.banned {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--n-danger-ink) 16%, transparent);
+  color: var(--n-danger-ink);
+  font: 600 11px/16px var(--n-font);
+}
+
+/* what was listened to */
 .end {
   display: grid;
   flex: none;
@@ -178,7 +509,7 @@
 }
 
 .tabs {
-  margin-bottom: 10px;
+  min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -187,41 +518,18 @@
   max-width: none;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 14px;
-}
-
-.actions > button {
-  height: 38px;
-  background: var(--admin-tint);
-}
-
-.actions > .erase {
-  color: var(--n-danger-ink);
-}
-
-.banned {
-  display: inline-block;
-  margin-inline-start: 8px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--n-danger-ink) 16%, transparent);
-  color: var(--n-danger-ink);
-  font: 600 11px/16px var(--n-font);
+:global(:root[data-platform="android"]) .tabs [role="tab"] {
+  padding-inline: 11px;
 }
 
 .section {
-  margin: 14px 10px 4px;
+  margin: 4px 10px -6px;
   font: 700 14px/1.3 var(--n-font);
 }
 
-.dates,
 .empty,
 .error {
-  margin: 0 0 12px;
+  margin: 0;
   color: var(--n-ink-2);
   font: 500 12.5px/1.45 var(--n-font);
 }
@@ -235,50 +543,44 @@
   color: var(--n-danger-ink);
 }
 
-:global(:root[data-platform="android"]) .tabs [role="tab"] {
-  padding-inline: 11px;
+:is(.user, .most button, .chips > button):focus-visible {
+  outline: 2px solid var(--n-ring, var(--n-ink));
+  outline-offset: -2px;
 }
 
-:global(:root[data-platform="android"]) .body {
-  padding-inline: 14px;
+@media (prefers-reduced-motion: no-preference) {
+  .main > * {
+    animation: admin-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .main > :nth-child(2) {
+    animation-delay: 0.04s;
+  }
+
+  .main > :nth-child(n + 3) {
+    animation-delay: 0.08s;
+  }
+
+  .bar > i {
+    transform-origin: left;
+    animation: admin-bar 0.7s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .user,
+  .chips > button {
+    transition: background-color 0.16s;
+  }
 }
 
-:global(:root[data-platform="android"]) .figures {
-  grid-template-columns: 1fr 1fr;
+@keyframes admin-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
 
-.plan {
-  display: grid;
-  gap: 10px;
-  margin: 0 0 14px;
-  padding: 14px;
-  border-radius: 18px;
-  background: var(--admin-tint);
-}
-
-.plan > header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 9px;
-  font: 700 14px/1.3 var(--n-font);
-}
-
-.plan > header > span:last-child {
-  color: var(--n-ink-2);
-  font: 500 12.5px/1.4 var(--n-font);
-}
-
-.terms {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.terms > .erase {
-  color: var(--n-danger-ink);
-}
-
-.text > b > :global([data-tier]) {
-  margin-inline-start: 8px;
+@keyframes admin-bar {
+  from {
+    transform: scaleX(0);
+  }
 }

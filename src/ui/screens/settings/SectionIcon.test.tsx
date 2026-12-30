@@ -4,5 +4,5 @@ import { SectionIcon } from "./SectionIcon";
 import { SECTION_ORDER } from "./sections";
 
 it.each(SECTION_ORDER)("draws %s", (id) => {
-  expect(renderToStaticMarkup(<SectionIcon id={id} />)).toMatch(/<path /);
+  expect(renderToStaticMarkup(<SectionIcon id={id} />)).toMatch(/<path |<img /);
 });

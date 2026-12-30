@@ -516,14 +516,12 @@ function AccountLine(): JSX.Element | null {
   const account = useSync()?.account;
   const [asking, setAsking] = useState(false);
   if (!account) return null;
-  const addPast = () =>
-    void sharePlays(true, true).catch((error: unknown) => useToastStore.getState().show({ message: t(syncErrorKey(error)), variant: "error" }));
   return (
     <div className={`${styles.paused} ${styles.scope}`} data-testid="stats-account">
       <span>{t(account.sharePlays ? "ui.stats.account_line" : "ui.stats.device_line")}</span>
-      {account.sharePlays && account.sharePast ? null : (
-        <Button variant="text" onClick={account.sharePlays ? addPast : () => setAsking(true)}>
-          {t(account.sharePlays ? "ui.stats.account_past" : "ui.stats.account_on")}
+      {account.sharePlays ? null : (
+        <Button variant="text" onClick={() => setAsking(true)}>
+          {t("ui.stats.account_on")}
         </Button>
       )}
       <ShareSheet open={asking} onClose={() => setAsking(false)} />

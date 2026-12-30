@@ -1,42 +1,16 @@
-import { create } from "zustand";
-
-export const INTERFACES = ["classic", "beta"] as const;
-export type Interface = (typeof INTERFACES)[number];
-
+/** WaVe has one design. The names it had while there were several are cleared once. */
 const key = "wave.interface";
-/** Designs that are gone. The black one was always dark, so whoever had it stays on dark. */
-const GONE = ["amoled", "pure"];
 
-function initialMode(): Interface {
-  try {
-    const kept = localStorage.getItem(key);
-    if (kept && GONE.includes(kept)) {
-      if (kept === "amoled") localStorage.setItem("theme", "dark");
-      localStorage.setItem(key, "classic");
-      localStorage.removeItem("wave.pure.side");
-      return "classic";
-    }
-    return INTERFACES.includes(kept as Interface) ? (kept as Interface) : "classic";
-  } catch {
-    return "classic";
-  }
+try {
+  // the black design was always dark, so whoever had it stays on dark
+  if (localStorage.getItem(key) === "amoled") localStorage.setItem("theme", "dark");
+  localStorage.removeItem(key);
+  localStorage.removeItem("wave.pure.side");
+} catch {
+  /* storage blocked: nothing was kept either */
 }
 
-const first = initialMode();
-export const useBeta = create<boolean>(() => first === "beta");
+// the styles of the design hang on this mark
+if (typeof document !== "undefined") document.documentElement.dataset.interface = "beta";
 
-function apply(mode: Interface) {
-  if (typeof document !== "undefined") document.documentElement.dataset.interface = mode;
-}
-apply(first);
-
-export function selectInterface(value: string) {
-  const mode = INTERFACES.includes(value as Interface) ? (value as Interface) : "classic";
-  apply(mode);
-  useBeta.setState(mode === "beta", true);
-  try {
-    localStorage.setItem(key, mode);
-  } catch {
-    /* Session only */
-  }
-}
+export {};

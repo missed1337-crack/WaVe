@@ -176,9 +176,9 @@
   }
 }
 
+/* no transform here: the pane is a handle of the window, and Windows would keep the place it came from */
 @keyframes top-in {
   from {
     opacity: 0;
-    transform: translateY(-80px);
   }
 }

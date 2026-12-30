@@ -17,7 +17,7 @@
 }
 
 .editor {
-  padding: 4px 0 8px;
+  padding: 4px 14px 14px;
 }
 
 :global(:root:not([data-platform="android"])) .accountFrame {
@@ -66,21 +66,24 @@
 }
 
 .panel {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  --account-pane: color-mix(in srgb, var(--n-ink) 7%, transparent);
+  --account-line: color-mix(in srgb, var(--n-ink) 9%, transparent);
+  display: grid;
+  gap: 8px;
 }
 
 .head {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 4px 0 12px;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 24px;
+  background: var(--account-pane);
 }
 
 .picture {
   position: relative;
+  flex: none;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -94,54 +97,202 @@
 
 .pictureBadge {
   position: absolute;
-  right: -4px;
-  bottom: -4px;
+  right: -5px;
+  bottom: -5px;
   display: grid;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   place-items: center;
   border-radius: 50%;
-  background: var(--n-control, var(--n-ink));
-  color: var(--n-on-control, var(--n-field));
+  background: #2b2d33;
+  color: #fff;
+}
+
+.who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  justify-items: start;
+  gap: 5px;
 }
 
 .name {
   overflow: hidden;
   max-width: 100%;
   color: var(--n-ink);
-  font: 600 17px/1.3 var(--n-font);
+  font: 650 18px/1.25 var(--n-font);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.row {
-  display: flex;
-  width: 100%;
-  min-height: 40px;
-  align-items: center;
-  gap: 12px;
-  padding: 0 10px;
+.sync {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
   border: 0;
-  border-radius: 14px;
-  background: transparent;
+  border-radius: 50%;
+  background: var(--account-pane);
   color: var(--n-ink);
   cursor: pointer;
+}
+
+.sync:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* what opens a window of its own: tiles of one size in one row */
+.tiles {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 8px;
+}
+
+.tile {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 7px;
+  min-height: 76px;
+  padding: 10px 4px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--account-pane);
+  color: var(--n-ink);
+  cursor: pointer;
+  font: 500 12.5px/1.25 var(--n-font);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* what is changed right here: one list */
+.card {
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--account-pane);
+}
+
+.row,
+.share {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  align-items: center;
+  gap: 13px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--n-ink);
   font: 500 14px/1.3 var(--n-font);
   text-align: left;
 }
 
-.row > svg {
+.row {
+  cursor: pointer;
+}
+
+.row > span,
+.share > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.share label {
+  font: inherit;
+}
+
+.row > svg,
+.share > svg {
   flex: none;
   color: var(--n-ink-2);
 }
 
-.row:hover,
-.row:focus-visible {
-  background: var(--n-hover);
+.card > * + .row::before,
+.card > * + .share::before {
+  position: absolute;
+  top: 0;
+  right: 14px;
+  left: 47px;
+  height: 1px;
+  background: var(--account-line);
+  content: "";
 }
 
-:root[data-platform="android"] .row {
-  min-height: 48px;
+.row > .turn {
+  color: var(--n-ink-3);
+}
+
+.row[aria-expanded="true"] > .turn {
+  rotate: 90deg;
+}
+
+.row[data-danger],
+.row[data-danger] > svg {
+  color: var(--n-danger-ink);
+}
+
+.row:is(:hover, :focus-visible),
+.tile:is(:hover, :focus-visible),
+.sync:is(:hover, :focus-visible):not(:disabled) {
+  outline: none;
+  background: color-mix(in srgb, var(--n-ink) 11%, transparent);
+}
+
+.row:focus-visible,
+.tile:focus-visible,
+.sync:focus-visible,
+.picture:focus-visible {
+  outline: 2px solid var(--n-ring, var(--n-ink));
+  outline-offset: -2px;
+}
+
+:global(:root[data-platform="android"]) :is(.row, .share) {
+  min-height: 54px;
+  font-size: 15px;
+}
+
+:global(:root[data-platform="android"]) .tile {
+  min-height: 84px;
+  font-size: 13px;
+}
+
+:global(:root[data-platform="android"]) .sync {
+  width: 44px;
+  height: 44px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tile,
+  .sync {
+    transition:
+      background-color 0.16s,
+      scale 0.3s var(--beta-spring);
+  }
+
+  .tile:active,
+  .sync:active {
+    scale: 0.95;
+  }
+
+  .turn {
+    transition: rotate 0.25s var(--beta-spring);
+  }
+
+  .sync[data-running] > svg {
+    animation: sync-turn 1s linear infinite;
+  }
+}
+
+@keyframes sync-turn {
+  to {
+    rotate: 1turn;
+  }
 }
 
 .note,
@@ -155,7 +306,7 @@
 }
 
 .note {
-  padding: 8px 10px 4px;
+  padding: 0 4px;
 }
 
 .error {
@@ -164,25 +315,11 @@
 
 .panel > .error,
 .warning {
-  padding: 0 10px 8px;
+  padding: 2px 14px;
 }
 
 .warning {
   color: var(--n-ink-2);
-}
-
-
-.share {
-  display: grid;
-  gap: 4px;
-  padding: 10px;
-}
-
-.who {
-  display: flex;
-  max-width: 100%;
-  align-items: center;
-  gap: 8px;
 }
 
 /* the ring lies under the picture but over the panel */
@@ -190,46 +327,3 @@
 .badged {
   isolation: isolate;
 }
-
-:global(:root[data-interface="beta"]) .head {
-  margin-bottom: 8px;
-  padding: 20px 14px 16px;
-  border-radius: 26px;
-  background: color-mix(in srgb, var(--n-ink) 8%, transparent);
-}
-
-:global(:root[data-interface="beta"]) .row {
-  border-radius: 16px;
-  transition: padding 0.4s var(--beta-spring);
-}
-
-:global(:root[data-interface="beta"]) .row:hover {
-  padding-left: 16px;
-}
-
-:global(:root[data-interface="beta"]) .pictureBadge {
-  background: #2b2d33;
-  color: #fff;
-}
-
-/* the beta: what can be done with the account, as tiles */
-:global(:root[data-interface="beta"]) .panel { flex-flow: row wrap; gap: 6px; }
-:global(:root[data-interface="beta"]) .panel > * { flex: 1 1 100%; box-sizing: border-box; min-width: 0; }
-:global(:root[data-interface="beta"]) .head { margin-bottom: 2px; }
-:global(:root[data-interface="beta"]) .panel > .row {
-  flex: 1 1 calc(50% - 3px);
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  width: auto;
-  min-height: 76px;
-  padding: 12px 13px;
-  border-radius: 19px;
-  background: color-mix(in srgb, var(--n-ink) 8%, transparent);
-  transition: background-color 0.16s, color 0.16s, scale 0.3s cubic-bezier(0.2, 1.6, 0.35, 1);
-}
-:global(:root[data-interface="beta"]) .panel > .row > svg { width: 20px; height: 20px; color: inherit; }
-:global(:root[data-interface="beta"]) .panel > .row:is(:hover, :focus-visible, [aria-expanded="true"]) { padding: 12px 13px; background: var(--n-ink); color: var(--n-field); }
-:global(:root[data-interface="beta"]) .panel > .row:active { scale: 0.95; }
-:global(:root[data-interface="beta"]:not([data-platform="android"])) .panel > .row { font-size: 13px; }

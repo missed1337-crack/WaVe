@@ -40,7 +40,7 @@ interface Section {
 function Bar({ sections, active, go, unfold }: { sections: Section[]; active: string | null; go(event: Press<HTMLAnchorElement>, href: string): void; unfold(): void }): JSX.Element {
   const { t } = useTranslation();
   const { items, marks } = useArranged("menu", sections, ({ id }) => id);
-  const { ref, ...drag } = useTabBarDrag(items.findIndex(({ id }) => id === active), false);
+  const { ref, ...drag } = useTabBarDrag(items.findIndex(({ id }) => id === active));
   return (
     <div ref={ref} {...drag} className={styles.bar} onDragStart={(event) => event.preventDefault()}>
       <div className={styles.track} style={{ "--stops": items.length + 1 } as CSSProperties} data-arrange="menu" data-drop-track="" data-resting={items.some(({ id }) => id === active) ? "" : undefined}>

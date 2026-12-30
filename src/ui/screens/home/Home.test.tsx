@@ -1,4 +1,3 @@
-import mixStyles from "./MixCard.module.css";
 // @vitest-environment jsdom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -58,7 +57,6 @@ vi.mock("../../ports/network", () => ({
   useStreamingReachable: () => mocks.network.reachable,
 }));
 vi.mock("./HiddenLink", () => ({ HiddenLink: () => <p>hidden-link</p> }));
-vi.mock("./discover/DiscoverArc", () => ({ DiscoverArc: ({ tracks }: { tracks: unknown[] }) => <p data-discover-stub="">{tracks.length}</p> }));
 vi.mock("../../shell/navigate", () => ({ navigateWithTransition: (_navigate: unknown, to: string) => mocks.go(to) }));
 vi.mock("../../ports/library", () => ({
   useNotes: Object.assign((select: (state: { byTrack: Record<string, never> }) => unknown) => select({ byTrack: {} }), { getState: () => ({ byTrack: {} }) }),
@@ -114,7 +112,7 @@ describe("Home mixes", () => {
     act(() => sheet.querySelector("button")!.click());
     expect(localStorage.getItem("wave.welcome.alpha-1.0")).toBe("1");
   });
-  it("leads with For you as MIX 1, then New to you and the daily mixes numbered from 2", async () => {
+  it("leads with For you as the first poster, then New to you and the daily mixes numbered from 2", async () => {
     mocks.homeMixes.mockResolvedValue([
       { id: "daily-mix-for-you", title: "For you", description: "", tracks: tracks("f", 25) },
       { id: "daily-mix-discover", title: "New to you", description: "Close to what you play", tracks: tracks("n", 12) },
@@ -125,37 +123,32 @@ describe("Home mixes", () => {
     await mount();
     const cards = [...host.querySelectorAll<HTMLElement>("[data-mix]")];
     expect(cards.map((card) => card.dataset.mix)).toEqual(["daily-mix-for-you", "daily-mix-discover", "daily-mix-artist-1", "daily-mix-mood-late-night"]);
-    expect(cards.map((card) => card.querySelector("[data-mix-number]")?.textContent)).toEqual(["1", "2", "3", "4"]);
+    expect(cards.map((card) => card.querySelector("[aria-hidden]")?.textContent)).toEqual(["1", "2", "3", "4"]);
     expect(cards[0].textContent).toContain("ui.recs.home.for_you");
-    expect(cards[0].querySelector("." + mixStyles.cover)?.getAttribute("style")).toContain("175px");
     expect(cards[0].textContent).toContain("ui.home.for_you_subtitle");
     expect(cards[1].textContent).toContain("ui.recs.home.discover");
     expect(cards[2].textContent).toContain("ui.home.artist_mix:A");
     expect(cards[2].textContent).toContain("ui.home.artist_mix_subtitle:A");
     expect(cards[3].textContent).toContain("ui.home.mood_late_night");
-    expect(host.querySelector("[data-tour=mixes]")?.textContent).toBe("ui.recs.home.for_you");
+    expect(host.querySelector("[data-tour=mixes]")?.getAttribute("aria-label")).toBe("ui.recs.home.for_you");
   });
 
-  it("opens a mix on click and plays it from its first track on double click, under the mix's own context", async () => {
+  it("opens a mix on click and plays it from its first track with the button, under the mix's own context", async () => {
     mocks.homeMixes.mockResolvedValue([{ id: "daily-mix-for-you", title: "For you", description: "", tracks: tracks("f", 5) }]);
     await mount();
     const card = host.querySelector<HTMLElement>("[data-mix=daily-mix-for-you]")!;
-    act(() => card.click());
+    const [open, play] = card.querySelectorAll("button");
+    act(() => open.click());
     expect(mocks.go).toHaveBeenCalledWith("/collection?type=playlist&id=daily-mix-for-you");
-    act(() => card.dispatchEvent(new MouseEvent("dblclick", { bubbles: true })));
+    act(() => play.click());
     expect(mocks.playMix).toHaveBeenCalledWith("daily-mix-for-you", expect.arrayContaining([expect.objectContaining({ id: "f0" })]), 0);
   });
 
-  it("opens with the Discover ring as soon as For you has songs", async () => {
+  it("passes new songs by in two rows as soon as For you has songs", async () => {
     mocks.homeMixes.mockResolvedValue([{ id: "daily-mix-for-you", title: "For you", description: "", tracks: tracks("f", 5) }]);
     await mount();
-    expect(host.querySelector("[data-discover-stub]")?.textContent).toBe("5");
-  });
-
-  it("draws the For you cover as a 2 x 2 collage", async () => {
-    mocks.homeMixes.mockResolvedValue([{ id: "daily-mix-for-you", title: "For you", description: "", tracks: tracks("f", 8) }]);
-    await mount();
-    expect(host.querySelectorAll("[data-mix=daily-mix-for-you] [data-mosaic] img")).toHaveLength(4);
+    expect(host.querySelectorAll("[data-spin]")).toHaveLength(2);
+    expect(host.querySelectorAll("[data-spin] button[tabindex='0']")).toHaveLength(10);
   });
 });
 
@@ -324,7 +317,7 @@ describe("Home songs", () => {
     const rows = [...host.querySelectorAll<HTMLElement>("[data-shelf=songs] [data-song]")];
     expect(rows).toHaveLength(12);
     expect(host.textContent).toContain("ui.home.songs_for_you");
-    act(() => rows[2].click());
+    act(() => rows[2].querySelector("button")!.click());
     expect(mocks.playMix).toHaveBeenCalledWith("daily-mix-discover", expect.arrayContaining([expect.objectContaining({ id: "d0" })]), 2);
   });
 
@@ -423,7 +416,7 @@ describe("Home refresh", () => {
       expect(after).toHaveLength(name === "shuffle" ? 4 : 12);
       expect(after.filter((id) => before.includes(id))).toEqual([]);
     }
-    act(() => host.querySelector<HTMLElement>("[data-shelf=songs] [data-song]")!.click());
+    act(() => host.querySelector<HTMLElement>("[data-shelf=songs] [data-song] button")!.click());
     expect(mocks.playMix).toHaveBeenCalledWith("daily-mix-for-you", expect.any(Array), 12);
   });
 

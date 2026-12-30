@@ -24,7 +24,20 @@ const ru = {
   figures: {
     title: "Фигуры слышат музыку",
     text: "На главной живёт фигура из точек. Она бьётся под бас и поворачивается за курсором.",
-    names: { columns: "Колонны", planet: "Планета", hands: "Руки", chrome: "Хром", statue: "Статуя", petals: "Лепестки" },
+    names: {
+      columns: "Колонны",
+      planet: "Планета",
+      hands: "Руки",
+      chrome: "Хром",
+      statue: "Статуя",
+      petals: "Лепестки",
+      david: "Давид",
+      temple: "Храм",
+      amphora: "Амфора",
+      helmet: "Шлем",
+      wings: "Крылья",
+      skull: "Череп",
+    },
   },
   editor: {
     title: "Плеер под вас",
@@ -63,9 +76,21 @@ const ru = {
     text: "Подписка меняет только оформление и поддерживает WaVe.",
     month: "₽ в месяц",
     list: [
-      { name: "Free", line: "Вся музыка и всё, что умеет WaVe", has: ["Музыка, миксы и «Моя волна»", "Эквалайзер, скорость и караоке", "Скачивание песен", "Один аккаунт на всех устройствах"] },
-      { name: "Плюс", line: "Поддержать WaVe и выделить профиль", has: ["Всё, что есть в Free", "Значок рядом с ником", "Живое кольцо вокруг аватарки", "Фигуры «Руки» и «Хром»"] },
-      { name: "Про", line: "Всё оформление без ограничений", has: ["Всё, что есть в Плюсе", "Значок «Про» и переливающийся ник", "Фигуры «Статуя» и «Лепестки»", "Ещё четыре цвета сияния"] },
+      {
+        name: "Free",
+        line: "Вся музыка и всё, что умеет WaVe",
+        has: ["Музыка, миксы и «Моя волна»", "Эквалайзер, скорость и караоке", "Скачивание песен", "Один аккаунт на всех устройствах"],
+      },
+      {
+        name: "Плюс",
+        line: "Поддержать WaVe и выделить профиль",
+        has: ["Всё, что есть в Free", "Значок рядом с ником", "Живое кольцо вокруг аватарки", "Фигуры «Руки», «Хром» и «Крылья»"],
+      },
+      {
+        name: "Про",
+        line: "Всё оформление без ограничений",
+        has: ["Всё, что есть в Плюсе", "Значок «Про» и переливающийся ник", "Фигуры «Статуя», «Лепестки» и «Шлем»", "Ещё четыре цвета сияния"],
+      },
     ],
     ask: "Подключить через Telegram",
   },
@@ -74,7 +99,10 @@ const ru = {
     list: [
       ["Нужно ли регистрироваться?", "Нет, плеер работает и без аккаунта. Аккаунт нужен, чтобы лайки и плейлисты были общими на всех устройствах."],
       ["Откуда берётся музыка?", "С YouTube, SoundCloud и из файлов, которые вы добавите сами."],
-      ["Можно ли поставить на iPhone?", "Отдельного приложения нет. Откройте сайт в Safari, нажмите «Поделиться» и выберите «На экран Домой»: плеер откроется на весь экран."],
+      [
+        "Можно ли поставить на iPhone?",
+        "Отдельного приложения нет. Откройте сайт в Safari, нажмите «Поделиться» и выберите «На экран Домой»: плеер откроется на весь экран.",
+      ],
       ["Можно ли перенести свои плейлисты?", "Да. В настройках есть перенос лайков и плейлистов из других сервисов."],
       ["Код открыт?", "Да, WaVe выходит под лицензией GNU AGPL, исходники лежат на GitHub."],
     ],
@@ -108,7 +136,20 @@ const en: typeof ru = {
   figures: {
     title: "Figures that hear the music",
     text: "A figure made of dots lives on the home screen. It beats with the bass and turns after your pointer.",
-    names: { columns: "Columns", planet: "Planet", hands: "Hands", chrome: "Chrome", statue: "Statue", petals: "Petals" },
+    names: {
+      columns: "Columns",
+      planet: "Planet",
+      hands: "Hands",
+      chrome: "Chrome",
+      statue: "Statue",
+      petals: "Petals",
+      david: "David",
+      temple: "Temple",
+      amphora: "Amphora",
+      helmet: "Helmet",
+      wings: "Wings",
+      skull: "Skull",
+    },
   },
   editor: {
     title: "A player that fits you",
@@ -147,9 +188,21 @@ const en: typeof ru = {
     text: "A subscription only changes the looks and supports WaVe.",
     month: "₽ a month",
     list: [
-      { name: "Free", line: "All the music and everything WaVe can do", has: ["Music, mixes and My Wave", "Equalizer, speed and karaoke", "Song downloads", "One account on every device"] },
-      { name: "Plus", line: "Support WaVe and stand out", has: ["Everything in Free", "A badge next to your name", "A living ring around your picture", "The Hands and Chrome figures"] },
-      { name: "Pro", line: "Every look without limits", has: ["Everything in Plus", "The Pro badge and a shimmering name", "The Statue and Petals figures", "Four more colours of light"] },
+      {
+        name: "Free",
+        line: "All the music and everything WaVe can do",
+        has: ["Music, mixes and My Wave", "Equalizer, speed and karaoke", "Song downloads", "One account on every device"],
+      },
+      {
+        name: "Plus",
+        line: "Support WaVe and stand out",
+        has: ["Everything in Free", "A badge next to your name", "A living ring around your picture", "The Hands, Chrome and Wings figures"],
+      },
+      {
+        name: "Pro",
+        line: "Every look without limits",
+        has: ["Everything in Plus", "The Pro badge and a shimmering name", "The Statue, Petals and Helmet figures", "Four more colours of light"],
+      },
     ],
     ask: "Get it through Telegram",
   },
@@ -158,7 +211,10 @@ const en: typeof ru = {
     list: [
       ["Do I have to sign up?", "No, the player works without an account. An account keeps your likes and playlists the same on every device."],
       ["Where does the music come from?", "From YouTube, SoundCloud and the files you add yourself."],
-      ["Can I have it on an iPhone?", "There is no separate app. Open the site in Safari, press Share and choose Add to Home Screen: the player then opens full screen."],
+      [
+        "Can I have it on an iPhone?",
+        "There is no separate app. Open the site in Safari, press Share and choose Add to Home Screen: the player then opens full screen.",
+      ],
       ["Can I bring my playlists?", "Yes. The settings can move likes and playlists over from other services."],
       ["Is the code open?", "Yes, WaVe is released under the GNU AGPL and its source is on GitHub."],
     ],

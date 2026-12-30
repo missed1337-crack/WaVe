@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { QUEUE_PANEL, RAIL } from "../geometry";
+import { QUEUE_PANEL } from "../geometry";
 import { phone } from "../ports/platform";
 
 /** Parts of the app that the user shapes. A part carries data-zone with its name; "arts" are the covers everywhere. */
@@ -28,9 +28,7 @@ export const DEPTH = 72;
 /** How the frame of the app stands now: the same part is built differently in each. */
 export interface Frame {
   phone: boolean;
-  beta: boolean;
   side: boolean;
-  railOpen: boolean;
 }
 
 const WHOLE: readonly [number, number] = [60, 160];
@@ -53,14 +51,13 @@ const PLAYER_LEAST_PX = 820;
 export const rangeOf = (zone: Zone, knob: Knob): readonly [number, number] => RANGES[zone]?.[knob] ?? WHOLE;
 
 export function zonesOf(frame: Frame): Zone[] {
-  return ZONES.filter((zone) => !(zone === "queue" && frame.phone) && !(zone === "covers" && !frame.beta));
+  return ZONES.filter((zone) => !(zone === "queue" && frame.phone));
 }
 
 export function knobsOf(zone: Zone, frame: Frame): Knob[] {
   if (zone === "arts") return ["round"];
   if (zone === "menu") {
     if (frame.phone) return ["size", "icons", "round"];
-    if (!frame.beta) return frame.side ? (frame.railOpen ? ["size", "width", "icons", "text"] : ["size", "width", "icons"]) : ["size", "icons"];
     return frame.side ? ["size", "width", "icons", "round"] : ["size", "icons", "text", "round"];
   }
   if (zone === "player") return frame.phone ? ["size", "cover", "round", "cover_round"] : ["size", "width", "height", "cover", "round", "cover_round"];
@@ -163,9 +160,10 @@ export const useZoneScale = (zone: Zone): number => useSizes((state) => part(sta
 /** What the menu on the left takes from the page. */
 export function menuSpace(base: number, sizes: Sizes, frame: Frame): number {
   if (base === 0) return 0;
-  return Math.round((base + menuWidth(frame) * (part(sizes, "menu", "width") - 1)) * part(sizes, "menu"));
+  return Math.round((base + MENU_WIDTH * (part(sizes, "menu", "width") - 1)) * part(sizes, "menu"));
 }
-const menuWidth = (frame: Frame): number => (frame.beta ? 68 : frame.railOpen ? RAIL.open : RAIL.width);
+/** The pane of BetaSide.module.css without the air beside it. */
+const MENU_WIDTH = 68;
 
 const n = (value: number): string => String(Math.round(value * 1000) / 1000);
 
@@ -180,7 +178,7 @@ const LIGHT_INK = "--n-ink:#f5f6f9;--n-ink-2:#c6cad4;--n-ink-3:#9ca1ad;--n-field
 const INK_DEPTH = 45;
 
 /** The pane of a part, where the part itself is only a place for it. */
-const paneOf = (zone: Zone, frame: Frame): string => (zone === "menu" && frame.phone ? (frame.beta ? " [data-lens]" : ">:is(nav,a)") : "");
+const paneOf = (zone: Zone, frame: Frame): string => (zone === "menu" && frame.phone ? " [data-lens]" : "");
 
 /** The rules for everything that is not as usual. Nothing changed gives an empty sheet. */
 export function sizeSheet(sizes: Sizes, frame: Frame, space: number, tones: Tones = {}): string {
@@ -195,9 +193,9 @@ export function sizeSheet(sizes: Sizes, frame: Frame, space: number, tones: Tone
   const page = of("page");
   /** The lower bar of the phone with the space under and over it, as phone.module.css has them. */
   const dock = { high: 74, gap: 12, player: 72 };
-  const playerHeight = frame.phone ? dock.player : (frame.beta ? 72 : 64) * of("player", "height");
+  const playerHeight = frame.phone ? dock.player : 72 * of("player", "height");
   /** By how much the player reaches further into the page than usual. */
-  const more = frame.phone ? dock.high * (menu - 1) + dock.player * (player - 1) : (14 + playerHeight) * player - (frame.beta ? 86 : 78);
+  const more = frame.phone ? dock.high * (menu - 1) + dock.player * (player - 1) : (14 + playerHeight) * player - 86;
   const sys = (side: string, zone: number) => `var(--sys-${side},0px)/${n(zone)}`;
   /** The space of the menu inside a part that has a scale of its own. */
   const rail = (scale: number) => (frame.side && !frame.phone ? `--rail-space:${n(space / scale)}px!important;` : "");
@@ -205,7 +203,7 @@ export function sizeSheet(sizes: Sizes, frame: Frame, space: number, tones: Tone
   if (has("menu")) {
     rule("menu", `zoom:${n(menu)};${frame.phone ? `bottom:calc(8px + ${sys("bottom", menu)})!important;` : ""}`);
   }
-  if (has("menu", "width")) rule("menu", `width:${n(menuWidth(frame) * of("menu", "width"))}px!important;`);
+  if (has("menu", "width")) rule("menu", `width:${n(MENU_WIDTH * of("menu", "width"))}px!important;`);
   if (has("menu", "icons")) rule("menu", `zoom:${n(of("menu", "icons"))};`, " :is(a,button) :is(svg,img)");
   if (has("menu", "text")) rule("menu", `zoom:${n(of("menu", "text"))};`, " nav :is(a,button)>span:not([aria-hidden])");
 
@@ -214,31 +212,30 @@ export function sizeSheet(sizes: Sizes, frame: Frame, space: number, tones: Tone
   } else {
     if (has("player")) rule("player", `zoom:${n(player)};${rail(player)}`);
     if (has("player", "width")) rule("player", `width:max(min(${PLAYER_LEAST_PX}px,100% - var(--rail-space,0px) - 28px),(100% - var(--rail-space,0px) - 28px)*${n(of("player", "width"))})!important;margin-inline:auto!important;`);
-    if (has("player", "height")) rule("player", `height:${n(playerHeight)}px!important;${frame.beta ? `border-radius:${n(playerHeight / 2)}px!important;` : ""}`);
+    if (has("player", "height")) rule("player", `height:${n(playerHeight)}px!important;border-radius:${n(playerHeight / 2)}px!important;`);
   }
   if (has("player", "cover")) rule("player", `zoom:${n(of("player", "cover"))};`, frame.phone ? ">button:first-child>:first-child" : ' [data-tour="lyrics"]>:first-child');
 
   // what is as wide as the page counts the space under the menu in its own pixels
-  const under = (scale: number) => (frame.beta && frame.side && !frame.phone ? `--page-left:${n((space + 6) / scale)}px;` : "");
+  const under = (scale: number) => (frame.side && !frame.phone ? `--page-left:${n((space + 6) / scale)}px;` : "");
   for (const zone of INSIDE_PAGE) if (has(zone)) rule(zone, `zoom:${n(of(zone))};${zone === "title" ? "" : under(of(zone) * page)}`);
 
-  const bar = frame.beta || frame.side || frame.phone ? 0 : 62 * (menu - 1);
-  if (has("page") || more !== 0 || bar !== 0) {
+  if (has("page") || more !== 0) {
     const top = frame.phone
       ? `calc(52px/${n(page)} + ${sys("top", page)})`
-      : `${n((frame.beta ? (frame.side ? 58 : 0) : 62 + bar) / page)}px`;
+      : `${n((frame.side ? 58 : 0) / page)}px`;
     rule("page", `zoom:${n(page)};top:${top}!important;${rail(page)}`);
-    const end = frame.phone ? 174 : frame.beta ? 116 : 90;
+    const end = frame.phone ? 174 : 116;
     rule("page", `padding-bottom:calc(${n((end + more) / page)}px + ${sys("bottom", page)})!important;`, ">[data-page]");
   }
   // the menu on top lies over the page, which begins lower the larger the menu is
-  if (frame.beta && !frame.side && !frame.phone && (has("menu") || has("page"))) rule("page", `padding-top:${n((18 + 70 * menu) / page)}px!important;`, ">[data-page]");
+  if (!frame.side && !frame.phone && (has("menu") || has("page"))) rule("page", `padding-top:${n((18 + 70 * menu) / page)}px!important;`, ">[data-page]");
 
   if (!frame.phone) {
     const queue = of("queue");
-    const top = frame.beta ? (frame.side ? 64 : 12 + 70 * menu) : 60 + bar;
+    const top = frame.side ? 64 : 12 + 70 * menu;
     if (has("queue") || more !== 0 || has("menu"))
-      rule("queue", `zoom:${n(queue)};top:${n(top / queue)}px!important;bottom:${n(((frame.beta ? 98 : 88) + more) / queue)}px!important;`);
+      rule("queue", `zoom:${n(queue)};top:${n(top / queue)}px!important;bottom:${n((98 + more) / queue)}px!important;`);
     if (has("queue", "width")) rule("queue", `width:min(${n(QUEUE_PANEL.width * of("queue", "width"))}px,calc(90vw/${n(queue)}))!important;`);
   }
 

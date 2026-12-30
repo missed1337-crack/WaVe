@@ -44,7 +44,7 @@ export function chooseSource(trackId: string, version: { id: string; durationMs:
   return choose(trackId, version ? { source: "youtube", altId: version.id, score: 100, durationMs: version.durationMs || undefined } : null);
 }
 
-export const usePlaying = (): boolean => usePlayerView((view) => view.status === "playing");
+export { usePlaying } from "@/engine/index";
 
 export function usePlayingCover(): string {
   return usePlayerView((view) => view.current?.track.coverUrl ?? "");

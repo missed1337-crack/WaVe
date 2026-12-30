@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.0.2
+
+- One design. The classic interface is gone, everyone gets the new one.
+- The menu on the left answers clicks on the computer everywhere again, also when the mouse slips a little during a press.
+- Six new figures of dots for Home: David, Temple, Amphora, Helmet, Wings and Skull.
+- The account window is laid out evenly: the profile, three equal buttons, a list and a separate Sign out.
+- The admin panel is made again: people with search and filters on the left, figures and the chosen person on the right; one column on a phone.
+- "Add past history" is no longer in the account window.
+- The pictures on the website's start page load.
+
+### По-русски
+
+- Осталось одно оформление. Старый интерфейс убран, у всех теперь новый.
+- Меню слева на компьютере снова нажимается везде, даже если мышь при нажатии немного сдвинулась.
+- Шесть новых фигур из точек для главной: Давид, Храм, Амфора, Шлем, Крылья и Череп.
+- Окно аккаунта стало ровным: профиль, три одинаковые кнопки, список и отдельно «Выйти».
+- Админ-панель сделана заново: слева люди с поиском и фильтрами, справа цифры и выбранный человек; на телефоне всё в одну колонку.
+- «Добавить прошлую историю» убрано из окна аккаунта.
+- Картинки на стартовой странице сайта загружаются.
+
 ## 2.0.1
 
 - Songs no longer get into "Hidden from recommendations" by themselves when you skip them. The ones that got there that way come back; what you hid yourself stays.

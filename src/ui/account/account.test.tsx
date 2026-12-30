@@ -20,7 +20,7 @@ const mocks = vi.hoisted(() => ({ coreRequest: vi.fn(), pause: vi.fn(), show: vi
 vi.mock("@/data/core/request", () => ({ coreRequest: mocks.coreRequest, CORE_BASE_URL: "nuvo-core://local" }));
 vi.mock("../ports/i18n", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("../ports/core", () => ({ useCoreStatus: () => mocks.core }));
-vi.mock("../ports/player", () => ({ playerEngine: { pause: mocks.pause } }));
+vi.mock("../ports/player", () => ({ usePlaying: () => false, playerEngine: { pause: mocks.pause } }));
 vi.mock("../ports/playlistTools", () => ({ pickPicture: mocks.pick, squarePicture: mocks.square }));
 vi.mock("../feedback/toastStore", () => ({ useToastStore: { getState: () => ({ show: mocks.show }) } }));
 vi.mock("../shell/WindowButtons", () => ({ WindowButtons: () => null }));
@@ -250,7 +250,13 @@ describe("listening and the administrator", () => {
   });
 
   it("turning it on in the menu asks the question first, turning it off does not", async () => {
-    await show(<>{panel}{app}</>, status({ account: { ...anna, sharePlays: false } }));
+    await show(
+      <>
+        {panel}
+        {app}
+      </>,
+      status({ account: { ...anna, sharePlays: false } }),
+    );
     act(() => syncStatus.setState({ status: status({ account: { ...anna, sharePlays: false } }) }));
     const toggle = () => document.querySelector<HTMLElement>('[role="switch"]')!;
     const calls = mocks.coreRequest.mock.calls.filter(([method]) => method === "PUT").length;
@@ -265,12 +271,20 @@ describe("listening and the administrator", () => {
     expect(mocks.coreRequest.mock.lastCall).toEqual(["PUT", "/v1/sync/plays", { share: false }]);
   });
 
-  it("the earlier history joins only when asked for", async () => {
-    await show(panel, status({ account: { ...anna, sharePlays: true, sharePast: false } }));
+  it("the earlier history joins only with the answer that says so", async () => {
+    await show(
+      <>
+        {panel}
+        {app}
+      </>,
+      status({ account: { ...anna, sharePlays: null } }),
+    );
+    act(() => syncStatus.setState({ status: status({ account: { ...anna, sharePlays: null } }) }));
     mocks.coreRequest.mockResolvedValueOnce(status({ account: { ...anna, sharePlays: true, sharePast: true } }));
-    await press("ui.account.share_past");
+    await press("ui.account.share_yes_past");
     expect(mocks.coreRequest.mock.lastCall).toEqual(["PUT", "/v1/sync/plays", { share: true, past: true }]);
-    expect(button("ui.account.share_past")).toBeUndefined();
+    act(() => syncStatus.setState({ status: status({ account: { ...anna, sharePlays: true, sharePast: false } }) }));
+    expect([...host.querySelectorAll("button")].some((node) => node.textContent?.includes("past"))).toBe(false);
   });
 
   it("offers the admin window to the administrator only", async () => {
@@ -281,8 +295,30 @@ describe("listening and the administrator", () => {
   });
 
   it("bans, lifts the ban and deletes only after a question", async () => {
-    const user = { id: 7, name: "bob", records: 0, likes: 0, playlists: 0, plays: 0, listenedMs: 0, lastPlayAt: null, createdAt: 1, lastSeenAt: 5, bannedAt: null as number | null, admin: false };
-    const details = (bannedAt: number | null) => ({ user: { ...user, bannedAt }, weekPlays: 0, weekListenedMs: 0, recent: [], topTracks: [], topArtists: [], added: [], playlists: [] });
+    const user = {
+      id: 7,
+      name: "bob",
+      records: 0,
+      likes: 0,
+      playlists: 0,
+      plays: 0,
+      listenedMs: 0,
+      lastPlayAt: null,
+      createdAt: 1,
+      lastSeenAt: 5,
+      bannedAt: null as number | null,
+      admin: false,
+    };
+    const details = (bannedAt: number | null) => ({
+      user: { ...user, bannedAt },
+      weekPlays: 0,
+      weekListenedMs: 0,
+      recent: [],
+      topTracks: [],
+      topArtists: [],
+      added: [],
+      playlists: [],
+    });
     const overview = { totalUsers: 1, totalRecords: 0, totalPlays: 0, totalListenedMs: 0, users: [user] };
     const answers: Record<string, unknown> = { "GET /v1/sync/admin": overview, "GET /v1/sync/admin/7": details(null) };
     const last = () => [...document.querySelectorAll<HTMLElement>('[role="dialog"]')].at(-1)!;

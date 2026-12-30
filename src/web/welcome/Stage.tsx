@@ -73,9 +73,7 @@ export function Stage({ view, t, busy, note, onPlay, onSeek, onOpen }: StageProp
   return (
     <div className={styles.stage} style={look} data-playing={playing || undefined} data-started={onOpen ? "" : undefined}>
       <div className={styles.air} aria-hidden="true" />
-      <div className={styles.sleeve}>
-        {view.cover ? <img src={view.cover} alt="" draggable={false} /> : <Figure scene="planet" cell={5} />}
-      </div>
+      <div className={styles.sleeve}>{view.cover ? <img src={view.cover} alt="" draggable={false} /> : <Figure scene="planet" cell={5} />}</div>
       <div className={styles.song}>
         <h3>{view.title}</h3>
         <p className={styles.by}>{view.artist}</p>

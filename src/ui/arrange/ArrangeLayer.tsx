@@ -14,6 +14,8 @@ const HOLD_MS = 460;
 /** On the phone's bar a held finger first moves the light over the tabs; only a long one takes the tabs themselves. */
 const HOLD_BAR_MS = 1300;
 const SLOP_PX = 7;
+/** A press of the mouse slips more easily than it seems: only a clear pull takes the item along. */
+const PULL_PX = 18;
 /** The little sign on the corner of an item is pressed in a circle around it. */
 const BADGE_PX = 15;
 const EDGE_PX = 90;
@@ -238,7 +240,7 @@ function watch(): () => void {
 
   const move = (event: PointerEvent) => {
     last = { x: event.clientX, y: event.clientY };
-    if (pressed && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > SLOP_PX) {
+    if (pressed && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > (pressed.mouse ? PULL_PX : SLOP_PX)) {
       const { node, x, y, mouse } = pressed;
       forget();
       if (mouse) lift(node, x, y, "quick");

@@ -2,7 +2,6 @@ import { useEffect, useRef, type JSX } from "react";
 import { motionNow, reducedEffectsNow, type Motion } from "../effects";
 import { usePlayerStore } from "../ports/player";
 import { onWeb, phone } from "../ports/platform";
-import { useBeta } from "../shell/interfaceMode";
 import { setLight } from "../ports/theme";
 import { GLOWS, MOON, useBetaShown } from "./betaStore";
 import { watchLenses } from "./lens";
@@ -244,12 +243,10 @@ function Effects(): JSX.Element {
 export const bends = !onWeb || "chrome" in window;
 
 /** Marks the page with the chosen glass and carries everything that moves over it. */
-export function BetaLayer(): JSX.Element | null {
-  const beta = useBeta();
+export function BetaLayer(): JSX.Element {
   const { glass, glow } = useBetaShown();
   useEffect(() => {
     const root = document.documentElement;
-    if (!beta) return;
     root.dataset.glass = glass;
     root.toggleAttribute("data-bends", bends);
     const colour = GLOWS[glow];
@@ -261,8 +258,7 @@ export function BetaLayer(): JSX.Element | null {
       root.style.removeProperty("--beta-glow");
       setLight(null);
     };
-  }, [beta, glass, glow]);
-  if (!beta) return null;
+  }, [glass, glow]);
   return (
     <>
       {bends && glass === "clear" ? <Lens /> : null}

@@ -15,8 +15,8 @@ import { useEffectsStore } from "../effects";
 const look = vi.hoisted(() => ({ current: { preset: "nuvo" as PresetId, mode: "dark" as PresetMode } }));
 
 vi.mock("../ports/covers", () => ({ useCoverSrc: (url: string | undefined) => url }));
-vi.mock("../ports/theme", () => ({ useLook: () => look.current, HALFTONE: "matrix" }));
-vi.mock("./DotField", () => ({ DotField: () => <div data-dots="" /> }));
+vi.mock("../ports/theme", () => ({ useLook: () => look.current }));
+vi.mock("../beta/BetaSky", () => ({ BetaSky: () => <div data-beta-sky="" /> }));
 const playing = vi.hoisted(() => ({ cover: "" }));
 vi.mock("../ports/player", () => ({ usePlayingCover: () => playing.cover }));
 vi.mock("../karaoke/backdrop/Backdrop", () => ({ Backdrop: ({ overlay }: { overlay?: string }) => <div data-overlay={overlay ? "" : undefined} /> }));
@@ -40,7 +40,6 @@ beforeEach(() => {
   usePageBackdropStore.setState({ coverUrl: undefined, options: undefined });
   useCustomizationStore.setState({
     preset: "nuvo",
-    dots: "auto",
     backgroundImage: null,
     coverGlow: true,
     backgroundBlur: 10,
@@ -61,16 +60,14 @@ afterEach(() => {
 });
 
 describe("Field", () => {
-  it("draws the dots with Dot-Matrix alone, under every style, or not at all", () => {
-    const dots = () => host.querySelector("[data-dots]") !== null;
+  it("lays the glow under every page that has no picture of its own", () => {
+    playing.cover = "now.jpg";
     mount(<Field />);
-    expect(dots()).toBe(false);
-    act(() => useCustomizationStore.setState({ preset: "matrix" }));
-    expect(dots()).toBe(true);
-    act(() => useCustomizationStore.setState({ dots: "never" }));
-    expect(dots()).toBe(false);
-    act(() => useCustomizationStore.setState({ preset: "ink", dots: "always" }));
-    expect(dots()).toBe(true);
+    const glow = () => host.querySelector("[data-beta-sky]") !== null;
+    expect([glow(), covers()]).toEqual([true, []]);
+    act(() => usePageBackdropStore.setState({ coverUrl: "c1.jpg", options: { sky: "live" } }));
+    expect([glow(), covers()]).toEqual([false, ["c1.jpg"]]);
+    playing.cover = "";
   });
 
   it("paints the page's sky over the blurred cover, and only the sky under reduced motion", () => {
@@ -83,8 +80,9 @@ describe("Field", () => {
     expect(host.querySelector("[data-overlay]")).not.toBeNull();
   });
 
-  it("falls back to the playing song's cover on a page without its own picture", () => {
+  it("falls back to the playing song's cover on a page with a sky but no picture", () => {
     playing.cover = "now.jpg";
+    usePageBackdropStore.setState({ options: { sky: "live" } });
     mount(<Field />);
     expect(covers()).toEqual(["now.jpg"]);
     act(() => usePageBackdropStore.setState({ coverUrl: "album.jpg" }));
@@ -100,7 +98,7 @@ describe("Field", () => {
 
   it("shows the page cover blurred and keeps at most two covers through rapid changes", () => {
     mount(<Field />);
-    act(() => usePageBackdropStore.setState({ coverUrl: "c1.jpg" }));
+    act(() => usePageBackdropStore.setState({ coverUrl: "c1.jpg", options: { sky: "live" } }));
     expect(covers()).toEqual(["c1.jpg"]);
     expect(host.querySelector("img")!.style.filter).toBe("blur(32px) saturate(130%)");
     act(() => {
@@ -111,7 +109,7 @@ describe("Field", () => {
   });
 
   it("leaves the canvas plain while cover glow is off or a calm screen is mounted", () => {
-    usePageBackdropStore.setState({ coverUrl: "c1.jpg" });
+    usePageBackdropStore.setState({ coverUrl: "c1.jpg", options: { sky: "live" } });
     useCustomizationStore.setState({ coverGlow: false });
     mount(<Field />);
     expect(covers()).toEqual([]);

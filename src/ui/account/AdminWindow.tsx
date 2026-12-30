@@ -1,15 +1,25 @@
-import { useCallback, useEffect, useId, useState, type JSX, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useState, type CSSProperties, type JSX, type ReactNode } from "react";
 import { Button } from "../components/Button";
 import { IconButton } from "../components/IconButton";
 import { ModalPanel } from "../components/ModalPanel";
 import { Sheet } from "../components/Sheet";
 import { Tabs } from "../components/Tabs";
+import { TextField } from "../components/TextField";
 import { useToastStore } from "../feedback/toastStore";
 import { Icon } from "../icons/Icon";
 import { useTranslation } from "../ports/i18n";
 import { PlanBadge } from "../plans/PlanBadge";
 import type { Tier } from "../beta/betaStore";
-import { banUser, deleteUser, grantPlan, readAdminDetails, readAdminOverview, syncErrorKey, type SyncAdminDetails, type SyncAdminOverview } from "../ports/sync";
+import {
+  banUser,
+  deleteUser,
+  grantPlan,
+  readAdminDetails,
+  readAdminOverview,
+  syncErrorKey,
+  type SyncAdminDetails,
+  type SyncAdminOverview,
+} from "../ports/sync";
 import { formatTime } from "../screens/stats/statsModel";
 import styles from "./AdminWindow.module.css";
 
@@ -29,70 +39,227 @@ export function AdminWindow({ open, onClose }: { open: boolean; onClose(): void 
   );
 }
 
+type User = SyncAdminOverview["users"][number];
+
+const MINUTE = 60_000;
+const DAY = 24 * 60 * MINUTE;
+/** Someone seen this recently counts as being here now. */
+const HERE_MS = 10 * MINUTE;
+
+const lastSeen = (user: User): number => Math.max(user.lastPlayAt ?? 0, user.lastSeenAt ?? 0);
+const isHere = (user: User): boolean => Date.now() - lastSeen(user) < HERE_MS;
+const planOf = (user: User): Tier | null => (user.plan?.tier === "plus" || user.plan?.tier === "pro" ? user.plan.tier : null);
+
+const SHOWN = {
+  all: { label: "ui.admin.show_all", takes: () => true },
+  here: { label: "ui.admin.show_here", takes: isHere },
+  plan: { label: "ui.admin.show_plan", takes: (user: User) => planOf(user) !== null },
+  closed: { label: "ui.admin.show_banned", takes: (user: User) => Boolean(user.bannedAt) },
+} as const;
+type Shown = keyof typeof SHOWN;
+
+/** The people on the left, whoever is chosen on the right; a narrow window has room for one of the two. */
 function Content({ titleId, onClose }: { titleId: string; onClose(): void }): JSX.Element {
   const { t } = useTranslation();
-  const [chosen, setChosen] = useState<{ id: number; name: string } | null>(null);
+  const [id, setId] = useState<number | null>(null);
   const [overview, setOverview] = useState<SyncAdminOverview | null>(null);
   const [details, setDetails] = useState<SyncAdminDetails | null>(null);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [round, setRound] = useState(0);
-  const id = chosen?.id;
 
   useEffect(() => {
     let wanted = true;
     setErrorKey(null);
-    const read = id === undefined ? readAdminOverview().then((next) => wanted && setOverview(next)) : readAdminDetails(id).then((next) => wanted && setDetails(next));
-    read.catch((error: unknown) => wanted && setErrorKey(syncErrorKey(error)));
+    readAdminOverview()
+      .then((next) => wanted && setOverview(next))
+      .catch((error: unknown) => wanted && setErrorKey(syncErrorKey(error)));
+    return () => {
+      wanted = false;
+    };
+  }, [round]);
+
+  useEffect(() => {
+    if (id === null) return;
+    let wanted = true;
+    readAdminDetails(id)
+      .then((next) => wanted && setDetails(next))
+      .catch((error: unknown) => wanted && setErrorKey(syncErrorKey(error)));
     return () => {
       wanted = false;
     };
   }, [id, round]);
 
-  const ready = id === undefined ? overview : details;
+  const again = () => setRound((now) => now + 1);
+  const choose = (next: number | null) => {
+    if (next === id) return;
+    setErrorKey(null);
+    setDetails(null);
+    setId(next);
+  };
+
   return (
     <>
       <header className={styles.head} data-sheet-grip="">
-        {chosen ? (
-          <IconButton
-            icon="back"
-            label={t("ui.admin.back")}
-            onClick={() => {
-              setChosen(null);
-              setDetails(null);
-            }}
-          />
-        ) : null}
+        {id !== null ? <IconButton icon="back" label={t("ui.admin.back")} onClick={() => choose(null)} /> : null}
         <h2 id={titleId} className={styles.title}>
-          {chosen?.name ?? t("ui.admin.title")}
+          {t("ui.admin.title")}
         </h2>
-        <IconButton icon="refresh" label={t("ui.admin.refresh")} onClick={() => setRound(round + 1)} />
+        <IconButton icon="refresh" label={t("ui.admin.refresh")} onClick={again} />
         <IconButton icon="close" label={t("common.close")} onClick={onClose} />
       </header>
-      <div className={styles.body}>
-        {errorKey ? (
-          <p className={styles.error} role="alert">
-            {t(errorKey)}
-          </p>
-        ) : null}
-        {!ready && !errorKey ? <p className={styles.empty}>{t("ui.admin.loading")}</p> : null}
-        {id === undefined && overview ? <Overview overview={overview} onOpen={setChosen} /> : null}
-        {id !== undefined && details ? (
-          <>
-            {details.user.admin === false ? (
-              <Actions
-                user={details.user}
-                onChanged={() => setRound(round + 1)}
-                onDeleted={() => {
-                  setChosen(null);
-                  setDetails(null);
-                }}
-              />
-            ) : null}
-            <Plan user={details.user} onChanged={() => setRound((now) => now + 1)} />
-            <Details details={details} />
-          </>
-        ) : null}
+      <div className={styles.split} data-chosen={id !== null ? "" : undefined}>
+        {overview ? <People users={overview.users} chosen={id} onOpen={choose} /> : null}
+        <div className={styles.main} key={id ?? "all"}>
+          {errorKey ? (
+            <p className={styles.error} role="alert">
+              {t(errorKey)}
+            </p>
+          ) : null}
+          {(id === null ? overview : details) || errorKey ? null : <p className={styles.empty}>{t("ui.admin.loading")}</p>}
+          {id === null && overview ? <Summary overview={overview} onOpen={choose} /> : null}
+          {id !== null && details ? (
+            <Person
+              details={details}
+              onChanged={again}
+              onDeleted={() => {
+                choose(null);
+                again();
+              }}
+            />
+          ) : null}
+        </div>
       </div>
+    </>
+  );
+}
+
+function Letter({ user, size = 38 }: { user: User; size?: number }): JSX.Element {
+  return (
+    <span className={styles.letter} style={{ "--letter": `${size}px` } as CSSProperties} data-here={isHere(user) ? "" : undefined} aria-hidden="true">
+      {[...user.name][0]?.toUpperCase()}
+    </span>
+  );
+}
+
+function People({ users, chosen, onOpen }: { users: User[]; chosen: number | null; onOpen(id: number): void }): JSX.Element {
+  const { t } = useTranslation();
+  const ago = useAgo();
+  const [query, setQuery] = useState("");
+  const [shown, setShown] = useState<Shown>("all");
+  const wanted = query.trim().toLowerCase();
+  const list = users.filter((user) => SHOWN[shown].takes(user) && user.name.toLowerCase().includes(wanted)).sort((a, b) => lastSeen(b) - lastSeen(a));
+  return (
+    <section className={styles.people} aria-label={t("ui.admin.users")}>
+      <div className={styles.find}>
+        <TextField label={t("ui.admin.search")} placeholder={t("ui.admin.search")} value={query} onChange={setQuery} onClear={() => setQuery("")} />
+        <div className={styles.chips} role="group" aria-label={t("ui.admin.users")}>
+          {(Object.keys(SHOWN) as Shown[]).map((key) => (
+            <button key={key} type="button" aria-pressed={shown === key} onClick={() => setShown(key)}>
+              {t(SHOWN[key].label)}
+              <i>{users.filter(SHOWN[key].takes).length}</i>
+            </button>
+          ))}
+        </div>
+      </div>
+      {list.length === 0 ? <p className={styles.empty}>{t("ui.admin.nobody")}</p> : null}
+      <ul className={styles.list}>
+        {list.map((user) => {
+          const plan = planOf(user);
+          return (
+            <li key={user.id}>
+              <button type="button" className={styles.user} aria-pressed={chosen === user.id} onClick={() => onOpen(user.id)}>
+                <Letter user={user} />
+                <span className={styles.text}>
+                  <b>{user.name}</b>
+                  <span>{user.bannedAt ? <em className={styles.banned}>{t("ui.admin.banned")}</em> : ago(lastSeen(user))}</span>
+                </span>
+                {plan ? <PlanBadge tier={plan} /> : null}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+const MOST = 8;
+
+function Summary({ overview, onOpen }: { overview: SyncAdminOverview; onOpen(id: number): void }): JSX.Element {
+  const { t } = useTranslation();
+  const { users } = overview;
+  const most = [...users]
+    .filter((user) => user.listenedMs > 0)
+    .sort((a, b) => b.listenedMs - a.listenedMs)
+    .slice(0, MOST);
+  return (
+    <>
+      <Figures
+        items={[
+          [t("ui.admin.users"), overview.totalUsers.toLocaleString()],
+          [t("ui.admin.here"), users.filter(isHere).length.toLocaleString()],
+          [t("ui.admin.fresh"), users.filter((user) => Date.now() - user.createdAt < 7 * DAY).length.toLocaleString()],
+          [t("ui.admin.listened"), formatTime(overview.totalListenedMs, t)],
+          [t("ui.admin.plays"), overview.totalPlays.toLocaleString()],
+          [t("ui.admin.records"), overview.totalRecords.toLocaleString()],
+        ]}
+      />
+      {most.length > 0 ? (
+        <section className={`${styles.pane} ${styles.most}`}>
+          <h3>{t("ui.admin.most")}</h3>
+          <ol>
+            {most.map((user) => (
+              <li key={user.id}>
+                <button type="button" onClick={() => onOpen(user.id)}>
+                  <b>{user.name}</b>
+                  <span className={styles.bar} aria-hidden="true">
+                    <i style={{ width: `${(user.listenedMs / most[0].listenedMs) * 100}%` }} />
+                  </span>
+                  <span>{formatTime(user.listenedMs, t)}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+    </>
+  );
+}
+
+function Person({ details, onChanged, onDeleted }: { details: SyncAdminDetails; onChanged(): void; onDeleted(): void }): JSX.Element {
+  const { t } = useTranslation();
+  const when = useWhen();
+  const ago = useAgo();
+  const { user } = details;
+  const plan = planOf(user);
+  return (
+    <>
+      <div className={styles.hero}>
+        <Letter user={user} size={60} />
+        <div>
+          <h3>
+            {user.name}
+            {plan ? <PlanBadge tier={plan} /> : null}
+          </h3>
+          <p>
+            {t("ui.admin.seen", { when: ago(lastSeen(user)) })} · {t("ui.admin.registered", { when: when(user.createdAt) })}
+          </p>
+          {user.bannedAt ? <em className={styles.banned}>{t("ui.admin.banned_at", { when: when(user.bannedAt) })}</em> : null}
+        </div>
+      </div>
+      <Figures
+        items={[
+          [t("ui.admin.listened"), formatTime(user.listenedMs, t)],
+          [t("ui.admin.week"), formatTime(details.weekListenedMs, t)],
+          [t("ui.admin.plays"), user.plays.toLocaleString()],
+          [t("ui.admin.likes"), user.likes.toLocaleString()],
+        ]}
+      />
+      <div className={styles.pane}>
+        <Plan key={user.id} user={user} onChanged={onChanged} />
+        {user.admin === false ? <Actions user={user} onChanged={onChanged} onDeleted={onDeleted} /> : null}
+      </div>
+      <Details details={details} />
     </>
   );
 }
@@ -147,7 +314,12 @@ function Actions({ user, onChanged, onDeleted }: { user: SyncAdminDetails["user"
         title={t(shown === "ban" ? "ui.admin.ban_title" : "ui.admin.delete_title", { name })}
         actions={[
           { label: t("common.cancel"), onClick: () => setAsked(null) },
-          { label: t(shown === "ban" ? "ui.admin.ban" : "ui.admin.delete"), primary: true, disabled: busy, onClick: () => void (shown === "ban" ? ban(true) : erase()) },
+          {
+            label: t(shown === "ban" ? "ui.admin.ban" : "ui.admin.delete"),
+            primary: true,
+            disabled: busy,
+            onClick: () => void (shown === "ban" ? ban(true) : erase()),
+          },
         ]}
       >
         {t(shown === "ban" ? "ui.admin.ban_text" : "ui.admin.delete_text")}
@@ -182,29 +354,30 @@ function Plan({ user, onChanged }: { user: SyncAdminDetails["user"]; onChanged()
     <section className={styles.plan} aria-label={t("ui.admin.plan")}>
       <header>
         <b>{t("ui.admin.plan")}</b>
-        {held && (held.tier === "plus" || held.tier === "pro") ? <PlanBadge tier={held.tier} /> : null}
         <span>{held ? (held.until ? t("ui.plans.until", { when: when(held.until) }) : t("ui.plans.forever")) : t("ui.admin.plan_none")}</span>
       </header>
-      <Tabs
-        label={t("ui.admin.plan")}
-        value={tier}
-        onChange={setTier}
-        items={[
-          { id: "plus", label: t("ui.plans.plus.name") },
-          { id: "pro", label: t("ui.plans.pro.name") },
-        ]}
-      />
+      <div className={styles.tier}>
+        <Tabs
+          label={t("ui.admin.plan")}
+          value={tier}
+          onChange={setTier}
+          items={[
+            { id: "plus", label: t("ui.plans.plus.name") },
+            { id: "pro", label: t("ui.plans.pro.name") },
+          ]}
+        />
+        {held ? (
+          <Button size="s" className={styles.erase} disabled={busy} onClick={() => void give(null, null)}>
+            {t("ui.admin.plan_take")}
+          </Button>
+        ) : null}
+      </div>
       <div className={styles.terms}>
         {TERMS.map((days) => (
           <Button key={days ?? "ever"} disabled={busy} onClick={() => void give(tier, days)}>
             {t(`ui.admin.plan_${days ?? "ever"}`)}
           </Button>
         ))}
-        {held ? (
-          <Button className={styles.erase} disabled={busy} onClick={() => void give(null, null)}>
-            {t("ui.admin.plan_take")}
-          </Button>
-        ) : null}
       </div>
     </section>
   );
@@ -218,9 +391,27 @@ function useWhen(): (at: number | null) => string {
   );
 }
 
+/** How long ago, in words, while it was not long; the date after that. */
+function useAgo(): (at: number) => string {
+  const { t, locale } = useTranslation();
+  return useCallback(
+    (at) => {
+      if (!at) return t("ui.admin.never");
+      const past = Date.now() - at;
+      if (past < MINUTE) return t("ui.admin.now");
+      const words = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style: "short" });
+      if (past < 60 * MINUTE) return words.format(-Math.floor(past / MINUTE), "minute");
+      if (past < DAY) return words.format(-Math.floor(past / (60 * MINUTE)), "hour");
+      if (past < 30 * DAY) return words.format(-Math.floor(past / DAY), "day");
+      return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" }).format(at);
+    },
+    [locale, t],
+  );
+}
+
 function Figures({ items }: { items: [label: string, value: string][] }): JSX.Element {
   return (
-    <dl className={styles.figures}>
+    <dl className={styles.figures} style={{ "--across": items.length === 4 ? 4 : 3 } as CSSProperties}>
       {items.map(([label, value]) => (
         <div key={label}>
           <dt>{label}</dt>
@@ -228,43 +419,6 @@ function Figures({ items }: { items: [label: string, value: string][] }): JSX.El
         </div>
       ))}
     </dl>
-  );
-}
-
-function Overview({ overview, onOpen }: { overview: SyncAdminOverview; onOpen(user: { id: number; name: string }): void }): JSX.Element {
-  const { t } = useTranslation();
-  const when = useWhen();
-  const seen = (user: SyncAdminOverview["users"][number]) => Math.max(user.lastPlayAt ?? 0, user.lastSeenAt ?? 0);
-  const users = [...overview.users].sort((a, b) => seen(b) - seen(a));
-  return (
-    <>
-      <Figures
-        items={[
-          [t("ui.admin.users"), overview.totalUsers.toLocaleString()],
-          [t("ui.admin.plays"), overview.totalPlays.toLocaleString()],
-          [t("ui.admin.listened"), formatTime(overview.totalListenedMs, t)],
-          [t("ui.admin.records"), overview.totalRecords.toLocaleString()],
-        ]}
-      />
-      <ul className={styles.list}>
-        {users.map((user) => (
-          <li key={user.id}>
-            <button type="button" className={styles.user} onClick={() => onOpen(user)}>
-              <span className={styles.text}>
-                <b>
-                  {user.name}
-                  {user.bannedAt ? <em className={styles.banned}>{t("ui.admin.banned")}</em> : null}
-                  {user.plan?.tier === "plus" || user.plan?.tier === "pro" ? <PlanBadge tier={user.plan.tier} /> : null}
-                </b>
-                <span>{t("ui.admin.user_line", { plays: user.plays, time: formatTime(user.listenedMs, t), likes: user.likes, playlists: user.playlists })}</span>
-                <span>{t("ui.admin.seen", { when: when(user.lastSeenAt) })}</span>
-              </span>
-              <Icon name="forward" size={16} />
-            </button>
-          </li>
-        ))}
-      </ul>
-    </>
   );
 }
 
@@ -306,7 +460,10 @@ function Details({ details }: { details: SyncAdminDetails }): JSX.Element {
     items.map((item) => ({ title: item.title, under: item.artist, end: t("ui.admin.times", { n: item.plays }), more: formatTime(item.listenedMs, t) }));
   const views: Record<View, () => ReactNode> = {
     recent: () => (
-      <Lines empty={none} lines={details.recent.map((play) => ({ title: play.title, under: play.artist, end: when(play.startedAt), more: clock(play.playedMs) }))} />
+      <Lines
+        empty={none}
+        lines={details.recent.map((play) => ({ title: play.title, under: play.artist, end: when(play.startedAt), more: clock(play.playedMs) }))}
+      />
     ),
     top: () => (
       <>
@@ -323,23 +480,14 @@ function Details({ details }: { details: SyncAdminDetails }): JSX.Element {
       />
     ),
     playlists: () => (
-      <Lines empty={t("ui.admin.nothing")} lines={details.playlists.map((list) => ({ title: list.title, under: "", end: t("ui.admin.songs", { n: list.songs }) }))} />
+      <Lines
+        empty={t("ui.admin.nothing")}
+        lines={details.playlists.map((list) => ({ title: list.title, under: "", end: t("ui.admin.songs", { n: list.songs }) }))}
+      />
     ),
   };
   return (
     <>
-      <Figures
-        items={[
-          [t("ui.admin.plays"), user.plays.toLocaleString()],
-          [t("ui.admin.listened"), formatTime(user.listenedMs, t)],
-          [t("ui.admin.week"), formatTime(details.weekListenedMs, t)],
-          [t("ui.admin.likes"), user.likes.toLocaleString()],
-        ]}
-      />
-      <p className={styles.dates}>
-        {t("ui.admin.registered", { when: when(user.createdAt) })} · {t("ui.admin.seen", { when: when(user.lastSeenAt) })}
-        {user.bannedAt ? <em className={styles.banned}>{t("ui.admin.banned_at", { when: when(user.bannedAt) })}</em> : null}
-      </p>
       <div className={styles.tabs}>
         <Tabs
           label={user.name}

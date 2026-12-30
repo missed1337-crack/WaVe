@@ -112,7 +112,7 @@ function mount(path: string, children: ReactNode = <p>page</p>) {
 
 const navLinks = () => [...host.querySelectorAll<HTMLAnchorElement>('nav[aria-label="ui.nav.label"] a')];
 const button = (label: string) => host.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
-const settingsButton = () => host.querySelector<HTMLButtonElement>('header button[aria-label="ui.nav.settings"]')!;
+const settingsButton = () => host.querySelector<HTMLButtonElement>('button[aria-label="ui.nav.settings"]')!;
 
 function press(key: string) {
   act(() => {
@@ -191,14 +191,14 @@ describe("Shell", () => {
     act(() => useToastStore.setState({ queue: [] }));
   });
 
-  it("shows the Back chip on entity routes only", () => {
-    const back = () => [...host.querySelectorAll("header button")].find((element) => element.textContent === "ui.nav.back");
+  it("lets Back be pressed on entity routes", () => {
+    const back = () => button("ui.nav.back")!;
     mount("/");
-    expect(back()).toBeUndefined();
+    expect(back().disabled).toBe(true);
     act(() => root.unmount());
     root = createRoot(host);
     mount("/library/playlist");
-    expect(back()).toBeDefined();
+    expect(back().disabled).toBe(false);
   });
 
   it("has no Search section: the field in the bar is the way in", () => {
@@ -207,7 +207,7 @@ describe("Shell", () => {
     expect(host.querySelector("header [data-testid=palette-field]")).not.toBeNull();
   });
 
-  it("puts the search field, settings and the window buttons in the top bar", () => {
+  it("puts the search field and the window buttons in the strip the window is moved by, and settings in the pane", () => {
     mount("/");
     expect(host.querySelector("header [data-testid=palette-field]")).not.toBeNull();
     act(() => settingsButton().click());
@@ -256,110 +256,65 @@ describe("Shell", () => {
     expect(navLinks().every((link) => !link.hasAttribute("aria-current"))).toBe(true);
   });
 
-  it("shows the WaVe mark at the start of the top bar", () => {
+  it("shows the WaVe mark at the start of the pane", () => {
     mount("/");
-    const mark = host.querySelector("header[data-window-drag] a")!;
+    const mark = host.querySelector("aside a")!;
     expect(mark.getAttribute("aria-label")).toBe("WaVe");
-    expect(mark.querySelector("svg")).not.toBeNull();
+    expect(mark.querySelector("img")).not.toBeNull();
   });
 
-  it("walks the sections with the arrow keys, Home and End", () => {
+  it("walks the pane with the arrow keys, Home and End, the search among the sections", () => {
     mount("/");
-    const links = navLinks();
+    const links = [...host.querySelectorAll<HTMLElement>('nav[aria-label="ui.nav.label"] :is(a, button)')];
+    expect(links.map((link) => link.getAttribute("aria-label"))).toEqual([
+      "ui.nav.home",
+      "ui.nav.search",
+      "ui.nav.library",
+      "ui.nav.stats",
+      "ui.nav.recognize",
+    ]);
     act(() => links[0].focus());
-    press("ArrowRight");
+    press("ArrowDown");
     expect(document.activeElement).toBe(links[1]);
+    act(() => links[1].click());
+    expect(modal.openSearch).toHaveBeenCalledTimes(1);
     press("End");
-    expect(document.activeElement).toBe(links[3]);
-    press("ArrowRight");
+    expect(document.activeElement).toBe(links[4]);
+    press("ArrowDown");
     expect(document.activeElement).toBe(links[0]);
-    press("ArrowLeft");
-    expect(document.activeElement).toBe(links[3]);
-    press("Home");
-    expect(document.activeElement).toBe(links[0]);
+    press("ArrowUp");
+    expect(document.activeElement).toBe(links[4]);
   });
 
-  it("moves the mark, sections, pins and settings into a rail on the left when navigation is on the side", () => {
-    act(() => useCustomizationStore.getState().setNavigation("side"));
+  it("keeps the pane out of the area the window is moved by, or Windows would take its presses", () => {
+    mount("/");
+    const pane = host.querySelector("aside")!;
+    expect(pane.closest("[data-window-drag]")).toBeNull();
+    expect(pane.querySelector("[data-window-drag]")).toBeNull();
+    expect(pane.hasAttribute("data-no-window-drag")).toBe(true);
+  });
+
+  it("moves the menu, pins and settings into one bar along the top when that place is chosen", () => {
     mocks.homePins = [{ kind: "playlist", id: "p9", title: "Road", href: "/collection?type=playlist&id=p9" }];
+    const animate = vi.fn();
+    HTMLElement.prototype.animate = animate;
     try {
       mount("/library");
-      const rail = host.querySelector("aside[data-window-drag]")!;
-      expect(rail.querySelector('a[aria-label="WaVe"]')).not.toBeNull();
-      expect(navLinks().every((link) => rail.contains(link))).toBe(true);
-      expect(rail.querySelector('nav[aria-label="ui.nav.pinned"]')).not.toBeNull();
-      expect(rail.querySelector('button[aria-label="ui.nav.settings"]')).not.toBeNull();
-      expect(host.querySelector("header [data-testid=palette-field]")).not.toBeNull();
-      expect(button("ui.window.close")?.closest("header")).not.toBeNull();
-      expect(host.querySelector<HTMLElement>(`.${styles.shell}`)!.dataset.nav).toBe("side");
-      const order = [...rail.querySelectorAll<HTMLElement>("[data-rail-item]")].map((item) => item.dataset.railItem);
-      expect(order).toEqual([
-        "ui.nav.home",
-        "ui.nav.search",
-        "ui.nav.library",
-        "ui.nav.stats",
-        "ui.nav.recognize",
-        "Road",
-        "ui.nav.show_names",
-        "ui.nav.settings",
-      ]);
-      expect(rail.querySelector('[data-nav="search"]')!.getAttribute("aria-expanded")).toBe("false");
-      act(() => rail.querySelector<HTMLElement>('[data-nav="search"]')!.click());
-      expect(modal.openSearch).toHaveBeenCalledTimes(1);
-      act(() => navLinks()[0].focus());
-      press("ArrowUp");
-      expect(document.activeElement).toBe(button("ui.nav.settings"));
-      press("ArrowDown");
-      expect(document.activeElement).toBe(navLinks()[0]);
-      expect(button("ui.nav.forward")!.disabled).toBe(true);
-      expect(host.querySelector<HTMLElement>(`.${styles.shell}`)!.style.getPropertyValue("--rail-space")).toBe("70px");
-      const animate = vi.fn();
-      HTMLElement.prototype.animate = animate;
-      act(() => button("ui.nav.show_names")!.click());
-      expect(host.querySelector<HTMLElement>(`.${styles.shell}`)!.style.getPropertyValue("--rail-space")).toBe("214px");
-      expect(rail.textContent).toContain("Road");
-      act(() => button("ui.nav.hide_names")!.click());
-      animate.mockClear();
+      const shell = host.querySelector<HTMLElement>(`.${styles.shell}`)!;
+      expect(shell.style.getPropertyValue("--rail-space")).toBe("82px");
+      expect(host.querySelector("aside")!.contains(navLinks()[0])).toBe(true);
       act(() => useCustomizationStore.getState().setNavigation("top"));
-      const moved = (element: Element | null) => animate.mock.contexts.indexOf(element);
-      expect(animate.mock.calls[moved(host.querySelector(`.${styles.content}`))][0]).toEqual([{ transform: "translateX(70px)" }, { transform: "none" }]);
-      expect(animate.mock.calls.filter((_, at) => animate.mock.contexts[at] === host.querySelector("header")).map(([frames]) => frames)).toContainEqual([
-        { opacity: 0 },
-        { opacity: 1 },
-      ]);
       expect(host.querySelector("aside")).toBeNull();
-      expect(navLinks().every((link) => link.closest("header"))).toBe(true);
+      const bar = host.querySelector("header[data-window-drag]")!;
+      expect(navLinks().every((link) => bar.contains(link))).toBe(true);
+      expect(bar.querySelector('nav[aria-label="ui.nav.pinned"] a')?.getAttribute("aria-label")).toBe("Road");
+      expect(bar.contains(settingsButton())).toBe(true);
+      expect(button("ui.window.close")?.closest("header")).toBe(bar);
+      // a handle of the window that slides would leave its old place taking presses
+      expect(animate.mock.contexts).not.toContain(bar);
     } finally {
-      delete (HTMLElement.prototype as Partial<HTMLElement>).animate;
       mocks.homePins = [];
-      act(() => useCustomizationStore.getState().setNavigation("top"));
-    }
-  });
-
-  it("marks the pin whose list is playing, moving only while it plays, and lights the pin of the open page", () => {
-    act(() => useCustomizationStore.getState().setNavigation("side"));
-    mocks.homePins = [
-      { kind: "playlist", id: "p9", title: "Road", href: "/library/playlist?id=p9" },
-      { kind: "album", id: "p9", title: "Blue", href: "/collection?type=album&id=p9" },
-    ];
-    player.playbackContext = "playlist:p9";
-    HTMLElement.prototype.animate = vi.fn();
-    try {
-      mount("/library/playlist?id=p9");
-      const [road, blue] = host.querySelectorAll<HTMLElement>("aside [data-pin]");
-      expect([road.hasAttribute("data-playing"), blue.hasAttribute("data-playing")]).toEqual([true, false]);
-      expect(road.getAttribute("aria-label")).toBe("ui.nav.playing");
-      expect(road.querySelector("[data-moving]")).toBeNull();
-      expect(road.getAttribute("aria-current")).toBe("page");
-      expect(navLinks().every((link) => !link.hasAttribute("aria-current"))).toBe(true);
-      player.status = "playing";
-      mount("/library/playlist?id=p9", <p>again</p>);
-      expect(host.querySelector("aside [data-pin] [data-moving]")).not.toBeNull();
-    } finally {
-      player.playbackContext = null;
-      player.status = "paused";
-      mocks.homePins = [];
-      act(() => useCustomizationStore.getState().setNavigation("top"));
+      act(() => useCustomizationStore.getState().setNavigation("side"));
       delete (HTMLElement.prototype as Partial<HTMLElement>).animate;
     }
   });

@@ -104,7 +104,6 @@ const mocks = vi.hoisted(() => {
       setAccentFromCover: vi.fn(),
       accent: null,
       setAccent: vi.fn(),
-      dots: "auto",
       setDots: vi.fn(),
       coverGlow: true,
       setCoverGlow: vi.fn(),
@@ -157,6 +156,7 @@ vi.mock("../../ports/recs", () => ({ recs: mocks.hidden, useExcludedPlaylists: (
 vi.mock("../../ports/library", () => ({ usePlaylistsList: () => ({ data: { playlists: [] } }) }));
 vi.mock("../../ports/player", () => ({
   usePlayerStore: mocks.player,
+  usePlaying: () => false,
   CROSSFADE_MAX_S: 12,
   playerOutputs: { list: async () => [], choose: vi.fn() },
   playerEngine: {
