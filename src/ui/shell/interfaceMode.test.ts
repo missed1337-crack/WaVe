@@ -7,20 +7,23 @@ beforeEach(() => {
 });
 
 it("keeps the chosen design after a reload and lets the user return to WaVe", async () => {
-  (await import("./interfaceMode")).selectInterface("pure");
-  expect(document.documentElement.dataset.interface).toBe("pure");
+  (await import("./interfaceMode")).selectInterface("beta");
+  expect(document.documentElement.dataset.interface).toBe("beta");
   vi.resetModules();
   const mode = await import("./interfaceMode");
-  expect(mode.usePure.getState()).toBe(true);
+  expect(mode.useBeta.getState()).toBe(true);
   mode.selectInterface("classic");
   expect(document.documentElement.dataset.interface).toBe("classic");
 });
 
-it("moves the old black design to the new one and leaves it dark", async () => {
-  localStorage.setItem("wave.interface", "amoled");
+it.each([
+  ["amoled", "dark"],
+  ["pure", "light"],
+])("brings whoever had the design %s back to WaVe", async (gone, theme) => {
+  localStorage.setItem("wave.interface", gone);
   localStorage.setItem("theme", "light");
-  const mode = await import("./interfaceMode");
-  expect(mode.usePure.getState()).toBe(true);
-  expect(localStorage.getItem("wave.interface")).toBe("pure");
-  expect(localStorage.getItem("theme")).toBe("dark");
+  await import("./interfaceMode");
+  expect(document.documentElement.dataset.interface).toBe("classic");
+  expect(localStorage.getItem("wave.interface")).toBe("classic");
+  expect(localStorage.getItem("theme")).toBe(theme);
 });

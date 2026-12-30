@@ -89,8 +89,8 @@
 :global(:root[data-platform="android"]) .panel {
   --shift: 40px;
   max-width: none;
-  max-height: calc(100dvh - var(--sys-top, 0px) - var(--sys-bottom, 0px) - 32px);
-  padding: 24px 18px 18px;
+  max-height: min(78dvh, calc(100dvh - var(--sys-top, 0px) - var(--sys-bottom, 0px) - 32px));
+  padding: 22px 15px 15px;
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: var(--n-sheet-r);
@@ -99,22 +99,23 @@
 :global(:root[data-platform="android"]) .title {
   touch-action: none;
   position: relative;
-  padding-top: 6px;
+  padding-top: 4px;
+  font-size: calc(17px * var(--n-scale, 1));
 }
 :global(:root[data-platform="android"]) .title::before {
   content: "";
   position: absolute;
-  width: 38px;
+  width: 34px;
   height: 4px;
-  top: -14px;
-  left: calc(50% - 19px);
+  top: -13px;
+  left: calc(50% - 17px);
   border-radius: 4px;
   background: currentColor;
   opacity: 0.24;
 }
 :global(:root[data-platform="android"]) .actions > * {
   flex: 1 1 auto;
-  min-height: 46px;
+  min-height: 42px;
   border-radius: var(--n-r-pill);
 }
 

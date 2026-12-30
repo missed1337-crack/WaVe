@@ -1,5 +1,5 @@
 import { artistsOf, type ArtistTarget } from "../../app/hrefs";
-import type { MenuAction, MenuItem } from "../../components/Menu";
+import type { MenuAction, MenuHead, MenuItem } from "../../components/Menu";
 import type { TFunction } from "../../ports/i18n";
 import type { Track } from "../../ports/player";
 import { useNotes } from "../../ports/library";
@@ -28,19 +28,21 @@ export interface TrackMenuActions {
   showInFolder?(track: Track): void;
 }
 
+export const trackMenuHead = (track: Track): MenuHead => ({ title: track.title, line: track.artists, cover: track.coverUrl });
+
 export function trackMenuItems(track: Track, context: { playlistId?: string }, actions: TrackMenuActions): MenuItem[] {
   const { t } = actions;
   const [artist] = artistsOf(track);
   const albumId = track.album?.id;
   const sections: MenuItem[][] = [
     [
-      { label: t("ui.entity.play_next"), icon: "next", onSelect: () => actions.playNext(track) },
-      { label: t("ui.entity.add_to_queue"), icon: "queue", onSelect: () => actions.addToQueue(track) },
+      { label: t("ui.entity.play_next"), icon: "next", quick: t("ui.entity.quick_next"), onSelect: () => actions.playNext(track) },
+      { label: t("ui.entity.add_to_queue"), icon: "queue", quick: t("ui.entity.quick_queue"), onSelect: () => actions.addToQueue(track) },
       { label: t("ui.entity.start_radio"), icon: "radio", onSelect: () => actions.startRadio(track) },
     ],
     [
-      { label: t("ui.entity.add_to_playlist"), icon: "playlist-add", onSelect: () => actions.addToPlaylist(track) },
-      { label: t("ui.links.share.title"), icon: "export", onSelect: () => useShareSheet.getState().show("", [shareItemOf(track)]) },
+      { label: t("ui.entity.add_to_playlist"), icon: "playlist-add", quick: t("ui.entity.quick_playlist"), onSelect: () => actions.addToPlaylist(track) },
+      { label: t("ui.links.share.title"), icon: "export", quick: t("ui.entity.quick_share"), onSelect: () => useShareSheet.getState().show("", [shareItemOf(track)]) },
     ],
   ];
   const goTo: MenuItem[] = [];

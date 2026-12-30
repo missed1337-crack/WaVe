@@ -21,6 +21,7 @@ import { ArtistLinks } from "../ArtistLinks";
 import { useShellStore } from "../shellStore";
 import { QUEUE_PANEL } from "../../geometry";
 import { DURATION_MS, STAGGER_MS } from "../../motion";
+import { trackMenuHead } from "../../screens/entity/trackMenu";
 import styles from "./QueuePanel.module.css";
 
 const ROW_HEIGHT = phone ? 58 : 52;
@@ -174,7 +175,7 @@ export function QueuePanel(): JSX.Element | null {
                           menu.open(event, [
                             { label: t("ui.queue.remove"), icon: "remove", onSelect: () => playerEngine.removeQueueIndex(index) },
                             { label: t("ui.recs.dislike"), icon: "dislike", onSelect: () => songMenuNotInterested?.(track, "exact") },
-                          ]);
+                          ], trackMenuHead(track));
                         }}
                       />
                     ) : <>

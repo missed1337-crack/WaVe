@@ -95,7 +95,7 @@
 
 .tray .item[aria-checked="true"] {
   background: none;
-  color: var(--n-on-control, var(--n-field));
+  color: var(--n-on-drop);
 }
 
 .tray .item:active,

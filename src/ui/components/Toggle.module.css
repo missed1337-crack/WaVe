@@ -23,6 +23,7 @@
   border: 0;
   border-radius: var(--n-r-pill);
   background: var(--n-switch);
+  box-shadow: var(--n-groove);
   cursor: pointer;
   transition:
     transform var(--n-t-quick) var(--n-ease-out),
@@ -35,7 +36,7 @@
 
 .track[aria-checked="true"],
 .track[aria-checked="true"]:hover:not(:disabled) {
-  background: var(--n-control, var(--n-ink));
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.16)), var(--n-control, var(--n-ink));
 }
 
 .track:focus-visible {
@@ -52,18 +53,24 @@
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 16px;
+  width: 21px;
   height: 16px;
   border-radius: var(--n-r-pill);
-  background: #fff;
+  background: var(--n-knob);
+  box-shadow: var(--n-knob-rim);
   transition:
-    transform var(--n-t-quick) var(--n-ease-out),
+    transform 0.35s cubic-bezier(0.2, 1.4, 0.35, 1),
+    scale 0.2s var(--n-ease-out),
     background-color var(--n-t-quick) var(--n-ease-out);
 }
 
 .track[aria-checked="true"] .knob {
-  background: var(--n-on-control, var(--n-field));
-  transform: translateX(18px);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.05)), var(--n-on-control, var(--n-field));
+  transform: translateX(13px);
+}
+
+.track:active:not(:disabled) .knob {
+  scale: 1.14 1.2;
 }
 
 .toggle[data-disabled] {
@@ -89,4 +96,4 @@
   }
 }
 
-:global(:root[data-interface="beta"]) .knob { transition: transform 0.45s cubic-bezier(0.2, 1.5, 0.35, 1), width 0.25s, background-color 0.2s; }
+:global(:root[data-interface="beta"]) .knob { transition: transform 0.45s cubic-bezier(0.2, 1.5, 0.35, 1), scale 0.25s, background-color 0.2s; }

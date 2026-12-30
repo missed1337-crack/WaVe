@@ -184,8 +184,8 @@
 :global(:root[data-platform="android"]) .panel {
   --shift: 40px;
   max-width: none !important;
-  max-height: calc(100dvh - var(--sys-top, 0px) - var(--sys-bottom, 0px) - 32px);
-  padding: 22px 18px 18px;
+  max-height: min(82dvh, calc(100dvh - var(--sys-top, 0px) - var(--sys-bottom, 0px) - 32px));
+  padding: 20px 15px 15px;
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: var(--n-sheet-r);
@@ -200,7 +200,7 @@
 }
 
 :global(:root[data-platform="android"]) .footer button {
-  height: 46px;
+  height: 42px;
 }
 
 :global(:root[data-platform="android"]) .start {

@@ -127,14 +127,12 @@ async fn taste_exclusions_round_trip() {
 }
 
 #[tokio::test]
-async fn a_scrubbed_skip_reaches_the_blocklist_through_the_events_route() {
+async fn a_scrubbed_skip_hides_nothing() {
     let core = common::core();
     let event = play("skimmed", json!({"completed": false, "endReason": "skip", "playedDurationMs": 70000, "seekForwardMs": 50000}));
     assert_eq!(common::call(&core.app, "POST", "/v1/me/playback/events", Some(event)).await.0, StatusCode::NO_CONTENT);
     let (_, list) = common::call(&core.app, "GET", "/v1/recs/suppressions", None).await;
-    assert_eq!(list["items"][0]["origin"], "scrub_skip");
-    assert_eq!(list["items"][0]["scope"], "work");
-    assert!(list["items"][0]["fadesAt"].is_string());
+    assert_eq!(list, json!({"items": []}));
 }
 
 #[tokio::test]

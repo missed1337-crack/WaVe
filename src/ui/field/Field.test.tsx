@@ -15,7 +15,7 @@ import { useEffectsStore } from "../effects";
 const look = vi.hoisted(() => ({ current: { preset: "nuvo" as PresetId, mode: "dark" as PresetMode } }));
 
 vi.mock("../ports/covers", () => ({ useCoverSrc: (url: string | undefined) => url }));
-vi.mock("../ports/theme", () => ({ useLook: () => look.current, HALFTONE: "matrix", setSystemColours: () => undefined }));
+vi.mock("../ports/theme", () => ({ useLook: () => look.current, HALFTONE: "matrix" }));
 vi.mock("./DotField", () => ({ DotField: () => <div data-dots="" /> }));
 const playing = vi.hoisted(() => ({ cover: "" }));
 vi.mock("../ports/player", () => ({ usePlayingCover: () => playing.cover }));

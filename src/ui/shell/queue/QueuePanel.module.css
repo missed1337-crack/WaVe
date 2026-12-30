@@ -280,5 +280,3 @@
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .panel { bottom: 98px; }
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .panel { top: 64px; right: 14px; }
 :global(:root[data-interface="beta"]:not([data-platform="android"]) [data-nav="top"]) .panel { top: 82px; }
-
-:global(:root[data-interface="pure"]:not([data-platform="android"])) .panel { inset: 64px 14px 92px auto; --radius: 24px; }

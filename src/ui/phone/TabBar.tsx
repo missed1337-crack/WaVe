@@ -9,8 +9,6 @@ import { useTranslation } from "../ports/i18n";
 import { activeNav, type NavItem } from "../shell/navigate";
 import { useNav } from "../shell/useNav";
 import { useArranged } from "../arrange/arrange";
-import { barsSmall, showBars } from "../pure/PureBar";
-import { usePure } from "../shell/interfaceMode";
 import styles from "./phone.module.css";
 import { useTabBarDrag } from "./useTabBarDrag";
 
@@ -27,7 +25,6 @@ export function TabBar(): JSX.Element {
   const { t } = useTranslation();
   const { sections, go } = useNav();
   const status = useSync();
-  const pure = usePure();
   const { pathname, search } = useLocation();
   const previous = useRef("/");
   const active = pathname === "/profile" ? "profile" : activeNav(pathname);
@@ -37,19 +34,9 @@ export function TabBar(): JSX.Element {
     [place("home"), place("library"), place("stats"), { id: "profile" as const, label: t("ui.account.title"), href: "/profile" }],
     ({ id }) => id,
   );
-  const dragHandlers = useTabBarDrag(tabs.findIndex(tab => tab.id === active), !pure);
+  const dragHandlers = useTabBarDrag(tabs.findIndex(tab => tab.id === active));
   return (
-    <div
-      {...dragHandlers}
-      onClickCapture={(event) => {
-        // the bars that have stepped aside come back first
-        if (barsSmall() && event.target instanceof Element && event.target.closest("nav")) {
-          event.preventDefault();
-          event.stopPropagation();
-          showBars();
-        } else dragHandlers.onClickCapture(event);
-      }}
-      className={styles.dock} data-zone="menu" onDragStart={event => event.preventDefault()}>
+    <div {...dragHandlers} className={styles.dock} data-zone="menu" onDragStart={event => event.preventDefault()}>
       <nav className={styles.tabs} aria-label={t("ui.nav.label")} data-arrange="menu">
         {tabs.map(({ id, label, href }) => (
           <a
@@ -64,9 +51,8 @@ export function TabBar(): JSX.Element {
             onClick={(event) => go(event, href)}
           >
             <span className={styles.tabIcon}>
-              {id === "profile" ? <Avatar account={status?.account ?? null} size={pure ? 26 : 30} /> : <Icon name={ICONS[id]} size={24} />}
+              {id === "profile" ? <Avatar account={status?.account ?? null} size={30} /> : <Icon name={ICONS[id]} size={24} />}
             </span>
-            {pure ? <span className={styles.tabName}>{label}</span> : null}
           </a>
         ))}
       </nav>

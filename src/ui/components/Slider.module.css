@@ -8,11 +8,11 @@
 .control {
   position: relative;
   flex: 1;
-  height: 20px;
+  height: 24px;
   min-width: 0;
   /* the knob's translated rail would otherwise widen a scrolling parent at high values */
   overflow: clip;
-  overflow-clip-margin: 6px;
+  overflow-clip-margin: 10px;
   cursor: pointer;
   touch-action: none;
 }
@@ -23,18 +23,19 @@
 
 .track {
   position: absolute;
-  top: 8px;
+  top: 9px;
   right: 0;
   left: 0;
-  height: 4px;
+  height: 6px;
   overflow: hidden;
   border-radius: var(--n-r-pill);
   background: var(--n-switch);
+  box-shadow: var(--n-groove);
 }
 
 .rail {
   position: absolute;
-  inset: 0 7px;
+  inset: 0 13px;
   transform: translateX(calc(var(--p) * 100%));
   pointer-events: none;
 }
@@ -45,23 +46,42 @@
   right: 100%;
   bottom: 0;
   width: 100vw;
-  background: var(--n-control, var(--n-ink));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 60%), var(--n-control, var(--n-ink));
 }
 
 .knob {
   position: absolute;
   top: 3px;
-  left: -7px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  left: -13px;
+  width: 26px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--n-knob);
+  box-shadow: var(--n-knob-rim);
+  transition:
+    scale 0.32s cubic-bezier(0.2, 1.5, 0.35, 1),
+    background-color 0.2s;
+}
+
+/* held, it swells and clears: the rail is seen through it */
+.control[data-held] .knob {
+  background: var(--n-knob-held);
+  scale: 1.28;
+}
+
+.control[aria-disabled] {
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .knob {
+    transition: none;
+  }
 }
 
 .control:focus-visible .knob {
   box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.3),
+    var(--n-knob-rim),
     var(--n-focus-glow);
 }
 

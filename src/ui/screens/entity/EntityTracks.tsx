@@ -13,7 +13,7 @@ import { navigateWithTransition } from "../../shell/navigate";
 import { AddToPlaylistPopover } from "../../shell/popovers/AddToPlaylistPopover";
 import type { TrackMatch } from "./entityModel";
 import { songMenuNotInterested } from "../../recs/notInterested";
-import { trackMenuItems, type TrackMenuActions } from "./trackMenu";
+import { trackMenuHead, trackMenuItems, type TrackMenuActions } from "./trackMenu";
 import { TrackList, trackKey, type TrackListProps } from "./TrackList";
 import { TrackBulkBar } from "./TrackBulkBar";
 import { useTrackSelection } from "./trackSelection";
@@ -152,6 +152,7 @@ export function EntityTracks({ shown, tracks, unavailable, onPlay, numbered, hid
         anchor={menu?.anchor ?? null}
         at={menu?.at}
         onClose={() => setMenuOpen(false)}
+        head={menu ? trackMenuHead(menu.track) : undefined}
         items={menu ? trackMenuItems(menu.track, {}, actions) : []}
       />
       <Popover open={addOpen} anchor={add?.anchor ?? null} onClose={() => setAddOpen(false)} title={t("ui.add.title")} width={320}>

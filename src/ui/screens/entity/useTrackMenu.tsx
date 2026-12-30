@@ -10,7 +10,7 @@ import { songMenuNotInterested } from "../../recs/notInterested";
 import { navigateWithTransition } from "../../shell/navigate";
 import { AddToPlaylistPopover } from "../../shell/popovers/AddToPlaylistPopover";
 import { openLyricsTool } from "../lyrics/lyricsTools";
-import { trackMenuItems, type TrackMenuActions } from "./trackMenu";
+import { trackMenuHead, trackMenuItems, type TrackMenuActions } from "./trackMenu";
 import { openArtist } from "../../shell/openArtist";
 
 interface MenuState {
@@ -72,6 +72,7 @@ export function useTrackMenu(): TrackMenu {
           anchor={menu?.anchor ?? null}
           at={menu?.at}
           onClose={() => setMenuOpen(false)}
+          head={menu ? trackMenuHead(menu.track) : undefined}
           items={menu ? trackMenuItems(menu.track, {}, actions) : []}
         />
         <Popover open={addOpen} anchor={add?.anchor ?? null} onClose={() => setAddOpen(false)} title={t("ui.add.title")} width={320}>

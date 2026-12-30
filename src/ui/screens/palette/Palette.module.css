@@ -162,7 +162,7 @@
 }
 
 .filter[aria-pressed="true"] {
-  color: var(--n-on-control, var(--n-field));
+  color: var(--n-on-drop);
 }
 
 .unseen {

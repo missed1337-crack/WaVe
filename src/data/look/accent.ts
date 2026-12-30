@@ -27,9 +27,6 @@ export function onAccent(accent: string): string {
 }
 
 /** The light behind the pages colours the whole design, as long as the person has not chosen a theme or an accent of their own. */
-/** The system design has colours of its own: themes do not reach it, only light, dark and the person's accent. */
-export const useSystem = create<{ on: boolean }>(() => ({ on: false }));
-
 export const useLight = create<{ colour: string | null }>(() => ({ colour: null }));
 
 const towards = (from: string, to: string, share: number) => {
@@ -70,38 +67,6 @@ export function accentTokens(accent: string, field: string): Tokens {
 export function withAccent(tokens: Tokens, accent: string | null, filled: boolean): Tokens {
   if (accent === null && !filled) return tokens;
   return { ...tokens, ...accentTokens(accent ?? tokens["n-accent"], tokens["n-field"]) };
-}
-
-const SYSTEM: Record<PresetMode, Tokens & { "n-accent": string; "n-field": string }> = {
-  light: {
-    "n-field": "#ffffff",
-    "n-deep": "#ffffff",
-    "n-raised": "#f2f2f7",
-    "n-ink": "#1d1d1f",
-    "n-ink-2": "#5f5f64",
-    "n-ink-3": "#6e6e73",
-    "n-hair": "rgba(60, 60, 67, 0.16)",
-    "n-tint": "rgba(118, 118, 128, 0.12)",
-    "n-accent": "#0071e3",
-  },
-  dark: {
-    "n-field": "#000000",
-    "n-deep": "#000000",
-    "n-raised": "#1c1c1e",
-    "n-ink": "#f5f5f7",
-    "n-ink-2": "#aeaeb2",
-    "n-ink-3": "#98989d",
-    "n-hair": "rgba(255, 255, 255, 0.13)",
-    "n-tint": "rgba(118, 118, 128, 0.24)",
-    "n-accent": "#0a84ff",
-  },
-};
-
-export function systemTokens(mode: PresetMode, accent: string | null): Tokens {
-  const base = SYSTEM[mode];
-  const tokens = { ...base, ...accentTokens(accent ?? base["n-accent"], base["n-field"]) };
-  // white words on a colour, as the system does it, wherever they can be read
-  return contrastRatio("#ffffff", tokens["n-control"]) >= 3 ? { ...tokens, "n-on-control": "#ffffff" } : tokens;
 }
 
 export function presetLook(preset: Preset, mode: PresetMode, accent: string | null, light: string | null = null): Tokens {

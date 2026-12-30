@@ -5,6 +5,7 @@ import { coverRadius } from "../../geometry";
 import { Icon } from "../../icons/Icon";
 import type { IconName } from "../../icons";
 import { useTranslation } from "../../ports/i18n";
+import { phone } from "../../ports/platform";
 import type { Track } from "../../ports/recs";
 import { firstArtist } from "../../recs/notInterestedItems";
 import { ShelfHeading } from "./ShelfHeading";
@@ -79,7 +80,7 @@ export function CoverShelf({ name, title, icon, shelf: state, songs, size, lead,
   return (
     <section className={shelf.shelf} aria-label={title} data-shelf={name}>
       <ShelfHeading icon={icon} title={title} busy={state.busy} onRefresh={state.refresh} />
-      <div className={shelf.row} data-scroll-x="">
+      <div className={shelf.row}>
         {lead}
         <div key={state.round} className={rowClass(state, styles.covers)}>
           {songs.map((track, index) => (
@@ -108,7 +109,9 @@ export function ArtistLead({ name, cover, size, onPlay }: { name: string; cover:
 }
 
 const STACK = 4;
-const STACK_SIZE = 148;
+const STACK_SIZE = phone ? 124 : 148;
+/** How far each cover looks out from under the one before it; on the phone the stack fills the card, the words go under it. */
+const STACK_STEP = phone ? 50 : 36;
 
 export function ShuffleCard({
   title,
@@ -128,13 +131,13 @@ export function ShuffleCard({
     <section className={shelf.shelf} aria-label={title} data-shelf="shuffle">
       <ShelfHeading icon="shuffle" title={title} busy={state.busy} onRefresh={state.refresh} />
       <div className={styles.shuffle}>
-        <div key={state.round} className={rowClass(state, styles.stack)} style={{ width: STACK_SIZE + (STACK - 1) * 36, height: STACK_SIZE }}>
+        <div key={state.round} className={rowClass(state, styles.stack)} style={{ width: STACK_SIZE + (STACK - 1) * STACK_STEP, height: STACK_SIZE }}>
           {songs.slice(0, STACK).map((track, index) => (
             <button
               key={track.id}
               type="button"
               className={styles.stacked}
-              style={{ ...order(index), zIndex: STACK - index, left: index * 36 }}
+              style={{ ...order(index), zIndex: STACK - index, left: index * STACK_STEP }}
               data-song={track.id}
               aria-label={`${track.title}, ${track.artists}`}
               onClick={() => onPlay(index)}

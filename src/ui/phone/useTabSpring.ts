@@ -8,19 +8,28 @@ function advance(edge: Edge, goal: number, k: number, damping: number, dt: numbe
   return Math.abs(goal - edge.x) + Math.abs(edge.speed) / 15;
 }
 
+/** The bar the drop runs in, and its stops: the links of the bar, or what is marked as a stop. */
+export const trackOf = (root: HTMLElement | null): HTMLElement | null => root?.querySelector<HTMLElement>("[data-drop-track]") ?? root?.querySelector("nav") ?? null;
+export const stopsOf = (track: HTMLElement): HTMLElement[] => {
+  const marked = track.querySelectorAll<HTMLElement>("[data-stop]");
+  return Array.from(marked.length ? marked : track.querySelectorAll("a"));
+};
+
 // Coordinates are in tab widths, so a resize needs no new measurements.
 export function useTabSpring(ref: RefObject<HTMLDivElement | null>, selected: number) {
   const move = useRef<(index: number, held: boolean) => void>(() => {});
   useLayoutEffect(() => {
-    const nav = ref.current?.querySelector("nav");
+    const nav = trackOf(ref.current);
     if (!nav) return;
     const style = nav.style;
-    const tabs = Array.from(nav.querySelectorAll("a"));
+    // the user may move the tabs about, so they are asked for anew
+    let tabs = stopsOf(nav);
     const left = { x: 0, speed: 0 };
     const right = { x: 1, speed: 0 };
     const lift = { x: 0, speed: 0 };
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0, last = 0, target = -1, lit = -1;
+    let frame = 0, last = 0, target = -1;
+    let lit: HTMLElement | undefined;
     let dragging = false;
 
     function draw() {
@@ -32,10 +41,10 @@ export function useTabSpring(ref: RefObject<HTMLDivElement | null>, selected: nu
       style.setProperty("--slide", start * 100 + "%");
       style.setProperty("--stretch", String(stretch));
       style.setProperty("--lift", String(height));
-      const nearest = target < 0 ? -1 : Math.max(0, Math.min(tabs.length - 1, Math.floor(center)));
+      const nearest = target < 0 ? undefined : tabs[Math.max(0, Math.min(tabs.length - 1, Math.floor(center)))];
       if (lit !== nearest) {
-        tabs[lit]?.removeAttribute("data-lit");
-        tabs[nearest]?.setAttribute("data-lit", "");
+        lit?.removeAttribute("data-lit");
+        nearest?.setAttribute("data-lit", "");
         lit = nearest;
       }
     }
@@ -63,14 +72,15 @@ export function useTabSpring(ref: RefObject<HTMLDivElement | null>, selected: nu
 
     move.current = (index, held) => {
       const first = target < 0;
+      tabs = stopsOf(nav);
       target = index;
       dragging = held;
       // Search has its own button. Fade the indicator in place, never slide to tab -1.
       if (index < 0) {
         cancelAnimationFrame(frame);
         frame = 0;
-        tabs[lit]?.removeAttribute("data-lit");
-        lit = -1;
+        lit?.removeAttribute("data-lit");
+        lit = undefined;
         return;
       }
       if (first || reduced.matches || document.documentElement.hasAttribute("data-reduce-effects")) {

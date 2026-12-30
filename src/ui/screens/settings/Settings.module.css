@@ -215,7 +215,7 @@
 }
 
 .item[aria-selected="true"] {
-  color: var(--n-on-control, var(--n-field));
+  color: var(--n-on-drop);
   font-weight: 600;
 }
 

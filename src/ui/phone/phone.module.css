@@ -123,20 +123,22 @@
   inset: 5px auto 5px 4px;
   width: calc((100% - 8px) / 4);
   border-radius: 999px;
-  background: white;
-  box-shadow: inset 0 0 0 1px white;
+  background: var(--n-drop);
+  box-shadow: var(--n-drop-rim);
   pointer-events: none;
   transform-origin: left center;
-  transform: translate3d(var(--slide, 0%), 0, 0) scale(var(--stretch, 1), var(--lift, 1));
+  transform: translate3d(var(--slide, 0%), 0, 0) scale(var(--stretch, 1), calc(1 + (var(--lift, 1) - 1) * 1.9));
   opacity: 0;
   transition: opacity 120ms;
 }
 .tabs:has([aria-current])::before,
 .dock[data-sliding] .tabs::before { opacity: 1; }
 .tab { position: relative; }
-.tab[data-lit] { color: #101012; }
-.tab[data-lit] [data-account-avatar] { background: rgba(16, 16, 18, 0.14); color: inherit; }
-.dock[data-sliding] .tab[data-lit] .tabIcon { transform: scale(1.12); }
+/* the held drop is taller than the bar, and the tab under it is seen larger, as through a lens */
+.dock[data-sliding] .tabs { overflow: visible; }
+.dock[data-sliding] .tabs::before { box-shadow: var(--n-drop-rim), 0 12px 26px -10px rgb(0 0 0 / 55%); }
+.tab[data-lit] { color: var(--n-ink); }
+.dock[data-sliding] .tab[data-lit] .tabIcon { transform: scale(1.24); }
 @media (prefers-reduced-motion: reduce) {
   .tabs::before { transition: none; }
   .dock[data-sliding] .tab[data-lit] .tabIcon { transform: none; }
@@ -160,8 +162,9 @@
 }
 
 .searchTab[aria-current="page"] {
-  background: rgba(255, 255, 255, 0.96);
-  color: #141518;
+  background: var(--n-drop);
+  box-shadow: var(--n-drop-rim);
+  color: var(--n-ink);
 }
 
 .mini {
@@ -378,64 +381,3 @@
   box-shadow: var(--n-panel-shadow-s);
 }
 :global(:root[data-interface="beta"]) .miniProgress { inset: auto 30px 0; }
-
-/* the system design: named tabs in the accent, a separate search, and both step aside while one reads on */
-:global(:root[data-interface="pure"]) .dock { height: 62px; gap: 8px; touch-action: none; }
-:global(:root[data-interface="pure"]) :is(.tabs, .searchTab, .mini) {
-  border: 0;
-  background: var(--pure-glass);
-  -webkit-backdrop-filter: var(--pure-blur);
-  backdrop-filter: var(--pure-blur);
-  box-shadow: var(--pure-rim), var(--pure-lift);
-}
-:global(:root[data-interface="pure"]) .tabs { height: 62px; padding: 4px; }
-:global(:root[data-interface="pure"]) .tabs::before { inset: 4px auto 4px 4px; background: var(--n-fill); box-shadow: none; }
-:global(:root[data-interface="pure"]) .tab { grid-template-rows: 28px 14px; align-content: center; justify-items: center; color: var(--n-ink); }
-:global(:root[data-interface="pure"]) .tab[data-lit] { color: var(--n-accent); }
-:global(:root[data-interface="pure"]) .tabIcon { width: 30px; height: 28px; }
-:global(:root[data-interface="pure"]) .tabName { max-width: 100%; overflow: hidden; font: 600 10.5px/14px var(--n-font); letter-spacing: -0.005em; white-space: nowrap; text-overflow: ellipsis; }
-:global(:root[data-interface="pure"]) .searchTab { width: 62px; height: 62px; color: var(--n-ink); }
-:global(:root[data-interface="pure"]) .searchTab[aria-current="page"] { background: var(--pure-glass); color: var(--n-accent); }
-:global(:root[data-interface="pure"]) .mini {
-  bottom: calc(78px + var(--sys-bottom, 0px));
-  height: 56px;
-  padding: 0 6px;
-  border-radius: 28px;
-  touch-action: none;
-}
-:global(:root[data-interface="pure"]) .miniOpen { gap: 10px; padding-left: 4px; }
-:global(:root[data-interface="pure"]) .miniOpen :global([data-cover]) { border-radius: 10px; }
-:global(:root[data-interface="pure"]) .miniTitle { font-size: 15px; line-height: 19px; }
-:global(:root[data-interface="pure"]) .miniLine { font-size: 13px; line-height: 17px; }
-:global(:root[data-interface="pure"]) .miniText { gap: 0; }
-:global(:root[data-interface="pure"]) .miniPlay { background: transparent; color: var(--n-ink); box-shadow: none; }
-:global(:root[data-interface="pure"]) .miniProgress { inset: auto 26px 0; border-radius: 1px; }
-:global(:root[data-interface="pure"]) .mini .miniButton[data-liked] { color: var(--n-accent); }
-
-@media (prefers-reduced-motion: no-preference) {
-  :global(:root[data-interface="pure"]) .tabs { transition: flex-grow var(--pure-t) var(--pure-spring), height var(--pure-t) var(--pure-spring), padding var(--pure-t) var(--pure-spring); }
-  :global(:root[data-interface="pure"]) .searchTab { transition: width var(--pure-t) var(--pure-spring), height var(--pure-t) var(--pure-spring), color 0.2s, scale var(--pure-t-bouncy) var(--pure-bouncy); }
-  :global(:root[data-interface="pure"]) .searchTab:active { transform: none; scale: 1.1; transition-duration: 0.14s; }
-  :global(:root[data-interface="pure"]) .mini { transition: bottom var(--pure-t) var(--pure-spring), inset-inline var(--pure-t) var(--pure-spring), height var(--pure-t) var(--pure-spring), scale var(--pure-t-bouncy) var(--pure-bouncy); }
-  :global(:root[data-interface="pure"]) .mini:active { scale: 1.015; }
-  :global(:root[data-interface="pure"]) .miniButton { transition: opacity 0.2s, width var(--pure-t) var(--pure-spring); }
-  :global(:root[data-interface="pure"]) .tab { transition: opacity 0.2s, color 0.2s; }
-}
-
-:global(:root[data-interface="pure"][data-bars="small"]) .dock { height: 50px; justify-content: space-between; }
-:global(:root[data-interface="pure"][data-bars="small"]) .tabs { flex: 0 0 50px; height: 50px; padding: 0; }
-:global(:root[data-interface="pure"][data-bars="small"]) .tabs::before { opacity: 0 !important; }
-:global(:root[data-interface="pure"][data-bars="small"]) .tab { position: absolute; inset: 0; grid-template-rows: 50px; opacity: 0; pointer-events: none; }
-:global(:root[data-interface="pure"][data-bars="small"]) .tab[data-lit] { opacity: 1; pointer-events: auto; }
-:global(:root[data-interface="pure"][data-bars="small"]) .tabs:not(:has([data-lit])) > .tab:first-child { opacity: 1; pointer-events: auto; }
-:global(:root[data-interface="pure"][data-bars="small"]) .tabName { display: none; }
-:global(:root[data-interface="pure"][data-bars="small"]) .searchTab { width: 50px; height: 50px; }
-:global(:root[data-interface="pure"][data-bars="small"]) .mini {
-  inset-inline: calc(74px + var(--sys-left, 0px)) calc(74px + var(--sys-right, 0px));
-  bottom: calc(8px + var(--sys-bottom, 0px));
-  height: 50px;
-  border-radius: 25px;
-}
-:global(:root[data-interface="pure"][data-bars="small"]) .miniOpen { padding-left: 2px; }
-:global(:root[data-interface="pure"][data-bars="small"]) .mini .miniOpen > :first-child { width: 36px !important; height: 36px !important; }
-:global(:root[data-interface="pure"][data-bars="small"]) .mini :is(.miniButton, .miniProgress) { width: 0; opacity: 0; pointer-events: none; }

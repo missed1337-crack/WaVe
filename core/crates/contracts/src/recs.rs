@@ -24,7 +24,7 @@ pub struct SuppressionItem {
     pub id: i64,
     /// `exact`, `work`, `artist` or `artist_forever`, as in the request.
     pub scope: String,
-    /// `user` or `scrub_skip` (added automatically after a scrub-then-skip).
+    /// Always `user`: nothing is hidden by itself.
     pub origin: String,
     pub track: Option<Value>,
     pub penalty: f64,

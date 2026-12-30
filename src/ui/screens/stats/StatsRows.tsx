@@ -1,4 +1,4 @@
-import { useMemo, useState, type JSX } from "react";
+import { useMemo, useState, type CSSProperties, type JSX, type MouseEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { Cover } from "../../components/Cover";
 import { Menu } from "../../components/Menu";
@@ -14,7 +14,7 @@ import { songMenuNotInterested } from "../../recs/notInterested";
 import { navigateWithTransition } from "../../shell/navigate";
 import { AddToPlaylistPopover } from "../../shell/popovers/AddToPlaylistPopover";
 import { useUnavailable } from "../entity/EntityTracks";
-import { trackMenuItems, type TrackMenuActions } from "../entity/trackMenu";
+import { trackMenuHead, trackMenuItems, type TrackMenuActions } from "../entity/trackMenu";
 import { openLyricsTool } from "../lyrics/lyricsTools";
 import { MediaRow } from "../MediaRow";
 import { openArtist } from "../../shell/openArtist";
@@ -36,6 +36,51 @@ function Move({ row }: { row: StatsRow }): JSX.Element | null {
       <Icon name={up ? "chevron-up" : "chevron-down"} size={16} />
       {Math.abs(row.rankDelta)}
     </span>
+  );
+}
+
+function Rank({ row }: { row: StatsRow }): JSX.Element {
+  return (
+    <span className={styles.rank}>
+      {row.rank}
+      <Move row={row} />
+    </span>
+  );
+}
+
+/** How much of the leader's listening a row has; drawn as the light behind it. */
+const weight = (row: StatsRow, rows: readonly StatsRow[]) => ({ "--w": row.plays / Math.max(1, ...rows.map((item) => item.plays)) }) as CSSProperties;
+
+const PODIUM = 3;
+const PODIUM_PX = phone ? [104, 82, 82] : [136, 108, 108];
+
+/** The first three, side by side, the first in the middle and the largest. */
+function Podium({
+  rows,
+  meta,
+  round = false,
+  onPick,
+  onMenu,
+}: {
+  rows: readonly StatsRow[];
+  meta: (row: StatsRow) => string;
+  round?: boolean;
+  onPick: (row: StatsRow) => void;
+  onMenu?: (row: StatsRow, event: MouseEvent<HTMLButtonElement>) => void;
+}): JSX.Element {
+  return (
+    <div className={styles.podium}>
+      {rows.map((row, index) => (
+        <button key={row.id} type="button" className={styles.place} data-place={index + 1} data-stats-row="" onClick={() => onPick(row)} onContextMenu={onMenu ? (event) => onMenu(row, event) : undefined}>
+          <span className={styles.placeCover} data-round={round ? "" : undefined}>
+            <SongCover id={row.id} src={row.coverUrl} size={PODIUM_PX[index]} radius={round ? PODIUM_PX[index] / 2 : 18} />
+            <b>{index + 1}</b>
+          </span>
+          <span className={styles.placeTitle}>{row.title}</span>
+          <span className={styles.placeNote}>{meta(row)}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -85,6 +130,7 @@ export function useSongMenu(): {
           anchor={menu?.anchor ?? null}
           at={menu?.at}
           onClose={() => setMenuOpen(false)}
+          head={menu ? trackMenuHead(menu.track) : undefined}
           items={menu ? trackMenuItems(menu.track, {}, actions) : []}
         />
         <Popover open={addOpen} anchor={add?.anchor ?? null} onClose={() => setAddOpen(false)} title={t("ui.add.title")} width={320}>
@@ -97,11 +143,15 @@ export function useSongMenu(): {
 
 export interface SongRowsProps {
   rows: readonly StatsRow[];
+  /** Beside the name of the artist on the narrow screen, at the end of the row on the wide one. */
   meta: (row: StatsRow) => string;
+  /** Behind it, where there is room. */
+  time?: (row: StatsRow) => string;
   ranked?: boolean;
+  podium?: boolean;
 }
 
-export function SongRows({ rows, meta, ranked = false }: SongRowsProps): JSX.Element {
+export function SongRows({ rows, meta, time, ranked = false, podium = false }: SongRowsProps): JSX.Element {
   const { t } = useTranslation();
   const currentId = usePlayerStore((state) => state.currentTrack?.id ?? null);
   const list = useMemo(
@@ -116,11 +166,28 @@ export function SongRows({ rows, meta, ranked = false }: SongRowsProps): JSX.Ele
   const unavailable = useUnavailable(tracks);
   const menu = useSongMenu();
   const playable = tracks.filter((track) => unavailable(track) === null);
+  const stand = podium && list.length > PODIUM;
+  const trackOf = (row: StatsRow) => list.find((item) => item.row === row)?.track;
   return (
     <div className={styles.rows}>
-      {list.map(({ row, track }) => (
-        <div key={row.id} className={styles.rankedRow} data-stats-row="">
-          {ranked ? <span className={styles.rank}>{row.rank}</span> : null}
+      {stand ? (
+        <Podium
+          rows={list.slice(0, PODIUM).map(({ row }) => row)}
+          meta={meta}
+          onPick={(row) => {
+            const track = trackOf(row);
+            if (track && unavailable(track) === null) void playerEngine.playTrack(track, playable, CONTEXT, "");
+          }}
+          onMenu={(row, event) => {
+            event.preventDefault();
+            const track = trackOf(row);
+            if (track) menu.open(track, event.currentTarget, { x: event.clientX, y: event.clientY });
+          }}
+        />
+      ) : null}
+      {list.slice(stand ? PODIUM : 0).map(({ row, track }) => (
+        <div key={row.id} className={styles.rankedRow} data-stats-row="" style={ranked ? weight(row, rows) : undefined}>
+          {ranked ? <Rank row={row} /> : null}
           <MediaRow
             className={styles.mediaRow}
             leading={
@@ -141,9 +208,8 @@ export function SongRows({ rows, meta, ranked = false }: SongRowsProps): JSX.Ele
               </button>
             }
             title={row.title}
-            subtitle={row.subtitle}
-            meta={meta(row)}
-            extra={ranked ? <Move row={row} /> : undefined}
+            subtitle={phone ? [row.subtitle, meta(row)].filter(Boolean).join(" · ") : row.subtitle}
+            meta={phone ? undefined : [meta(row), time?.(row)].filter(Boolean).join(" · ") || undefined}
             active={track.id === currentId}
             onActivate={unavailable(track) === null ? () => void playerEngine.playTrack(track, playable, CONTEXT, "") : undefined}
             onContextMenu={(event) => {
@@ -163,30 +229,37 @@ export function SongRows({ rows, meta, ranked = false }: SongRowsProps): JSX.Ele
 export function GroupRows({
   rows,
   meta,
-  radius = 8,
+  time,
+  radius = 11,
   open,
 }: {
   rows: readonly StatsRow[];
   meta: (row: StatsRow) => string;
+  time?: (row: StatsRow) => string;
   radius?: number;
   open?: (row: StatsRow) => string | null;
 }): JSX.Element {
   const navigate = useNavigate();
+  const go = (row: StatsRow) => {
+    const href = open?.(row);
+    if (href) navigateWithTransition(navigate, href);
+  };
+  const stand = rows.length > PODIUM && rows.slice(0, PODIUM).every((row) => row.coverUrl);
   return (
     <div className={styles.rows}>
-      {rows.map((row) => {
+      {stand ? <Podium rows={rows.slice(0, PODIUM)} meta={meta} round={radius > 20} onPick={go} /> : null}
+      {rows.slice(stand ? PODIUM : 0).map((row) => {
         const href = open?.(row) ?? null;
         return (
-          <div key={row.id} className={styles.rankedRow} data-stats-row="">
-            <span className={styles.rank}>{row.rank}</span>
+          <div key={row.id} className={styles.rankedRow} data-stats-row="" style={weight(row, rows)}>
+            <Rank row={row} />
             <MediaRow
               className={styles.mediaRow}
               leading={<Cover src={row.coverUrl ?? ""} size={48} radius={radius} fetchPriority="low" />}
               title={row.title}
               // beside the name it would leave the narrow screen no room for the name itself
               subtitle={phone ? [row.subtitle, meta(row)].filter(Boolean).join(" · ") : row.subtitle}
-              meta={phone ? undefined : meta(row)}
-              extra={<Move row={row} />}
+              meta={phone ? undefined : [meta(row), time?.(row)].filter(Boolean).join(" · ") || undefined}
               onActivate={href ? () => navigateWithTransition(navigate, href) : undefined}
             />
           </div>

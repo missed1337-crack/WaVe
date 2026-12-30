@@ -6,7 +6,7 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  min-width: 260px;
+  min-width: 248px;
   max-width: min(360px, calc(100vw - 24px));
   max-height: calc(100dvh - 24px);
   padding: 7px;
@@ -25,8 +25,7 @@
 .lit {
   position: absolute;
   top: 0;
-  right: 7px;
-  left: 7px;
+  left: 0;
   border-radius: 12px;
   background: var(--n-pop-hover);
   pointer-events: none;
@@ -35,6 +34,61 @@
 
 .lit[data-danger] {
   background: color-mix(in srgb, var(--n-danger-ink) 11%, transparent);
+}
+
+.head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 11px;
+  padding: 5px 7px 10px;
+}
+
+.about {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+}
+
+.about > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.about > b {
+  font: 600 14.5px/1.3 var(--n-font);
+}
+
+.about > span {
+  color: var(--n-ink-2);
+  font: 400 12.5px/1.3 var(--n-font);
+}
+
+/* what is wanted most stands side by side at the top */
+.quick {
+  display: grid;
+  flex: none;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+.quick .item {
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  height: 58px;
+  padding: 0 3px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--n-ink) 7%, transparent);
+  font-size: 11.5px;
+}
+
+.quick .label {
+  flex: none;
+  max-width: 100%;
 }
 
 .group {
@@ -47,15 +101,15 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 14px;
-  height: 42px;
-  padding: 0 14px;
+  gap: 12px;
+  height: 40px;
+  padding: 0 12px;
   overflow: hidden;
   border: 0;
   border-radius: 12px;
   background: transparent;
   color: var(--n-ink);
-  font: 500 15.5px/1.3 var(--n-font);
+  font: 500 15px/1.3 var(--n-font);
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -124,7 +178,7 @@
 }
 
 .item[data-nested] {
-  padding-left: 50px;
+  padding-left: 46px;
 }
 
 .children {
@@ -177,32 +231,27 @@
   }
 }
 
-/* the phone gets the same card beside the button, with rows for a finger */
+/* the phone gets the same small card beside the button, with rows a finger still hits */
 :global(:root[data-platform="android"]) .menu {
-  min-width: min(268px, calc(100vw - 24px));
-  max-width: calc(100vw - 24px);
-  max-height: calc(100dvh - 24px - var(--sys-top, 0px) - var(--sys-bottom, 0px));
-  padding: 8px;
-  border-radius: 24px;
+  min-width: min(248px, calc(100vw - 24px));
+  max-width: min(308px, calc(100vw - 24px));
+  max-height: min(68dvh, calc(100dvh - 24px - var(--sys-top, 0px) - var(--sys-bottom, 0px)));
+  border-radius: 21px;
   background: var(--n-pane-sheen), var(--n-pane-thick);
   -webkit-backdrop-filter: var(--n-pane-blur);
   backdrop-filter: var(--n-pane-blur);
 }
 
 :global(:root[data-platform="android"]) .item {
-  gap: 16px;
-  height: 50px;
-  padding: 0 14px;
-  border-radius: 16px;
-  font-size: 16px;
+  height: 42px;
+  border-radius: 14px;
 }
 
-:global(:root[data-platform="android"]) .item[data-nested] {
-  padding-left: 52px;
-}
-
-:global(:root[data-platform="android"]) .note {
-  font-size: 15px;
+:global(:root[data-platform="android"]) .quick .item {
+  height: 58px;
+  padding: 0;
+  font-size: 10.5px;
+  letter-spacing: -0.02em;
 }
 
 :global(:root[data-platform="android"]) .menu .lit {
@@ -213,24 +262,34 @@
   background: var(--n-pop-hover);
 }
 
-/* the beta: a menu of tiles. Rows without pictures stay a list; the tile under the pointer turns inside out */
+/* the beta: low tiles beside each other, the picture before the word. The tile under the pointer turns inside out */
 :global(:root[data-interface="beta"]) .menu {
   flex-flow: row wrap;
-  gap: 6px;
-  width: 312px;
+  gap: 5px;
+  width: 324px;
   min-width: 0;
   max-width: calc(100vw - 24px);
-  padding: 8px;
-  border-radius: 26px;
+  padding: 7px;
+  border-radius: 24px;
+}
+
+:global(:root[data-interface="beta"][data-platform="android"]) .menu {
+  width: 304px;
+}
+
+:global(:root[data-interface="beta"]) :is(.head, .quick) {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+:global(:root[data-interface="beta"]) .head {
+  padding: 4px 6px 5px;
 }
 
 :global(:root[data-interface="beta"]) .lit {
-  right: auto;
-  left: 0;
-  width: var(--lit-width);
-  border-radius: 19px;
+  border-radius: 17px;
   background: var(--n-ink);
-  transform: translate(var(--lit-x), var(--lit-y)) !important;
 }
 
 :global(:root[data-interface="beta"]) .lit[data-danger] { background: #ff3b52; }
@@ -242,65 +301,69 @@
 
 :global(:root[data-interface="beta"]) .item {
   flex: 1 1 100%;
-  height: 44px;
-  border-radius: 16px;
+  height: 40px;
+  border-radius: 17px;
   transition: background-color 0.16s, color 0.16s, transform 0.3s cubic-bezier(0.2, 1.6, 0.35, 1);
 }
 
-:global(:root[data-interface="beta"]) .item:has(> .icon):not([data-nested]) {
-  position: relative;
-  flex: 1 1 calc(50% - 3px);
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 6px;
+/* a style with its share, too, needs only half of the width */
+:global(:root[data-interface="beta"]) .menu > .item:has(> :is(.icon, .note)) {
+  flex-basis: calc(50% - 3px);
+  gap: 9px;
   min-width: 0;
-  height: 80px;
-  padding: 12px 13px;
-  border-radius: 19px;
-  background: color-mix(in srgb, var(--n-ink) 8%, transparent);
-  font-size: 14px;
-  line-height: 1.2;
+  padding: 0 11px;
+  background: color-mix(in srgb, var(--n-ink) 7%, transparent);
+  font-size: 13.5px;
+  line-height: 1.16;
+}
+
+:global(:root[data-interface="beta"]) .menu > .item:has(> .note) {
+  height: 38px;
+}
+
+:global(:root[data-interface="beta"]) :is(.menu, .group) > .item:has(> .icon) {
+  height: 48px;
   white-space: normal;
 }
 
-:global(:root[data-interface="beta"]) .item:has(> .icon):not([data-nested]) > .label {
-  display: -webkit-box;
+:global(:root[data-interface="beta"]) .group > .item {
   flex: none;
-  max-width: 100%;
+  gap: 9px;
+  padding: 0 11px;
+  background: color-mix(in srgb, var(--n-ink) 7%, transparent);
+  font-size: 13.5px;
+  line-height: 1.16;
+}
+
+:global(:root[data-interface="beta"]) :is(.menu, .group) > .item:has(> .icon) > .label {
+  display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
-:global(:root[data-interface="beta"]) .item:has(> .icon):not([data-nested]) > :is(.note, .chosen, .chevron) {
-  position: absolute;
-  top: 13px;
-  right: 13px;
-  margin: 0;
+:global(:root[data-interface="beta"]) .item > .icon {
+  width: 20px;
+  height: 20px;
+  color: inherit;
 }
 
-:global(:root[data-interface="beta"]) .item > .icon { color: inherit; }
+:global(:root[data-interface="beta"]) .menu > .item[data-danger] { flex-basis: 100%; }
+:global(:root[data-interface="beta"]) .quick .item { height: 60px; border-radius: 17px; }
+:global(:root[data-interface="beta"]) .item > .note { font-size: 13px; }
+
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .lit ~ .item:focus:not(:disabled) { color: var(--n-field); }
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .lit ~ .group .item:focus:not(:disabled) { color: var(--n-field); }
-:global(:root[data-interface="beta"][data-platform="android"]) .item:is(:active, :focus-visible):not(:disabled) { background: var(--n-ink); color: var(--n-field); }
+:global(:root[data-interface="beta"]:not([data-platform="android"])) .lit ~ .quick .item:focus:not(:disabled) { color: var(--n-field); }
+:global(:root[data-interface="beta"][data-platform="android"]) .menu .item:is(:active, :focus-visible):not(:disabled) { background: var(--n-ink); color: var(--n-field); }
 :global(:root[data-interface="beta"]) .item:focus:not(:disabled) > * { color: inherit; }
 :global(:root[data-interface="beta"]) .item[data-danger] { color: var(--n-danger-ink); }
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .lit ~ .item[data-danger]:focus:not(:disabled) { color: #fff; }
-:global(:root[data-interface="beta"][data-platform="android"]) .item[data-danger]:is(:active, :focus-visible):not(:disabled) { background: #ff3b52; color: #fff; }
+:global(:root[data-interface="beta"][data-platform="android"]) .menu .item[data-danger]:is(:active, :focus-visible):not(:disabled) { background: #ff3b52; color: #fff; }
 :global(:root[data-interface="beta"]) .item:active:not(:disabled) { transform: scale(0.95); }
 
+/* tiles need no lines between them */
 :global(:root[data-interface="beta"]) .separator { flex: 1 1 100%; height: 0; margin: 0; }
+:global(:root[data-interface="beta"]) .menu:has(> .item > .icon) > .separator { display: none; }
 :global(:root[data-interface="beta"]) .group { flex: 1 1 calc(50% - 3px); min-width: 0; gap: 4px; }
-:global(:root[data-interface="beta"]) .group > .item { flex: none; }
 :global(:root[data-interface="beta"]) .group:has(> [data-open]) { flex-basis: 100%; }
 :global(:root[data-interface="beta"]) .item[data-nested] { flex: none; padding-left: 16px; }
-
-/* tiles need no lines between them, and a long menu of them goes in three columns */
-:global(:root[data-interface="beta"]) .menu:has(> .item > .icon) > .separator { display: none; }
-:global(:root[data-interface="beta"]) .menu:has(> :nth-child(n + 9)):has(> .item > .icon) { width: 424px; }
-:global(:root[data-interface="beta"]) .menu:has(> :nth-child(n + 9)) > .item:has(> .icon),
-:global(:root[data-interface="beta"]) .menu:has(> :nth-child(n + 9)) > .group:not(:has(> [data-open])) { flex-basis: calc(33.3% - 5px); }
-
-@media (max-width: 500px) {
-  :global(:root[data-interface="beta"]) .menu:has(> :nth-child(n + 9)) .item:has(> .icon):not([data-nested]) { padding: 11px 10px; font-size: 12.5px; }
-}

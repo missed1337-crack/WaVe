@@ -54,9 +54,9 @@ export function placeOn(anchor: HTMLElement | null, width: number, height: numbe
 }
 
 /** On a phone every popover is a sheet at the bottom, as wide as the screen but for `--n-sheet-gap` on each side. */
-const SHEET_GAP_PX = 8;
+const SHEET_GAP_PX = 16;
 const sheetWidth = () => window.innerWidth - 2 * SHEET_GAP_PX;
-const SHEET_SHARE = 0.86;
+const SHEET_SHARE = 0.72;
 const onBottom = (): Place => ({ left: 0, edge: 0, below: false, originX: sheetWidth() / 2, room: window.innerHeight * SHEET_SHARE });
 
 /** The frame counts in its own pixels, whatever size the user gave it. */

@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type JSX, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type JSX, type PointerEvent, type ReactNode } from "react";
 import { useTranslation } from "../../ports/i18n";
 import { ringSegment } from "../settings/StorageSection";
 import { dayProfile, peakIndex, formatDay, formatTime, weekdays, calendarWeeks, type CalendarCell } from "./statsModel";
@@ -20,9 +20,10 @@ function tickIndexes(count: number): number[] {
   return Array.from({ length: TICKS }, (_, index) => Math.round((index * (count - 1)) / (TICKS - 1)));
 }
 
-export function Section({ title, aside, children, id }: { title: string; aside?: ReactNode; children: ReactNode; id?: string }): JSX.Element {
+/** One card of the page. */
+export function Section({ title, aside, children, id, plain = false }: { title: string; aside?: ReactNode; children: ReactNode; id?: string; plain?: boolean }): JSX.Element {
   return (
-    <section className={styles.section} data-stats-section={id}>
+    <section className={plain ? styles.part : styles.card} data-stats-section={id}>
       <header className={styles.sectionHead}>
         <h2 className={styles.sectionTitle}>{title}</h2>
         {aside ? <span className={styles.readout}>{aside}</span> : null}
@@ -30,6 +31,33 @@ export function Section({ title, aside, children, id }: { title: string; aside?:
       {children}
     </section>
   );
+}
+
+/** What the chosen mark of a chart says: the number first, then what it belongs to. */
+export function Readout({ value, note }: { value: string; note: string }): JSX.Element {
+  return (
+    <>
+      <b>{value}</b> {note}
+    </>
+  );
+}
+
+/** Numbers large, their units small. */
+export function Amount({ text }: { text: string }): JSX.Element {
+  return (
+    <>
+      {text.split(/(\d+(?:[\s.,]\d+)*)/).map((piece, index) => (index % 2 === 1 ? piece : piece ? <small key={index}>{piece}</small> : null))}
+    </>
+  );
+}
+
+/** A finger holds on to the mark it came down on, so the mark under it is worked out from the place. */
+function scrub(count: number, pick: (index: number) => void) {
+  return (event: PointerEvent<HTMLElement>) => {
+    if (event.pointerType === "mouse") return;
+    const box = event.currentTarget.getBoundingClientRect();
+    if (box.width > 0) pick(Math.max(0, Math.min(count - 1, Math.floor(((event.clientX - box.left) / box.width) * count))));
+  };
 }
 
 export function BarChart({
@@ -47,13 +75,18 @@ export function BarChart({
   const max = Math.max(1, ...items.map((item) => item.value));
   const peak = peakIndex(items.map((item) => item.value));
   const ticks = new Set(marks ?? tickIndexes(items.length));
+  const [on, setOn] = useState<number | null>(null);
+  const pick = (index: number | null) => {
+    setOn(index);
+    onHover(index === null ? null : items[index]);
+  };
   return (
     <div className={styles.chart}>
-      <div className={styles.plot} role="img" aria-label={label} onPointerLeave={() => onHover(null)}>
+      <div className={styles.plot} role="img" aria-label={label} data-chosen={on === null ? undefined : ""} onPointerLeave={() => pick(null)}>
         <span className={styles.scale}>{formatTime(max, t)}</span>
-        <div className={styles.columns}>
+        <div className={styles.columns} onPointerDown={scrub(items.length, pick)} onPointerMove={scrub(items.length, pick)}>
           {items.map((item, index) => (
-            <span key={item.key} className={styles.column} onPointerEnter={() => onHover(item)}>
+            <span key={item.key} className={styles.column} data-on={index === on ? "" : undefined} onPointerEnter={() => pick(index)}>
               <span
                 className={styles.columnBar}
                 data-peak={index === peak && item.value > 0 ? "" : undefined}
@@ -81,8 +114,13 @@ export function Calendar({ days, from, to }: { days: readonly StatsDay[]; from: 
   const [hover, setHover] = useState<CalendarCell | null>(null);
   const weeks = calendarWeeks(days, to, from, locale);
   const names = weekdays(locale);
+  const scroller = useRef<HTMLDivElement>(null);
+  // a year does not fit on a phone: it opens at today and is drawn back by hand
+  useEffect(() => {
+    if (scroller.current) scroller.current.scrollLeft = scroller.current.scrollWidth;
+  }, [to]);
   const months = weeks.map((week, index) =>
-    index > 0 && week[0].day.slice(0, 7) !== weeks[index - 1][0].day.slice(0, 7)
+    index > 0 && index < weeks.length - 2 && week[0].day.slice(0, 7) !== weeks[index - 1][0].day.slice(0, 7)
       ? new Date(`${week[0].day}T12:00:00`).toLocaleDateString(locale, { month: "short" })
       : null,
   );
@@ -93,42 +131,42 @@ export function Calendar({ days, from, to }: { days: readonly StatsDay[]; from: 
       title={t("ui.stats.calendar")}
       aside={
         hover ? (
-          <>
-            {formatDay(hover.day, locale, true)}: {hover.listenedMs > 0 ? formatTime(hover.listenedMs, t) : t("ui.stats.silence")}
-          </>
+          <Readout value={hover.listenedMs > 0 ? formatTime(hover.listenedMs, t) : t("ui.stats.silence")} note={formatDay(hover.day, locale, true)} />
         ) : (
           t("ui.stats.days_with_music", { count: total })
         )
       }
     >
       <div className={styles.calendar} role="img" aria-label={t("ui.stats.days_with_music", { count: total })} onPointerLeave={() => setHover(null)}>
-        <div className={styles.calendarMonths} aria-hidden="true">
-          {months.map((month, index) => (
-            <span key={index} className={styles.calendarMonth}>
-              {month ? <span>{month}</span> : null}
-            </span>
-          ))}
-        </div>
         <div className={styles.calendarBody}>
           <div className={styles.calendarDays} aria-hidden="true">
             {names.map(([weekday, name], index) => (
               <span key={weekday}>{index % 2 === 1 ? name : ""}</span>
             ))}
           </div>
-          <div className={styles.calendarGrid}>
-            {weeks.map((week) => (
-              <span key={week[0].day} className={styles.calendarWeek}>
-                {week.map((cell) => (
-                  <span
-                    key={cell.day}
-                    className={styles.cell}
-                    data-level={cell.level}
-                    data-out={cell.inRange ? undefined : ""}
-                    onPointerEnter={() => setHover(cell)}
-                  />
-                ))}
-              </span>
-            ))}
+          <div ref={scroller} className={styles.calendarScroll}>
+            <div className={styles.calendarMonths} aria-hidden="true">
+              {months.map((month, index) => (
+                <span key={index} className={styles.calendarMonth}>
+                  {month ? <span>{month}</span> : null}
+                </span>
+              ))}
+            </div>
+            <div className={styles.calendarGrid}>
+              {weeks.map((week) => (
+                <span key={week[0].day} className={styles.calendarWeek}>
+                  {week.map((cell) => (
+                    <span
+                      key={cell.day}
+                      className={styles.cell}
+                      data-level={cell.level}
+                      data-out={cell.inRange ? undefined : ""}
+                      onPointerEnter={() => setHover(cell)}
+                    />
+                  ))}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
         <div className={styles.calendarKey} aria-hidden="true">
@@ -226,6 +264,24 @@ export function ShareRows({ items }: { items: ShareItem[] }): JSX.Element {
   );
 }
 
+/** A share of a whole as a ring that fills up. */
+export function Ring({ share, label, note }: { share: number; label: string; note?: ReactNode }): JSX.Element {
+  const { locale } = useTranslation();
+  return (
+    <div className={styles.ring}>
+      <span className={styles.ringDial}>
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle className={styles.ringTrack} cx="50" cy="50" r="43" pathLength={100} />
+          {share > 0 ? <circle className={styles.ringFill} cx="50" cy="50" r="43" pathLength={100} style={{ "--w": Math.min(1, share) } as CSSProperties} /> : null}
+        </svg>
+        <strong>{share.toLocaleString(locale, { style: "percent" })}</strong>
+      </span>
+      <span className={styles.figureLabel}>{label}</span>
+      {note}
+    </div>
+  );
+}
+
 export interface CurvePoint {
   key: string;
   label: string;
@@ -248,7 +304,11 @@ export function Curve({ points, label, onHover }: { points: CurvePoint[]; label:
           <path className={styles.curveArea} d={`${line} L 100 100 L 0 100 Z`} />
           <path className={styles.curveLine} d={line} />
         </svg>
-        <div className={styles.curveHits}>
+        <div
+          className={styles.curveHits}
+          onPointerDown={scrub(points.length, (index) => onHover(points[index]))}
+          onPointerMove={scrub(points.length, (index) => onHover(points[index]))}
+        >
           {points.map((point) => (
             <span key={point.key} onPointerEnter={() => onHover(point)} />
           ))}

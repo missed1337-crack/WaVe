@@ -9,11 +9,18 @@ import { Scrim } from "../phone/Scrim";
 import { phone } from "../ports/platform";
 import { useZoneScale } from "../sizes/sizes";
 import { clamp, EDGE_PX, LAYER_ATTRIBUTE, useLayer, usePresence } from "./layers";
+import { Cover } from "./Cover";
 import styles from "./Menu.module.css";
 
-export type MenuAction = { label: string; onSelect(): void; danger?: boolean; disabled?: boolean; icon?: IconName; tour?: string; note?: string; checked?: boolean };
+export type MenuAction = { label: string; onSelect(): void; danger?: boolean; disabled?: boolean; icon?: IconName; tour?: string; note?: string; checked?: boolean; /** Its word in the row of quick actions at the top, where it stands with its picture above it. */ quick?: string };
 export type MenuGroup = { label: string; items: MenuItem[]; icon?: IconName; disabled?: boolean };
 export type MenuItem = MenuAction | MenuGroup | "separator";
+/** What the menu is about: a song, an album, a playlist. */
+export interface MenuHead {
+  title: string;
+  line?: string;
+  cover?: string | null;
+}
 
 export interface MenuProps {
   open: boolean;
@@ -22,6 +29,7 @@ export interface MenuProps {
   items: MenuItem[];
   at?: { x: number; y: number };
   className?: string;
+  head?: MenuHead;
 }
 
 const GAP_PX = phone ? 8 : 4;
@@ -59,7 +67,15 @@ export function isMenuGroup(item: MenuItem): item is MenuGroup {
   return item !== "separator" && "items" in item;
 }
 
-export function Menu({ open, anchor, onClose, items, at, className }: MenuProps): JSX.Element | null {
+const isQuick = (item: MenuItem): item is MenuAction => item !== "separator" && "quick" in item && !!item.quick;
+
+/** The items under the quick row with their places in the whole list; no line stands first, last or twice. */
+function listed(items: MenuItem[]): [MenuItem, number][] {
+  const rest = items.map((item, index): [MenuItem, number] => [item, index]).filter(([item]) => !isQuick(item));
+  return rest.filter(([item], at) => item !== "separator" || (at > 0 && at < rest.length - 1 && rest[at - 1][0] !== "separator"));
+}
+
+export function Menu({ open, anchor, onClose, items, at, className, head }: MenuProps): JSX.Element | null {
   const phase = usePresence(open);
   const scale = useZoneScale("popups");
   const panelRef = useRef<HTMLDivElement>(null);
@@ -168,6 +184,7 @@ export function Menu({ open, anchor, onClose, items, at, className }: MenuProps)
         tabIndex={-1}
         className={styles.item}
         aria-current={(!group && item.checked) || undefined}
+        aria-label={!group && item.quick ? item.label : undefined}
         disabled={item.disabled}
         data-nested={nested ? "" : undefined}
         data-danger={!group && item.danger ? "" : undefined}
@@ -186,7 +203,7 @@ export function Menu({ open, anchor, onClose, items, at, className }: MenuProps)
         }}
       >
         {item.icon ? <Icon name={item.icon} size={24} className={styles.icon} /> : null}
-        <span className={styles.label}>{item.label}</span>
+        <span className={styles.label}>{(!group && item.quick) || item.label}</span>
         {!group && item.note ? <span className={styles.note}>{item.note}</span> : null}
         {!group && item.checked ? <Icon name="check" size={20} className={styles.chosen} /> : null}
         {group ? <Icon name="chevron-down" size={18} className={styles.chevron} /> : null}
@@ -215,10 +232,20 @@ export function Menu({ open, anchor, onClose, items, at, className }: MenuProps)
           aria-hidden
           className={styles.lit}
           data-danger={lit.danger ? "" : undefined}
-          style={{ transform: `translateY(${lit.top}px)`, height: lit.height, "--lit-x": `${lit.left}px`, "--lit-y": `${lit.top}px`, "--lit-width": `${lit.width}px` } as CSSProperties}
+          style={{ transform: `translate(${lit.left}px, ${lit.top}px)`, width: lit.width, height: lit.height }}
         />
       ) : null}
-      {items.map((item, index) => {
+      {head ? (
+        <div className={styles.head}>
+          <Cover src={head.cover ?? ""} size={40} radius={10} />
+          <span className={styles.about}>
+            <b>{head.title}</b>
+            {head.line ? <span>{head.line}</span> : null}
+          </span>
+        </div>
+      ) : null}
+      {items.some(isQuick) ? <div className={styles.quick}>{items.map((item, index) => (isQuick(item) ? row(item, index, false) : null))}</div> : null}
+      {listed(items).map(([item, index]) => {
         if (item === "separator") return <div key={`separator-${index}`} role="separator" className={styles.separator} />;
         if (!isMenuGroup(item)) return row(item, index, false);
         return (
@@ -242,15 +269,15 @@ export function Menu({ open, anchor, onClose, items, at, className }: MenuProps)
 }
 
 export function useContextMenu(): {
-  open: (event: { clientX: number; clientY: number; preventDefault(): void }, items: MenuItem[]) => void;
+  open: (event: { clientX: number; clientY: number; preventDefault(): void }, items: MenuItem[], head?: MenuHead) => void;
   element: JSX.Element | null;
 } {
-  const [menu, setMenu] = useState<{ at: { x: number; y: number }; items: MenuItem[]; open: boolean } | null>(null);
-  const open = useCallback((event: { clientX: number; clientY: number; preventDefault(): void }, items: MenuItem[]) => {
+  const [menu, setMenu] = useState<{ at: { x: number; y: number }; items: MenuItem[]; head?: MenuHead; open: boolean } | null>(null);
+  const open = useCallback((event: { clientX: number; clientY: number; preventDefault(): void }, items: MenuItem[], head?: MenuHead) => {
     event.preventDefault();
-    setMenu({ at: { x: event.clientX, y: event.clientY }, items, open: true });
+    setMenu({ at: { x: event.clientX, y: event.clientY }, items, head, open: true });
   }, []);
   const close = useCallback(() => setMenu((current) => current && { ...current, open: false }), []);
-  const element = menu ? <Menu open={menu.open} anchor={null} at={menu.at} items={menu.items} onClose={close} /> : null;
+  const element = menu ? <Menu open={menu.open} anchor={null} at={menu.at} items={menu.items} head={menu.head} onClose={close} /> : null;
   return { open, element };
 }

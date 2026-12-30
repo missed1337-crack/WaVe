@@ -116,10 +116,6 @@
     }
   },
   "ui": {
-    "pure": {
-      "name": "Pure",
-      "mixes": "Mixes for you"
-    },
     "add": {
       "added": "Added",
       "already": "Already in this playlist",
@@ -171,6 +167,10 @@
       "not_found_title": "Playlist not found",
       "play": "Play",
       "play_next": "Play next",
+      "quick_next": "Play next",
+      "quick_playlist": "Playlist",
+      "quick_queue": "Queue",
+      "quick_share": "Share",
       "radio_from": "Radio from {artist}",
       "remove_from_playlist": "Remove from playlist",
       "save": "Save to library",

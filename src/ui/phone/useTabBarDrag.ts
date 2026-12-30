@@ -1,8 +1,11 @@
-import { useTabSpring } from "./useTabSpring";
+import { haptic } from "../ports/haptics";
+import { stopsOf, trackOf, useTabSpring } from "./useTabSpring";
 import { useLayoutEffect, useRef, type MouseEvent, type PointerEvent } from "react";
 
 const POSITION_KEY = "waVe.phone.navigation-position";
 const DRAG_THRESHOLD = 8;
+/** A finger that rests this long on a tab lifts the drop of light; from then on it goes with the finger. */
+const LIFT_MS = 170;
 
 function readPosition(): number {
   try {
@@ -28,12 +31,14 @@ interface Drag {
   startOffset: number;
   limit: number;
   startX: number;
-  preview?: HTMLAnchorElement;
-  tabs: HTMLAnchorElement[];
+  preview?: HTMLElement;
+  tabs: HTMLElement[];
   axis?: "x" | "y";
+  lifted?: boolean;
+  timer?: number;
 }
 
-/** Where the bar "floats", it can also be put higher or lower. */
+/** Moves the light of the phone's bar along its tabs; a bar that `floats` can be carried up and down, too. */
 export function useTabBarDrag(selected: number, floats = true) {
   const ref = useRef<HTMLDivElement>(null);
   const moveHighlight = useTabSpring(ref, selected);
@@ -49,8 +54,8 @@ export function useTabBarDrag(selected: number, floats = true) {
 
   useLayoutEffect(() => {
     const bar = ref.current;
-    if (!bar) return;
-    position.current = floats ? readPosition() : 0;
+    if (!bar || !floats) return;
+    position.current = readPosition();
     const update = () => {
       if (drag.current || !bar.offsetParent) return;
       offset.current = travel(bar) * position.current;
@@ -66,17 +71,38 @@ export function useTabBarDrag(selected: number, floats = true) {
     };
   }, [floats]);
 
+  /** The drop goes under the finger; the phone answers at every tab it comes to. */
+  const slide = (gesture: Drag, x: number) => {
+    const first = gesture.tabs[0].getBoundingClientRect();
+    const index = clampOffset((x - first.left) / first.width - 0.5, gesture.tabs.length - 1);
+    moveHighlight(index, true);
+    const under = gesture.tabs[Math.round(index)];
+    if (gesture.preview && gesture.preview !== under) haptic("tick");
+    gesture.preview = under;
+  };
+
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {
     if (drag.current || !event.isPrimary || event.button !== 0) return;
     suppressClick.current = false;
-    drag.current = {
+    const bar = event.currentTarget;
+    const track = trackOf(bar);
+    const gesture: Drag = {
       id: event.pointerId,
       startY: event.clientY,
       startOffset: offset.current,
-      limit: travel(event.currentTarget),
+      limit: floats ? travel(bar) : 0,
       startX: event.clientX,
-      tabs: Array.from((event.target as Element).closest("nav")?.querySelectorAll<HTMLAnchorElement>("a[data-nav]") ?? []),
+      tabs: track && event.target instanceof Node && track.contains(event.target) ? stopsOf(track) : [],
     };
+    drag.current = gesture;
+    if (gesture.tabs.length)
+      gesture.timer = window.setTimeout(() => {
+        if (drag.current !== gesture || gesture.axis) return;
+        gesture.lifted = true;
+        bar.dataset.sliding = "";
+        haptic("press");
+        slide(gesture, gesture.startX);
+      }, LIFT_MS);
   };
 
   const onPointerMove = (event: PointerEvent<HTMLElement>) => {
@@ -88,20 +114,19 @@ export function useTabBarDrag(selected: number, floats = true) {
       const dx = Math.abs(event.clientX - gesture.startX);
       if (Math.max(dx, Math.abs(distance)) < DRAG_THRESHOLD) return;
       if (!gesture.tabs.length && Math.abs(distance) < DRAG_THRESHOLD) return;
-      gesture.axis = gesture.tabs.length && dx > Math.abs(distance) ? "x" : "y";
-      if (gesture.axis === "y" && !floats) {
-        drag.current = null;
-        return;
-      }
+      if (!floats && !gesture.tabs.length) return;
+      window.clearTimeout(gesture.timer);
+      gesture.axis = gesture.tabs.length && (!floats || dx > Math.abs(distance)) ? "x" : "y";
       bar.setPointerCapture(event.pointerId);
       if (gesture.axis === "x") bar.dataset.sliding = "";
-      else bar.dataset.dragging = "";
+      else {
+        delete bar.dataset.sliding;
+        if (gesture.lifted) moveHighlight(selected, false);
+        bar.dataset.dragging = "";
+      }
     }
     if (gesture.axis === "x") {
-      const first = gesture.tabs[0].getBoundingClientRect();
-      const index = clampOffset((event.clientX - first.left) / first.width - 0.5, gesture.tabs.length - 1);
-      moveHighlight(index, true);
-      gesture.preview = gesture.tabs[Math.round(index)];
+      slide(gesture, event.clientX);
       return;
     }
     offset.current = clampOffset(gesture.startOffset + distance, gesture.limit);
@@ -117,16 +142,19 @@ export function useTabBarDrag(selected: number, floats = true) {
     const gesture = drag.current;
     if (!gesture || gesture.id !== event.pointerId) return;
     drag.current = null;
-    if (!gesture.axis) return;
+    window.clearTimeout(gesture.timer);
+    if (!gesture.axis && !gesture.lifted) return;
     const bar = event.currentTarget;
-    suppressClick.current = true;
-    if (gesture.axis === "x") {
+    if (gesture.axis !== "y") {
       const target = gesture.preview;
       delete bar.dataset.sliding;
       moveHighlight(event.type === "pointerup" && target ? gesture.tabs.indexOf(target) : selected, false);
+      // the click the finger itself makes comes after this one and must not count twice
       if (event.type === "pointerup" && !target?.hasAttribute("aria-current")) target?.click();
+      suppressClick.current = true;
       return;
     }
+    suppressClick.current = true;
     delete bar.dataset.dragging;
     cancelAnimationFrame(frame.current);
     frame.current = 0;
@@ -165,6 +193,8 @@ export function useTabBarDrag(selected: number, floats = true) {
     onLostPointerCapture: (event: PointerEvent<HTMLElement>) => {
       if (event.target === event.currentTarget) finish(event);
     },
+    // a held link would bring up a menu of its own and take the finger away
+    onContextMenu: (event: MouseEvent<HTMLElement>) => event.preventDefault(),
     onClickCapture: (event: MouseEvent<HTMLElement>) => {
       if (!suppressClick.current || event.detail === 0) return;
       event.preventDefault();

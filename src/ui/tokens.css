@@ -36,10 +36,10 @@
   --n-r-l: 18px;
   --n-r-pill: 999px;
   /* a sheet on the phone floats this far from the edges; its blocks are rounded by the sheet's corner less the padding */
-  --n-sheet-gap: 8px;
-  --n-sheet-r: 28px;
-  --n-sheet-pad: 14px;
-  --n-sheet-in: 14px;
+  --n-sheet-gap: 16px;
+  --n-sheet-r: 26px;
+  --n-sheet-pad: 13px;
+  --n-sheet-in: 13px;
   --n-active-glow: none;
   --n-active-icon-glow: none;
 
@@ -99,12 +99,25 @@
   --n-focus-glow: 0 0 0 4px color-mix(in srgb, var(--n-ink) 16%, transparent);
   --n-lens: var(--n-raised);
   --n-lens-shadow: 0 1px 2px rgba(16, 19, 32, 0.08), 0 6px 14px -8px rgba(16, 19, 32, 0.25);
+  /* a drop of glass: what slides over a switch or along a rail, tinted by the colour of the look */
+  --n-drop: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.52)), color-mix(in srgb, var(--n-control, var(--n-ink)) 32%, transparent);
+  --n-drop-rim: inset 0 1px 0 #fff, inset 0 0 0 0.5px rgba(255, 255, 255, 0.8), 0 0 0 0.5px rgba(16, 19, 32, 0.08), 0 5px 14px -6px rgba(16, 19, 32, 0.36);
+  --n-on-drop: var(--n-ink);
+  --n-groove: inset 0 1px 2px rgba(16, 19, 32, 0.14);
+  --n-knob: linear-gradient(180deg, #fff, rgba(255, 255, 255, 0.86));
+  --n-knob-rim: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(16, 19, 32, 0.12), 0 3px 9px -2px rgba(16, 19, 32, 0.36);
+  --n-knob-held: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.2));
 }
 
 :root[data-ui="nuvo"][data-theme="dark"] {
   --n-shadow-raised: 0 12px 32px -8px rgba(0, 0, 0, 0.35);
   --n-lens: color-mix(in srgb, var(--n-ink) 16%, transparent);
   --n-lens-shadow: inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent), 0 6px 14px -8px rgba(0, 0, 0, 0.6);
+  --n-drop: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.04) 58%, rgba(255, 255, 255, 0.1)), color-mix(in srgb, var(--n-control, var(--n-ink)) 24%, transparent);
+  --n-drop-rim: inset 0 1px 0 rgba(255, 255, 255, 0.36), inset 0 0 0 0.5px rgba(255, 255, 255, 0.22), 0 6px 16px -8px rgba(0, 0, 0, 0.6);
+  --n-groove: inset 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 -0.5px 0 rgba(255, 255, 255, 0.08);
+  --n-knob-rim: inset 0 1px 0 #fff, 0 3px 10px -2px rgba(0, 0, 0, 0.55);
+  --n-knob-held: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.12));
   --n-hover: rgba(255, 255, 255, 0.09);
   --n-pop-solid: color-mix(in srgb, var(--n-deep) 88%, var(--n-ink));
   --n-danger-ink: #ff7b72;

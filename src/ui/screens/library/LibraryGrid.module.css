@@ -156,6 +156,3 @@
 :global(:root[data-interface="beta"]) .tile[data-kind="artist"] .art { border-radius: 50%; }
 :global(:root[data-interface="beta"]) .tile .text { padding: 2px 8px 0; }
 :global(:root[data-interface="beta"]) .tile .title { font-weight: 600; font-size: 15px; }
-
-:global(:root[data-interface="pure"]) .tile:not([data-kind="artist"]) .art { border-radius: 14px; }
-:global(:root[data-interface="pure"]) .tile .title { font-weight: 500; }

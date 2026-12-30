@@ -341,30 +341,3 @@
 :global(:root[data-interface="beta"]) .play { transition: transform 0.4s cubic-bezier(0.2, 1.6, 0.35, 1); }
 :global(:root[data-interface="beta"]) .play:hover { transform: scale(1.08); }
 :global(:root[data-interface="beta"]) .play:active { transform: scale(0.9); }
-
-/* the system design: a long capsule of glass, plain signs, the accent only for what is on */
-:global(:root[data-interface="pure"]) .bar.bar[data-controls] {
-  inset: auto 14px 14px calc(var(--rail-space, 0px) + 14px);
-  height: 64px;
-  padding: 0 8px 0 10px;
-  border: 0;
-  border-radius: 32px;
-  background: var(--pure-glass);
-  -webkit-backdrop-filter: var(--pure-blur);
-  backdrop-filter: var(--pure-blur);
-  box-shadow: var(--pure-rim), var(--pure-lift);
-}
-
-:global(:root[data-interface="pure"]) .bar.bar .open > :first-child { width: 44px !important; height: 44px !important; border-radius: 9px !important; }
-:global(:root[data-interface="pure"]) .bar.bar .now { padding-left: 6px; }
-:global(:root[data-interface="pure"]) .bar.bar .actions { padding-right: 8px; }
-:global(:root[data-interface="pure"]) .title { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
-:global(:root[data-interface="pure"]) .artist { color: var(--n-ink-2); font-weight: 400; }
-:global(:root[data-interface="pure"]) .play { background: transparent; color: var(--n-ink); }
-:global(:root[data-interface="pure"]) .bar .on, :global(:root[data-interface="pure"]) .bar .on:hover:not(:disabled) { color: var(--n-accent); }
-:global(:root[data-interface="pure"]) .bar .on > svg { filter: none; }
-
-@media (prefers-reduced-motion: no-preference) {
-  :global(:root[data-interface="pure"]) .play { transition: transform var(--pure-t-bouncy) var(--pure-bouncy); }
-  :global(:root[data-interface="pure"]) .play:active { transform: scale(0.84); transition-duration: 0.12s; }
-}

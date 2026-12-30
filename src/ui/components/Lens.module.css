@@ -1,10 +1,11 @@
-/* The filled selection; the chosen label takes --n-on-control.
+/* The selection is a drop of glass; the chosen label takes --n-on-drop.
    Under the label, above the group's tray: the group isolates */
 .lens {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--n-control, var(--n-ink));
+  background: var(--n-drop);
+  box-shadow: var(--n-drop-rim);
   pointer-events: none;
 }
 

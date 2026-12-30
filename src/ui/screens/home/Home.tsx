@@ -21,8 +21,7 @@ import { MixCard } from "./MixCard";
 import { GenreShelf, LikeShelf, ShuffleShelf, SongsForYou, StyleShelf } from "./Shelves";
 import { ColdStartSlot, HiddenLinkSlot } from "./slots";
 import { CoverWall, MixBoard } from "../../beta/BetaHome";
-import { NewCovers, TopPicks } from "../../pure/PureHome";
-import { useBeta, usePure } from "../../shell/interfaceMode";
+import { useBeta } from "../../shell/interfaceMode";
 import { WaveHero } from "./wave/WaveHero";
 import styles from "./Home.module.css";
 
@@ -103,7 +102,6 @@ export function Home(): JSX.Element | null {
   const { t, locale } = useTranslation();
   const navigate = useNavigate();
   const beta = useBeta();
-  const pure = usePure();
   const account = useSync()?.account;
   const [filter, setFilter] = useState("all");
   const all = useHomeMixes();
@@ -128,13 +126,11 @@ export function Home(): JSX.Element | null {
     sections.push({ key: "cold-start", node: <ColdStartSlot />, own: true });
     for (const { genre, query } of starterGenres(locale)) sections.push({ key: `genre:${genre}`, node: <GenreShelf genre={genre} query={query} /> });
   }
-  if (ring.length > 0) sections.push({ key: "discover", node: pure ? <NewCovers tracks={ring} /> : beta ? <CoverWall tracks={ring} /> : <DiscoverArc tracks={ring} /> });
+  if (ring.length > 0) sections.push({ key: "discover", node: beta ? <CoverWall tracks={ring} /> : <DiscoverArc tracks={ring} /> });
   if (mixes.length > 0) {
     sections.push({
       key: "mixes",
-      node: pure ? (
-        <TopPicks mixes={mixes} onOpen={(mix) => open(`/collection?type=playlist&id=${encodeURIComponent(mix.id)}`)} />
-      ) : beta ? (
+      node: beta ? (
         <MixBoard mixes={mixes} onOpen={(mix) => open(`/collection?type=playlist&id=${encodeURIComponent(mix.id)}`)} />
       ) : (
         <div className={styles.mixes} data-reveal="">

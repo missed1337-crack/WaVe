@@ -5,7 +5,7 @@ import { coverAccent } from "@/data/covers/accent";
 import { readCoverPixels } from "@/data/covers/colors";
 import { activeTheme, useAppearanceStore } from "@/data/look/appearance/appearanceStore";
 import { fixContrast, themeTokens } from "@/data/look/appearance/deriveTheme";
-import { accentTokens, systemTokens, useLight, useSystem, withAccent } from "./accent";
+import { accentTokens, useLight, withAccent } from "./accent";
 import { applyPresetTokens, applyTokens } from "./apply";
 import { getPreset, resolvePresetMode, type PresetMode } from "./presets";
 import { useLookStore } from "./lookStore";
@@ -15,7 +15,6 @@ export function useLookSync(): void {
   const presetId = useLookStore((s) => s.preset);
   const accent = useLookStore((s) => s.accent);
   const light = useLight((s) => s.colour);
-  const system = useSystem((s) => s.on);
   const editing = useAppearanceStore((s) => s.draft !== null);
   const clearPanels = useLookStore((s) => s.clearPanels);
   const coverGlow = useLookStore((s) => s.coverGlow);
@@ -39,12 +38,11 @@ export function useLookSync(): void {
     const root = document.documentElement;
     let cancelled = false;
     const preset = getPreset(presetId);
-    root.dataset.preset = system ? "system" : custom ? `custom:${custom.id}` : preset.id;
-    if (system) applyTokens(root, `system:${mode}`, systemTokens(mode, accent));
-    else if (custom) applyTokens(root, `custom:${custom.id}`, withAccent(themeTokens(custom, mode), editing ? null : accent, true));
+    root.dataset.preset = custom ? `custom:${custom.id}` : preset.id;
+    if (custom) applyTokens(root, `custom:${custom.id}`, withAccent(themeTokens(custom, mode), editing ? null : accent, true));
     else applyPresetTokens(root, preset, resolvePresetMode(preset, mode), accent, light);
     const updatePanels = (colour: string | null) => {
-      root.dataset.panels = system ? "default" : clearPanels || /^#(?:fff|ffffff)$/i.test(accent ?? colour ?? "") ? "clear" : colour ? "tinted" : "default";
+      root.dataset.panels = clearPanels || /^#(?:fff|ffffff)$/i.test(accent ?? colour ?? "") ? "clear" : colour ? "tinted" : "default";
     };
     updatePanels(editing ? null : accent);
     if (accentFromCover && coverUrl) {
@@ -63,5 +61,5 @@ export function useLookSync(): void {
     return () => {
       cancelled = true;
     };
-  }, [presetId, mode, custom, system, editing, accent, light, accentFromCover, coverUrl, clearPanels]);
+  }, [presetId, mode, custom, editing, accent, light, accentFromCover, coverUrl, clearPanels]);
 }

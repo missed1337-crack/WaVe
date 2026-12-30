@@ -4,12 +4,15 @@ import { createPortal, flushSync } from "react-dom";
 import { Button } from "../components/Button";
 import { pushLayer } from "../components/layers";
 import { reducedEffectsNow } from "../effects";
+import { phone } from "../ports/platform";
 import { useTranslation } from "../ports/i18n";
 import { useCustomizationStore } from "../ports/settings";
 import { afterMove, arrangementChanged, keepArrangement, NOTHING_MOVED, setOrder, stopArranging, toggleHidden, useArrange, type Mode, type Place } from "./arrange";
 import "./arrange.css";
 
 const HOLD_MS = 460;
+/** On the phone's bar a held finger first moves the light over the tabs; only a long one takes the tabs themselves. */
+const HOLD_BAR_MS = 1300;
 const SLOP_PX = 7;
 /** The little sign on the corner of an item is pressed in a circle around it. */
 const BADGE_PX = 15;
@@ -229,7 +232,7 @@ function watch(): () => void {
         // whatever else followed this finger lets go of it
         node.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerId: id }));
         lift(node, x, y, "full");
-      }, HOLD_MS),
+      }, phone && place === "menu" ? HOLD_BAR_MS : HOLD_MS),
     };
   };
 

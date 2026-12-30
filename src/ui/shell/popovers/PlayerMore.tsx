@@ -8,6 +8,7 @@ import { useSavedSongsWatch, useSongSave } from "../../ports/savedSongs";
 import type { Track } from "../../ports/player";
 import { textures, observeTextures } from "../../ports/sound";
 import { usePlayerStore } from "../../ports/player";
+import { trackMenuHead } from "../../screens/entity/trackMenu";
 import { useTrackWave } from "../trackWave";
 import { soundTitle, type SoundTab } from "./SoundPopover";
 
@@ -42,6 +43,6 @@ export function PlayerMore({ track, show, className }: {
   return <>
     <IconButton icon="more" label={ru ? "Ещё" : "More"} aria-haspopup="menu" aria-expanded={!!anchor}
       data-tour="sound" className={className} onClick={event => setAnchor(event.currentTarget)} />
-    <Menu open={!!anchor} anchor={anchor} items={items} onClose={() => setAnchor(null)} />
+    <Menu open={!!anchor} anchor={anchor} items={items} head={trackMenuHead(track)} onClose={() => setAnchor(null)} />
   </>;
 }

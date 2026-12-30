@@ -1,11 +1,7 @@
-import { useBeta, usePure } from "./interfaceMode";
+import { useBeta } from "./interfaceMode";
 import { BetaLayer } from "../beta/BetaFx";
 import { BETA_SIDE, BetaSide } from "../beta/BetaSide";
 import { BetaTop } from "../beta/BetaTop";
-import { PureLayer } from "../pure/PureLayer";
-import { PureBar } from "../pure/PureBar";
-import { PureSide } from "../pure/PureSide";
-import { pureSpace, usePureSide } from "../pure/sideWidth";
 import { BetaDock } from "../phone/BetaDock";
 import { recognitionEnabled } from "@/features";
 import {
@@ -121,14 +117,12 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
   const { fullscreen, setFullscreen } = usePlayerStore(useShallow(({ fullscreen, setFullscreen }) => ({ fullscreen, setFullscreen })));
   const gated = useGateStore((store) => store.locked);
   const trackLoaded = useSyncExternalStore(watchEngine, engineHasTrack, () => false);
-  const pure = usePure();
-  const wide = usePureSide((state) => state.wide);
   const beta = useBeta();
-  const side = (useCustomizationStore((state) => state.navigation) === "side" || pure) && !phone;
+  const side = useCustomizationStore((state) => state.navigation) === "side" && !phone;
   const railOpen = useCustomizationStore((state) => state.railOpen);
   const sizes = useSizes((state) => state.sizes);
-  const frame: Frame = { phone, beta, pure, wide, side, railOpen };
-  const space = menuSpace(pure && side ? pureSpace(wide) : beta && side ? BETA_SIDE : railSpace(side, railOpen), sizes, frame);
+  const frame: Frame = { phone, beta, side, railOpen };
+  const space = menuSpace(beta && side ? BETA_SIDE : railSpace(side, railOpen), sizes, frame);
   const tones = useSizes((state) => state.tones);
   const sheet = sizeSheet(sizes, frame, space, tones);
 
@@ -249,8 +243,8 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
       exit="hidden"
       transition={{ ease: EASE.in, duration: seconds(DURATION_MS.quick) }}
     >
-      {phone ? pure ? <PureBar scroller={scroller} /> : <PhoneBar /> : pure ? <PureSide /> : beta ? side ? <BetaSide /> : <BetaTop /> : <TopBar />}
-      {phone ? beta ? <BetaDock /> : <TabBar key={pure ? "pure" : "classic"} /> : null}
+      {phone ? <PhoneBar /> : beta ? side ? <BetaSide /> : <BetaTop /> : <TopBar />}
+      {phone ? beta ? <BetaDock /> : <TabBar /> : null}
     </motion.div>
   );
 
@@ -285,9 +279,8 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
       <LyricsToolsHost />
       <TourLayer />
       <BetaLayer />
-      {pure ? <PureLayer scroller={scroller} /> : null}
       <SizeEditor frame={frame} />
-      <ArrangeLayer panels={!phone && !pure} />
+      <ArrangeLayer panels={!phone} />
       <KaraokeOverlay open={fullscreen} onClose={() => setFullscreen(false)} />
       {studioPhase ? <Studio phase={studioPhase} /> : null}
       {!fullscreen && onKaraokeRoute ? (

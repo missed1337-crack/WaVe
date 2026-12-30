@@ -11,7 +11,6 @@ const DAY_MS: f64 = 86_400_000.0;
 pub const FOREVER_W0: f64 = 10.0;
 pub const HIDDEN_AT: f64 = 1.0;
 const DISLIKE_ARTIST: (f64, f64) = (0.3, 30.0);
-const SCRUB_SKIP: Rule = ("work", 0.3, Some(30.0));
 pub const OFFER_HIDE_ARTIST_AT: f64 = 1.0;
 const FADED_BELOW: f64 = 0.05;
 const USER_CONTEXTS: [&str; 2] = ["library", "playlist"];
@@ -60,8 +59,9 @@ impl Row {
     }
 }
 
+/// Only what the listener hid. Older versions also hid a song by themselves after a seek and a skip; `list` clears those.
 fn rows(conn: &Connection) -> Result<Vec<Row>, StoreError> {
-    let mut stmt = conn.prepare("SELECT id, scope, key, w0, half_life_days, track_id, origin, created_at FROM suppressions ORDER BY id")?;
+    let mut stmt = conn.prepare("SELECT id, scope, key, w0, half_life_days, track_id, origin, created_at FROM suppressions WHERE origin = 'user' ORDER BY id")?;
     let rows = stmt.query_map([], |r| {
         Ok(Row {
             id: r.get(0)?,
@@ -184,6 +184,7 @@ pub fn delete(conn: &Connection, id: i64) -> Result<(), StoreError> {
 }
 
 pub fn list(conn: &Connection, now: i64) -> Result<Vec<SuppressionItem>, StoreError> {
+    conn.execute("DELETE FROM suppressions WHERE origin <> 'user'", [])?;
     let mut items = Vec::new();
     for row in rows(conn)?.into_iter().rev() {
         let penalty = row.weight(now);
@@ -209,31 +210,16 @@ pub fn list(conn: &Connection, now: i64) -> Result<Vec<SuppressionItem>, StoreEr
     Ok(items)
 }
 
-pub fn after_play(conn: &Connection, event: &RecordPlaybackEvent, now: i64) -> Result<(), StoreError> {
-    let reason = rewards::end_reason(event);
-    let scrub_skipped = event.seek_forward_ms > 0 && (reason == "skip" || reason == "next");
-    let chosen_full_play = reason == "complete"
+/// A song played to the end from the listener's own list fades its hiding. Nothing is ever hidden from here.
+pub fn after_play(conn: &Connection, event: &RecordPlaybackEvent) -> Result<(), StoreError> {
+    let chosen_full_play = rewards::end_reason(event) == "complete"
         && event.seek_forward_ms == 0
         && event.context.as_ref().is_some_and(|c| USER_CONTEXTS.contains(&c.kind.as_str()));
-    if !scrub_skipped && !chosen_full_play {
+    if !chosen_full_play {
         return Ok(());
     }
     keys::refresh(conn)?;
-    let Some(key) = keys::load(conn, std::slice::from_ref(&event.track_id))?.remove(&event.track_id) else {
-        return Ok(());
-    };
-    if scrub_skipped {
-        // created_at is the play's start, so a re-sent event does not add a second entry.
-        let at = event.started_at.unwrap_or(now);
-        let exists: bool = conn.query_row(
-            "SELECT EXISTS(SELECT 1 FROM suppressions WHERE origin = 'scrub_skip' AND key = ?1 AND created_at = ?2)",
-            params![key.work, at],
-            |r| r.get(0),
-        )?;
-        if !exists {
-            insert(conn, SCRUB_SKIP, &key.work, &event.track_id, "scrub_skip", at)?;
-        }
-    } else {
+    if let Some(key) = keys::load(conn, std::slice::from_ref(&event.track_id))?.remove(&event.track_id) {
         conn.execute("UPDATE suppressions SET w0 = w0 / 2 WHERE scope = 'work' AND key = ?1", [&key.work])?;
     }
     Ok(())

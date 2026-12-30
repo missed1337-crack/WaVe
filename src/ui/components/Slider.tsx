@@ -10,12 +10,14 @@ export interface SliderProps {
   label: string;
   format?: (value: number) => string;
   hideValue?: boolean;
+  disabled?: boolean;
 }
 
-const KNOB_PX = 14;
+/** The width of the drop of glass, as in Slider.module.css. */
+const KNOB_PX = 26;
 const PAGE_STEPS = 10;
 
-export function Slider({ value, min, max, step, onChange, label, format, hideValue = false }: SliderProps): JSX.Element {
+export function Slider({ value, min, max, step, onChange, label, format, hideValue = false, disabled = false }: SliderProps): JSX.Element {
   const dragging = useRef(false);
   const span = max - min;
   const progress = span > 0 ? (clamp(value, min, max) - min) / span : 0;
@@ -33,6 +35,11 @@ export function Slider({ value, min, max, step, onChange, label, format, hideVal
     commit(min + clamp(ratio, 0, 1) * span);
   };
 
+  const release = (event: PointerEvent<HTMLDivElement>) => {
+    dragging.current = false;
+    event.currentTarget.removeAttribute("data-held");
+  };
+
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const moves: Record<string, number> = {
       ArrowRight: value + step,
@@ -46,14 +53,15 @@ export function Slider({ value, min, max, step, onChange, label, format, hideVal
     };
     if (!(event.key in moves)) return;
     event.preventDefault();
-    commit(moves[event.key]);
+    if (!disabled) commit(moves[event.key]);
   };
 
   return (
     <div className={styles.slider}>
       <div
         role="slider"
-        tabIndex={0}
+        tabIndex={disabled ? -1 : 0}
+        aria-disabled={disabled || undefined}
         aria-label={label}
         aria-valuemin={min}
         aria-valuemax={max}
@@ -63,20 +71,17 @@ export function Slider({ value, min, max, step, onChange, label, format, hideVal
         style={{ "--p": progress } as CSSProperties}
         onKeyDown={onKeyDown}
         onPointerDown={(event) => {
-          if (event.button !== 0) return;
+          if (event.button !== 0 || disabled) return;
           dragging.current = true;
+          event.currentTarget.setAttribute("data-held", "");
           event.currentTarget.setPointerCapture(event.pointerId);
           fromPointer(event);
         }}
         onPointerMove={(event) => {
           if (dragging.current) fromPointer(event);
         }}
-        onPointerUp={() => {
-          dragging.current = false;
-        }}
-        onPointerCancel={() => {
-          dragging.current = false;
-        }}
+        onPointerUp={release}
+        onPointerCancel={release}
       >
         <span className={styles.track}>
           <span className={styles.rail}>

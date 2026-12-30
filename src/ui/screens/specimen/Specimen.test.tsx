@@ -10,7 +10,6 @@ const setPreset = vi.hoisted(() => vi.fn());
 const setMode = vi.hoisted(() => vi.fn());
 
 vi.mock("../../ports/theme", () => ({
-  setSystemColours: () => undefined,
   PRESETS: [
     { id: "nuvo", modes: ["light", "dark"] },
     { id: "amber", modes: ["light", "dark"] },

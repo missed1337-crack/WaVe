@@ -18,7 +18,6 @@ import "../tokens.css";
 import "../motion.css";
 import "./base.css";
 import "../beta/beta.css";
-import "../pure/pure.css";
 
 function toSurfaceLine(line: LyricLine) {
   const words = line.words?.filter((word) => !word.background).map((word) => ({ timeMs: word.fromMs, text: word.text }));

@@ -19,17 +19,14 @@
   padding: 3px;
   border-radius: var(--n-r-pill);
   background: color-mix(in srgb, var(--n-ink) 7%, transparent);
-  box-shadow: inset 0 0 0 1px var(--n-hair);
+  box-shadow: var(--n-groove);
 }
 
-/* the same filled selection as the home and library switches */
+/* the same drop of glass as in the home and library switches */
 .segments .segmentChip[aria-pressed="true"] {
-  color: var(--n-on-control, var(--n-field));
-}
-
-.segments .segmentChip[aria-pressed="true"] {
-  background: var(--n-control, var(--n-ink));
-  box-shadow: none;
+  background: var(--n-drop);
+  box-shadow: var(--n-drop-rim);
+  color: var(--n-on-drop);
 }
 
 .segments .segmentChip {
@@ -406,6 +403,6 @@
 
 .textureSlider { display:grid; grid-template-columns: 1fr auto; gap:8px; font-size:14px; }
 .textureSlider output { font-variant-numeric:tabular-nums; opacity:.8; }
-.textureSlider input { grid-column:1/-1; margin:0; width:100%; accent-color:currentColor; }
-.textureSlider:has(:disabled) { opacity:.58; }
+.textureSlider > :last-child { grid-column:1/-1; }
+.textureSlider:has([aria-disabled]) { opacity:.5; }
 

@@ -49,7 +49,7 @@ import { songMenuNotInterested } from "../../recs/notInterested";
 import { PlaylistSuggestions } from "../../recs/PlaylistSuggestions";
 import { setPlaylistExcluded, useExcludedPlaylists } from "../../ports/recs";
 import { shareItemOf, useShareSheet } from "../../sheets/ShareSheet";
-import { trackMenuItems, type TrackMenuActions } from "./trackMenu";
+import { trackMenuHead, trackMenuItems, type TrackMenuActions } from "./trackMenu";
 import { usePinItems } from "./entityActions";
 import { TrackList, trackKey } from "./TrackList";
 import { TrackBulkBar } from "./TrackBulkBar";
@@ -531,6 +531,7 @@ function PlaylistPage({ id }: { id: string | null }): JSX.Element {
         anchor={menu?.anchor ?? null}
         at={menu?.at}
         onClose={() => setMenuOpen(false)}
+        head={menu ? trackMenuHead(menu.track) : undefined}
         items={menu ? trackMenuItems(menu.track, { playlistId: own ? (id ?? undefined) : undefined }, actions) : []}
       />
       <Popover open={addOpen} anchor={add?.anchor ?? null} onClose={() => setAddOpen(false)} title={t("ui.add.title")} width={320}>

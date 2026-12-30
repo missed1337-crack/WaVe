@@ -12,7 +12,7 @@ import { navigateWithTransition } from "../../shell/navigate";
 import { EntityHead } from "../entity/EntityHead";
 import { EntityLoading } from "../entity/EntityPage";
 import look from "../look.module.css";
-import { BarChart, Curve, Section, ShareRows, type BarItem, type CurvePoint, type ShareItem } from "./charts";
+import { Amount, BarChart, Curve, Readout, Section, ShareRows, type BarItem, type CurvePoint, type ShareItem } from "./charts";
 import { SongRows, useSongMenu } from "./StatsRows";
 import { filled, formatInstant, formatTime, MIN_CHART_BUCKETS, weekdays } from "./statsModel";
 import styles from "./Stats.module.css";
@@ -52,7 +52,9 @@ function Numbers({ detail }: { detail: Detail }): JSX.Element {
       <div className={styles.figures} data-compact="">
         {facts.map(([value, label]) => (
           <div key={label} className={styles.figure}>
-            <span className={styles.figureValue}>{value}</span>
+            <span className={styles.figureValue}>
+              <Amount text={value} />
+            </span>
             <span className={styles.figureLabel}>{label}</span>
           </div>
         ))}
@@ -94,19 +96,19 @@ function Charts({ detail }: { detail: Detail }): JSX.Element {
         <Section
           id="months"
           title={t("ui.stats.by_month")}
-          aside={shownMonth ? `${shownMonth.title}: ${t("ui.stats.plays", { count: shownMonth.value })}` : undefined}
+          aside={shownMonth ? <Readout value={t("ui.stats.plays", { count: shownMonth.value })} note={shownMonth.title} /> : undefined}
         >
           <Curve points={points} label={t("ui.stats.by_month")} onHover={setMonth} />
         </Section>
       ) : null}
       <div className={styles.when}>
         {filled(detail.byHour) >= MIN_CHART_BUCKETS ? (
-          <Section id="detail-hours" title={t("ui.stats.by_hour")} aside={hour ? `${hour.title}: ${formatTime(hour.value, t)}` : undefined}>
+          <Section id="detail-hours" title={t("ui.stats.by_hour")} aside={hour ? <Readout value={formatTime(hour.value, t)} note={hour.title} /> : undefined}>
             <BarChart items={hours} label={t("ui.stats.by_hour")} marks={HOUR_MARKS} onHover={setHour} />
           </Section>
         ) : null}
         {filled(detail.byWeekday) >= MIN_CHART_BUCKETS ? (
-          <Section id="detail-weekdays" title={t("ui.stats.by_weekday")} aside={weekday ? `${weekday.title}: ${formatTime(weekday.value, t)}` : undefined}>
+          <Section id="detail-weekdays" title={t("ui.stats.by_weekday")} aside={weekday ? <Readout value={formatTime(weekday.value, t)} note={weekday.title} /> : undefined}>
             <BarChart items={week} label={t("ui.stats.by_weekday")} onHover={setWeekday} />
           </Section>
         ) : null}
@@ -195,7 +197,7 @@ export function StatsArtist(): JSX.Element {
     const track = rowTrack(row.track);
     return track ? [track] : [];
   });
-  const meta = (row: StatsRow) => `${t("ui.stats.plays", { count: row.plays })} · ${formatTime(row.listenedMs, t)}`;
+  const meta = (row: StatsRow) => t("ui.stats.plays", { count: row.plays });
   return (
     <div className={styles.page} data-detail="" data-testid="stats-artist">
       <Enter index={0} screen="stats-detail">
@@ -213,7 +215,7 @@ export function StatsArtist(): JSX.Element {
       <Enter index={1} screen="stats-detail">
         <Numbers detail={data} />
         <Section id="artist-top" title={t("ui.stats.top_tracks")}>
-          <SongRows rows={data.topTracks} meta={meta} ranked />
+          <SongRows rows={data.topTracks} meta={meta} time={(row) => formatTime(row.listenedMs, t)} ranked podium />
         </Section>
         <Charts detail={data} />
       </Enter>

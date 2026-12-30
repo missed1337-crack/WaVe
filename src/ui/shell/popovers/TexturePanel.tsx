@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { useTranslation } from "../../ports/i18n";
 import { textures, observeTextures, toggleTexture, adjustTexture } from "../../ports/sound";
+import { Slider } from "../../components/Slider";
 import { LabeledSwitch } from "./controls";
 import styles from "./popovers.module.css";
 
@@ -10,11 +11,10 @@ export function TexturePanel({ effect }: { effect: "crusher" | "vinyl" }) {
   const fx = useSyncExternalStore(observeTextures, textures);
   const on = fx[effect];
   const slider = (key: "bits" | "hold" | "mix" | "wear", text: string, min: number, max: number, value: string) => (
-    <label className={styles.textureSlider}>
+    <div className={styles.textureSlider}>
       <span>{text}</span><output>{value}</output>
-      <input type="range" min={min} max={max} value={fx[key]} disabled={!on} aria-label={text}
-        aria-valuetext={value} onChange={e => adjustTexture(key, e.currentTarget.valueAsNumber)} />
-    </label>
+      <Slider min={min} max={max} step={1} value={fx[key]} disabled={!on} label={text} hideValue format={() => value} onChange={next => adjustTexture(key, next)} />
+    </div>
   );
   return <div className={styles.panel}>
     <LabeledSwitch label={ru ? "Включить эффект" : "Enable effect"} checked={on} onChange={() => toggleTexture(effect)} />

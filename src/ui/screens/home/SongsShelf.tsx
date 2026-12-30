@@ -28,7 +28,7 @@ export function SongsShelf({ name, title, icon, shelf: state, songs, onPlay }: S
   return (
     <section className={shelf.shelf} aria-label={title} data-shelf={name}>
       <ShelfHeading icon={icon} title={title} busy={state.busy} onRefresh={state.refresh} />
-      <div key={state.round} data-scroll-x="" className={beta ? styles.chart : state.arrived ? `${styles.grid} ${shelf.arrive}` : styles.grid}>
+      <div key={state.round} className={beta ? styles.chart : state.arrived ? `${styles.grid} ${shelf.arrive}` : styles.grid}>
         {beta ? <SongChart songs={songs} onPlay={onPlay} /> : songs.map((track, index) => (
           <Row
             key={track.id}

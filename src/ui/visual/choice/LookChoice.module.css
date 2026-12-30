@@ -109,7 +109,7 @@
 }
 
 .tray .item {
-  --n-lens: var(--c-lens);
+  --n-drop: var(--c-lens);
   position: relative;
   display: block;
   height: 36px;
@@ -128,7 +128,7 @@
 
 .tray .item[aria-checked="true"] {
   background: none;
-  color: var(--n-on-control, var(--n-field));
+  color: var(--c-ink);
 }
 
 .tray .item:active,

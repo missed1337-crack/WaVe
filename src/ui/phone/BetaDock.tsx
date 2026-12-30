@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type JSX } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type JSX, type MouseEvent as Press } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLocation } from "react-router-dom";
 import { Avatar } from "../account/Avatar";
@@ -13,6 +13,7 @@ import { useSync } from "../ports/sync";
 import { activeNav, type NavItem } from "../shell/navigate";
 import { useNav } from "../shell/useNav";
 import { useArranged } from "../arrange/arrange";
+import { useTabBarDrag } from "./useTabBarDrag";
 import styles from "./BetaDock.module.css";
 
 const ICONS: Record<NavItem, IconName> = {
@@ -28,6 +29,37 @@ const ROW = 50;
 const PAD = 8;
 const SPRING = { type: "spring", stiffness: 420, damping: 34, mass: 0.9 } as const;
 
+interface Section {
+  id: NavItem;
+  label: string;
+  href: string;
+}
+
+/** The folded bar: a drop of glass lies on the open section. A finger that rests on the bar lifts it and carries it along;
+ *  where it is let go, that section opens, and at the arrows the whole menu does. */
+function Bar({ sections, active, go, unfold }: { sections: Section[]; active: string | null; go(event: Press<HTMLAnchorElement>, href: string): void; unfold(): void }): JSX.Element {
+  const { t } = useTranslation();
+  const { items, marks } = useArranged("menu", sections, ({ id }) => id);
+  const { ref, ...drag } = useTabBarDrag(items.findIndex(({ id }) => id === active), false);
+  return (
+    <div ref={ref} {...drag} className={styles.bar} onDragStart={(event) => event.preventDefault()}>
+      <div className={styles.track} style={{ "--stops": items.length + 1 } as CSSProperties} data-arrange="menu" data-drop-track="" data-resting={items.some(({ id }) => id === active) ? "" : undefined}>
+        {items.map(({ id, label, href }) => (
+          <a key={id} {...marks(id)} data-stop="" draggable={false} href={`#${href}`} data-nav={id} aria-label={label} aria-current={id === active ? "page" : undefined} className={styles.tab} onClick={(event) => go(event, href)}>
+            <Icon name={ICONS[id]} size={24} />
+          </a>
+        ))}
+        <button type="button" data-stop="" className={styles.tab} aria-label={t("ui.beta.menu")} aria-expanded={false} onClick={unfold}>
+          <span className={styles.arrows}>
+            <Icon name="chevron-up" size={16} />
+            <Icon name="chevron-down" size={16} />
+          </span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /** The pill at the bottom that grows into the whole menu and folds back. */
 export function BetaDock(): JSX.Element {
   const { t } = useTranslation();
@@ -39,8 +71,6 @@ export function BetaDock(): JSX.Element {
   const dock = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const active = pathname === "/profile" ? "profile" : activeNav(pathname);
-
-  const quick = useArranged("menu", sections.filter(({ id }) => QUICK.includes(id)), ({ id }) => id);
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
@@ -111,19 +141,8 @@ export function BetaDock(): JSX.Element {
               })}
             </motion.div>
           ) : (
-            <motion.div key="bar" className={styles.bar} data-arrange="menu" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: 0.08 } }}>
-              {quick.items.map(({ id, label, href }) => (
-                  <a key={id} {...quick.marks(id)} draggable={false} href={`#${href}`} data-nav={id} aria-label={label} aria-current={id === active ? "page" : undefined} className={styles.tab} onClick={(event) => go(event, href)}>
-                    {id === active ? <motion.i layoutId="beta-dock-lit" className={styles.lit} transition={SPRING} /> : null}
-                    <Icon name={ICONS[id]} size={24} />
-                  </a>
-                ))}
-              <button type="button" className={styles.tab} aria-label={t("ui.beta.menu")} aria-expanded={open} onClick={() => setOpen(true)}>
-                <span className={styles.arrows}>
-                  <Icon name="chevron-up" size={16} />
-                  <Icon name="chevron-down" size={16} />
-                </span>
-              </button>
+            <motion.div key="bar" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: 0.08 } }}>
+              <Bar sections={sections.filter(({ id }) => QUICK.includes(id))} active={active} go={go} unfold={() => setOpen(true)} />
             </motion.div>
           )}
         </AnimatePresence>

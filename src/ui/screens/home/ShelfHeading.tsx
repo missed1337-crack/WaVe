@@ -3,14 +3,10 @@ import { IconButton } from "../../components/IconButton";
 import { Icon } from "../../icons/Icon";
 import type { IconName } from "../../icons";
 import { useTranslation } from "../../ports/i18n";
-import { phone } from "../../ports/platform";
-import { ShelfArrows } from "../../pure/PureHome";
-import { usePure } from "../../shell/interfaceMode";
 import styles from "./SavedShelf.module.css";
 
 export function ShelfHeading({ icon, title, busy = false, onRefresh }: { icon: IconName; title: string; busy?: boolean; onRefresh?: () => void }): JSX.Element {
   const { t } = useTranslation();
-  const pure = usePure();
   return (
     <div className={styles.heading} data-float="">
       <Icon name={icon} size={24} />
@@ -28,7 +24,6 @@ export function ShelfHeading({ icon, title, busy = false, onRefresh }: { icon: I
           onClick={onRefresh}
         />
       ) : null}
-      {pure && !phone ? <ShelfArrows /> : null}
     </div>
   );
 }

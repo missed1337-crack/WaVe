@@ -90,7 +90,7 @@ fn blocklist_shows_penalty_and_fade_date_and_undo_restores() {
 }
 
 #[test]
-fn plays_feed_automatic_suppressions() {
+fn plays_never_hide_a_song_and_a_chosen_play_fades_its_hiding() {
     let (_dir, conn) = common::open();
     let scrubbed = json!({"completed": false, "endReason": "skip", "playedDurationMs": 80000, "seekForwardMs": 60000, "startedAt": NOW});
     play(&conn, "a", "Artist", "s1", NOW, scrubbed.clone());
@@ -99,20 +99,29 @@ fn plays_feed_automatic_suppressions() {
         "endReason": "skip", "seekForwardMs": 60000, "startedAt": NOW
     }))
     .unwrap();
-    suppress::after_play(&conn, &event, NOW).unwrap();
-    suppress::after_play(&conn, &event, NOW).unwrap();
-    let list = suppress::list(&conn, NOW).unwrap();
-    assert_eq!(list.len(), 1, "a re-sent event adds nothing");
-    assert_eq!((list[0].scope.as_str(), list[0].origin.as_str()), ("work", "scrub_skip"));
-    assert!((penalty(&conn, "a", NOW).unwrap() - 0.3).abs() < 1e-9, "weak: w0 0.3, no artist share");
+    suppress::after_play(&conn, &event).unwrap();
+    assert!(suppress::list(&conn, NOW).unwrap().is_empty(), "a seek and a skip hide nothing");
+
+    conn.execute(
+        "INSERT INTO suppressions (scope, key, w0, half_life_days, track_id, origin, created_at) VALUES ('work', 'k', 0.3, 30, 'a', 'scrub_skip', ?1)",
+        [NOW],
+    )
+    .unwrap();
+    assert!(suppress::list(&conn, NOW).unwrap().is_empty(), "what an older version hid by itself is cleared");
+    let left: i64 = conn.query_row("SELECT count(*) FROM suppressions", [], |r| r.get(0)).unwrap();
+    assert_eq!(left, 0);
+
+    suppress::not_interested(&conn, "a", "work", NOW).unwrap();
+    let before = penalty(&conn, "a", NOW).unwrap();
 
     let chosen: nuvo_contracts::RecordPlaybackEvent = serde_json::from_value(json!({
         "listeningSessionId": "s2", "trackId": "a", "playedDurationMs": 200000, "completed": true,
         "context": {"type": "playlist", "id": "p"}, "startedAt": NOW + 1000
     }))
     .unwrap();
-    suppress::after_play(&conn, &chosen, NOW).unwrap();
-    assert!((penalty(&conn, "a", NOW).unwrap() - 0.15).abs() < 1e-9, "a full play from a playlist halves it");
+    suppress::after_play(&conn, &chosen).unwrap();
+    let after = penalty(&conn, "a", NOW).unwrap();
+    assert!((before - after - 0.5).abs() < 1e-9, "a full play from a playlist halves it");
 }
 
 #[test]

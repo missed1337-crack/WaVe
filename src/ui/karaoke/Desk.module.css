@@ -91,6 +91,10 @@
   background: var(--k-on);
 }
 
+.opinion .like:has(> [data-icon="liked"]) {
+  color: #ff7088;
+}
+
 /* Which of the three looks: the cover alone, the cover with the words, the scene */
 .looks {
   position: absolute;
@@ -195,20 +199,33 @@
   height: 26px;
 }
 
+/* the pictures stand to each other as in the player bar */
 .transport .mode {
+  position: relative;
   width: 40px;
   height: 40px;
   color: var(--k-ink-2);
 }
 
 .transport .mode > svg {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 }
 
 .transport .mode[data-on] {
-  background: var(--k-on);
   color: var(--k-ink);
+}
+
+.transport .mode[data-on]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  pointer-events: none;
 }
 
 .transport .play {
@@ -217,6 +234,11 @@
   margin: 0 4px;
   background: #f7f7f7;
   color: #080808;
+}
+
+.transport .play > svg {
+  width: 43px;
+  height: 43px;
 }
 
 .transport .play:hover {
@@ -309,6 +331,11 @@
   width: 40px;
   height: 40px;
   color: var(--k-ink);
+}
+
+.volume .mute > svg {
+  width: 23px;
+  height: 23px;
 }
 
 .dock .level {

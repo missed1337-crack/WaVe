@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.0.1
+
+- Songs no longer get into "Hidden from recommendations" by themselves when you skip them. The ones that got there that way come back; what you hid yourself stays.
+- My statistics are made again: glass cards, a podium of the first three, rings, a calendar, and charts you can move a finger along.
+- Hold the bar at the bottom of the phone and slide: the drop of glass follows the finger and opens the section where you let go. A longer hold still moves the items themselves.
+- Menus and windows on the phone are smaller and easier to read. The menus behind the three dots show the song and have quick actions at the top.
+- Switches and sliders are made of glass in the colour of the theme.
+- "Your music shuffled" no longer runs past the edge of the phone's screen.
+- The buttons of the full-screen player are drawn properly on the phone and match the lower bar on the computer.
+- The Clean design is removed. Whoever had it returns to WaVe.
+
+### По-русски
+
+- Песни больше не попадают в «Скрыто из рекомендаций» сами, когда вы их пропускаете. Те, что попали туда так, вернутся; то, что вы скрыли сами, останется.
+- «Моя статистика» сделана заново: стеклянные карточки, тройка лидеров, кольца, календарь и графики, по которым можно водить пальцем.
+- Удержите нижнюю панель телефона и ведите пальцем: капля стекла едет следом и открывает раздел там, где вы отпустите. Если держать дольше, как и раньше, двигаются сами значки.
+- Меню и окна на телефоне стали меньше и читаются легче. В меню трёх точек видно песню, а частые действия вынесены наверх.
+- Переключатели и ползунки стеклянные, в цвет темы.
+- «Ваша музыка вперемешку» больше не вылезает за край экрана телефона.
+- Значки полноэкранного плеера на телефоне больше не ломаются, а на компьютере они такие же, как у нижней панели.
+- Оформление «Чистый» убрано. У кого оно стояло, вернётся WaVe.
+
 ## 2.0.0
 
 - A new design, Clean, in place of AMOLED: Settings, Theme, Interface. Light and dark, large headings, clear glass, movement on springs. On a computer the menu is a sidebar that folds; on a phone the tabs carry names and step aside while you read on.

@@ -108,10 +108,3 @@
   padding: 0;
 }
 :global(:root[data-interface="beta"]) .welcome h1 { margin: 0; font-size: clamp(28px, 3.6vw, 52px); font-weight: 600; letter-spacing: -0.045em; line-height: 1.1; }
-
-:global(:root[data-interface="pure"]) .home { gap: 20px; }
-:global(:root[data-interface="pure"]) .feed { gap: 38px; }
-:global(:root[data-interface="pure"]) .welcome h1 { margin: 0 0 14px; font: 700 32px/38px var(--n-font); letter-spacing: -0.022em; }
-:global(:root[data-interface="pure"][data-platform="android"]) .welcome h1 { margin-bottom: 12px; font-size: 34px; line-height: 41px; }
-:global(:root[data-interface="pure"][data-platform="android"]) .welcome { padding-top: 0; }
-:global(:root[data-interface="pure"][data-platform="android"]) .feed { gap: 32px; }

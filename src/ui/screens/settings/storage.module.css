@@ -183,19 +183,20 @@
 .fill {
   position: absolute;
   left: 0;
-  height: 2px;
+  height: 6px;
   border-radius: 999px;
   pointer-events: none;
 }
 
 .rail {
   right: 0;
-  background: color-mix(in srgb, var(--n-ink) 15%, transparent);
+  background: var(--n-switch);
+  box-shadow: var(--n-groove);
 }
 
 .fill {
   width: var(--at);
-  background: var(--n-control, var(--n-ink));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 60%), var(--n-control, var(--n-ink));
   transition: width 0.15s;
 }
 
@@ -207,10 +208,6 @@
   background: color-mix(in srgb, var(--n-ink) 15%, transparent);
   pointer-events: none;
   transform: translateX(-50%);
-}
-
-:global(:root[data-theme="dark"]) .rail {
-  background: rgba(255, 255, 255, 0.15);
 }
 
 :global(:root[data-theme="dark"]) .tick {
@@ -226,10 +223,11 @@
 .thumb {
   position: absolute;
   left: var(--at);
-  width: 12px;
-  height: 12px;
+  width: 26px;
+  height: 18px;
   border-radius: 999px;
-  background: var(--n-control, var(--n-ink));
+  background: var(--n-knob);
+  box-shadow: var(--n-knob-rim);
   pointer-events: none;
   transform: translateX(-50%);
   transition:
@@ -237,8 +235,9 @@
     transform 0.15s;
 }
 
-.ticks:hover .thumb {
-  transform: translateX(-50%) scale(1.25);
+.ticks:active .thumb {
+  background: var(--n-knob-held);
+  transform: translateX(-50%) scale(1.28);
 }
 
 .range {

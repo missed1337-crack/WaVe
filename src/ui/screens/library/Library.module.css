@@ -167,7 +167,7 @@
 }
 
 .views > button[aria-pressed="true"] {
-  color: var(--n-on-control, var(--n-field));
+  color: var(--n-on-drop);
 }
 
 @container (max-width: 1120px) {
@@ -297,6 +297,3 @@
 :global(:root[data-platform="android"]) .filter input {
   font-size: 15px;
 }
-
-:global(:root[data-interface="pure"]) :is(.drop, .views, .filter > [role="search"]) { background: var(--n-tint); box-shadow: none; }
-:global(:root[data-interface="pure"]) .create { --drop: 40px; }

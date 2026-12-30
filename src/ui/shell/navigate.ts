@@ -2,8 +2,6 @@ import { flushSync } from "react-dom";
 import type { NavigateFunction } from "react-router-dom";
 import { reducedEffectsNow } from "../effects";
 import { DURATION_MS, EASE } from "../motion";
-import { phone } from "../ports/platform";
-import { spring } from "../pure/spring";
 
 export const ENTITY_ROUTES = ["/library/playlist", "/artist", "/collection", "/stats/track", "/stats/artist"];
 
@@ -38,16 +36,6 @@ const PAGE_IN: Keyframe[] = [
   { opacity: 1, transform: "none" },
 ];
 
-/** The system design: a page inside a section is pushed in from the right, a section takes the place of another. */
-function moveIn(to: string): [Keyframe[], KeyframeAnimationOptions] {
-  const inside = isEntityRoute(to.split("?")[0]);
-  const from = inside ? `translateX(${phone ? "42%" : "30px"})` : "scale(.985)";
-  return [
-    [{ opacity: 0, transform: from }, { opacity: 1, transform: "none" }],
-    { duration: inside && phone ? 480 : 340, easing: spring() },
-  ];
-}
-
 let searchMotion: Animation | undefined;
 
 export function navigateWithTransition(navigate: NavigateFunction, to: string, replace = false): void {
@@ -81,6 +69,5 @@ export function navigateWithTransition(navigate: NavigateFunction, to: string, r
   }
   flushSync(() => void (replace ? navigate(to, { replace }) : navigate(to)));
   if (reducedEffectsNow()) return;
-  if (document.documentElement.dataset.interface === "pure") return void document.querySelector<HTMLElement>("[data-page]")?.animate?.(...moveIn(to));
   document.querySelector<HTMLElement>("[data-page]")?.animate?.(to === "/profile" ? [{ opacity: 0 }, { opacity: 1 }] : PAGE_IN, { duration: DURATION_MS.page, easing: `cubic-bezier(${EASE.out.join(", ")})` });
 }

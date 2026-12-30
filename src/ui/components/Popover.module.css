@@ -211,32 +211,32 @@
 }
 
 :global(:root[data-platform="android"]) .content {
-  padding: 20px var(--n-sheet-pad) var(--n-sheet-pad);
+  padding: 18px var(--n-sheet-pad) var(--n-sheet-pad);
 }
 
 :global(:root[data-platform="android"]) .title {
   /* a long name keeps its line and sends the buttons beside it to the next */
   flex: 1 0 auto;
   max-width: 100%;
-  font-size: 18px;
-  line-height: 24px;
+  font-size: 16px;
+  line-height: 21px;
 }
 
 /* the head carries the bar a finger pulls the sheet down by */
 :global(:root[data-platform="android"]) .header {
   flex-wrap: wrap;
   position: relative;
-  margin: -20px calc(-1 * var(--n-sheet-pad)) 12px;
-  padding: 26px var(--n-sheet-pad) 0;
+  margin: -18px calc(-1 * var(--n-sheet-pad)) 10px;
+  padding: 21px calc(var(--n-sheet-pad) + 3px) 0;
   touch-action: none;
 }
 
 :global(:root[data-platform="android"]) .header::before {
   content: "";
   position: absolute;
-  top: 9px;
-  left: calc(50% - 19px);
-  width: 38px;
+  top: 8px;
+  left: calc(50% - 17px);
+  width: 34px;
   height: 4px;
   border-radius: 2px;
   background: color-mix(in srgb, var(--n-ink) 26%, transparent);

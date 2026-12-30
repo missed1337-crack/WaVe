@@ -112,9 +112,3 @@
     animation: appear var(--n-t-quick) linear both;
   }
 }
-
-:global(:root[data-interface="pure"]) .row { gap: 18px; margin-top: 10px; scroll-snap-type: x proximity; }
-:global(:root[data-interface="pure"]) .card { scroll-snap-align: start; }
-:global(:root[data-interface="pure"]) .heading { min-height: 32px; }
-:global(:root[data-interface="pure"]) .refresh { order: 3; }
-:global(:root[data-interface="pure"]) .heading:has(.refresh) > [data-arrows] { margin-inline-start: 0; order: 4; }

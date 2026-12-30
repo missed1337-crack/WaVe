@@ -10,6 +10,9 @@ import { Popover } from "../../components/Popover";
 import { Sheet } from "../../components/Sheet";
 import { useToastStore } from "../../feedback/toastStore";
 import { Icon } from "../../icons/Icon";
+import type { IconName } from "../../icons";
+import { useFoundCover } from "../../ports/foundCover";
+import { useCoverSrc } from "../../ports/covers";
 import { ShareSheet } from "../../account/ShareSheet";
 import { usePageBackdrop } from "../../ports/backdrop";
 import { sharePlays, syncErrorKey, useSync } from "../../ports/sync";
@@ -28,7 +31,7 @@ import {
 } from "../../ports/stats";
 import { navigateWithTransition } from "../../shell/navigate";
 import look from "../look.module.css";
-import { BarChart, Calendar, Clock, Section, ShareRows, type BarItem, type ShareItem } from "./charts";
+import { Amount, BarChart, Calendar, Clock, Readout, Ring, Section, ShareRows, type BarItem, type ShareItem } from "./charts";
 import { artistHref, GroupRows, SongRows, trackHref } from "./StatsRows";
 import {
   addDays,
@@ -70,15 +73,25 @@ function Delta({ now, before }: { now: number; before: number | undefined }): JS
   const { locale } = useTranslation();
   const delta = change(now, before);
   if (!delta) return null;
-  return <span className={styles.delta}>{percentChange(delta, locale)}</span>;
+  return (
+    <span className={styles.delta}>
+      <Icon name={delta > 0 ? "chevron-up" : "chevron-down"} size={16} />
+      {percentChange(delta, locale)}
+    </span>
+  );
 }
 
-function Figure({ value, label, delta }: { value: string; label: string; delta?: JSX.Element | null }): JSX.Element {
+function Figure({ value, label, icon, delta }: { value: string; label: string; icon?: IconName; delta?: JSX.Element | null }): JSX.Element {
   return (
     <div className={styles.figure}>
+      {icon || delta ? (
+        <span className={styles.figureHead}>
+          {icon ? <Icon name={icon} size={18} /> : null}
+          {delta}
+        </span>
+      ) : null}
       <span className={styles.figureValue}>
-        {value}
-        {delta}
+        <Amount text={value} />
       </span>
       <span className={styles.figureLabel}>{label}</span>
     </div>
@@ -107,29 +120,30 @@ function Lead({ stats, range }: { stats: StatsOverview; range: RangeKey }): JSX.
   const sentence = story(stats, t);
   const track = top ? rowTrack(top.track) : null;
   const navigate = useNavigate();
+  const glow = useCoverSrc(useFoundCover(top?.id, top?.coverUrl) || undefined, 96);
   return (
     <div className={styles.lead}>
+      {glow ? <img className={styles.leadGlow} src={glow} alt="" aria-hidden="true" /> : null}
       <div className={styles.leadText}>
         <p className={styles.leadNumber} data-testid="stats-lead">
-          {formatTime(stats.totals.listenedMs, t)}
+          <Amount text={formatTime(stats.totals.listenedMs, t)} />
         </p>
-        <p className={styles.leadLine}>
-          {leadText(range, stats, t, locale)}
-          {delta !== null ? <span className={styles.leadDelta}> {t("ui.stats.vs_previous", { delta: percentChange(delta, locale) })}</span> : null}
-        </p>
+        <p className={styles.leadLine}>{leadText(range, stats, t, locale)}</p>
+        {delta ? <p className={styles.leadDelta}>{t("ui.stats.vs_previous", { delta: percentChange(delta, locale) })}</p> : null}
         {sentence ? <p className={styles.leadStory}>{sentence}</p> : null}
+        {top && track ? (
+          <button type="button" className={styles.leadSong} onClick={() => navigateWithTransition(navigate, trackHref(top.id))}>
+            <SongCover id={top.id} src={top.coverUrl} size={52} radius={13} />
+            <span className={styles.leadSongText}>
+              <span className={styles.leadSongLabel}>{t("ui.stats.most_played")}</span>
+              <span className={styles.leadSongTitle}>{top.title}</span>
+              <span className={styles.leadSongLabel}>{t("ui.stats.plays", { count: top.plays })}</span>
+            </span>
+            <Icon name="forward" size={16} />
+          </button>
+        ) : null}
       </div>
-      {top && track ? (
-        <button type="button" className={styles.leadSong} onClick={() => navigateWithTransition(navigate, trackHref(top.id))}>
-          <SongCover id={top.id} src={top.coverUrl} size={112} radius={14} />
-          <span className={styles.leadSongText}>
-            <span className={styles.leadSongLabel}>{t("ui.stats.most_played")}</span>
-            <span className={styles.leadSongTitle}>{top.title}</span>
-            <span className={styles.leadSongArtist}>{top.subtitle}</span>
-            <span className={styles.leadSongMeta}>{t("ui.stats.plays", { count: top.plays })}</span>
-          </span>
-        </button>
-      ) : null}
+      <Rhythm stats={stats} />
     </div>
   );
 }
@@ -139,16 +153,17 @@ function Figures({ stats }: { stats: StatsOverview }): JSX.Element {
   const { totals, previous } = stats;
   return (
     <div className={styles.figures}>
-      <Figure value={count(totals.plays, locale)} label={t("ui.stats.label_plays")} delta={<Delta now={totals.plays} before={previous?.plays} />} />
-      <Figure value={count(totals.tracks, locale)} label={t("ui.stats.label_tracks")} delta={<Delta now={totals.tracks} before={previous?.tracks} />} />
-      <Figure value={count(totals.artists, locale)} label={t("ui.stats.label_artists")} delta={<Delta now={totals.artists} before={previous?.artists} />} />
-      <Figure value={count(totals.albums, locale)} label={t("ui.stats.label_albums")} delta={<Delta now={totals.albums} before={previous?.albums} />} />
+      <Figure value={count(totals.plays, locale)} icon="play" label={t("ui.stats.label_plays")} delta={<Delta now={totals.plays} before={previous?.plays} />} />
+      <Figure value={count(totals.tracks, locale)} icon="track" label={t("ui.stats.label_tracks")} delta={<Delta now={totals.tracks} before={previous?.tracks} />} />
+      <Figure value={count(totals.artists, locale)} icon="artist" label={t("ui.stats.label_artists")} delta={<Delta now={totals.artists} before={previous?.artists} />} />
+      <Figure value={count(totals.albums, locale)} icon="album" label={t("ui.stats.label_albums")} delta={<Delta now={totals.albums} before={previous?.albums} />} />
       <Figure
         value={count(totals.activeDays, locale)}
+        icon="stats"
         label={t("ui.stats.label_active_days")}
         delta={<Delta now={totals.activeDays} before={previous?.activeDays} />}
       />
-      <Figure value={t("ui.stats.days", { count: stats.currentStreak })} label={t("ui.stats.label_streak", { best: stats.longestStreak.days })} />
+      <Figure icon="repeat" value={t("ui.stats.days", { count: stats.currentStreak })} label={t("ui.stats.label_streak", { best: stats.longestStreak.days })} />
     </div>
   );
 }
@@ -173,12 +188,11 @@ function Rhythm({ stats }: { stats: StatsOverview }): JSX.Element | null {
   const shown = hover ?? items[peakIndex(items.map((item) => item.value))];
   return (
     <Section
+      plain
       id="rhythm"
       title={t("ui.stats.rhythm")}
       aside={
-        <>
-          {shown.title}: {formatTime(shown.value, t)}, {t("ui.stats.plays", { count: shown.plays ?? 0 })}
-        </>
+        <Readout value={formatTime(shown.value, t)} note={`${shown.title} · ${t("ui.stats.plays", { count: shown.plays ?? 0 })}`} />
       }
     >
       <BarChart items={items} label={t("ui.stats.rhythm")} onHover={setHover} />
@@ -205,6 +219,7 @@ function When({ stats }: { stats: StatsOverview }): JSX.Element | null {
     title: name,
     value: stats.byWeekday[weekday],
   }));
+  const shownDay = hover ?? week[peakIndex(week.map((item) => item.value))];
   const lead = profile.reduce((best, item) => (item.share > best.share ? item : best));
   return (
     <div className={styles.when}>
@@ -217,7 +232,7 @@ function When({ stats }: { stats: StatsOverview }): JSX.Element | null {
         </Section>
       ) : null}
       {days ? (
-        <Section id="weekdays" title={t("ui.stats.by_weekday")} aside={hover ? `${hover.title}: ${formatTime(hover.value, t)}` : undefined}>
+        <Section id="weekdays" title={t("ui.stats.by_weekday")} aside={<Readout value={formatTime(shownDay.value, t)} note={shownDay.title} />}>
           <BarChart items={week} label={t("ui.stats.by_weekday")} onHover={setHover} />
         </Section>
       ) : null}
@@ -232,7 +247,8 @@ function Top({ stats }: { stats: StatsOverview }): JSX.Element {
   const kinds = TOP_KINDS.filter((item) => stats.top[item].length > 0);
   const shownKind = kinds.includes(kind) ? kind : "tracks";
   const rows = stats.top[shownKind].slice(0, all ? undefined : TOP_SHOWN);
-  const meta = (row: StatsRow) => `${t("ui.stats.plays", { count: row.plays })} · ${formatTime(row.listenedMs, t)}`;
+  const meta = (row: StatsRow) => t("ui.stats.plays", { count: row.plays });
+  const time = (row: StatsRow) => formatTime(row.listenedMs, t);
   const named = rows.map((row) => (shownKind === "playlists" && row.id === "likes" ? { ...row, title: t("ui.library.liked") } : row));
   return (
     <Section id="top" title={t("ui.stats.top")}>
@@ -249,18 +265,18 @@ function Top({ stats }: { stats: StatsOverview }): JSX.Element {
               setAll(false);
             }}
           >
-            {item === shownKind ? <Lens group="stats-top" value={shownKind} radius={17} className={styles.topSelection} /> : null}
+            {item === shownKind ? <Lens group="stats-top" value={shownKind} radius={17} /> : null}
             {t(`ui.stats.top_${item}`)}
           </button>
         ))}
       </div>
-      {shownKind === "tracks" ? <SongRows rows={named} meta={meta} ranked /> : null}
-      {shownKind === "artists" ? <GroupRows rows={named} meta={meta} radius={11} open={(row) => artistHref(row.id)} /> : null}
+      {shownKind === "tracks" ? <SongRows rows={named} meta={meta} time={time} ranked podium /> : null}
+      {shownKind === "artists" ? <GroupRows rows={named} meta={meta} time={time} radius={24} open={(row) => artistHref(row.id)} /> : null}
       {shownKind === "albums" ? (
-        <GroupRows rows={named} meta={meta} open={(row) => (row.openId ? `/collection?type=album&id=${encodeURIComponent(row.openId)}` : null)} />
+        <GroupRows rows={named} meta={meta} time={time} open={(row) => (row.openId ? `/collection?type=album&id=${encodeURIComponent(row.openId)}` : null)} />
       ) : null}
-      {shownKind === "playlists" ? <GroupRows rows={named} meta={meta} open={(row) => playlistHref(row.id)} /> : null}
-      {shownKind === "genres" ? <GroupRows rows={named} meta={meta} /> : null}
+      {shownKind === "playlists" ? <GroupRows rows={named} meta={meta} time={time} open={(row) => playlistHref(row.id)} /> : null}
+      {shownKind === "genres" ? <GroupRows rows={named} meta={meta} time={time} /> : null}
       {!all && stats.top[shownKind].length > TOP_SHOWN ? (
         <button type="button" className={`${look.pill} ${look.glass} ${styles.showAll}`} onClick={() => setAll(true)}>
           {t("ui.stats.show_all", { count: stats.top[shownKind].length })}
@@ -273,7 +289,6 @@ function Top({ stats }: { stats: StatsOverview }): JSX.Element {
 function Habits({ stats }: { stats: StatsOverview }): JSX.Element {
   const { t, locale } = useTranslation();
   const { totals, previous, sessions } = stats;
-  const percent = (rate: number) => new Intl.NumberFormat(locale, { style: "percent" }).format(rate);
   const total = (list: StatsShare[]) => list.reduce((sum, share) => sum + share.listenedMs, 0);
   const shares = (list: StatsShare[], prefix: string): ShareItem[] =>
     list.map((share) => ({
@@ -284,13 +299,9 @@ function Habits({ stats }: { stats: StatsOverview }): JSX.Element {
     }));
   return (
     <Section id="habits" title={t("ui.stats.habits")}>
-      <div className={styles.figures} data-compact="">
-        <Figure
-          value={percent(totals.completedRate)}
-          label={t("ui.stats.completed_rate")}
-          delta={<Delta now={totals.completedRate} before={previous?.completedRate} />}
-        />
-        <Figure value={percent(totals.skipRate)} label={t("ui.stats.skip_rate")} delta={<Delta now={totals.skipRate} before={previous?.skipRate} />} />
+      <div className={styles.habits}>
+        <Ring share={totals.completedRate} label={t("ui.stats.completed_rate")} note={<Delta now={totals.completedRate} before={previous?.completedRate} />} />
+        <Ring share={totals.skipRate} label={t("ui.stats.skip_rate")} note={<Delta now={totals.skipRate} before={previous?.skipRate} />} />
         <Figure value={formatTime(sessions.averageMs, t)} label={t("ui.stats.average_session")} />
         <Figure
           value={formatTime(sessions.longestMs, t)}
@@ -321,43 +332,70 @@ function Habits({ stats }: { stats: StatsOverview }): JSX.Element {
   );
 }
 
-function SideList({ title, rows, meta, id }: { title: string; rows: StatsRow[]; meta: (row: StatsRow) => string; id: string }): JSX.Element | null {
-  if (rows.length === 0) return null;
-  return (
-    <Section id={id} title={title}>
-      <SongRows rows={rows.slice(0, SIDE_SHOWN)} meta={meta} />
-    </Section>
-  );
+interface Story {
+  id: string;
+  title: string;
+  rows: StatsRow[];
+  meta: (row: StatsRow) => string;
 }
 
-function SongStories({ stats, range }: { stats: StatsOverview; range: RangeKey }): JSX.Element {
+/** The lists around the songs: cards beside each other on the wide screen, one card with a switch on the narrow one. */
+function SongStories({ stats, range }: { stats: StatsOverview; range: RangeKey }): JSX.Element | null {
   const { t, locale } = useTranslation();
+  const [chosen, setChosen] = useState("on-repeat");
   const plays = (row: StatsRow) => t("ui.stats.plays", { count: row.plays });
+  const all: Story[] = [
+    { id: "on-repeat", title: t("ui.stats.on_repeat"), rows: stats.onRepeat, meta: plays },
+    {
+      id: "discoveries",
+      title: t("ui.stats.discoveries", { count: stats.newTracks }),
+      rows: range === "all" ? [] : stats.discoveries,
+      meta: (row) => (row.firstPlayedAt ? formatInstant(row.firstPlayedAt, locale) : ""),
+    },
+    { id: "replayed", title: t("ui.stats.most_replayed"), rows: stats.mostReplayed, meta: (row) => t("ui.stats.replays", { count: row.replays ?? 0 }) },
+    { id: "skipped", title: t("ui.stats.most_skipped"), rows: stats.mostSkipped, meta: (row) => t("ui.stats.skips", { count: row.skips ?? 0 }) },
+    {
+      id: "forgotten",
+      title: t("ui.stats.forgotten"),
+      rows: stats.forgotten,
+      meta: (row) => (row.lastPlayedAt ? new Date(row.lastPlayedAt).toLocaleDateString(locale, { month: "short", year: "numeric" }) : plays(row)),
+    },
+  ];
+  const stories = all.filter((story) => story.rows.length > 0);
+  if (stories.length === 0) return null;
+  if (!phone)
+    return (
+      <div className={styles.lists}>
+        {stories.map(({ id, title, rows, meta }) => (
+          <Section key={id} id={id} title={title}>
+            <SongRows rows={rows.slice(0, SIDE_SHOWN)} meta={meta} />
+          </Section>
+        ))}
+      </div>
+    );
+  const shown = stories.find(({ id }) => id === chosen) ?? stories[0];
   return (
-    <div className={styles.lists}>
-      <SideList id="on-repeat" title={t("ui.stats.on_repeat")} rows={stats.onRepeat} meta={plays} />
-      {range !== "all" ? (
-        <SideList
-          id="discoveries"
-          title={t("ui.stats.discoveries", { count: stats.newTracks })}
-          rows={stats.discoveries}
-          meta={(row) => (row.firstPlayedAt ? formatInstant(row.firstPlayedAt, locale) : "")}
-        />
-      ) : null}
-      <SideList
-        id="replayed"
-        title={t("ui.stats.most_replayed")}
-        rows={stats.mostReplayed}
-        meta={(row) => t("ui.stats.replays", { count: row.replays ?? 0 })}
-      />
-      <SideList id="skipped" title={t("ui.stats.most_skipped")} rows={stats.mostSkipped} meta={(row) => t("ui.stats.skips", { count: row.skips ?? 0 })} />
-      <SideList
-        id="forgotten"
-        title={t("ui.stats.forgotten")}
-        rows={stats.forgotten}
-        meta={(row) => (row.lastPlayedAt ? new Date(row.lastPlayedAt).toLocaleDateString(locale, { month: "short", year: "numeric" }) : plays(row))}
-      />
-    </div>
+    <section className={styles.card} data-stats-section={shown.id}>
+      <div className={`${styles.topTabs} ${look.sectionSwitch}`} role="tablist" aria-label={t("ui.stats.top_tracks")}>
+        {stories.map(({ id, title }) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={id === shown.id}
+            className={look.tab}
+            onClick={(event) => {
+              setChosen(id);
+              event.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+            }}
+          >
+            {id === shown.id ? <Lens group="stats-stories" value={shown.id} radius={17} /> : null}
+            {title}
+          </button>
+        ))}
+      </div>
+      <SongRows key={shown.id} rows={shown.rows.slice(0, SIDE_SHOWN)} meta={shown.meta} />
+    </section>
   );
 }
 
@@ -365,7 +403,7 @@ function Growing({ stats }: { stats: StatsOverview }): JSX.Element {
   const { t } = useTranslation();
   const days = stats.calendar.filter((day) => day.plays > 0).length;
   return (
-    <div className={styles.growing} data-testid="stats-growing">
+    <div className={styles.card} data-testid="stats-growing">
       <h2 className={styles.sectionTitle}>{t("ui.stats.growing")}</h2>
       <p className={styles.growingLine}>{t("ui.stats.growing_days", { count: days, total: MIN_CALENDAR_DAYS })}</p>
     </div>
@@ -382,15 +420,18 @@ function Pages({ stats, range }: { stats: StatsOverview; range: RangeKey }): JSX
         <Figures stats={stats} />
       </Enter>
       <Enter index={2} screen="stats">
-        <Rhythm stats={stats} />
         {showCalendar ? <Calendar days={stats.calendar} from={stats.range.from} to={stats.range.to} /> : null}
       </Enter>
       <Enter index={3} screen="stats">
-        <When stats={stats} />
-        <Top stats={stats} />
+        <div className={styles.pair}>
+          <Top stats={stats} />
+          <div className={styles.aside}>
+            <When stats={stats} />
+            <Habits stats={stats} />
+          </div>
+        </div>
       </Enter>
       <Enter index={4} screen="stats">
-        <Habits stats={stats} />
         {state === "first" ? <Growing stats={stats} /> : <SongStories stats={stats} range={range} />}
       </Enter>
     </>

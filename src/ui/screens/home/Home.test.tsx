@@ -333,7 +333,7 @@ describe("Home songs", () => {
     await mount();
     const row = host.querySelector<HTMLElement>("[data-shelf=songs] [data-song]")!;
     act(() => row.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 40, clientY: 40 })));
-    const items = [...document.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent);
+    const items = [...document.querySelectorAll('[role="menuitem"]')].map((item) => item.getAttribute("aria-label") ?? item.textContent);
     expect(items).toEqual(expect.arrayContaining(["ui.entity.play_next", "ui.entity.add_to_playlist"]));
   });
 

@@ -9,6 +9,7 @@ import { useTranslation } from "../ports/i18n";
 import { onWeb, phone } from "../ports/platform";
 import { CoverBack } from "../phone/CoverBack";
 import { usePlayerLook } from "../phone/playerLook";
+import { volumeGlyph } from "../shell/island/VolumeLadder";
 import { PlayerTools } from "../phone/PlayerTools";
 import { abovePlayer } from "../phone/sceneFrame";
 import { SceneSheet } from "../phone/SceneSheet";
@@ -771,7 +772,7 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
                 playerEngine.setVolume(toVolumeGain(0));
               }}
             >
-              <Icon name={level === 0 ? "volume-mute" : level < 0.5 ? "volume-low" : "volume-high"} size={20} />
+              <Icon name={volumeGlyph(level)} size={20} />
             </button>
             <Bar
               label={t("ui.karaoke.volume")}

@@ -14,7 +14,7 @@ pub fn after_play(conn: &Connection, event: &RecordPlaybackEvent, now: i64) -> R
 }
 
 fn learn_from(conn: &Connection, event: &RecordPlaybackEvent, now: i64) -> Result<(), StoreError> {
-    suppress::after_play(conn, event, now)?;
+    suppress::after_play(conn, event)?;
     let served: Option<(String, i64)> = conn
         .query_row(
             "SELECT features_json, rowid FROM served WHERE track_id = ?1 AND served_at >= ?2 AND features_json IS NOT NULL AND learned = 0

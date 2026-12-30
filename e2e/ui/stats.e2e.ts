@@ -314,7 +314,7 @@ describe("the Statistics page", () => {
 
     await openStats(live, "year");
     await live.page.getByRole("tab", { name: "Artists", exact: true }).click();
-    await live.page.locator("[data-stats-section=top] [data-stats-row]").first().locator('[role="button"]').first().click();
+    await live.page.locator("[data-stats-section=top] [data-stats-row]").first().click();
     await live.page.locator("[data-testid=stats-artist]").waitFor({ timeout: 15_000 });
     await expect.poll(() => live.page.locator("[data-stats-section=artist-top] [data-stats-row]").count(), { timeout: 10_000 }).toBeGreaterThan(1);
     await shot(live, "artist-light", W1200, true);
