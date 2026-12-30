@@ -24,7 +24,8 @@ import { usePlayerStore } from "../../ports/player";
 import { useCustomizationStore } from "../../ports/settings";
 import { unpinEverywhere } from "../../screens/entity/entityActions";
 import { PinArt } from "../PinArt";
-import { useNav } from "../useNav";
+import { useArranged } from "../../arrange/arrange";
+import { useNav, type Section } from "../useNav";
 import styles from "./Rail.module.css";
 
 const TIP_DELAY_MS = 140;
@@ -129,7 +130,11 @@ export function Rail({ ref }: { ref: Ref<HTMLElement> }): JSX.Element {
     controls[(moves[event.key] + controls.length) % controls.length].focus();
   };
 
-  const [home, ...others] = sections.map((section) => (
+  const [home, ...others] = sections;
+  const menu = useArranged("menu", [home, { id: "search" as const, icon: "rail-search" as const, label: t("ui.nav.search"), href: "" }, ...others], ({ id }) => id);
+  const kept = useArranged("pins", pins, (pin) => `${pin.kind}:${pin.id}`);
+  const tail = useArranged("tail", ["names", "account", "settings"], (id) => id);
+  const link = (section: Section) => (
     <a
       key={section.id}
       href={`#${section.href}`}
@@ -138,17 +143,18 @@ export function Rail({ ref }: { ref: Ref<HTMLElement> }): JSX.Element {
       aria-label={section.label}
       aria-current={section.id === lens ? "page" : undefined}
       className={styles.item}
+      {...menu.marks(section.id)}
       onClick={(event) => go(event, section.href)}
     >
 
       <Icon name={RAIL_ICONS[section.id] ?? section.icon} size={24} />
       <Name shown={open}>{section.label}</Name>
     </a>
-  ));
+  );
   const openText = t(open ? "ui.nav.hide_names" : "ui.nav.show_names");
 
   return (
-    <aside ref={ref} className={styles.rail} data-zone="menu" data-open={open ? "" : undefined} data-window-drag>
+    <aside ref={ref} className={styles.rail} data-zone="menu" data-arrange-panel="" data-open={open ? "" : undefined} data-window-drag>
       <a href="#/" className={styles.mark} aria-label="WaVe" data-no-window-drag onClick={(event) => go(event, "/")}>
         <img data-wave-logo="" src={waveLogo} width={34} height={34} alt="" />
       </a>
@@ -165,26 +171,32 @@ export function Rail({ ref }: { ref: Ref<HTMLElement> }): JSX.Element {
         onBlur={hideTip}
         onKeyDown={onKeyDown}
       >
-        <nav aria-label={t("ui.nav.label")} className={styles.group} data-no-window-drag>
-          {home}
-          <button
-            type="button"
-            data-nav="search"
-            data-rail-item={t("ui.nav.search")}
-            aria-label={t("ui.nav.search")}
-            aria-expanded={searchOpen}
-            className={styles.item}
-            {...{ [LAYER_ATTRIBUTE]: "" }}
-            onClick={searchOpen ? closeSearch : openSearch}
-          >
-            <Icon name="rail-search" size={24} />
-            <Name shown={open}>{t("ui.nav.search")}</Name>
-          </button>
-          {others}
+        <nav aria-label={t("ui.nav.label")} className={styles.group} data-arrange="menu" data-no-window-drag>
+          {menu.items.map((section) =>
+            section.id !== "search" ? (
+              link(section as Section)
+            ) : (
+              <button
+                key="search"
+                type="button"
+                data-nav="search"
+                data-rail-item={section.label}
+                aria-label={section.label}
+                aria-expanded={searchOpen}
+                className={styles.item}
+                {...menu.marks("search")}
+                {...{ [LAYER_ATTRIBUTE]: "" }}
+                onClick={searchOpen ? closeSearch : openSearch}
+              >
+                <Icon name="rail-search" size={24} />
+                <Name shown={open}>{section.label}</Name>
+              </button>
+            ),
+          )}
         </nav>
         {pins.length > 0 ? (
-          <nav aria-label={t("ui.nav.pinned")} className={`${styles.group} ${styles.pins}`} data-no-window-drag>
-            {pins.map((pin) => {
+          <nav aria-label={t("ui.nav.pinned")} className={`${styles.group} ${styles.pins}`} data-arrange="pins" data-no-window-drag>
+            {kept.items.map((pin) => {
               const key = `${pin.kind}:${pin.id}`;
               const playing = context === key;
               return (
@@ -197,6 +209,7 @@ export function Rail({ ref }: { ref: Ref<HTMLElement> }): JSX.Element {
                   aria-label={playing ? t("ui.nav.playing", { title: pin.title }) : pin.title}
                   aria-current={key === lens ? "page" : undefined}
                   className={styles.item}
+                  {...kept.marks(key)}
                   onClick={(event) => go(event, pin.href)}
                   onContextMenu={(event) => pinMenu.open(event, [{ label: t("ui.library.unpin"), onSelect: () => unpinEverywhere(pin.kind, pin.id) }])}
                 >
@@ -217,34 +230,42 @@ export function Rail({ ref }: { ref: Ref<HTMLElement> }): JSX.Element {
             })}
           </nav>
         ) : null}
-        <div className={`${styles.group} ${styles.foot}`} data-no-window-drag>
-          <button
-            type="button"
-            data-rail-item={openText}
-            aria-label={openText}
-            aria-expanded={open}
-            className={styles.item}
-            onClick={() => {
-              hideTip();
-              setOpen(!open);
-            }}
-          >
-            <Icon name="rail-names" size={24} />
-            <Name shown={open}>{openText}</Name>
-          </button>
-          <AccountButton className={styles.item} nameClass={open ? styles.name : undefined} />
-          <button
-            type="button"
-            data-rail-item={t("ui.nav.settings")}
-            aria-label={t("ui.nav.settings")}
-            aria-pressed={settingsOpen}
-            className={styles.item}
-            data-nuvo-guard="grid"
-            onClick={openSettings}
-          >
-            <Icon name="settings" size={24} />
-            <Name shown={open}>{t("ui.nav.settings")}</Name>
-          </button>
+        <div className={`${styles.group} ${styles.foot}`} data-arrange="tail" data-no-window-drag>
+          {tail.items.map((id) => (
+            <div key={id} {...tail.marks(id)}>
+              {id === "account" ? (
+                <AccountButton className={styles.item} nameClass={open ? styles.name : undefined} />
+              ) : id === "names" ? (
+                <button
+                  type="button"
+                  data-rail-item={openText}
+                  aria-label={openText}
+                  aria-expanded={open}
+                  className={styles.item}
+                  onClick={() => {
+                    hideTip();
+                    setOpen(!open);
+                  }}
+                >
+                  <Icon name="rail-names" size={24} />
+                  <Name shown={open}>{openText}</Name>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  data-rail-item={t("ui.nav.settings")}
+                  aria-label={t("ui.nav.settings")}
+                  aria-pressed={settingsOpen}
+                  className={styles.item}
+                  data-nuvo-guard="grid"
+                  onClick={openSettings}
+                >
+                  <Icon name="settings" size={24} />
+                  <Name shown={open}>{t("ui.nav.settings")}</Name>
+                </button>
+              )}
+            </div>
+          ))}
         </div>
       </div>
       {pinMenu.element}

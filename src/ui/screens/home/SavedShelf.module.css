@@ -25,8 +25,9 @@
 .row {
   display: flex;
   gap: 28px;
-  margin: 12px calc(-1 * var(--n-gutter, 12px)) 0;
-  padding: 0 var(--n-gutter, 12px) 2px;
+  margin: 12px calc(-1 * var(--n-gutter, 12px)) 0 calc(-1 * (var(--n-gutter, 12px) + var(--page-left, 0px)));
+  padding: 0 var(--n-gutter, 12px) 2px calc(var(--n-gutter, 12px) + var(--page-left, 0px));
+  scroll-padding-left: calc(var(--n-gutter, 12px) + var(--page-left, 0px));
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -111,3 +112,9 @@
     animation: appear var(--n-t-quick) linear both;
   }
 }
+
+:global(:root[data-interface="pure"]) .row { gap: 18px; margin-top: 10px; scroll-snap-type: x proximity; }
+:global(:root[data-interface="pure"]) .card { scroll-snap-align: start; }
+:global(:root[data-interface="pure"]) .heading { min-height: 32px; }
+:global(:root[data-interface="pure"]) .refresh { order: 3; }
+:global(:root[data-interface="pure"]) .heading:has(.refresh) > [data-arrows] { margin-inline-start: 0; order: 4; }

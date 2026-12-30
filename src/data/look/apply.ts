@@ -42,6 +42,6 @@ export function applyTokens(root: HTMLElement, key: string, tokens: Tokens): voi
   root.dataset.look = key;
 }
 
-export function applyPresetTokens(root: HTMLElement, preset: Preset, mode: PresetMode, accent: string | null = null): void {
-  applyTokens(root, `${preset.id}:${mode}`, presetLook(preset, mode, accent));
+export function applyPresetTokens(root: HTMLElement, preset: Preset, mode: PresetMode, accent: string | null = null, light: string | null = null): void {
+  applyTokens(root, `${preset.id}:${mode}`, presetLook(preset, mode, accent, light));
 }

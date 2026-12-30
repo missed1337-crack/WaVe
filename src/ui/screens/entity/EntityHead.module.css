@@ -296,3 +296,10 @@
 }
 :global(:root[data-interface="beta"][data-platform="android"]) .cover { width: min(76vw, 320px); border-radius: 40px; }
 :global(:root[data-interface="beta"][data-platform="android"]) .head .title { font-size: 36px; letter-spacing: -0.045em; }
+
+:global(:root[data-interface="pure"]:not([data-platform="android"])) .head { gap: 32px; align-items: flex-end; padding-top: 6px; }
+:global(:root[data-interface="pure"]:not([data-platform="android"])) .cover { width: clamp(200px, 21vw, 264px); height: auto; aspect-ratio: 1; border-radius: 14px; box-shadow: 0 14px 44px rgb(0 0 0 / 20%); }
+:global(:root[data-interface="pure"]:not([data-platform="android"])) .head[data-shape="circle"] .cover { border-radius: 50%; }
+:global(:root[data-interface="pure"]) .head .title { font-weight: 700; letter-spacing: -0.024em; }
+:global(:root[data-interface="pure"][data-platform="android"]) .cover { border-radius: 14px; box-shadow: 0 14px 44px rgb(0 0 0 / 22%); }
+:global(:root[data-interface="pure"][data-platform="android"]) .head .title { font-size: 26px; line-height: 32px; }

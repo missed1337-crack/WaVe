@@ -4,6 +4,7 @@ import { gatewayFetch, routeElement } from "../android/web";
 import { CORE_ORIGIN, onPhone, onWeb, outgrown } from "../coreOrigin";
 import { createWebBridge, sendSongs } from "./bridge";
 import { watchHomeScreen } from "./homeScreen";
+import { standaloneNow, welcomeWanted } from "./welcome/wanted";
 
 declare const __APP_VERSION__: string;
 
@@ -66,7 +67,9 @@ function startWeb(): Promise<void> {
   routeElement(HTMLMediaElement.prototype, CORE_ORIGIN);
   routeElement(HTMLImageElement.prototype, CORE_ORIGIN);
   const shell = createAndroidShell(bridge);
-  let shown = !document.hidden;
+  // under the first page the player is as good as minimised
+  const seen = () => !document.hidden && !document.documentElement.hasAttribute("data-welcome");
+  let shown = seen();
   const view = () => ({ maximized: true, fullscreen: document.fullscreenElement !== null, visible: shown });
   window.nuvoShell = {
     ...shell,
@@ -79,13 +82,15 @@ function startWeb(): Promise<void> {
     getWinState: () => Promise.resolve(view()),
     onWinState: (listener) => {
       const tell = () => {
-        shown = !document.hidden;
+        shown = seen();
         listener(view());
       };
       document.addEventListener("visibilitychange", tell);
+      window.addEventListener("wave:welcome", tell);
       document.addEventListener("fullscreenchange", tell);
       return () => {
         document.removeEventListener("visibilitychange", tell);
+        window.removeEventListener("wave:welcome", tell);
         document.removeEventListener("fullscreenchange", tell);
       };
     },
@@ -99,13 +104,14 @@ function startWeb(): Promise<void> {
   window.addEventListener("resize", () => {
     clearTimeout(resized);
     resized = setTimeout(() => {
-      if (outgrown() && navigator.mediaSession?.playbackState !== "playing") location.reload();
+      if (!document.documentElement.hasAttribute("data-welcome") && outgrown() && navigator.mediaSession?.playbackState !== "playing") location.reload();
     }, 500);
   });
   // iPhone: play with the ring switch off, and go on when the screen locks
   const audio = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
   if (audio) audio.type = "playback";
-  return opened();
+  if (!welcomeWanted({ search: location.search, hash: location.hash, standalone: standaloneNow() })) return opened();
+  return import("./welcome").then(({ showWelcome }) => showWelcome({ enter, open: opened }), opened);
 }
 
 export const webReady: Promise<void> = onWeb ? startWeb() : Promise.resolve();

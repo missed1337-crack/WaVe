@@ -1,5 +1,5 @@
 import { BetaSettings } from "../../beta/BetaSettings";
-import { selectInterface, useAmoled, useBeta } from "../../shell/interfaceMode";
+import { selectInterface, useBeta, usePure } from "../../shell/interfaceMode";
 import { useId, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "../../components/Button";
 import { useSizes } from "../../sizes/sizes";
@@ -201,7 +201,7 @@ export function LanguageSection(): JSX.Element {
 
 export function ThemeSection(): JSX.Element {
   const { t } = useTranslation();
-  const amoled = useAmoled();
+  const pure = usePure();
   const beta = useBeta();
   const modeTitle = useTranslation().locale === "ru" ? "Интерфейс" : "Interface";
   const clearPanels = useCustomizationStore((state) => state.clearPanels);
@@ -217,8 +217,8 @@ export function ThemeSection(): JSX.Element {
     <>
       <SettingGroup>
         <SettingRow title={modeTitle} control={
-          <Segmented label={modeTitle} value={amoled ? "amoled" : beta ? "beta" : "classic"} onChange={selectInterface}
-            options={[{ value: "classic", label: "WaVe" }, { value: "beta", label: t("ui.beta.name") }, { value: "amoled", label: "AMOLED" }]} />
+          <Segmented label={modeTitle} value={pure ? "pure" : beta ? "beta" : "classic"} onChange={selectInterface}
+            options={[{ value: "classic", label: "WaVe" }, { value: "beta", label: t("ui.beta.name") }, { value: "pure", label: t("ui.pure.name") }]} />
         } />
         <SettingRow
           title={t("ui.sizes.title")}
@@ -240,9 +240,8 @@ export function ThemeSection(): JSX.Element {
         />
       </SettingGroup>
       {beta && <BetaSettings />}
-      {!amoled && <>
       <SettingGroup>
-        <SettingBlock
+        {pure ? null : <SettingBlock
           title={t("settings.preset.title")}
           description={t("settings.preset.description")}
           titleKey="settings.preset.title"
@@ -250,7 +249,7 @@ export function ThemeSection(): JSX.Element {
         >
           <PresetGrid />
           <ThemeLibrary />
-        </SettingBlock>
+        </SettingBlock>}
         <SettingBlock
           title={t("settings.page.mode")}
           description={t("settings.theme.description")}
@@ -259,7 +258,7 @@ export function ThemeSection(): JSX.Element {
         >
           <ModeCards />
         </SettingBlock>
-        {phone ? null : (
+        {phone || pure ? null : (
           <SettingRow
             title={t("settings.navigation.title")}
             description={t("settings.navigation.description")}
@@ -289,6 +288,7 @@ export function ThemeSection(): JSX.Element {
         >
           <AccentSwatches />
         </SettingBlock>
+        {pure ? null : <>
         <SettingRow
           title={t("settings.preset.clear_panels")}
           titleKey="settings.preset.clear_panels"
@@ -313,6 +313,7 @@ export function ThemeSection(): JSX.Element {
             />
           }
         />
+        </>}
         <SettingRow
           title={t("settings.preset.accent_from_cover")}
           description={t("settings.preset.accent_from_cover_description")}
@@ -322,7 +323,6 @@ export function ThemeSection(): JSX.Element {
           control={<Switch label={t("settings.preset.accent_from_cover")} checked={accentFromCover} onChange={setAccentFromCover} />}
         />
       </SettingGroup>
-      </>}
       <SettingGroup label={t("settings.page.advanced")}>
         <CustomCssBlock />
         <ResetAppearanceRow />

@@ -11,6 +11,8 @@ export const PICTURES = ["wave", ...SCENE_IDS] as const;
 export type Picture = "wave" | SceneId;
 
 export const GLOWS = { moon: null, blue: "#1d7dff", blood: "#ff1f3d", toxic: "#7dff2a", gold: "#ffb02e", violet: "#9a4dff" } as const;
+/** Moonlight has no colour of its own; its controls are a cool white. */
+export const MOON = "#c9cdd8";
 export type Glow = keyof typeof GLOWS;
 export const GLOW_IDS = Object.keys(GLOWS) as Glow[];
 

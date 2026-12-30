@@ -70,9 +70,9 @@
   --n-pane-sheen: none !important;
 }
 
-:root[data-reduce-effects] *,
-:root[data-reduce-effects] *::before,
-:root[data-reduce-effects] *::after {
+:root:is([data-reduce-effects], [data-motion="none"]) *,
+:root:is([data-reduce-effects], [data-motion="none"]) *::before,
+:root:is([data-reduce-effects], [data-motion="none"]) *::after {
   animation-duration: 1ms !important;
   animation-delay: 0s !important;
   animation-iteration-count: 1 !important;

@@ -33,7 +33,8 @@ interface Drag {
   axis?: "x" | "y";
 }
 
-export function useTabBarDrag(selected: number) {
+/** Where the bar "floats", it can also be put higher or lower. */
+export function useTabBarDrag(selected: number, floats = true) {
   const ref = useRef<HTMLDivElement>(null);
   const moveHighlight = useTabSpring(ref, selected);
   const position = useRef(0);
@@ -49,7 +50,7 @@ export function useTabBarDrag(selected: number) {
   useLayoutEffect(() => {
     const bar = ref.current;
     if (!bar) return;
-    position.current = readPosition();
+    position.current = floats ? readPosition() : 0;
     const update = () => {
       if (drag.current || !bar.offsetParent) return;
       offset.current = travel(bar) * position.current;
@@ -63,7 +64,7 @@ export function useTabBarDrag(selected: number) {
       observer.disconnect();
       cancelAnimationFrame(frame.current);
     };
-  }, []);
+  }, [floats]);
 
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {
     if (drag.current || !event.isPrimary || event.button !== 0) return;
@@ -88,6 +89,10 @@ export function useTabBarDrag(selected: number) {
       if (Math.max(dx, Math.abs(distance)) < DRAG_THRESHOLD) return;
       if (!gesture.tabs.length && Math.abs(distance) < DRAG_THRESHOLD) return;
       gesture.axis = gesture.tabs.length && dx > Math.abs(distance) ? "x" : "y";
+      if (gesture.axis === "y" && !floats) {
+        drag.current = null;
+        return;
+      }
       bar.setPointerCapture(event.pointerId);
       if (gesture.axis === "x") bar.dataset.sliding = "";
       else bar.dataset.dragging = "";

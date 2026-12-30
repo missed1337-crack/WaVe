@@ -1,6 +1,8 @@
+import { useEffect } from "react";
 import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type JSX, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "../icons/Icon";
+import { playIcons } from "../icons/iconMotion";
 import type { IconName } from "../icons";
 import { POPOVER_SHIFT_PX } from "../motion";
 import { Scrim } from "../phone/Scrim";
@@ -66,7 +68,8 @@ export function Menu({ open, anchor, onClose, items, at, className }: MenuProps)
   const [lit, setLit] = useState<{ node: HTMLElement; left: number; top: number; width: number; height: number; danger: boolean } | null>(null);
   const mounted = phase !== null;
 
-  useLayer(open, panelRef, { onEscape: onClose, returnTo: anchor, onOutside: onClose });
+  // quiet: the menu itself takes the focus, no row is chosen until a key or the pointer chooses it
+  useLayer(open, panelRef, { onEscape: onClose, returnTo: anchor, quiet: true, onOutside: onClose });
 
   const opening = open ? `${at?.x},${at?.y}` : null;
   const [openedAt, setOpenedAt] = useState(opening);
@@ -89,6 +92,10 @@ export function Menu({ open, anchor, onClose, items, at, className }: MenuProps)
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
   }, [mounted, open, anchor, at, items, expanded, scale]);
+
+  useEffect(() => {
+    if (mounted && open) playIcons(panelRef.current);
+  }, [mounted, open]);
 
   const light = useCallback((node: HTMLElement | null) => {
     setLit(node ? { node, left: node.offsetLeft, top: node.offsetTop, width: node.offsetWidth, height: node.offsetHeight, danger: node.hasAttribute("data-danger") } : null);

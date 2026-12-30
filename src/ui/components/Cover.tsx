@@ -41,7 +41,7 @@ export function Cover({ src, size, shape = "square", radius, alt = "", fetchPrio
   };
 
   return (
-    <span className={styles.cover} style={style}>
+    <span className={styles.cover} style={style} data-cover={shape === "circle" ? "circle" : radius === 0 ? undefined : "square"}>
       {url && !givenUp ? (
         <img
           key={attempt}

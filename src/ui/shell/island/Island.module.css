@@ -277,8 +277,10 @@
   --player-highlight: var(--n-control, var(--n-accent));
   box-shadow: 0 6px 20px -12px #0004;
 }
-.bar[data-controls="centre"] {grid-template-columns: minmax(0,1fr) minmax(222px,43%) minmax(0,1fr)}
-.bar[data-controls="side"] {grid-template-columns: minmax(215px,36%) minmax(0,1fr) auto;grid-template-areas:"controls now actions"}
+/* the player looks at its own width, not at the window's: the menu, the queue and the editor all make it narrower */
+.bar {container: player / inline-size}
+.bar[data-controls="centre"] {grid-template-columns: minmax(0,1fr) minmax(196px,43%) minmax(min-content,1fr)}
+.bar[data-controls="side"] {grid-template-columns: minmax(196px,36%) minmax(0,1fr) auto;grid-template-areas:"controls now actions"}
 .bar[data-controls] .centre {position:relative;inset:auto;display:grid;grid-template-rows:40px 18px;align-content:center;justify-items:center;justify-content:stretch;min-width:0;padding:0 8px}
 .bar[data-controls="centre"] .centre {grid-column:2}
 .now {padding:0 6px 0 8px;gap:6px}
@@ -299,21 +301,13 @@
 .volume::-moz-range-track {height:4px;border:0;border-radius:999px;background:var(--n-fill)}
 .volume::-moz-range-progress {height:4px;border-radius:999px;background:var(--player-highlight)}
 .volume::-moz-range-thumb {width:10px;height:10px;border:0;border-radius:50%;background:transparent;opacity:0}
-@media(max-width:1110px){.volume,.divider{display:none}.well{gap:0}.actions{padding-right:4px}}
-@media(max-width:860px){.bar[data-controls="centre"]{grid-template-columns:minmax(0,1fr) 212px 176px}.well button{width:28px}.now{gap:0}.open{gap:6px}.transport{gap:3px}}
+@container player (max-width:1080px){.volume,.divider{display:none}.well{gap:0}}
+@container player (max-width:900px){.now{gap:2px}.open{gap:8px}.transport{gap:3px}.centre{padding:0 4px}}
+@container player (max-width:800px){.well [data-spare="1"]{display:none}}
+@container player (max-width:700px){.well [data-spare]{display:none}.rate>:last-child{display:none}}
+@container player (max-width:600px){.transport [data-spare]{display:none}}
 
 
-:global(:root[data-interface="amoled"]) .bar {
-  inset: auto 0 0 var(--rail-space, 0px);
-  height: 74px;
-  padding-inline: 8px;
-  border: 0;
-  border-top: 1px solid #222;
-  border-radius: 0;
-  background: #050505;
-  box-shadow: none;
-}
-:global(:root[data-interface="amoled"]) .well { background:#121212; border-radius:12px; }
 .transport .play > svg { width: 27px; height: 27px; }
 .transport .on[data-active]::after {
   content: "";
@@ -328,8 +322,7 @@
   background: currentColor;
 }
 
-@media(max-width:1250px){.well{gap:0}.well button{width:28px}.volume{width:54px}}
-@media(max-width:860px){.bar[data-controls="centre"]{grid-template-columns:minmax(0,1fr) 212px 202px}}
+@container player (max-width:1200px){.well{gap:0}.well button{width:30px}.volume{width:54px}}
 
 /* the beta: the usual places of everything, in a long capsule */
 :global(:root[data-interface="beta"]) .bar.bar[data-controls] {
@@ -348,3 +341,30 @@
 :global(:root[data-interface="beta"]) .play { transition: transform 0.4s cubic-bezier(0.2, 1.6, 0.35, 1); }
 :global(:root[data-interface="beta"]) .play:hover { transform: scale(1.08); }
 :global(:root[data-interface="beta"]) .play:active { transform: scale(0.9); }
+
+/* the system design: a long capsule of glass, plain signs, the accent only for what is on */
+:global(:root[data-interface="pure"]) .bar.bar[data-controls] {
+  inset: auto 14px 14px calc(var(--rail-space, 0px) + 14px);
+  height: 64px;
+  padding: 0 8px 0 10px;
+  border: 0;
+  border-radius: 32px;
+  background: var(--pure-glass);
+  -webkit-backdrop-filter: var(--pure-blur);
+  backdrop-filter: var(--pure-blur);
+  box-shadow: var(--pure-rim), var(--pure-lift);
+}
+
+:global(:root[data-interface="pure"]) .bar.bar .open > :first-child { width: 44px !important; height: 44px !important; border-radius: 9px !important; }
+:global(:root[data-interface="pure"]) .bar.bar .now { padding-left: 6px; }
+:global(:root[data-interface="pure"]) .bar.bar .actions { padding-right: 8px; }
+:global(:root[data-interface="pure"]) .title { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+:global(:root[data-interface="pure"]) .artist { color: var(--n-ink-2); font-weight: 400; }
+:global(:root[data-interface="pure"]) .play { background: transparent; color: var(--n-ink); }
+:global(:root[data-interface="pure"]) .bar .on, :global(:root[data-interface="pure"]) .bar .on:hover:not(:disabled) { color: var(--n-accent); }
+:global(:root[data-interface="pure"]) .bar .on > svg { filter: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(:root[data-interface="pure"]) .play { transition: transform var(--pure-t-bouncy) var(--pure-bouncy); }
+  :global(:root[data-interface="pure"]) .play:active { transform: scale(0.84); transition-duration: 0.12s; }
+}

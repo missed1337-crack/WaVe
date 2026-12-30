@@ -232,14 +232,14 @@ describe("karaoke view", () => {
   it("the lyrics can be put away and come back, and the choice is kept", () => {
     lyricsStatus = "ready";
     const view = mount(<Karaoke onClose={() => undefined} />);
-    const press = (label: string) => act(() => view.host.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!.click());
+    const press = (look: string) => act(() => [...view.host.querySelectorAll<HTMLButtonElement>("[role=radio]")].find((button) => button.textContent === `ui.karaoke.look_${look}`)!.click());
     expect(view.host.textContent).toContain("lyric lines");
-    press("ui.karaoke.text_hide");
+    press("cover");
     expect(view.host.textContent).not.toContain("lyric lines");
     expect(view.host.querySelector("[data-alone]")).not.toBeNull();
     expect(view.host.querySelector('button[aria-label="ui.karaoke.lyrics_tools"]')).toBeNull();
     expect(localStorage.getItem("nuvo.karaoke.textHidden")).toBe("1");
-    press("ui.karaoke.text_show");
+    press("text");
     expect(view.host.textContent).toContain("lyric lines");
     view.unmount();
   });

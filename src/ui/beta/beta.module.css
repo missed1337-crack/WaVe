@@ -271,15 +271,13 @@
   }
 }
 
-.pictures,
-.glows {
+.pictures {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.pictures > button,
-.glows > button {
+.pictures > button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -296,34 +294,137 @@
     background-color 0.2s;
 }
 
-.pictures > button:hover,
-.glows > button:hover {
+.pictures > button:hover {
   background: color-mix(in srgb, var(--n-ink) 15%, transparent);
 }
 
-.pictures > button:active,
-.glows > button:active {
+.pictures > button:active {
   scale: 0.94;
 }
 
-.pictures > button:focus-visible,
-.glows > button:focus-visible {
+.pictures > button:focus-visible {
   outline: 2px solid var(--n-ring, var(--n-ink));
   outline-offset: 2px;
 }
 
-.pictures > button[aria-pressed="true"],
-.glows > button[aria-pressed="true"] {
+.pictures > button[aria-pressed="true"] {
   background: var(--n-control, var(--n-ink));
   color: var(--n-on-control, var(--n-field));
 }
 
-.glows i {
-  width: 16px;
-  height: 16px;
+/* Every light is shown as a small night page lit by it, the way it falls behind the real ones */
+.glows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+  gap: 14px 12px;
+}
+
+.glows > button {
+  display: grid;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--n-ink-2);
+  font: 600 13px/1.2 var(--n-font);
+  text-align: center;
+  cursor: pointer;
+}
+
+.glows > button[aria-pressed="true"] {
+  color: var(--n-ink);
+}
+
+.night {
+  position: relative;
+  display: block;
+  height: 78px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #050608;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 9%);
+  isolation: isolate;
+  transition:
+    scale 0.45s cubic-bezier(0.2, 1.5, 0.35, 1),
+    box-shadow 0.2s;
+}
+
+.glows > button:hover .night {
+  scale: 1.04;
+}
+
+.glows > button:active .night {
+  scale: 0.95;
+}
+
+.glows > button[aria-pressed="true"] .night {
+  box-shadow:
+    0 0 0 2px var(--n-field),
+    0 0 0 4px var(--drop);
+}
+
+.glows > button:focus-visible {
+  outline: none;
+}
+
+.glows > button:focus-visible .night {
+  outline: 2px solid var(--n-ring, var(--n-ink));
+  outline-offset: 5px;
+}
+
+.night > i {
+  position: absolute;
+  z-index: -1;
+  width: 74%;
+  height: 150%;
   border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, #fff, var(--drop) 46%, color-mix(in srgb, var(--drop) 40%, black));
-  box-shadow: 0 0 12px color-mix(in srgb, var(--drop) 60%, transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--drop) 92%, #fff), color-mix(in srgb, var(--drop) 58%, transparent) 46%, transparent);
+  filter: blur(5px);
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.night > i:nth-child(1) {
+  top: -62%;
+  right: -18%;
+  rotate: 36deg;
+}
+
+.night > i:nth-child(2) {
+  bottom: -88%;
+  left: -16%;
+  rotate: 48deg;
+  opacity: 0.8;
+}
+
+.glows > button:hover .night > i:nth-child(1) {
+  transform: translate(-22%, 12%);
+}
+
+.glows > button:hover .night > i:nth-child(2) {
+  transform: translate(20%, -12%);
+}
+
+.night > svg {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  padding: 4px;
+  border-radius: 50%;
+  background: #fff;
+  color: #0a0b0d;
+}
+
+.night > .lock {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  padding: 4px 8px 4px 6px;
+  border-radius: 99px;
+  background: rgb(8 9 12 / 58%);
+  color: #fff;
 }
 
 .lock {

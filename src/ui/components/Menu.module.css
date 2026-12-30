@@ -282,11 +282,11 @@
 :global(:root[data-interface="beta"]) .item > .icon { color: inherit; }
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .lit ~ .item:focus:not(:disabled) { color: var(--n-field); }
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .lit ~ .group .item:focus:not(:disabled) { color: var(--n-field); }
-:global(:root[data-interface="beta"][data-platform="android"]) .item:focus:not(:disabled) { background: var(--n-ink); color: var(--n-field); }
+:global(:root[data-interface="beta"][data-platform="android"]) .item:is(:active, :focus-visible):not(:disabled) { background: var(--n-ink); color: var(--n-field); }
 :global(:root[data-interface="beta"]) .item:focus:not(:disabled) > * { color: inherit; }
 :global(:root[data-interface="beta"]) .item[data-danger] { color: var(--n-danger-ink); }
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .lit ~ .item[data-danger]:focus:not(:disabled) { color: #fff; }
-:global(:root[data-interface="beta"][data-platform="android"]) .item[data-danger]:focus:not(:disabled) { background: #ff3b52; color: #fff; }
+:global(:root[data-interface="beta"][data-platform="android"]) .item[data-danger]:is(:active, :focus-visible):not(:disabled) { background: #ff3b52; color: #fff; }
 :global(:root[data-interface="beta"]) .item:active:not(:disabled) { transform: scale(0.95); }
 
 :global(:root[data-interface="beta"]) .separator { flex: 1 1 100%; height: 0; margin: 0; }

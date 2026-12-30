@@ -1,7 +1,7 @@
 .arc {
   position: relative;
   isolation: isolate;
-  margin: 0 calc(-1 * var(--n-gutter, 12px));
+  margin: 0 calc(-1 * var(--n-gutter, 12px)) 0 calc(-1 * (var(--n-gutter, 12px) + var(--page-left, 0px)));
   overflow: hidden;
   touch-action: pan-y;
   user-select: none;
@@ -9,7 +9,7 @@
 
 .heading {
   position: absolute;
-  inset: 16px var(--n-gutter, 12px) auto;
+  inset: 16px var(--n-gutter, 12px) auto calc(var(--n-gutter, 12px) + var(--page-left, 0px));
   z-index: 200;
 }
 
@@ -52,7 +52,7 @@
   align-items: center;
   gap: 2px;
   margin: 0;
-  padding: 0 var(--n-gutter, 12px);
+  padding: 0 var(--n-gutter, 12px) 0 calc(var(--n-gutter, 12px) + var(--page-left, 0px));
   text-align: center;
   pointer-events: none;
 }

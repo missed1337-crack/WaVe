@@ -116,6 +116,10 @@
     }
   },
   "ui": {
+    "pure": {
+      "name": "Pure",
+      "mixes": "Mixes for you"
+    },
     "add": {
       "added": "Added",
       "already": "Already in this playlist",
@@ -937,6 +941,10 @@
       "close": "Close",
       "earlier": "Show lyrics earlier",
       "instrumental": "Instrumental",
+      "look": "Player view",
+      "look_cover": "Cover",
+      "look_text": "Lyrics",
+      "look_scene": "Scene",
       "lyrics_tools": "Lyrics timing and look",
       "later": "Show lyrics later",
       "like": "Like",
@@ -1313,7 +1321,8 @@
       "pocket_top_none": "This desktop does not let an app keep a window on top",
       "pocket_place_kept": "It opens where you left it",
       "pocket_size_kept": "It keeps its size; this desktop chooses the place",
-      "pocket_window_back": "Closing WaVe's window while it is open keeps the music playing. Its corner arrows bring the window back"
+      "pocket_window_back": "Closing WaVe's window while it is open keeps the music playing. Its corner arrows bring the window back",
+      "profile_line": "Profile, statistics, plan"
     },
     "status": {
       "failed": "Your library stopped",
@@ -1937,20 +1946,20 @@
       "later": "Later"
     },
     "sizes": {
-      "title": "Size editor",
-      "line": "The menu, the player, windows and pages: press any part and pull its edge",
+      "title": "Look editor",
+      "line": "Menu, player, windows and covers: the size, corners, colour and place of every part",
       "open": "Open",
       "done": "Done",
       "parts": "Parts of the app",
       "reset": "Reset this part",
-      "reset_all": "Reset all",
+      "reset_all": "Back to the usual look",
       "sample_play": "Play",
       "sample_like": "Like",
       "zone_all": "Everything",
       "zone_menu": "Menu",
       "zone_player": "Player",
       "zone_title": "Headline",
-      "zone_covers": "Covers",
+      "zone_covers": "Wall of covers",
       "zone_mixes": "Mixes",
       "zone_shelves": "Shelves",
       "zone_page": "Pages",
@@ -1964,7 +1973,15 @@
       "knob_icons": "Icons",
       "knob_text": "Captions",
       "knob_cover": "Cover",
-      "knob_list": "List on the left"
+      "knob_list": "List on the left",
+      "reset_undo": "Undo the reset",
+      "zone_arts": "All covers",
+      "knob_round": "Corners",
+      "knob_cover_round": "Cover corners",
+      "tone": "Colour",
+      "tone_usual": "Usual",
+      "tone_own": "Own colour",
+      "depth": "Density"
     },
     "beta": {
       "name": "Beta",
@@ -2036,6 +2053,12 @@
         "has_3": "The Statue and Petals figures",
         "has_4": "Four more glow colours"
       }
+    },
+    "arrange": {
+      "line": "Drag the icons as you like. The menu can go to the top or to the left",
+      "line_phone": "Drag things as you like",
+      "back": "Undo all",
+      "open": "Rearrange"
     }
   },
   "appearance": {
@@ -2900,6 +2923,14 @@
         "picture": "This picture could not be prepared, choose another one.",
         "banned": "The administrator closed this account."
       }
+    },
+    "motion": {
+      "title": "Animations",
+      "description": "How much moves: icons, covers, pages that arrive.",
+      "none": "None",
+      "little": "Few",
+      "usual": "Usual",
+      "lots": "Lots"
     }
   },
   "visual": {
@@ -3221,7 +3252,7 @@
     "tour": {
       "label": "Getting to know the scene",
       "intro": "Scene can do a lot. Next, a short tutorial: we'll show you around.",
-      "switch": "This button brings karaoke back. Press it any time to switch.",
+      "switch": "Cover, lyrics and scene are switched here. Press any time.",
       "edit": "Press the pencil to open the studio, where the scene is yours to change.",
       "browser": "Pick a ready scene here, or build one from a background, effects, a centrepiece and a text style. The icons on the left switch between them.",
       "player": "Every change shows here at once. Above it you choose the frame: phone, square or wide.",
@@ -3242,7 +3273,7 @@
       "later": "Try both, keep one.",
       "use_scene": "Use Scene",
       "use_karaoke": "Use Karaoke",
-      "here": "Switch between karaoke and the scene here, any time.",
+      "here": "Switch between the cover, the lyrics and the scene here, any time.",
       "demo_1": "Turn the music up",
       "demo_2": "and every word",
       "demo_3": "lands on the beat"

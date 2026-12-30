@@ -9,7 +9,7 @@ export interface SceneTourStep {
 
 export const SCENE_TOUR: SceneTourStep[] = [
   { target: null, text: "intro" },
-  { target: "look-switch", text: "switch", side: "above" },
+  { target: "look-switch", text: "switch", side: "below" },
   { target: "scene-edit", text: "edit", side: "above", press: true },
   { target: "studio-browser", text: "browser", side: "right" },
   { target: "studio-player", text: "player", side: "right" },

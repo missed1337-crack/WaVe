@@ -362,14 +362,16 @@
 :global(:root[data-interface="beta"]) .hero {
   flex-direction: column;
   justify-content: flex-end;
-  min-height: clamp(460px, calc(100vh - 190px), 780px);
-  margin-inline: calc(-1 * var(--n-gutter, 12px));
-  padding: 0 24px 6px;
+  min-height: calc(clamp(460px, 100vh - 190px, 780px) + 84px);
+  margin-inline: calc(-1 * (var(--n-gutter, 12px) + var(--page-left, 0px))) calc(-1 * var(--n-gutter, 12px));
+  /* the stage reaches below its last line, so that the light around the button fades out before the edge */
+  margin-bottom: -84px;
+  padding: 0 24px 90px calc(24px + var(--page-left, 0px));
   overflow: clip;
 }
 
 :global(:root[data-interface="beta"]) .art {
-  inset: 0 0 7%;
+  inset: 0 0 calc(7% + 84px);
   mask-image: linear-gradient(#000 66%, transparent 84%);
 }
 
@@ -465,8 +467,50 @@
 }
 
 @media (max-width: 600px) {
-  :global(:root[data-interface="beta"]) .hero { min-height: calc(100dvh - 300px); padding: 0 16px 4px; }
-  :global(:root[data-interface="beta"]) .art { position: absolute; width: auto; height: auto; inset: 8% 0 26%; mask-image: none; }
+  :global(:root[data-interface="beta"]) .hero { min-height: calc(100dvh - 240px); margin-bottom: -60px; padding: 0 16px 64px; }
+  :global(:root[data-interface="beta"]) .art { position: absolute; width: auto; height: auto; inset: 8% 0 calc(26% + 45px); mask-image: none; }
   :global(:root[data-interface="beta"]) .title { inset: 2% 0 auto; margin: 0; font-size: 18.5vw; line-height: 1; }
   :global(:root[data-interface="beta"]) :is(.play, .tune) { height: 56px; }
+}
+
+/* the system design: a calm card with one clear button */
+:global(:root[data-interface="pure"]) .hero {
+  min-height: 264px;
+  padding: 30px 32px;
+  overflow: hidden;
+  border-radius: 26px;
+  background:
+    radial-gradient(120% 150% at 100% 0%, color-mix(in srgb, var(--n-accent) 20%, transparent), transparent 62%),
+    var(--n-raised);
+}
+:global(:root[data-interface="pure"]) .art { inset: 0 0 0 42%; }
+:global(:root[data-interface="pure"]) .copy { max-width: 46%; }
+:global(:root[data-interface="pure"]) .title { font: 700 calc(34px * var(--n-scale, 1)) / 1.12 var(--n-font); letter-spacing: -0.024em; }
+:global(:root[data-interface="pure"]) .line { margin-top: 8px; font-size: 15px; line-height: 21px; }
+:global(:root[data-interface="pure"]) .play,
+:global(:root[data-interface="pure"]) .play:hover {
+  height: 46px;
+  border-color: transparent;
+  background: var(--n-control, var(--n-accent));
+  color: var(--n-on-control, #fff);
+  font-weight: 600;
+  text-shadow: none;
+}
+:global(:root[data-interface="pure"]) .play svg { filter: none; }
+:global(:root[data-interface="pure"]) .tune { width: 46px; height: 46px; border-color: transparent; background: var(--n-fill); }
+:global(:root[data-interface="pure"]) .tune:hover { background: var(--n-fill-hover); }
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(:root[data-interface="pure"]) :is(.play, .tune) { transition: transform var(--pure-t-bouncy) var(--pure-bouncy), background-color 0.18s; }
+  :global(:root[data-interface="pure"]) :is(.play, .tune):active { transform: scale(0.94); transition-duration: 0.12s; }
+}
+
+@media (max-width: 600px) {
+  :global(:root[data-interface="pure"]) .hero { align-items: stretch; padding: 0 20px 22px; }
+  :global(:root[data-interface="pure"]) .art { inset: auto; width: calc(100% + 40px); height: 176px; margin: 0 -20px; }
+  :global(:root[data-interface="pure"]) .copy { align-items: flex-start; max-width: 100%; text-align: start; }
+  :global(:root[data-interface="pure"]) .title { margin: 0; font-size: 28px; text-align: start; }
+  :global(:root[data-interface="pure"]) .line { margin-top: 6px; max-width: 34ch; }
+  :global(:root[data-interface="pure"]) .buttons { align-self: stretch; }
+  :global(:root[data-interface="pure"]) .buttons .play { flex: 1; }
 }

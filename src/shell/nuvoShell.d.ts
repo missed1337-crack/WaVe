@@ -190,6 +190,8 @@ export interface NuvoShell {
     fadeMs: number;
   }): Promise<{ path: string } | { error: string } | null>;
   clipCancel(id: string): Promise<void>;
+  /** The phone answers a touch; only the Android app has it. */
+  haptic?(kind: "tick" | "press" | "done"): void;
   appearanceReady(): void;
   appearanceApplying(): void;
   /** Tooltips for the Windows taskbar buttons, in the app language. */

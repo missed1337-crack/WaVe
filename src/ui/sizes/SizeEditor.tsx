@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type JSX, type PointerEvent, type WheelEvent } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
+import { keepArrangement, NOTHING_MOVED, startArranging, useArrange, arrangementChanged, type Arrangement } from "../arrange/arrange";
 import { Button } from "../components/Button";
 import { LAYER_ATTRIBUTE, pushLayer } from "../components/layers";
 import { Menu, type MenuItem } from "../components/Menu";
@@ -8,8 +9,29 @@ import { Slider } from "../components/Slider";
 import { usePlans } from "../plans/plansState";
 import { useTranslation } from "../ports/i18n";
 import { useModalStore } from "../ports/navigation";
+import { useCustomizationStore } from "../ports/settings";
 import { useShellStore } from "../shell/shellStore";
-import { keepSizes, knobsOf, rangeOf, resetZone, setAll, setSize, useSizes, zonesOf, type Frame, type Knob, type Zone } from "./sizes";
+import {
+  DEPTH,
+  isRound,
+  keepSizes,
+  keepTones,
+  knobsOf,
+  PANES,
+  rangeOf,
+  resetZone,
+  roundUnit,
+  setAll,
+  setSize,
+  setTone,
+  useSizes,
+  zonesOf,
+  type Frame,
+  type Knob,
+  type Sizes,
+  type Tones,
+  type Zone,
+} from "./sizes";
 import styles from "./SizeEditor.module.css";
 
 interface Box {
@@ -22,11 +44,53 @@ interface Box {
 type Chosen = Zone | "all";
 type Grip = "corner" | "x" | "y";
 
-const HOME: readonly Zone[] = ["title", "covers", "mixes", "shelves"];
+const HOME: readonly Zone[] = ["arts", "title", "covers", "mixes", "shelves"];
+const COLOURS = ["#0b0c0f", "#2a2d35", "#f3f4f7", "#1d4ed8", "#5b2bd9", "#c2185b", "#a3121f", "#c2570c", "#b98a10", "#15803d", "#0f766e"];
 /** Bars stick to an edge, so their free side is the one to pull. */
 const UPWARD: readonly Zone[] = ["player"];
 const SLOP_PX = 6;
 const nothing = () => {};
+
+/** Everything the editor can change, so that a reset can be taken back. */
+interface Everything {
+  sizes: Sizes;
+  tones: Tones;
+  arrangement: Arrangement;
+  navigation: "top" | "side";
+}
+const everything = (): Everything => ({
+  sizes: useSizes.getState().sizes,
+  tones: useSizes.getState().tones,
+  arrangement: useArrange.getState().kept,
+  navigation: useCustomizationStore.getState().navigation,
+});
+const USUAL: Everything = { sizes: {}, tones: {}, arrangement: NOTHING_MOVED, navigation: "side" };
+function putBack({ sizes, tones, arrangement, navigation }: Everything): void {
+  keepSizes(sizes);
+  keepTones(tones);
+  keepArrangement(arrangement);
+  useCustomizationStore.getState().setNavigation(navigation);
+}
+
+/** The corners a part has while nobody has set them. */
+function cornersNow(zone: Zone, knob: Knob): number {
+  const part = document.querySelector<HTMLElement>(`[data-zone="${zone}"]`);
+  const node =
+    zone === "arts"
+      ? document.querySelector<HTMLElement>('[data-page] [data-cover="square"]')
+      : knob === "cover_round"
+        ? part?.querySelector<HTMLElement>("[data-cover]")
+        : zone === "mixes"
+          ? part?.querySelector<HTMLElement>("[data-mix]")
+          : zone === "menu"
+            ? (part?.querySelector<HTMLElement>("[data-lens], nav") ?? part)
+            : part;
+  if (!node) return 0;
+  const said = getComputedStyle(part?.matches("[data-lens]") && zone === "menu" ? part : node).borderTopLeftRadius;
+  const value = parseFloat(said) || 0;
+  const share = said.endsWith("%") ? value : (value / (node.offsetHeight || 1)) * 100;
+  return Math.round(roundUnit(zone, knob) === "%" ? Math.min(50, share) : said.endsWith("%") ? (node.offsetHeight * value) / 100 : value);
+}
 
 /** Where a part is on the screen. Before Chromium 128 an element with a zoom told its box in its own pixels. */
 function boxOf(node: HTMLElement, zone: Zone, scale: number): Box {
@@ -74,6 +138,10 @@ function Editor({ frame }: { frame: Frame }): JSX.Element {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const sizes = useSizes((state) => state.sizes);
+  const tones = useSizes((state) => state.tones);
+  const rearranged = useArrange((state) => arrangementChanged(state.kept));
+  const navigation = useCustomizationStore((state) => state.navigation);
+  const [before, setBefore] = useState<Everything | null>(null);
   const zones = zonesOf(frame);
   const [chosen, setChosen] = useState<Chosen>("menu");
   const [boxes, setBoxes] = useState<Box[]>([]);
@@ -219,6 +287,13 @@ function Editor({ frame }: { frame: Frame }): JSX.Element {
     setMoved(placeCard(lately.current, { width: node.offsetWidth, height: node.offsetHeight }, { width: window.innerWidth, height: window.innerHeight }));
   }, [chosen, seen, frame.phone]);
   const knobs = chosen === "all" ? [] : knobsOf(chosen, frame);
+  const tone = chosen !== "all" ? tones[chosen] : undefined;
+  const changed = Object.keys(sizes).length + Object.keys(tones).length > 0 || rearranged || (!frame.phone && navigation !== "side");
+  // a change made after the reset leaves nothing to take back
+  useEffect(() => {
+    if (changed) setBefore(null);
+  }, [changed]);
+  const valueOf = (zone: Zone, knob: Knob) => sizes[zone]?.[knob] ?? (isRound(knob) ? cornersNow(zone, knob) : 100);
   const high = !moved && frame.phone && (main ? main.top + main.height / 2 > window.innerHeight / 2 : true);
   const samples: MenuItem[] = [
     { label: t("ui.sizes.sample_play"), icon: "play", onSelect: nothing },
@@ -280,17 +355,27 @@ function Editor({ frame }: { frame: Frame }): JSX.Element {
           >
             <header className={styles.head} onPointerDown={carry}>
               <b>{t("ui.sizes.title")}</b>
+              <Button
+                size="s"
+                onClick={() => {
+                  finish();
+                  startArranging();
+                }}
+              >
+                {t("ui.arrange.open")}
+              </Button>
               <Button variant="primary" size="s" onClick={finish}>
                 {t("ui.sizes.done")}
               </Button>
             </header>
             <div className={styles.zones} role="group" aria-label={t("ui.sizes.parts")}>
               {(["all", ...zones] as Chosen[]).map((zone) => (
-                <button key={zone} type="button" aria-pressed={chosen === zone} data-changed={zone !== "all" && sizes[zone] ? "" : undefined} onClick={() => show(zone)}>
+                <button key={zone} type="button" aria-pressed={chosen === zone} data-changed={zone !== "all" && (sizes[zone] || tones[zone]) ? "" : undefined} onClick={() => show(zone)}>
                   {t(`ui.sizes.zone_${zone}`)}
                 </button>
               ))}
             </div>
+            <div className={styles.knobs}>
             {chosen === "all" ? (
               <label className={styles.knob}>
                 <span>{t("ui.sizes.knob_size")}</span>
@@ -299,20 +384,55 @@ function Editor({ frame }: { frame: Frame }): JSX.Element {
             ) : (
               knobs.map((knob) => {
                 const [min, max] = rangeOf(chosen, knob);
+                const unit = isRound(knob) ? roundUnit(chosen, knob) : "%";
                 return (
                   <label key={`${chosen}.${knob}`} className={styles.knob}>
                     <span>{t(`ui.sizes.knob_${knob}`)}</span>
-                    <Slider value={sizes[chosen]?.[knob] ?? 100} min={min} max={max} step={1} label={t(`ui.sizes.knob_${knob}`)} format={(value) => `${value}%`} onChange={(value) => setSize(chosen, knob, value)} />
+                    <Slider value={valueOf(chosen, knob)} min={min} max={max} step={1} label={t(`ui.sizes.knob_${knob}`)} format={(value) => `${value}${unit}`} onChange={(value) => setSize(chosen, knob, value)} />
                   </label>
                 );
               })
             )}
+            {chosen !== "all" && PANES.includes(chosen) ? (
+              <>
+                <div className={styles.knob}>
+                  <span>{t("ui.sizes.tone")}</span>
+                  <div className={styles.tones} role="group" aria-label={t("ui.sizes.tone")}>
+                    <button type="button" className={styles.usual} aria-pressed={!tone} aria-label={t("ui.sizes.tone_usual")} onClick={() => setTone(chosen, null)} />
+                    {COLOURS.map((color) => (
+                      <button key={color} type="button" aria-pressed={tone?.color === color} aria-label={color} style={{ background: color }} onClick={() => setTone(chosen, { color, depth: tone?.depth ?? DEPTH })} />
+                    ))}
+                    <label className={styles.own} data-on={tone && !COLOURS.includes(tone.color) ? "" : undefined}>
+                      <input type="color" aria-label={t("ui.sizes.tone_own")} value={tone?.color ?? "#5b2bd9"} onChange={(event) => setTone(chosen, { color: event.currentTarget.value, depth: tone?.depth ?? DEPTH })} />
+                    </label>
+                  </div>
+                </div>
+                {tone ? (
+                  <label className={styles.knob}>
+                    <span>{t("ui.sizes.depth")}</span>
+                    <Slider value={tone.depth} min={0} max={100} step={1} label={t("ui.sizes.depth")} format={(value) => `${value}%`} onChange={(depth) => setTone(chosen, { ...tone, depth })} />
+                  </label>
+                ) : null}
+              </>
+            ) : null}
+            </div>
             <footer className={styles.foot}>
-              <Button variant="text" size="s" disabled={chosen === "all" || !sizes[chosen]} onClick={() => chosen !== "all" && resetZone(chosen)}>
+              <Button variant="text" size="s" disabled={chosen === "all" || !(sizes[chosen] || tones[chosen])} onClick={() => chosen !== "all" && resetZone(chosen)}>
                 {t("ui.sizes.reset")}
               </Button>
-              <Button variant="text" size="s" disabled={Object.keys(sizes).length === 0} onClick={() => keepSizes({})}>
-                {t("ui.sizes.reset_all")}
+              <Button
+                size="s"
+                disabled={!changed && !before}
+                onClick={() => {
+                  if (before && !changed) {
+                    putBack(before);
+                    return;
+                  }
+                  setBefore(everything());
+                  putBack(USUAL);
+                }}
+              >
+                {t(before && !changed ? "ui.sizes.reset_undo" : "ui.sizes.reset_all")}
               </Button>
             </footer>
           </section>

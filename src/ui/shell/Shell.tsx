@@ -1,7 +1,11 @@
-import { useAmoled, useBeta } from "./interfaceMode";
+import { useBeta, usePure } from "./interfaceMode";
 import { BetaLayer } from "../beta/BetaFx";
 import { BETA_SIDE, BetaSide } from "../beta/BetaSide";
 import { BetaTop } from "../beta/BetaTop";
+import { PureLayer } from "../pure/PureLayer";
+import { PureBar } from "../pure/PureBar";
+import { PureSide } from "../pure/PureSide";
+import { pureSpace, usePureSide } from "../pure/sideWidth";
 import { BetaDock } from "../phone/BetaDock";
 import { recognitionEnabled } from "@/features";
 import {
@@ -57,6 +61,8 @@ import { NoteSheetHost } from "../sheets/NoteSheet";
 import { TrimSheetHost } from "../sheets/TrimSheet";
 import { SizeEditor } from "../sizes/SizeEditor";
 import { menuSpace, sizeSheet, useSizes, type Frame } from "../sizes/sizes";
+import { ArrangeLayer } from "../arrange/ArrangeLayer";
+import { useIconMotion } from "../icons/iconMotion";
 import { Island } from "./island/Island";
 import { useHistoryKeys, useScrollMemory } from "./history";
 import { bindNavigate, isEntityRoute } from "./navigate";
@@ -115,14 +121,16 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
   const { fullscreen, setFullscreen } = usePlayerStore(useShallow(({ fullscreen, setFullscreen }) => ({ fullscreen, setFullscreen })));
   const gated = useGateStore((store) => store.locked);
   const trackLoaded = useSyncExternalStore(watchEngine, engineHasTrack, () => false);
-  const amoled = useAmoled();
+  const pure = usePure();
+  const wide = usePureSide((state) => state.wide);
   const beta = useBeta();
-  const side = (useCustomizationStore((state) => state.navigation) === "side" || amoled) && !phone;
+  const side = (useCustomizationStore((state) => state.navigation) === "side" || pure) && !phone;
   const railOpen = useCustomizationStore((state) => state.railOpen);
   const sizes = useSizes((state) => state.sizes);
-  const frame: Frame = { phone, beta, side, railOpen };
-  const space = menuSpace(beta && side ? BETA_SIDE : railSpace(side, railOpen), sizes, frame);
-  const sheet = sizeSheet(sizes, frame, space);
+  const frame: Frame = { phone, beta, pure, wide, side, railOpen };
+  const space = menuSpace(pure && side ? pureSpace(wide) : beta && side ? BETA_SIDE : railSpace(side, railOpen), sizes, frame);
+  const tones = useSizes((state) => state.tones);
+  const sheet = sizeSheet(sizes, frame, space, tones);
 
   const onKaraokeRoute = pathname === KARAOKE_PATH;
   const studioPhase = usePresence(useStudioOpen() && !phone);
@@ -226,6 +234,7 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
     openRecognize: unlocked(openRecognize, undefined),
   });
   const addMusic = useAddMusic();
+  useIconMotion();
   useImportToast();
   useWindowDrop(unlocked(openRecognize, undefined), (files) => {
     if (!useGateStore.getState().locked) void addMusic(files);
@@ -240,8 +249,8 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
       exit="hidden"
       transition={{ ease: EASE.in, duration: seconds(DURATION_MS.quick) }}
     >
-      {phone ? <PhoneBar /> : beta ? side ? <BetaSide /> : <BetaTop /> : <TopBar />}
-      {phone ? beta ? <BetaDock /> : <TabBar /> : null}
+      {phone ? pure ? <PureBar scroller={scroller} /> : <PhoneBar /> : pure ? <PureSide /> : beta ? side ? <BetaSide /> : <BetaTop /> : <TopBar />}
+      {phone ? beta ? <BetaDock /> : <TabBar key={pure ? "pure" : "classic"} /> : null}
     </motion.div>
   );
 
@@ -254,7 +263,7 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
       onScroll={pinWindow}
     >
       {sheet ? <style>{sheet}</style> : null}
-      {!amoled && <Field />}
+      <Field />
       {phone && !gated && <WarmPhoneCovers />}
       <AnimatePresence>{chrome}</AnimatePresence>
       <div ref={scroller} className={`${styles.content} n-scroll`} data-beside-rail data-zone="page" data-locked={karaokeShown || modal.searchOpen ? "" : undefined}>
@@ -276,7 +285,9 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
       <LyricsToolsHost />
       <TourLayer />
       <BetaLayer />
+      {pure ? <PureLayer scroller={scroller} /> : null}
       <SizeEditor frame={frame} />
+      <ArrangeLayer panels={!phone && !pure} />
       <KaraokeOverlay open={fullscreen} onClose={() => setFullscreen(false)} />
       {studioPhase ? <Studio phase={studioPhase} /> : null}
       {!fullscreen && onKaraokeRoute ? (

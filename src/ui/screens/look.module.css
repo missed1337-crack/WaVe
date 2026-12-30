@@ -311,8 +311,6 @@
   height: 40px;
 }
 
-:global(:root[data-interface="amoled"]) .pageTitle { font-weight:800; letter-spacing:-.045em; }
-:global(:root[data-interface="amoled"]) .field { background:#191919; border-radius:24px; box-shadow:none; }
 
 /* Shared sliding selection for the home, library and listening periods. */
 .sectionSwitch.sectionSwitch {
@@ -333,6 +331,7 @@
   justify-content:center;
   height:34px;
   padding:0 15px;
+  border:0;
   border-radius: var(--n-r-pill);
   background:transparent;
   box-shadow:none;
@@ -361,7 +360,22 @@
 }
 
 :global(:root[data-interface="beta"]) .pageTitle {
-  font-size: clamp(46px, 8.4vw, 124px);
+  font-size: clamp(38px, 11.6vw, 46px);
   letter-spacing: -0.06em;
   line-height: 1;
 }
+
+@media (min-width: 548px) {
+  :global(:root[data-interface="beta"]) .pageTitle { font-size: clamp(46px, 8.4vw, 124px); }
+}
+
+:global(:root[data-interface="pure"]) .pageTitle { font-size: 32px; font-weight: 700; line-height: 38px; letter-spacing: -0.022em; }
+:global(:root[data-interface="pure"][data-platform="android"]) .pageTitle { font-size: 34px; line-height: 41px; }
+:global(:root[data-interface="pure"]) .sectionTitle { font-size: 22px; line-height: 28px; letter-spacing: -0.018em; }
+:global(:root[data-interface="pure"]) .field { height: 36px; border-radius: 11px; background: var(--n-tint); box-shadow: none; }
+:global(:root[data-interface="pure"]) .glass { background: var(--n-fill); box-shadow: none; }
+:global(:root[data-interface="pure"]) .sectionSwitch.sectionSwitch { gap: 0; padding: 3px; background: var(--n-tint); box-shadow: none; }
+:global(:root[data-interface="pure"]) .sectionSwitch.sectionSwitch > button { height: 32px; color: var(--n-ink); font-weight: 500; }
+:global(:root[data-interface="pure"]) .sectionSwitch.sectionSwitch > button:hover { background: none; }
+:global(:root[data-interface="pure"]) .sectionSwitch.sectionSwitch > button:is([aria-selected="true"], [aria-pressed="true"]) { font-weight: 600; }
+:global(:root[data-interface="pure"][data-platform="android"]) .sectionSwitch.sectionSwitch > button { height: 34px; }

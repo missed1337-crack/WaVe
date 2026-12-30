@@ -9,10 +9,9 @@
 
 .groupLabel {
   margin: 0;
-  padding: 0 4px 8px;
-  color: var(--n-ink-3);
-  font: var(--n-type-caption);
-  letter-spacing: var(--n-track-caption);
+  padding: 0 20px 9px;
+  color: var(--n-ink-2);
+  font: 600 13px/1.3 var(--n-font);
 }
 
 .stack {
@@ -31,15 +30,12 @@
 .panel {
   display: flex;
   flex-direction: column;
-  padding: 0 16px;
-  border-radius: 16px;
-  background: var(--n-tray);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--n-accent) 12%, transparent);
+  padding: 2px 20px;
+  border-radius: 26px;
+  background: var(--n-pane-sheen), var(--n-tray);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--n-ink) 6%, transparent);
 }
 
-:global(:root[data-theme="dark"]) .panel {
-  background: var(--n-tray);
-}
 
 .panel > * + * {
   border-top: 1px solid color-mix(in srgb, var(--n-ink) 7%, transparent);
@@ -47,7 +43,7 @@
 
 .row {
   display: flex;
-  min-height: 56px;
+  min-height: 62px;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -90,7 +86,7 @@
 
 .title {
   color: var(--n-ink);
-  font: 500 14px/1.375 var(--n-font);
+  font: 550 14.5px/1.375 var(--n-font);
   text-wrap: pretty;
 }
 
@@ -115,8 +111,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 2px;
-  padding: 3px;
-  border-radius: 17px;
+  padding: 4px;
+  border-radius: 20px;
   background: color-mix(in srgb, var(--n-ink) 7%, transparent);
   box-shadow: inset 0 0 0 1px var(--n-hair);
   isolation: isolate;
@@ -124,14 +120,14 @@
 
 .segment {
   position: relative;
-  height: 28px;
-  padding: 0 12px;
+  height: 32px;
+  padding: 0 14px;
   border: 0;
   border-radius: var(--n-r-pill);
   background: transparent;
   color: var(--n-ink-2);
   cursor: pointer;
-  font: 500 12.5px/28px var(--n-font);
+  font: 550 13px/32px var(--n-font);
   white-space: nowrap;
   transition:
     background-color 150ms var(--n-ease-out),
@@ -235,3 +231,7 @@
 :global(:root[data-platform="android"]) .blockDescription {
   font-size: 13px;
 }
+
+:global(:root[data-interface="pure"]) .panel { border-radius: 20px; background: var(--pure-cell); box-shadow: none; }
+:global(:root[data-interface="pure"]) .segmented { padding: 3px; background: var(--n-tint); box-shadow: none; }
+:global(:root[data-interface="pure"]) .segment { color: var(--n-ink); font-weight: 500; }

@@ -188,6 +188,7 @@ vi.mock("../../ports/settings", () => ({
   takeWhatsNew: () => false,
 }));
 vi.mock("../../ports/theme", () => ({
+  setSystemColours: () => undefined,
   PRESETS: [
     { id: "nuvo", modes: ["light", "dark"] },
     { id: "amber", modes: ["light", "dark"] },

@@ -4,7 +4,7 @@ import { useTranslation } from "../ports/i18n";
 import { useCustomizationStore } from "../ports/settings";
 import { Icon } from "../icons/Icon";
 import { SettingBlock, SettingGroup } from "../screens/settings/controls";
-import { allows, chooseBeta, GLASSES, GLOW_IDS, GLOWS, PICTURES, tierFor, useBetaShown, useTier, type Picture, type Tier } from "./betaStore";
+import { allows, chooseBeta, GLASSES, GLOW_IDS, GLOWS, MOON, PICTURES, tierFor, useBetaShown, useTier, type Picture, type Tier } from "./betaStore";
 import { BetaScene } from "./BetaScene";
 import styles from "./beta.module.css";
 
@@ -89,12 +89,16 @@ export function BetaSettings(): JSX.Element {
                 key={id}
                 type="button"
                 aria-pressed={glow === id}
-                style={{ "--drop": GLOWS[id] ?? "#c9cdd8" } as CSSProperties}
+                style={{ "--drop": GLOWS[id] ?? MOON } as CSSProperties}
                 onClick={() => (open ? chooseBeta({ glow: id }) : plans())}
               >
-                <i aria-hidden="true" />
+                <span className={styles.night} aria-hidden="true">
+                  <i />
+                  <i />
+                  {glow === id ? <Icon name="check" size={16} /> : null}
+                  {needs && !open ? <Lock tier={needs} /> : null}
+                </span>
                 {t(`ui.beta.glow_${id}`)}
-                {needs && !open ? <Lock tier={needs} /> : null}
               </button>
             );
           })}

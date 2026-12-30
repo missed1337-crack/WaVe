@@ -8,6 +8,9 @@ import type { IconName } from "../icons";
 import { useTranslation } from "../ports/i18n";
 import { activeNav, type NavItem } from "../shell/navigate";
 import { useNav } from "../shell/useNav";
+import { useArranged } from "../arrange/arrange";
+import { barsSmall, showBars } from "../pure/PureBar";
+import { usePure } from "../shell/interfaceMode";
 import styles from "./phone.module.css";
 import { useTabBarDrag } from "./useTabBarDrag";
 
@@ -24,20 +27,30 @@ export function TabBar(): JSX.Element {
   const { t } = useTranslation();
   const { sections, go } = useNav();
   const status = useSync();
+  const pure = usePure();
   const { pathname, search } = useLocation();
   const previous = useRef("/");
   const active = pathname === "/profile" ? "profile" : activeNav(pathname);
   const place = (id: NavItem) => sections.find((section) => section.id === id)!;
-  const tabs = [
-    place("home"),
-    place("library"),
-    place("stats"),
-    { id: "profile" as const, label: t("ui.account.title"), href: "/profile" },
-  ];
-  const dragHandlers = useTabBarDrag(tabs.findIndex(tab => tab.id === active));
+  const { items: tabs, marks } = useArranged(
+    "menu",
+    [place("home"), place("library"), place("stats"), { id: "profile" as const, label: t("ui.account.title"), href: "/profile" }],
+    ({ id }) => id,
+  );
+  const dragHandlers = useTabBarDrag(tabs.findIndex(tab => tab.id === active), !pure);
   return (
-    <div {...dragHandlers} className={styles.dock} data-zone="menu" onDragStart={event => event.preventDefault()}>
-      <nav className={styles.tabs} aria-label={t("ui.nav.label")}>
+    <div
+      {...dragHandlers}
+      onClickCapture={(event) => {
+        // the bars that have stepped aside come back first
+        if (barsSmall() && event.target instanceof Element && event.target.closest("nav")) {
+          event.preventDefault();
+          event.stopPropagation();
+          showBars();
+        } else dragHandlers.onClickCapture(event);
+      }}
+      className={styles.dock} data-zone="menu" onDragStart={event => event.preventDefault()}>
+      <nav className={styles.tabs} aria-label={t("ui.nav.label")} data-arrange="menu">
         {tabs.map(({ id, label, href }) => (
           <a
             key={id}
@@ -47,11 +60,13 @@ export function TabBar(): JSX.Element {
             data-nav={id}
             aria-current={id === active ? "page" : undefined}
             className={styles.tab}
+            {...marks(id)}
             onClick={(event) => go(event, href)}
           >
             <span className={styles.tabIcon}>
-              {id === "profile" ? <Avatar account={status?.account ?? null} size={30} /> : <Icon name={ICONS[id]} size={24} />}
+              {id === "profile" ? <Avatar account={status?.account ?? null} size={pure ? 26 : 30} /> : <Icon name={ICONS[id]} size={24} />}
             </span>
+            {pure ? <span className={styles.tabName}>{label}</span> : null}
           </a>
         ))}
       </nav>

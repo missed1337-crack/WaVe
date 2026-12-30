@@ -5,6 +5,8 @@ import android.content.MutableContextWrapper
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.ConsoleMessage
@@ -180,6 +182,17 @@ class Page(private val app: App) {
             }
             return true
         }
+    }
+
+    /** A short answer to the finger. The phone's own setting for touch feedback decides whether it is felt. */
+    fun touchFeel(kind: String) {
+        view.performHapticFeedback(
+            when (kind) {
+                "tick" -> HapticFeedbackConstants.CLOCK_TICK
+                "done" -> if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS
+                else -> HapticFeedbackConstants.VIRTUAL_KEY
+            },
+        )
     }
 
     fun openOutside(url: Uri) {

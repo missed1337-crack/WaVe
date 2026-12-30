@@ -96,6 +96,7 @@ export const SETTING_ITEMS: SettingItem[] = [
   titled("Player", "settings.cover_glow", "glow"),
   row("Player", "ui.settings.pocket_on_top", undefined, "pocket"),
   titled("Motion", "settings.look_quality", "look_quality"),
+  titled("Motion", "settings.motion", "motion"),
   titled("Motion", "settings.reduce_effects", "motion"),
   titled("Motion", "settings.frame_rate", "motion"),
   row("Notch", "settings.notch.mode", "settings.notch.description", "notch"),

@@ -1,6 +1,8 @@
 import { PlayerMore } from "../popovers/PlayerMore";
 import { SourceMark } from "../../components/SourceMark";
-import { useEffect, useRef, useState, type CSSProperties, type JSX, type MouseEvent, type WheelEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type JSX, type MouseEvent, type ReactNode, type WheelEvent } from "react";
+import { useArranged } from "../../arrange/arrange";
+import { onWeb } from "../../ports/platform";
 import { Button } from "../../components/Button";
 import { Cover } from "../../components/Cover";
 import { IconButton } from "../../components/IconButton";
@@ -98,6 +100,9 @@ function useCoverTint(url: string | undefined, light: boolean): string {
   return tint?.key === key ? tint.value : fallback;
 }
 
+/** Buttons that leave a narrow player: "1" goes first. */
+const SPARE: Record<string, string> = { "now-playing": "1", pocket: "2", shuffle: "", repeat: "" };
+
 export function Island(): JSX.Element | null {
   const { t, locale } = useTranslation();
   const player = usePlayerState();
@@ -133,6 +138,9 @@ export function Island(): JSX.Element | null {
 
   const pick = useCurrentPick();
   const notice = useNotInterestedStore((state) => state.notice);
+  const well = useArranged("player", ["more", "add", "volume", "level", "now-playing", ...(onWeb ? [] : ["pocket"]), "queue"], (id) => id);
+  const transport = useArranged("transport", ["shuffle", "previous", "play", "next", "repeat"], (id) => id);
+  const rate = useArranged("rate", ["like", "dislike"], (id) => id);
   const [dislikeMenu, setDislikeMenu] = useState({ open: false, at: { x: 0, y: 0 } });
   const hasTrack = Boolean(track);
 
@@ -224,6 +232,106 @@ export function Island(): JSX.Element | null {
   const titles: Record<Panel, string> = { add: t("ui.add.title"), sound: soundTitle(soundTab, t, locale === "ru"), volume: t("ui.volume.title") };
   const width = shared.current === "sound" ? (SOUND_TABS.find((entry) => entry.id === soundTab)?.width ?? POPOVER.sound) : POPOVER.narrow;
 
+  const buttons: Record<string, ReactNode> = {
+    like: (
+      <IconButton
+        icon={liked ? "liked" : "like"}
+        label={liked ? t("ui.island.unlike") : t("ui.island.like")}
+        className={`${styles.like} ${styles.heart}`}
+        data-like=""
+        data-liked={liked ? "" : undefined}
+        data-pop={pop ? "" : undefined}
+        data-tour="like"
+        onClick={toggleLike}
+        onAnimationEnd={() => setPop(false)}
+      />
+    ),
+    dislike: <DislikeButton track={track} className={styles.like} />,
+    shuffle: (
+      <IconButton
+        icon="shuffle"
+        active={player.shuffle}
+        label={player.shuffle ? t("player.shuffle_on") : t("player.shuffle_off")}
+        className={player.shuffle ? styles.on : undefined}
+        onClick={() => playerEngine.setShuffle(!player.shuffle)}
+      />
+    ),
+    previous: <IconButton className={styles.skip} icon="previous" label={t("ui.island.previous")} onClick={() => void playerEngine.skipPrevious()} />,
+    play: (
+      <Tooltip text={playing ? t("ui.island.pause") : t("ui.island.play")}>
+        <button
+          type="button"
+          className={styles.play}
+          data-playing={playing ? "" : undefined}
+          aria-label={playing ? t("ui.island.pause") : t("ui.island.play")}
+          aria-busy={player.status === "loading" || undefined}
+          onClick={() => void playerEngine.togglePlayPause()}
+        >
+          <MorphPlayIcon playing={playing} size={32} />
+        </button>
+      </Tooltip>
+    ),
+    next: <IconButton className={styles.skip} icon="next" label={t("ui.island.next")} onClick={() => void playerEngine.skipNext()} />,
+    repeat: (
+      <IconButton
+        icon={player.repeat === "one" ? "repeat-one" : "repeat"}
+        label={repeatLabel}
+        active={player.repeat !== "off"}
+        className={player.repeat !== "off" ? styles.on : undefined}
+        onClick={() => playerEngine.setRepeat(nextRepeatMode(player.repeat, isRadioContext(player.playbackContext)))}
+      />
+    ),
+    more: (
+      <PlayerMore
+        track={track}
+        show={(next, button) => {
+          setAnchor(button);
+          setSoundTab(next);
+          setPanel("sound");
+          setQueueOpen(false);
+          setOpen(true);
+        }}
+      />
+    ),
+    add: <IconButton icon="playlist-add" label={t("ui.island.add")} {...expanded("add")} data-tour="add" onClick={toggle("add")} />,
+    volume: <VolumeLadder level={volumeLevel} label={t("ui.island.volume")} {...expanded("volume")} onClick={toggle("volume")} onWheel={onVolumeWheel} />,
+    level: (
+      <input
+        className={styles.volume}
+        type="range"
+        min="0"
+        max="100"
+        aria-label={t("ui.island.volume")}
+        value={Math.round(volumeLevel * 100)}
+        style={{ "--volume-level": `${volumeLevel * 100}%` } as CSSProperties}
+        onChange={(event) => playerEngine.setVolume(toVolumeGain(event.currentTarget.valueAsNumber / 100))}
+        onWheel={onVolumeWheel}
+      />
+    ),
+    "now-playing": <IconButton icon="now-playing" label={t("player.open_player")} onClick={openPlayer} />,
+    pocket: <PocketButton />,
+    queue: (
+      <IconButton
+        icon="queue"
+        label={t("ui.island.queue")}
+        aria-controls={QUEUE_ID}
+        active={queueOpen}
+        className={queueOpen ? styles.on : undefined}
+        data-tour="queue"
+        onClick={() => {
+          setOpen(false);
+          toggleQueue();
+        }}
+      />
+    ),
+  };
+  const slots = ({ items, marks }: typeof well) =>
+    items.map((id) => (
+      <span key={id} className="arrange-slot" data-slot={id} data-spare={SPARE[id]} {...marks(id)}>
+        {buttons[id]}
+      </span>
+    ));
+
   return (
     <div
       className={styles.bar}
@@ -287,19 +395,8 @@ export function Island(): JSX.Element | null {
           </span>
           <button type="button" className={styles.hit} aria-label={t("ui.island.open_lyrics")} />
         </div>
-        <span className={styles.rate}>
-          <IconButton
-            icon={liked ? "liked" : "like"}
-            label={liked ? t("ui.island.unlike") : t("ui.island.like")}
-            className={`${styles.like} ${styles.heart}`}
-            data-like=""
-            data-liked={liked ? "" : undefined}
-            data-pop={pop ? "" : undefined}
-            data-tour="like"
-            onClick={toggleLike}
-            onAnimationEnd={() => setPop(false)}
-          />
-          <DislikeButton track={track} className={styles.like} />
+        <span className={styles.rate} data-arrange="rate">
+          {slots(rate)}
         </span>
         <span className={styles.live} aria-live="polite">
           {line?.kind === "notice" ? line.text : ""}
@@ -313,70 +410,15 @@ export function Island(): JSX.Element | null {
       </div>
 
       <div className={styles.centre}>
-        <div className={styles.transport}>
-          <IconButton
-            icon="shuffle"
-            active={player.shuffle}
-            label={player.shuffle ? t("player.shuffle_on") : t("player.shuffle_off")}
-            className={player.shuffle ? styles.on : undefined}
-            onClick={() => playerEngine.setShuffle(!player.shuffle)}
-          />
-          <IconButton className={styles.skip} icon="previous" label={t("ui.island.previous")} onClick={() => void playerEngine.skipPrevious()} />
-          <Tooltip text={playing ? t("ui.island.pause") : t("ui.island.play")}>
-            <button
-              type="button"
-              className={styles.play}
-              data-playing={playing ? "" : undefined}
-              aria-label={playing ? t("ui.island.pause") : t("ui.island.play")}
-              aria-busy={player.status === "loading" || undefined}
-              onClick={() => void playerEngine.togglePlayPause()}
-            >
-              <MorphPlayIcon playing={playing} size={32} />
-            </button>
-          </Tooltip>
-          <IconButton className={styles.skip} icon="next" label={t("ui.island.next")} onClick={() => void playerEngine.skipNext()} />
-          <IconButton
-            icon={player.repeat === "one" ? "repeat-one" : "repeat"}
-            label={repeatLabel}
-            active={player.repeat !== "off"}
-            className={player.repeat !== "off" ? styles.on : undefined}
-            onClick={() => playerEngine.setRepeat(nextRepeatMode(player.repeat, isRadioContext(player.playbackContext)))}
-          />
+        <div className={styles.transport} data-arrange="transport">
+          {slots(transport)}
         </div>
         <Scrubber positionMs={player.positionMs} durationMs={durationMs} tint={tint} loop={{ a: loopA, b: loopB }} />
       </div>
 
       <div className={styles.actions}>
-        <div className={styles.well}>
-          <PlayerMore track={track} show={(next, button) => {
-            setAnchor(button);
-            setSoundTab(next);
-            setPanel("sound");
-            setQueueOpen(false);
-            setOpen(true);
-          }} />
-          <IconButton icon="playlist-add" label={t("ui.island.add")} {...expanded("add")} data-tour="add" onClick={toggle("add")} />
-          <VolumeLadder level={volumeLevel} label={t("ui.island.volume")} {...expanded("volume")} onClick={toggle("volume")} onWheel={onVolumeWheel} />
-          <input className={styles.volume} type="range" min="0" max="100"
-            aria-label={t("ui.island.volume")} value={Math.round(volumeLevel * 100)}
-            style={{ "--volume-level": `${volumeLevel * 100}%` } as CSSProperties}
-            onChange={event => playerEngine.setVolume(toVolumeGain(event.currentTarget.valueAsNumber / 100))}
-            onWheel={onVolumeWheel} />
-          <IconButton icon="now-playing" label={t("player.open_player")} onClick={openPlayer} />
-          <PocketButton />
-          <span className={styles.divider} aria-hidden="true" />
-          <IconButton
-            icon="queue"
-            label={t("ui.island.queue")}
-            aria-controls={QUEUE_ID}
-            active={queueOpen}
-            className={queueOpen ? styles.on : undefined}
-            data-tour="queue"
-            onClick={() => {
-              setOpen(false);
-              toggleQueue();
-            }}
-          />
+        <div className={styles.well} data-arrange="player">
+          {slots(well)}
         </div>
       </div>
 

@@ -26,6 +26,7 @@ const START = `
   html { background: #070907; --sys-top: env(safe-area-inset-top, 0px); --sys-bottom: env(safe-area-inset-bottom, 0px); --sys-left: env(safe-area-inset-left, 0px); --sys-right: env(safe-area-inset-right, 0px); }
   html[data-short] { --sys-bottom: 0px; }
   html, body { overscroll-behavior: none; }
+  html[data-welcome] #root { visibility: hidden; }
   #wave-start { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; color: #e9ede4; font: 600 15px system-ui, sans-serif; }
   #wave-start img { width: 84px; height: 84px; border-radius: 22px; animation: wave-start 1.6s ease-in-out infinite alternate; }
   #wave-start p { margin: 0; min-height: 1.3em; }

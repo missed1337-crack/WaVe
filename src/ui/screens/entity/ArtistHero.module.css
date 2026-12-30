@@ -131,3 +131,8 @@
 
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .slim { top: calc(16px + var(--beta-top, 0px)); }
 :global(:root[data-interface="beta"]) .hero .name { font-weight: 600; letter-spacing: -0.065em; }
+
+:global(:root[data-interface="pure"]:not([data-platform="android"])) .slim { top: 62px; }
+:global(:root[data-interface="pure"][data-platform="android"]) .slim { top: calc(56px + var(--sys-top, 0px)); }
+:global(:root[data-interface="pure"]) .hero .name { font-size: clamp(38px, min(7.4cqw, 94cqw / var(--name)), 92px); font-weight: 700; letter-spacing: -0.03em; }
+:global(:root[data-interface="pure"]:not([data-platform="android"])) .hero .name { margin-bottom: 0.1em; }

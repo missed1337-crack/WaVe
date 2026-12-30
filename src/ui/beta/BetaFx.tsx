@@ -1,9 +1,10 @@
 import { useEffect, useRef, type JSX } from "react";
-import { reducedEffectsNow } from "../effects";
+import { motionNow, reducedEffectsNow, type Motion } from "../effects";
 import { usePlayerStore } from "../ports/player";
 import { onWeb, phone } from "../ports/platform";
 import { useBeta } from "../shell/interfaceMode";
-import { GLOWS, useBetaShown } from "./betaStore";
+import { setLight } from "../ports/theme";
+import { GLOWS, MOON, useBetaShown } from "./betaStore";
 import { watchLenses } from "./lens";
 import styles from "./beta.module.css";
 
@@ -25,6 +26,9 @@ const PETALS = 22;
 const MAX_BITS = 260;
 const TILTS = "[data-mix], [data-song], [data-flip], [data-tilt]";
 const TILT_DEG = 9;
+/** A finger covers a part of the picture and has no hover, so it turns the picture further. */
+const TILT_TOUCH_DEG = 26;
+const TILT_SHARE: Record<Motion, number> = { none: 0, little: 0.5, usual: 1, lots: 1.7 };
 
 const ring = (x: number, y: number): Bit[] =>
   Array.from({ length: RING }, (_, at) => {
@@ -92,7 +96,7 @@ function useSparks(canvasRef: React.RefObject<HTMLCanvasElement | null>): void {
       }
     };
     const add = (more: Bit[]) => {
-      if (reducedEffectsNow()) return;
+      if (reducedEffectsNow() || motionNow() === "little") return;
       bits = [...bits, ...more].slice(-MAX_BITS);
       if (handle) return;
       const ratio = Math.min(2, window.devicePixelRatio || 1);
@@ -128,10 +132,10 @@ function useSparks(canvasRef: React.RefObject<HTMLCanvasElement | null>): void {
   }, [canvasRef]);
 }
 
-/** Covers lean towards the pointer, and every pane of glass knows where the light over it is. */
+/** Covers lean towards the pointer; on a phone they are turned by the finger that rests on them. */
 function useTilt(): void {
   useEffect(() => {
-    if (phone) return;
+    let turned = TILT_DEG;
     let held: HTMLElement | null = null;
     let handle = 0;
     let at = { x: 0, y: 0 };
@@ -145,11 +149,12 @@ function useTilt(): void {
       const box = held.getBoundingClientRect();
       const x = (at.x - box.left) / box.width - 0.5;
       const y = (at.y - box.top) / box.height - 0.5;
-      held.style.setProperty("--lean-x", `${(-y * TILT_DEG).toFixed(2)}deg`);
-      held.style.setProperty("--lean-y", `${(x * TILT_DEG).toFixed(2)}deg`);
+      held.style.setProperty("--lean-x", `${(-y * turned).toFixed(2)}deg`);
+      held.style.setProperty("--lean-y", `${(x * turned).toFixed(2)}deg`);
     };
     const move = (event: PointerEvent) => {
       if (reducedEffectsNow()) return let_go();
+      turned = event.pointerType === "mouse" ? TILT_DEG * TILT_SHARE[motionNow()] : TILT_TOUCH_DEG;
       const card = event.target instanceof Element ? event.target.closest<HTMLElement>(TILTS) : null;
       if (card !== held) {
         let_go();
@@ -159,13 +164,50 @@ function useTilt(): void {
       at = { x: event.clientX, y: event.clientY };
       if (held && !handle) handle = requestAnimationFrame(lean);
     };
+    const lifted = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") let_go();
+    };
     document.addEventListener("pointermove", move, { passive: true });
+    document.addEventListener("pointerdown", move, { passive: true });
+    document.addEventListener("pointerup", lifted);
+    document.addEventListener("pointercancel", lifted);
     document.documentElement.addEventListener("pointerleave", let_go);
     return () => {
       cancelAnimationFrame(handle);
       let_go();
       document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerdown", move);
+      document.removeEventListener("pointerup", lifted);
+      document.removeEventListener("pointercancel", lifted);
       document.documentElement.removeEventListener("pointerleave", let_go);
+    };
+  }, []);
+}
+
+const PANES = "[data-zone][data-lens], [data-island], [data-pane-rim]";
+
+/** Tells every pane of glass where the pointer is, so the light on its edge follows. */
+function useRimLight(): void {
+  useEffect(() => {
+    let handle = 0;
+    let at = { x: 0, y: 0 };
+    const shine = () => {
+      handle = 0;
+      const panes = [...document.querySelectorAll<HTMLElement>(PANES)].map((pane) => ({ pane, box: pane.getBoundingClientRect() }));
+      for (const { pane, box } of panes) {
+        pane.style.setProperty("--rim-x", `${Math.round(at.x - box.left)}px`);
+        pane.style.setProperty("--rim-y", `${Math.round(at.y - box.top)}px`);
+      }
+    };
+    const move = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse" || reducedEffectsNow() || motionNow() === "none") return;
+      at = { x: event.clientX, y: event.clientY };
+      if (!handle) handle = requestAnimationFrame(shine);
+    };
+    document.addEventListener("pointermove", move, { passive: true });
+    return () => {
+      cancelAnimationFrame(handle);
+      document.removeEventListener("pointermove", move);
     };
   }, []);
 }
@@ -193,12 +235,13 @@ function Effects(): JSX.Element {
   const canvas = useRef<HTMLCanvasElement>(null);
   useSparks(canvas);
   useTilt();
+  useRimLight();
   useSongTurn();
   return <canvas ref={canvas} className={styles.sparks} aria-hidden="true" />;
 }
 
 // only Chromium bends what is behind a pane
-const bends = !onWeb || "chrome" in window;
+export const bends = !onWeb || "chrome" in window;
 
 /** Marks the page with the chosen glass and carries everything that moves over it. */
 export function BetaLayer(): JSX.Element | null {
@@ -211,10 +254,12 @@ export function BetaLayer(): JSX.Element | null {
     root.toggleAttribute("data-bends", bends);
     const colour = GLOWS[glow];
     if (colour) root.style.setProperty("--beta-glow", colour);
+    setLight(colour ?? MOON);
     return () => {
       delete root.dataset.glass;
       root.removeAttribute("data-bends");
       root.style.removeProperty("--beta-glow");
+      setLight(null);
     };
   }, [beta, glass, glow]);
   if (!beta) return null;
@@ -226,7 +271,7 @@ export function BetaLayer(): JSX.Element | null {
   );
 }
 
-function Lens(): JSX.Element {
+export function Lens(): JSX.Element {
   const root = useRef<SVGSVGElement>(null);
   useEffect(() => (root.current ? watchLenses(root.current, phone) : undefined), []);
   return <svg ref={root} className={styles.lens} aria-hidden="true" />;

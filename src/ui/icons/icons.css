@@ -1,0 +1,157 @@
+/* The movements of the icons. --whole moves the picture, --part each of its strokes; data-play lets them run once
+   (iconMotion.ts). --amp is how far they go: the setting "Animations". */
+:root {
+  --amp: 1;
+}
+
+:root[data-motion="little"] {
+  --amp: 0.55;
+}
+
+:root[data-motion="lots"] {
+  --amp: 1.7;
+}
+
+svg[data-icon] {
+  --whole: icon-pop 0.5s cubic-bezier(0.2, 1.4, 0.35, 1);
+  overflow: visible;
+}
+
+svg[data-icon][data-play] {
+  animation: var(--whole);
+}
+
+svg[data-icon][data-play] :not(mask, mask *, g) {
+  animation: var(--part);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+svg:is([data-icon="settings"], [data-icon="palette"]) { --whole: icon-turn 0.9s cubic-bezier(0.3, 0.9, 0.3, 1.15); }
+svg:is([data-icon="album"], [data-icon="speed"], [data-icon="cassette"]) { --whole: icon-spin 0.9s cubic-bezier(0.35, 0.1, 0.2, 1); }
+svg:is([data-icon="refresh"], [data-icon="loop"]) { --whole: icon-spin 0.8s cubic-bezier(0.35, 0.1, 0.2, 1); }
+svg:is([data-icon="home"], [data-icon="rail-home"], [data-icon="library"], [data-icon="rail-library"], [data-icon="track"], [data-icon="playlist"]) { --whole: icon-bounce 0.62s cubic-bezier(0.3, 0.7, 0.3, 1); }
+svg:is([data-icon="radio"], [data-icon="artist"], [data-icon="microphone"], [data-icon="bookmark"], [data-icon="moment"], [data-icon="pin"], [data-icon="unpin"], [data-icon="edit"], [data-icon="tools"], [data-icon="folder"], [data-icon="folder-add"], [data-icon="dislike"]) { --whole: icon-wiggle 0.62s ease-in-out; }
+svg:is([data-icon="like"], [data-icon="liked"], [data-icon="verified-badge"]) { --whole: icon-beat 0.75s ease-in-out; }
+svg:is([data-icon="volume-high"], [data-icon="volume-low"], [data-icon="volume-none"], [data-icon="volume-mute"], [data-icon="output"]) { --whole: icon-beat 0.5s ease-in-out; }
+svg:is([data-icon="next"], [data-icon="forward"], [data-icon="external"]) { --whole: icon-right 0.5s cubic-bezier(0.3, 0.7, 0.3, 1); }
+svg:is([data-icon="previous"], [data-icon="back"]) { --whole: icon-left 0.5s cubic-bezier(0.3, 0.7, 0.3, 1); }
+svg:is([data-icon="close"], [data-icon="add"]) { --whole: icon-quarter 0.5s cubic-bezier(0.2, 1.5, 0.35, 1); }
+svg:is([data-icon="search"], [data-icon="rail-search"]) { --whole: icon-look 0.8s ease-in-out; }
+svg[data-icon="history"] { --whole: icon-back 0.8s cubic-bezier(0.35, 0.1, 0.2, 1); }
+svg[data-icon="chevron-down"] { --whole: none; }
+
+/* columns grow, sound beats */
+svg:is([data-icon="stats"], [data-icon="rail-stats"]) { --whole: none; --part: icon-grow 0.62s cubic-bezier(0.2, 1.3, 0.35, 1) backwards; }
+svg:is([data-icon="stats"], [data-icon="rail-stats"])[data-play] rect { transform-origin: 50% 100%; }
+svg:is([data-icon="recognize"], [data-icon="rail-recognize"]) { --whole: none; --part: icon-sound 0.7s ease-in-out; }
+svg:is([data-icon="stats"], [data-icon="rail-stats"], [data-icon="recognize"], [data-icon="rail-recognize"])[data-play] rect:nth-child(2) { animation-delay: 70ms; }
+svg:is([data-icon="stats"], [data-icon="rail-stats"], [data-icon="recognize"], [data-icon="rail-recognize"])[data-play] rect:nth-child(3) { animation-delay: 140ms; }
+svg:is([data-icon="stats"], [data-icon="rail-stats"], [data-icon="recognize"], [data-icon="rail-recognize"])[data-play] rect:nth-child(4) { animation-delay: 210ms; }
+svg:is([data-icon="stats"], [data-icon="rail-stats"], [data-icon="recognize"], [data-icon="rail-recognize"])[data-play] rect:nth-child(5) { animation-delay: 280ms; }
+
+/* waves run out of a point */
+svg[data-icon="reverb"] { --whole: none; --part: icon-ring 0.7s ease-out backwards; }
+svg[data-icon="reverb"][data-play] path:nth-of-type(1) { animation-delay: 90ms; }
+svg[data-icon="reverb"][data-play] path:nth-of-type(2) { animation-delay: 190ms; }
+svg[data-icon="reverb"][data-play] path:nth-of-type(3) { animation-delay: 290ms; }
+
+/* lines are drawn again */
+svg:is([data-icon="check"], [data-icon="downloaded"], [data-icon="lyrics"], [data-icon="list"], [data-icon="sort-lines"], [data-icon="shuffle"], [data-icon="repeat"], [data-icon="repeat-one"], [data-icon="link"], [data-icon="queue"], [data-icon="playlist-add"], [data-icon="text-hide"], [data-icon="info"], [data-icon="not-interested"], [data-icon="ban"]) { --whole: none; }
+svg:is([data-icon="check"], [data-icon="downloaded"], [data-icon="lyrics"], [data-icon="list"], [data-icon="sort-lines"], [data-icon="shuffle"], [data-icon="repeat"], [data-icon="repeat-one"], [data-icon="link"], [data-icon="queue"], [data-icon="playlist-add"], [data-icon="text-hide"], [data-icon="info"], [data-icon="not-interested"], [data-icon="ban"])[data-play] path:not([fill="currentColor"]) { animation: icon-draw 0.7s cubic-bezier(0.3, 0.7, 0.3, 1) backwards; }
+svg:is([data-icon="lyrics"], [data-icon="list"], [data-icon="queue"], [data-icon="playlist-add"], [data-icon="sort-lines"])[data-play] path:nth-of-type(2) { animation-delay: 90ms; }
+svg:is([data-icon="lyrics"], [data-icon="list"], [data-icon="queue"], [data-icon="playlist-add"], [data-icon="sort-lines"])[data-play] path:nth-of-type(n + 3) { animation-delay: 180ms; }
+svg:is([data-icon="shuffle"], [data-icon="repeat"], [data-icon="repeat-one"])[data-play] path[fill="currentColor"] { animation: icon-pop 0.5s 0.25s ease-out; }
+
+/* arrows go where they point */
+svg:is([data-icon="download"], [data-icon="import"], [data-icon="export"]) { --whole: none; }
+svg:is([data-icon="download"], [data-icon="import"])[data-play] path:nth-child(-n + 2) { animation: icon-fall 0.7s cubic-bezier(0.3, 0.7, 0.3, 1); }
+svg[data-icon="export"][data-play] path:nth-child(-n + 2) { animation: icon-rise 0.7s cubic-bezier(0.3, 0.7, 0.3, 1); }
+
+/* the sliders of the equalizer slide */
+svg[data-icon="equalizer"] { --whole: none; }
+svg[data-icon="equalizer"][data-play] :nth-child(3) { animation: icon-slide-left 0.8s ease-in-out; }
+svg[data-icon="equalizer"][data-play] :nth-child(6) { animation: icon-slide-right 0.8s ease-in-out; }
+
+svg[data-icon="trash"] { --whole: none; }
+svg[data-icon="trash"][data-play] path:nth-child(-n + 2) { animation: icon-lid 0.7s cubic-bezier(0.3, 0.7, 0.3, 1); }
+svg[data-icon="trash"][data-play] path:nth-child(n + 3) { animation: icon-shiver 0.4s 0.1s; }
+
+svg:is([data-icon="more"], [data-icon="vertical-dots"]) { --whole: none; --part: icon-hop 0.55s cubic-bezier(0.3, 0.7, 0.3, 1); }
+svg:is([data-icon="more"], [data-icon="vertical-dots"])[data-play] circle:nth-child(2) { animation-delay: 80ms; }
+svg:is([data-icon="more"], [data-icon="vertical-dots"])[data-play] circle:nth-child(3) { animation-delay: 160ms; }
+
+svg[data-icon="grid"] { --whole: none; --part: icon-pop 0.45s cubic-bezier(0.2, 1.4, 0.35, 1); }
+svg[data-icon="grid"][data-play] rect:nth-child(2) { animation-delay: 60ms; }
+svg[data-icon="grid"][data-play] rect:nth-child(4) { animation-delay: 120ms; }
+svg[data-icon="grid"][data-play] rect:nth-child(3) { animation-delay: 180ms; }
+
+/* the moon rocks, the letter floats off; the hands of the clock go round; the scissors cut */
+svg[data-icon="sleep"] { --whole: icon-wiggle 0.8s ease-in-out; }
+svg[data-icon="sleep"][data-play] path:nth-child(2) { animation: icon-float 0.9s ease-out; }
+svg[data-icon="clock"] { --whole: none; }
+svg[data-icon="clock"][data-play] path { transform-box: view-box; animation: icon-spin 0.9s cubic-bezier(0.35, 0.1, 0.2, 1); }
+svg[data-icon="trim"] { --whole: none; }
+svg[data-icon="trim"][data-play] :nth-child(odd) { transform-box: view-box; transform-origin: 13px 12px; animation: icon-snip-down 0.6s ease-in-out; }
+svg[data-icon="trim"][data-play] :nth-child(even) { transform-box: view-box; transform-origin: 13px 12px; animation: icon-snip-up 0.6s ease-in-out; }
+svg[data-icon="sort"] { --whole: none; }
+svg[data-icon="sort"][data-play] path:nth-child(-n + 2) { animation: icon-rise 0.7s ease-in-out; }
+svg[data-icon="sort"][data-play] path:nth-child(n + 3) { animation: icon-fall 0.7s ease-in-out; }
+svg:is([data-icon="now-playing"], [data-icon="pocket"], [data-icon="copy"]) { --whole: none; }
+svg:is([data-icon="now-playing"], [data-icon="pocket"])[data-play] rect:nth-of-type(2), svg[data-icon="pocket"][data-play] rect, svg[data-icon="copy"][data-play] rect { animation: icon-pop 0.55s cubic-bezier(0.2, 1.4, 0.35, 1); }
+svg[data-icon="now-playing"][data-play] path { animation: icon-corner 0.6s cubic-bezier(0.3, 0.7, 0.3, 1); }
+
+@keyframes icon-pop { 40% { transform: scale(calc(1 + 0.24 * var(--amp))); } 70% { transform: scale(calc(1 - 0.07 * var(--amp))); } }
+@keyframes icon-turn { to { transform: rotate(180deg); } }
+@keyframes icon-spin { to { transform: rotate(360deg); } }
+@keyframes icon-back { to { transform: rotate(-360deg); } }
+@keyframes icon-quarter { from { transform: rotate(-90deg); } }
+@keyframes icon-bounce { 30% { transform: translateY(calc(-4px * var(--amp))) scaleY(1.06); } 55% { transform: translateY(0) scale(1.08, 0.9); } 78% { transform: translateY(calc(-1.5px * var(--amp))); } }
+@keyframes icon-wiggle { 20% { transform: rotate(calc(-13deg * var(--amp))); } 45% { transform: rotate(calc(11deg * var(--amp))); } 70% { transform: rotate(calc(-6deg * var(--amp))); } }
+@keyframes icon-beat { 18% { transform: scale(calc(1 + 0.22 * var(--amp))); } 36% { transform: scale(0.95); } 56% { transform: scale(calc(1 + 0.15 * var(--amp))); } }
+@keyframes icon-right { 40% { transform: translateX(calc(5px * var(--amp))); } }
+@keyframes icon-left { 40% { transform: translateX(calc(-5px * var(--amp))); } }
+@keyframes icon-look { 25% { transform: translate(calc(-2.5px * var(--amp)), calc(-1.5px * var(--amp))) rotate(-10deg); } 55% { transform: translate(calc(2.5px * var(--amp)), calc(-2px * var(--amp))) rotate(8deg); } 80% { transform: translate(0, calc(1.5px * var(--amp))); } }
+@keyframes icon-grow { from { transform: scaleY(0.12); } }
+@keyframes icon-sound { 25% { transform: scaleY(0.4); } 55% { transform: scaleY(calc(1 + 0.14 * var(--amp))); } 78% { transform: scaleY(0.7); } }
+@keyframes icon-ring { from { opacity: 0; transform: translateX(-5px) scale(0.5); } }
+@keyframes icon-draw { from { stroke-dasharray: 48; stroke-dashoffset: 48; } to { stroke-dasharray: 48; stroke-dashoffset: 0; } }
+@keyframes icon-fall { 45% { opacity: 1; transform: translateY(6px); } 50% { opacity: 0; transform: translateY(7px); } 51% { opacity: 0; transform: translateY(-8px); } }
+@keyframes icon-rise { 45% { opacity: 1; transform: translateY(-6px); } 50% { opacity: 0; transform: translateY(-7px); } 51% { opacity: 0; transform: translateY(8px); } }
+@keyframes icon-slide-left { 40% { transform: translateX(-7px); } 75% { transform: translateX(1.5px); } }
+@keyframes icon-slide-right { 40% { transform: translateX(7px); } 75% { transform: translateX(-1.5px); } }
+@keyframes icon-lid { 40% { transform: translateY(calc(-3px * var(--amp))) rotate(calc(-13deg * var(--amp))); } 62% { transform: translateY(calc(-3px * var(--amp))) rotate(calc(-9deg * var(--amp))); } }
+@keyframes icon-shiver { 25% { transform: translateX(-0.8px); } 75% { transform: translateX(0.8px); } }
+@keyframes icon-hop { 40% { transform: translateY(calc(-5px * var(--amp))); } }
+@keyframes icon-float { 60% { opacity: 0; transform: translate(4px, -5px) scale(1.2); } 61% { opacity: 0; transform: translate(-3px, 4px) scale(0.5); } }
+@keyframes icon-snip-down { 40% { transform: rotate(16deg); } 70% { transform: rotate(-3deg); } }
+@keyframes icon-snip-up { 40% { transform: rotate(-16deg); } 70% { transform: rotate(3deg); } }
+@keyframes icon-corner { 45% { opacity: 0; transform: translate(5px, -5px); } 46% { opacity: 0; transform: translate(-5px, 5px); } }
+
+/* little: what has to move moves, nothing arrives with a show */
+:root[data-motion="little"] :is([data-page] > *, [data-shelf], [data-reveal], [data-beta-title] > *, [role="menuitem"]) {
+  animation: none !important;
+}
+
+:root[data-motion="little"] [data-sky] > i {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* lots: posters float, the mark breathes */
+  :root[data-motion="lots"] [data-mix] {
+    animation: icon-hover 5.5s ease-in-out infinite alternate;
+  }
+
+  :root[data-motion="lots"] [data-mix]:nth-child(2n) {
+    animation-delay: -2.4s;
+    animation-duration: 6.6s;
+  }
+
+  :root[data-motion="lots"] [data-zone="menu"] [data-wave-logo] {
+    animation: icon-mark 4s ease-in-out infinite;
+  }
+}
+
+@keyframes icon-hover { from { translate: 0 5px; } to { translate: 0 -7px; } }
+@keyframes icon-mark { 50% { scale: 1.12; rotate: 8deg; } }

@@ -1,13 +1,16 @@
-import { useEffect, useState, type JSX } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type JSX } from "react";
 import { motion, AnimatePresence, useReducedMotion, type PanInfo } from "framer-motion";
 import { useTranslation } from "../ports/i18n";
 import { phone } from "../ports/platform";
 import { Icon } from "../icons/Icon";
+import { playIcon } from "../icons/iconMotion";
+import type { IconName } from "../icons";
 import { useStatusLine } from "./statusLine";
-import { STICKY, useToastStore, visibleToast, type ToastVariant } from "./toastStore";
+import { STICKY, useToastStore, visibleToast, type Toast, type ToastVariant } from "./toastStore";
 import styles from "./Toaster.module.css";
 
-const EASE_OUT = [0.2, 0.7, 0.2, 1] as const;
+/** The capsule grows out of its own sign, as the island of a phone does. */
+const GROW = { type: "spring", stiffness: 420, damping: 27, mass: 0.8 } as const;
 
 const AWAY_PX = 70;
 const AWAY_SPEED = 420;
@@ -41,21 +44,27 @@ export function flyOff({ offset, velocity }: Pick<PanInfo, "offset" | "velocity"
   return along > 0 && (along > AWAY_PX / 2 || speed > AWAY_SPEED) ? { x: 0, y: up ? -140 : 140 } : null;
 }
 
-// work with a known end shows its line instead of a spinner, so nothing spins for minutes
-function Glyph({ variant, measured }: { variant: ToastVariant; measured: boolean }): JSX.Element {
-  if (variant === "loader" || variant === "loading") {
-    return measured ? (
-      <span className={styles.glyph}>
-        <Icon name="download" size={16} />
-      </span>
-    ) : (
-      <span className={styles.spinner} data-variant="loader" />
-    );
-  }
-  const name = variant === "success" || variant === "checkmark" ? "check" : variant === "error" ? "warning" : "info";
+const NAMES: Partial<Record<ToastVariant, IconName>> = { success: "check", checkmark: "check", error: "warning", loader: "download", loading: "download" };
+
+/** The sign of the message in a ring: the ring runs out with the time that is left, or fills with the work. */
+function Glyph({ toast, paused }: { toast: Toast; paused: boolean }): JSX.Element {
+  const glyph = useRef<HTMLSpanElement>(null);
+  const waits = toast.variant === "loader" || toast.variant === "loading";
+  useEffect(() => {
+    const timer = setTimeout(() => glyph.current?.querySelectorAll("svg[data-icon]").forEach(playIcon), 260);
+    return () => clearTimeout(timer);
+  }, [toast.id, toast.variant]);
+  const ring = toast.progress !== undefined ? "work" : waits ? "wait" : toast.duration < STICKY && !paused ? "time" : null;
+  const style = ring === "work" ? { strokeDashoffset: 1 - Math.min(1, Math.max(0, toast.progress!)) } : ring === "time" ? { animationDuration: `${toast.duration}ms` } : undefined;
   return (
-    <span className={styles.glyph} data-variant={variant === "checkmark" ? "success" : variant}>
-      <Icon name={name} size={16} />
+    <span ref={glyph} className={styles.glyph} data-variant={toast.variant === "checkmark" ? "success" : toast.variant}>
+      {ring ? (
+        <svg className={styles.ring} viewBox="0 0 44 44" aria-hidden="true" data-ring={ring}>
+          <circle cx="22" cy="22" r="20" />
+          <circle cx="22" cy="22" r="20" pathLength={1} style={style} />
+        </svg>
+      ) : null}
+      <Icon name={NAMES[toast.variant] ?? "info"} size={20} />
     </span>
   );
 }
@@ -93,6 +102,10 @@ export function Toaster(): JSX.Element {
 
   return (
     <div className={styles.stage}>
+      {/* the messages that wait their turn look out from behind this one */}
+      {queue.slice(1, 3).map((waiting, at) => (
+        <span key={waiting.id} className={styles.behind} style={{ "--at": at + 1 } as CSSProperties} />
+      ))}
       <AnimatePresence initial={false} custom={away}>
         {toast ? (
           <motion.div
@@ -101,14 +114,13 @@ export function Toaster(): JSX.Element {
             data-no-window-drag
             role={toast.variant === "error" ? "alert" : "status"}
             className={styles.card}
-            data-action={toast.action ? "" : undefined}
-            data-progress={toast.progress !== undefined ? "" : undefined}
+            data-kind={toast.variant}
             data-held={held ? "" : undefined}
             variants={{
               out: (to: { x: number; y: number }) => (still ? { opacity: 0, transition: { duration: 0.12 } } : { opacity: 0, ...to, transition: { duration: 0.2, ease: "easeIn" } }),
             }}
-            initial={still ? { opacity: 0 } : { opacity: 0, y: phone ? -30 : 8, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.26, ease: EASE_OUT } }}
+            initial={still ? { opacity: 0 } : { opacity: 0, y: phone ? -44 : 40, scaleX: 0.3, scaleY: 0.7, filter: "blur(10px)" }}
+            animate={{ opacity: 1, x: 0, y: 0, scaleX: 1, scaleY: 1, filter: "blur(0px)", transition: still ? { duration: 0.12 } : GROW }}
             exit="out"
             drag
             dragDirectionLock
@@ -128,48 +140,39 @@ export function Toaster(): JSX.Element {
             onMouseEnter={() => setHoveredId(toast.id)}
             onMouseLeave={() => setHoveredId(null)}
           >
-            <Glyph variant={toast.variant} measured={toast.progress !== undefined} />
+            <Glyph toast={toast} paused={paused} />
             <span className={styles.text}>
               <span className={styles.message}>{toast.message}</span>
-              {toast.description ? (
-                <>
-                  <span aria-hidden="true" className={styles.dot}>
-                    ·
-                  </span>
-                  <span className={styles.description} title={toast.description}>
-                    {toast.description}
-                  </span>
-                </>
-              ) : null}
+              {toast.description ? <span className={styles.description}>{toast.description}</span> : null}
               {lesson ? <span className={styles.lesson}>{t("ui.toast.swipe")}</span> : null}
             </span>
-            <span className={styles.grip} aria-hidden="true" />
-            {toast.later ? (
-              <button
-                type="button"
-                className={styles.later}
-                onClick={() => {
-                  toast.later?.onClick();
-                  useToastStore.getState().dismiss(toast.id);
-                }}
-              >
-                {toast.later.label}
-              </button>
-            ) : null}
-            {toast.action ? (
-              <button
-                type="button"
-                className={styles.action}
-                onClick={() => {
-                  toast.action?.onClick();
-                  useToastStore.getState().dismiss(toast.id);
-                }}
-              >
-                {toast.action.label}
-              </button>
-            ) : null}
-            {toast.progress !== undefined ? (
-              <span className={styles.progress} style={{ transform: `scaleX(${Math.min(1, Math.max(0, toast.progress))})` }} />
+            {toast.later || toast.action ? (
+              <span className={styles.actions}>
+                {toast.later ? (
+                  <button
+                    type="button"
+                    className={styles.later}
+                    onClick={() => {
+                      toast.later?.onClick();
+                      useToastStore.getState().dismiss(toast.id);
+                    }}
+                  >
+                    {toast.later.label}
+                  </button>
+                ) : null}
+                {toast.action ? (
+                  <button
+                    type="button"
+                    className={styles.action}
+                    onClick={() => {
+                      toast.action?.onClick();
+                      useToastStore.getState().dismiss(toast.id);
+                    }}
+                  >
+                    {toast.action.label}
+                  </button>
+                ) : null}
+              </span>
             ) : null}
           </motion.div>
         ) : null}

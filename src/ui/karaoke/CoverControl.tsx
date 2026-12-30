@@ -2,6 +2,8 @@ import { useRef, type JSX, type PointerEvent, type WheelEvent } from "react";
 import { Cover } from "../components/Cover";
 import { MorphPlayIcon } from "../components/MorphPlayIcon";
 import { playerEngine, toVolumeGain, toVolumeLevel, usePlayerStore } from "../ports/player";
+import { phone } from "../ports/platform";
+import desk from "./Desk.module.css";
 import styles from "./Karaoke.module.css";
 
 const LEVEL_PER_PIXEL = 0.0004;
@@ -33,8 +35,8 @@ export function CoverControl({ src, playing }: { src: string; playing: boolean }
   };
 
   return (
-    <div className={styles.cover} aria-hidden="true" onPointerDownCapture={onPointerDown} onClick={toggle} onWheel={onWheel} data-no-window-drag>
-      <Cover src={src} size={400} radius={24} />
+    <div className={phone ? styles.cover : desk.cover} aria-hidden="true" onPointerDownCapture={onPointerDown} onClick={toggle} onWheel={onWheel} data-no-window-drag>
+      <Cover src={src} size={phone ? 400 : 640} radius={phone ? 24 : 30} />
       <span ref={glyph} className={styles.mark}>
         <MorphPlayIcon playing={playing} size={72} />
       </span>

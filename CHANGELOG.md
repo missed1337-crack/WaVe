@@ -1,5 +1,31 @@
 # Changelog
 
+## 2.0.0
+
+- A new design, Clean, in place of AMOLED: Settings, Theme, Interface. Light and dark, large headings, clear glass, movement on springs. On a computer the menu is a sidebar that folds; on a phone the tabs carry names and step aside while you read on.
+- Clean on a phone: pull a page to the right to go back, pull the small player up to open it or aside to change the song. The phone answers switches, likes and tabs with a short vibration.
+- Everything can be moved: hold any item of the menu, the player or the start page and drag it. What you do not need can be hidden.
+- The editor now changes rounding and colour too, for covers and pictures of artists as well, and puts everything back with one button.
+- The library, notifications, settings and the menus behind the three dots are made again.
+- Icons move. Settings, Animation: none, few, usual or many.
+- The full-screen player is made again.
+- Switches, buttons and highlights take the colour of the theme and are no longer green by themselves.
+- Mixes on the start page of the beta can be spun with the finger or the mouse.
+- The website opens with a page about the app before the player.
+
+### По-русски
+
+- Новое оформление «Чистый» вместо AMOLED: «Настройки», «Тема», «Интерфейс». Светлое и тёмное, крупные заголовки, прозрачное стекло, движение на пружинах. На компьютере меню стоит сбоку и сворачивается, на телефоне у вкладок есть подписи, а при чтении они отходят в сторону.
+- «Чистый» на телефоне: потяните страницу вправо, чтобы вернуться, мини-плеер вверх, чтобы открыть его, или вбок, чтобы сменить песню. На переключатели, лайки и вкладки телефон отвечает короткой вибрацией.
+- Всё можно переставлять: удержите пункт меню, кнопку плеера или блок главной и перетащите. Лишнее можно скрыть.
+- Редактор теперь меняет ещё скругление и цвет, в том числе у обложек и аватарок, и одной кнопкой возвращает обычный вид.
+- Заново сделаны медиатека, уведомления, настройки и меню в трёх точках.
+- Значки ожили. «Настройки», «Анимация»: нет, мало, обычно или много.
+- Заново сделан полноэкранный плеер.
+- Переключатели, кнопки и подсветка берут цвет темы и больше не зеленеют сами по себе.
+- Миксы на главной в бете можно крутить пальцем или мышью.
+- Сайт открывается страницей о приложении, а не сразу плеером.
+
 ## 1.4.5
 
 - A size editor: Settings, Theme, Size editor. Press any part of the app and pull its edge or corner, or move the sliders: the menu, the player, the headline, covers, mixes, shelves, pages, the queue, settings, pop-ups and other windows, or everything at once. Works in every design, on a computer and on a phone; each device keeps its own sizes.

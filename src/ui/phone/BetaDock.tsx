@@ -4,6 +4,7 @@ import { useLocation } from "react-router-dom";
 import { Avatar } from "../account/Avatar";
 import { pushLayer } from "../components/layers";
 import { Icon } from "../icons/Icon";
+import { playIcons } from "../icons/iconMotion";
 import type { IconName } from "../icons";
 import { usePlans } from "../plans/plansState";
 import { useTranslation } from "../ports/i18n";
@@ -11,6 +12,7 @@ import { useModalStore } from "../ports/navigation";
 import { useSync } from "../ports/sync";
 import { activeNav, type NavItem } from "../shell/navigate";
 import { useNav } from "../shell/useNav";
+import { useArranged } from "../arrange/arrange";
 import styles from "./BetaDock.module.css";
 
 const ICONS: Record<NavItem, IconName> = {
@@ -38,9 +40,12 @@ export function BetaDock(): JSX.Element {
   const [open, setOpen] = useState(false);
   const active = pathname === "/profile" ? "profile" : activeNav(pathname);
 
+  const quick = useArranged("menu", sections.filter(({ id }) => QUICK.includes(id)), ({ id }) => id);
+
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     if (!open) return;
+    playIcons(dock.current);
     const leave = pushLayer(() => setOpen(false));
     const outside = (event: PointerEvent) => {
       if (event.target instanceof Node && !dock.current?.contains(event.target)) setOpen(false);
@@ -106,11 +111,9 @@ export function BetaDock(): JSX.Element {
               })}
             </motion.div>
           ) : (
-            <motion.div key="bar" className={styles.bar} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: 0.08 } }}>
-              {sections
-                .filter(({ id }) => QUICK.includes(id))
-                .map(({ id, label, href }) => (
-                  <a key={id} draggable={false} href={`#${href}`} data-nav={id} aria-label={label} aria-current={id === active ? "page" : undefined} className={styles.tab} onClick={(event) => go(event, href)}>
+            <motion.div key="bar" className={styles.bar} data-arrange="menu" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: 0.08 } }}>
+              {quick.items.map(({ id, label, href }) => (
+                  <a key={id} {...quick.marks(id)} draggable={false} href={`#${href}`} data-nav={id} aria-label={label} aria-current={id === active ? "page" : undefined} className={styles.tab} onClick={(event) => go(event, href)}>
                     {id === active ? <motion.i layoutId="beta-dock-lit" className={styles.lit} transition={SPRING} /> : null}
                     <Icon name={ICONS[id]} size={24} />
                   </a>

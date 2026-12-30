@@ -1,6 +1,111 @@
+/* The heading with its actions, then one row: the kinds of music in a glass capsule, the tools as separate glass drops */
 .page {
+  --drop: 44px;
   display: flex;
   flex-direction: column;
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.head h1 {
+  min-width: 0;
+}
+
+.actions,
+.tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.actions {
+  padding-bottom: 8px;
+}
+
+.drop,
+.create,
+.filter > [role="search"],
+.views {
+  box-sizing: border-box;
+  border: 0;
+  background: var(--n-pane-sheen), color-mix(in srgb, var(--n-ink) 7%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--n-ink) 9%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent);
+}
+
+.drop {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: var(--drop);
+  height: var(--drop);
+  margin: 0;
+  padding: 0 12px;
+  border-radius: var(--n-r-pill);
+  color: var(--n-ink);
+  font: 550 13.5px/1 var(--n-font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    transform 0.35s cubic-bezier(0.2, 1.5, 0.35, 1);
+}
+
+.drop:is(:hover, [aria-expanded="true"]) {
+  background-color: color-mix(in srgb, var(--n-ink) 13%, transparent);
+}
+
+.drop:active,
+.create:active {
+  transform: scale(0.94);
+}
+
+:is(.drop, .create):focus-visible {
+  outline: 2px solid var(--n-ring);
+  outline-offset: 2px;
+}
+
+.create {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: var(--drop);
+  margin: 0;
+  padding: 0 18px 0 6px;
+  border-radius: var(--n-r-pill);
+  background: var(--n-control, var(--n-ink));
+  color: var(--n-on-control, var(--n-field));
+  font: 600 14px/1 var(--n-font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.2, 1.5, 0.35, 1);
+}
+
+.plus {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.create:hover svg {
+  transform: rotate(90deg);
+}
+
+.create svg {
+  transition: transform 0.45s cubic-bezier(0.2, 1.5, 0.35, 1);
 }
 
 .bar {
@@ -8,32 +113,69 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-top: 14px;
+  gap: 12px;
+  margin-top: 18px;
 }
 
-/* The tools never shrink: the search folds to an icon first, then the tabs scroll */
-@container (max-width: 1059px) {
-  .create {
-    width: 32px;
-    padding: 0;
-  }
-
-  .createLabel {
-    display: none;
-  }
-
-  .filter {
-    width: 180px;
-  }
+/* The tools never shrink: first the search folds to a drop, then the name of the order goes, then the tabs scroll */
+.tabs.tabs {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
 }
 
-@container (max-width: 899px) {
+.filter {
+  width: 220px;
+}
+
+.filter > [role="search"] {
+  width: 100%;
+  height: var(--drop);
+  padding: 0 12px 0 14px;
+}
+
+.filter > [role="search"]:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--n-ring);
+}
+
+.views {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: var(--drop);
+  padding: 4px;
+  border-radius: var(--n-r-pill);
+  isolation: isolate;
+}
+
+.views > button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--drop) - 8px);
+  height: calc(var(--drop) - 8px);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--n-ink-2);
+  cursor: pointer;
+}
+
+.views > button:hover {
+  color: var(--n-ink);
+}
+
+.views > button[aria-pressed="true"] {
+  color: var(--n-on-control, var(--n-field));
+}
+
+@container (max-width: 1120px) {
   .filter:not(:focus-within, :has(input:not(:placeholder-shown))) {
-    width: 32px;
+    width: var(--drop);
   }
 
-  .filter:not(:focus-within, :has(input:not(:placeholder-shown))) > * {
+  .filter:not(:focus-within, :has(input:not(:placeholder-shown))) > [role="search"] {
     position: relative;
     justify-content: center;
     padding: 0;
@@ -47,95 +189,20 @@
   }
 }
 
-.tabs,
-.tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-}
+@container (max-width: 860px) {
+  .sortName {
+    display: none;
+  }
 
-.tools {
-  gap: 6px;
-}
-
-.views {
-  display: flex;
-  isolation: isolate;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 12px;
-  background: transparent;
-}
-
-.views > button[aria-pressed] {
-  position: relative;
-  background: transparent;
-  box-shadow: none;
-}
-
-.views > button[aria-pressed="true"]:hover {
-  background: transparent;
-}
-
-.views > button[aria-pressed="false"]:hover {
-  background: var(--n-tray-item-hover);
-}
-
-.tabs > button {
-  position: relative;
-}
-
-.tabs > button[aria-selected="true"] {
-  background: transparent;
-}
-
-/* The padding keeps the focus halo inside the scroll box */
-.tabs {
-  flex: 0 1 auto;
-  flex-wrap: nowrap;
-  isolation: isolate;
-  min-width: 0;
-  margin: -3px;
-  padding: 3px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-@supports (animation-timeline: scroll()) {
-  .tabs {
-    animation: tabs-edges linear both;
-    animation-timeline: scroll(self inline);
+  .filter:is(:focus-within, :has(input:not(:placeholder-shown))) {
+    width: 150px;
   }
 }
 
-@keyframes tabs-edges {
-  0% {
-    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+@media (prefers-reduced-motion: no-preference) {
+  .filter {
+    transition: width 0.42s cubic-bezier(0.2, 1.1, 0.3, 1);
   }
-
-  2%,
-  98% {
-    mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
-  }
-
-  100% {
-    mask-image: linear-gradient(to right, transparent, #000 28px);
-  }
-}
-
-.tools {
-  flex: none;
-  flex-wrap: nowrap;
-}
-
-.filter {
-  width: 240px;
-  margin-inline-end: 4px;
-}
-
-.tools .filter > * {
-  width: 100%;
 }
 
 .stage {
@@ -143,7 +210,7 @@
 }
 
 .content {
-  margin-top: 20px;
+  margin-top: 22px;
   padding-bottom: 20px;
 }
 
@@ -189,198 +256,47 @@
   width: 100%;
 }
 
+/* a phone: the capsule takes the whole width, the search shares its row with the round tools */
 :global(:root[data-platform="android"]) .bar {
   container-type: normal;
   flex-direction: column;
   align-items: stretch;
-  gap: 12px;
+  gap: 10px;
 }
 
-:global(:root[data-platform="android"]) .tabs > button {
-  padding: 0 7px;
-  font-size: 13px;
-}
-:global(:root[data-platform="android"]) .tools {
-  width: 100%;
-  min-width: 0;
-  gap: 0;
-  box-sizing: border-box;
-  padding: 4px;
-  border-radius: 24px;
-  background: var(--n-pane-sheen), var(--n-tray);
-  box-shadow: var(--n-tray-edge);
-  overflow: hidden;
-}
-:global(:root[data-platform="android"]) .tools > button:not(.create) {
-  background: transparent;
-  box-shadow: none;
-  color: var(--n-ink-2);
-}
-:global(:root[data-platform="android"]) .tools > button:is(:active, [aria-expanded="true"]) {
-  background: var(--n-fill);
-  color: var(--n-ink);
-}
-:global(:root[data-platform="android"]) .tools .filter {
-  flex: 1 1 0;
-  width: auto;
-  min-width: 0;
-  margin: 0;
-}
-:global(:root[data-platform="android"]) .tools .filter > [role="search"] {
-  width: 100%;
-  min-width: 0;
-  height: 40px;
-  padding: 0 5px 0 10px;
-  box-shadow: none;
-  background: none;
-}
-:global(:root[data-platform="android"]) .tools .filter input {
-  position: static;
-  opacity: 1;
-  cursor: text;
-  text-overflow: ellipsis;
-}
-:global(:root[data-platform="android"]) .tools .create {
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
+:global(:root[data-platform="android"]) .drop {
+  width: var(--drop);
   padding: 0;
-  margin: 0 0 0 2px;
-  border-radius: 50%;
-  background: radial-gradient(circle closest-side, #fff 88%, transparent 92%);
-  color: #141518;
 }
+
+:global(:root[data-platform="android"]) .sortName,
 :global(:root[data-platform="android"]) .createLabel {
   display: none;
 }
 
-:global(:root[data-platform="android"]) .tools {
-  min-width: 0;
-  max-width: 100%;
-  flex-wrap: nowrap;
-}
-:global(:root[data-platform="android"]) .tools:has([role="search"]:focus-within) > button {
-  display: none;
-}
-:global(:root[data-platform="android"]) .tools input {
-  min-width: 0;
-  width: 100%;
-}
-:global(:root[data-interface="amoled"][data-platform="android"]) .tools { background:#161616; box-shadow:none; border-color:#282828; }
-
-
-:global(:root:not([data-platform="android"])) .bar {
-  gap: 6px;
-  padding: 4px;
-  box-sizing: border-box;
-  border-radius: var(--n-r-pill);
-  background: var(--n-fill);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--n-ink) 8%, transparent);
-}
-
-:global(:root:not([data-platform="android"])) .bar .tabs {
-  margin: 0;
+:global(:root[data-platform="android"]) .create {
+  width: var(--drop);
   padding: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-:global(:root:not([data-platform="android"])) .bar .tabs > button {
-  padding-inline: clamp(10px, 1.15cqw, 15px);
-}
-
-:global(:root:not([data-platform="android"])) .tools {
-  gap: 3px;
-  padding-left: 6px;
-  position: relative;
-}
-
-:global(:root:not([data-platform="android"])) .tools::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  height: 18px;
-  background: color-mix(in srgb, var(--n-ink) 15%, transparent);
-  width: 1px;
-}
-
-:global(:root:not([data-platform="android"])) .tools .views {
-  padding: 0;
-  gap: 2px;
-}
-
-:global(:root:not([data-platform="android"])) .tools :is(button, [role="search"]) {
-  display: inline-flex;
-  align-items: center;
   justify-content: center;
-  box-sizing: border-box;
-  height: 34px;
-  min-height: 34px;
-  border-radius: var(--n-r-pill);
 }
 
-:global(:root:not([data-platform="android"])) .tools button:not(.create) {
-  width: 34px;
-  padding: 0;
+:global(:root[data-platform="android"]) .plus {
+  background: none;
 }
 
-:global(:root:not([data-platform="android"])) .tools :is(button:not([data-tour="new-playlist"]), [role="search"]) {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-  color: var(--n-ink);
+:global(:root[data-platform="android"]) .tabs.tabs > button {
+  padding-inline: 14px;
 }
 
-:global(:root:not([data-platform="android"])) .tools button:not([data-tour="new-playlist"]):is(:hover, [aria-pressed="true"], [aria-expanded="true"]),
-:global(:root:not([data-platform="android"])) .tools [role="search"]:is(:hover, :focus-within) {
-  background: var(--n-fill-hover);
+:global(:root[data-platform="android"]) .filter {
+  flex: 1;
+  width: auto;
+  min-width: 0;
 }
 
-:global(:root:not([data-platform="android"])) .tools .filter {
-  margin: 0;
-  overflow: hidden;
-  border-radius: var(--n-r-pill);
-  display: flex;
+:global(:root[data-platform="android"]) .filter input {
+  font-size: 15px;
 }
 
-:global(:root:not([data-platform="android"])) .tools .filter:not(:focus-within,:has(input:not(:placeholder-shown))) {
-  width: 34px;
-}
-
-:global(:root:not([data-platform="android"])) .tools .filter:not(:focus-within,:has(input:not(:placeholder-shown))) > [role="search"] {
-  position: relative;
-  padding: 0;
-}
-
-:global(:root:not([data-platform="android"])) .filter:not(:focus-within,:has(input:not(:placeholder-shown))) input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-
-@container (max-width: 1059px) {
-  :global(:root:not([data-platform="android"])) .tools .create { width: 34px; }
-}
-
-@media (prefers-reduced-motion:no-preference) {
-  :global(:root:not([data-platform="android"])) .filter { transition:width .32s cubic-bezier(.22,.78,.2,1); }
-}
-
-:global(:root[data-platform="android"]) .bar .tabs[role="tablist"] {
-  margin:0;
-  padding:4px;
-  gap:3px;
-  width:100%;
-  box-sizing:border-box;
-}
-:global(:root[data-platform="android"]) .bar .tabs > button[role="tab"] {
-  height:34px;
-  padding-inline:12px;
-}
-
-:global(:root:not([data-platform="android"])) .tools .views button[aria-pressed="true"] {
-  background: transparent;
-  color: var(--n-on-control, var(--n-field));
-}
+:global(:root[data-interface="pure"]) :is(.drop, .views, .filter > [role="search"]) { background: var(--n-tint); box-shadow: none; }
+:global(:root[data-interface="pure"]) .create { --drop: 40px; }

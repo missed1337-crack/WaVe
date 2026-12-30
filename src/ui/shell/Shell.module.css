@@ -146,8 +146,52 @@
   mask-image: none;
 }
 
+/* the page lies under the menu on the left as well: whatever is as wide as the page shows through its glass */
+:global(:root[data-interface="beta"]:not([data-platform="android"])) .shell[data-nav="side"] .content {
+  left: 0;
+}
+
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .column {
-  --n-gutter: max(12px, calc((100cqw - 1560px) / 2));
+  --page-left: 0px;
+  --n-gutter: max(12px, calc((100cqw - var(--page-left) - 1560px) / 2));
   --page-inset-bottom: 98px;
-  padding: calc(18px + var(--beta-top)) var(--n-gutter) 116px;
+  padding: calc(18px + var(--beta-top)) var(--n-gutter) 116px calc(var(--n-gutter) + var(--page-left));
+}
+
+:global(:root[data-interface="beta"]:not([data-platform="android"])) .shell[data-nav="side"] .column {
+  --page-left: calc(var(--rail-space, 0px) + 6px);
+}
+
+/* the system design: the page runs from edge to edge under everything that floats */
+:global(:root[data-interface="pure"]:not([data-platform="android"])) .content {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  mask-image: linear-gradient(transparent, rgb(0 0 0 / 28%) 26px, #000 64px);
+}
+
+:global(:root[data-interface="pure"]:not([data-platform="android"])) .column {
+  --page-left: calc(var(--rail-space, 0px) + 6px);
+  --n-gutter: max(22px, calc((100cqw - var(--page-left) - 1420px) / 2));
+  --page-inset-bottom: 98px;
+  min-height: calc(100% - 184px);
+  padding: 68px var(--n-gutter) 116px calc(var(--n-gutter) + var(--page-left));
+}
+
+:global(:root[data-interface="pure"]:not([data-platform="android"])) .column:has(> :global(.h-full)) {
+  padding: 62px 0 0 var(--page-left);
+}
+
+:global(:root[data-interface="pure"]:not([data-platform="android"])) .column > :global(.h-full) {
+  height: calc(100cqh - 62px);
+}
+
+:global(:root[data-interface="pure"][data-platform="android"]) .content {
+  top: 0;
+}
+
+:global(:root[data-interface="pure"][data-platform="android"]) .column {
+  min-height: calc(100% - 226px - var(--sys-top, 0px) - var(--sys-bottom, 0px));
+  padding-top: calc(56px + var(--sys-top, 0px));
 }

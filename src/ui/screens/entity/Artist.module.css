@@ -130,8 +130,9 @@
 .shelf {
   display: flex;
   gap: 24px;
-  margin: 0 calc(-1 * var(--n-gutter));
-  padding: 0 var(--n-gutter) 2px;
+  margin: 0 calc(-1 * var(--n-gutter)) 0 calc(-1 * (var(--n-gutter) + var(--page-left, 0px)));
+  padding: 0 var(--n-gutter) 2px calc(var(--n-gutter) + var(--page-left, 0px));
+  scroll-padding-left: calc(var(--n-gutter) + var(--page-left, 0px));
   overflow-x: auto;
   scrollbar-width: none;
 }

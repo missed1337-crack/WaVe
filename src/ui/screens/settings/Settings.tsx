@@ -18,7 +18,8 @@ import { NetworkSection } from "./NetworkSection";
 import { NotchSection } from "./NotchSection";
 import { BetweenSongsSection, LyricsSection, PlaybackSection, StartupSection } from "./PlaybackSection";
 import { PrivacySection } from "./PrivacySection";
-import { ClearGlyph, SectionIcon } from "./SectionIcon";
+import { ClearGlyph, SectionTile } from "./SectionIcon";
+import { SettingsProfile } from "./SettingsProfile";
 import { matchesQuery, matchingSections, sectionFromParam, SECTION_GROUPS, SECTION_ORDER, SECTIONS, type SectionId } from "./sections";
 import { ShortcutsSection } from "./ShortcutsSection";
 import { SoundSection, SpatialSection } from "./SoundSection";
@@ -170,6 +171,7 @@ export function Settings(): JSX.Element | null {
               <h2 className={styles.phoneTitle}>{t("settings.title")}</h2>
             </div>
           ) : null}
+          <SettingsProfile onLeave={close} />
           <label className={styles.searchWrap}>
             <Icon name="search" size={16} />
             <input
@@ -216,9 +218,10 @@ export function Settings(): JSX.Element | null {
                           setInside(true);
                         }}
                       >
-                        {id === active ? <Lens group="settings-section" value={active} radius={17} className={styles.lens} /> : null}
-                        <SectionIcon id={id} />
+                        {id === active && !phone ? <Lens group="settings-section" value={active} radius={16} /> : null}
+                        <SectionTile id={id} className={styles.tile} />
                         <span className={styles.itemLabel}>{t(SECTIONS[id].labelKey)}</span>
+                        {phone ? <Icon name="forward" size={16} /> : null}
                       </button>
                     ))}
                   </div>
@@ -236,6 +239,7 @@ export function Settings(): JSX.Element | null {
                   <Icon name="back" size={24} />
                 </button>
               ) : null}
+              <SectionTile id={active} className={`${styles.tile} ${styles.large}`} />
               <h2 id="settings-title" className={styles.title}>
                 {t(SECTIONS[active].labelKey)}
               </h2>

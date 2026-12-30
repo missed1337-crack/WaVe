@@ -30,6 +30,7 @@ export function Icon({ name: asked, size = 20, className }: { name: IconName; si
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
+      data-icon={name}
       focusable="false"
       className={className}
       // the markup is our own SVG files, bundled at build time

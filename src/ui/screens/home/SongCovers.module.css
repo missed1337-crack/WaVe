@@ -103,3 +103,6 @@
 .blank {
   background: var(--n-fill);
 }
+
+:global(:root[data-interface="pure"]) .covers { gap: 18px; }
+:global(:root[data-interface="pure"]) .shuffle { border-radius: 20px; background: var(--n-raised); }

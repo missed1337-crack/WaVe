@@ -260,4 +260,3 @@
 /* the picture is wider than the icons: the names still start on one line */
 .item:has([data-account-avatar]) { padding-inline: 7px; gap: 11px; }
 
-:global(:root[data-interface="amoled"]) .item[aria-current="page"] { color:#fff; background:#1e1e1e; border-radius:14px; }

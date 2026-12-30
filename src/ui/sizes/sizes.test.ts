@@ -1,6 +1,6 @@
 import { beforeEach, expect, it } from "vitest";
 import { placeCard } from "./SizeEditor";
-import { keepSizes, knobsOf, menuSpace, resetZone, setAll, setSize, sizeSheet, useSizes, zonesOf, type Frame } from "./sizes";
+import { isLight, keepSizes, knobsOf, menuSpace, resetZone, setAll, setSize, sizeSheet, useSizes, zonesOf, type Frame } from "./sizes";
 
 const beta: Frame = { phone: false, beta: true, side: true, railOpen: false };
 const sizes = () => useSizes.getState().sizes;
@@ -41,7 +41,26 @@ it("lifts the phone's player over a larger menu", () => {
   const phone: Frame = { phone: true, beta: true, side: false, railOpen: false };
   expect(sizeSheet({ menu: { size: 150 } }, phone, 0)).toContain('[data-zone="player"]{zoom:1;bottom:calc(123px');
   expect(zonesOf(phone)).not.toContain("queue");
-  expect(knobsOf("menu", phone)).toEqual(["size", "icons"]);
+  expect(knobsOf("menu", phone)).toEqual(["size", "icons", "round"]);
+});
+
+it("keeps corners as they are set, a square one too, and rounds covers everywhere at once", () => {
+  setSize("menu", "round", 0);
+  setSize("arts", "round", 100);
+  setSize("player", "cover_round", 20);
+  expect(sizes()).toEqual({ menu: { round: 0 }, arts: { round: 50 }, player: { cover_round: 20 } });
+  const sheet = sizeSheet(sizes(), beta, 82);
+  expect(sheet).toContain('[data-zone="menu"]{border-radius:0px!important;}');
+  expect(sheet).toContain('[data-cover="square"]');
+  expect(sheet).toContain("border-radius:50%!important");
+});
+
+it("paints a pane and turns its words dark on a light colour, but not under a thin one", () => {
+  const sheet = (depth: number) => sizeSheet({}, beta, 82, { menu: { color: "#f3f4f7", depth } });
+  expect(sheet(80)).toContain("color-mix(in srgb,#f3f4f7 80%,transparent)");
+  expect(sheet(80)).toContain("--n-ink:#0c0d10");
+  expect(sheet(20)).not.toContain("--n-ink:");
+  expect([isLight("#ffffff"), isLight("#1d4ed8")]).toEqual([true, false]);
 });
 
 it("puts the card where it covers none of the handles", () => {

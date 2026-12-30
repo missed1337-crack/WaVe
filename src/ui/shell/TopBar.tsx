@@ -1,4 +1,3 @@
-import { useAmoled } from "./interfaceMode";
 import waveLogo from "@/wave.png";
 import { useLayoutEffect, useRef, type JSX, type KeyboardEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -11,6 +10,7 @@ import { DURATION_MS, EASE } from "../motion";
 import { useTranslation } from "../ports/i18n";
 import { useModalStore } from "../ports/navigation";
 import { useCustomizationStore } from "../ports/settings";
+import { useArranged } from "../arrange/arrange";
 import { unpinEverywhere } from "../screens/entity/entityActions";
 import { PaletteField } from "../screens/palette/Palette";
 import { useHistoryEnds } from "./history";
@@ -34,8 +34,10 @@ export function TopBar(): JSX.Element {
   const ends = useHistoryEnds();
   const pinMenu = useContextMenu();
   const entity = isEntityRoute(pathname);
-  const amoled = useAmoled();
-  const side = useCustomizationStore((state) => state.navigation) === "side" || amoled;
+  const menu = useArranged("menu", sections, ({ id }) => id);
+  const kept = useArranged("pins", pins, (pin) => `${pin.kind}:${pin.id}`);
+  const tail = useArranged("tail", ["account", "settings"], (id) => id);
+  const side = useCustomizationStore((state) => state.navigation) === "side";
   const header = useRef<HTMLElement>(null);
   const rail = useRef<HTMLElement>(null);
   const drawn = useRef(side);
@@ -105,13 +107,13 @@ export function TopBar(): JSX.Element {
   }
 
   return (
-    <header ref={header} className={styles.bar} data-zone="menu" data-window-drag>
+    <header ref={header} className={styles.bar} data-zone="menu" data-arrange-panel="" data-window-drag>
       <div className={styles.start}>
         <a href="#/" className={styles.mark} aria-label="WaVe" data-no-window-drag onClick={(event) => go(event, "/")}>
           <img data-wave-logo="" src={waveLogo} width={34} height={34} alt="" />
         </a>
-        <nav aria-label={t("ui.nav.label")} className={`${styles.group} ${styles.tray}`} data-no-window-drag onKeyDown={onKeyDown}>
-          {sections.map((section) => (
+        <nav aria-label={t("ui.nav.label")} className={`${styles.group} ${styles.tray}`} data-arrange="menu" data-no-window-drag onKeyDown={onKeyDown}>
+          {menu.items.map((section) => (
             <Tooltip key={section.id} text={section.label}>
               <a
                 href={`#${section.href}`}
@@ -119,6 +121,7 @@ export function TopBar(): JSX.Element {
                 aria-label={section.label}
                 aria-current={section.id === active ? "page" : undefined}
                 className={styles.item}
+                {...menu.marks(section.id)}
                 onClick={(event) => go(event, section.href)}
               >
                 <Icon name={section.icon} size={24} />
@@ -127,14 +130,15 @@ export function TopBar(): JSX.Element {
           ))}
         </nav>
         {pins.length > 0 ? (
-          <nav aria-label={t("ui.nav.pinned")} className={`${styles.group} ${styles.tray} ${styles.pins}`} data-no-window-drag onKeyDown={onKeyDown}>
-            {pins.map((pin) => (
+          <nav aria-label={t("ui.nav.pinned")} className={`${styles.group} ${styles.tray} ${styles.pins}`} data-arrange="pins" data-no-window-drag onKeyDown={onKeyDown}>
+            {kept.items.map((pin) => (
               <Tooltip key={`${pin.kind}:${pin.id}`} text={pin.title}>
                 <a
                   href={`#${pin.href}`}
                   data-pin={pin.kind}
                   aria-label={pin.title}
                   className={styles.item}
+                  {...kept.marks(`${pin.kind}:${pin.id}`)}
                   onClick={(event) => go(event, pin.href)}
                   onContextMenu={(event) => pinMenu.open(event, [{ label: t("ui.library.unpin"), onSelect: () => unpinEverywhere(pin.kind, pin.id) }])}
                 >
@@ -156,21 +160,27 @@ export function TopBar(): JSX.Element {
         <PaletteField />
       </div>
       <div className={styles.end}>
-        <div className={`${styles.group} ${styles.tray}`}>
-          <AccountButton className={styles.item} />
-          <Tooltip text={t("ui.nav.settings")}>
-            <button
-              type="button"
-              aria-label={t("ui.nav.settings")}
-              aria-pressed={settingsOpen}
-              className={styles.item}
-              data-nuvo-guard="grid"
-              data-no-window-drag
-              onClick={openSettings}
-            >
-              <Icon name="settings" size={24} />
-            </button>
-          </Tooltip>
+        <div className={`${styles.group} ${styles.tray}`} data-arrange="tail" data-no-window-drag>
+          {tail.items.map((id) => (
+            <span key={id} className="arrange-slot" {...tail.marks(id)}>
+              {id === "account" ? (
+                <AccountButton className={styles.item} />
+              ) : (
+                <Tooltip text={t("ui.nav.settings")}>
+                  <button
+                    type="button"
+                    aria-label={t("ui.nav.settings")}
+                    aria-pressed={settingsOpen}
+                    className={styles.item}
+                    data-nuvo-guard="grid"
+                    onClick={openSettings}
+                  >
+                    <Icon name="settings" size={24} />
+                  </button>
+                </Tooltip>
+              )}
+            </span>
+          ))}
         </div>
         <WindowButtons />
       </div>

@@ -26,7 +26,7 @@ describe("effects", () => {
     act(() => useEffectsStore.getState().setFps(30));
     expect(reduced).toBe(true);
     expect(document.documentElement.hasAttribute("data-reduce-effects")).toBe(true);
-    expect(JSON.parse(localStorage.getItem("nuvo.effects")!)).toEqual({ reduce: true, fps: 30, look: "auto", lookAsked: false });
+    expect(JSON.parse(localStorage.getItem("nuvo.effects")!)).toEqual({ reduce: true, motion: "usual", fps: 30, look: "auto", lookAsked: false });
     act(() => root.unmount());
   });
 });

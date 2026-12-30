@@ -17,7 +17,7 @@ import {
 import { WallpaperMedia, useDimFloor } from "../../field/Field";
 import { FLOOR_BLUR } from "../../field/wallpaperTone";
 import { MEDIA_REFUSALS, MEDIA_TYPES } from "../../mediaFiles";
-import { FRAME_CAPS, LOOKS, useEffectsStore, type FrameCap } from "../../effects";
+import { FRAME_CAPS, LOOKS, MOTIONS, useEffectsStore, type FrameCap } from "../../effects";
 import { PlayerLookRows } from "../../phone/LookRows";
 import { Segmented, SettingBlock, SettingGroup, SettingRow, Switch } from "./controls";
 import { PocketRow } from "./PocketRow";
@@ -309,6 +309,14 @@ export function MotionSection(): JSX.Element {
   const { t } = useTranslation();
   const reduceEffects = useEffectsStore((state) => state.reduce);
   const setReduceEffects = useEffectsStore((state) => state.setReduce);
+  const motion = useEffectsStore((state) => state.motion);
+  const setMotion = useEffectsStore((state) => state.setMotion);
+  const motionLabels = {
+    none: t("settings.motion.none"),
+    little: t("settings.motion.little"),
+    usual: t("settings.motion.usual"),
+    lots: t("settings.motion.lots"),
+  };
   const fps = useEffectsStore((state) => state.fps);
   const setFps = useEffectsStore((state) => state.setFps);
   const look = useEffectsStore((state) => state.look);
@@ -321,6 +329,16 @@ export function MotionSection(): JSX.Element {
 
   return (
     <SettingGroup>
+      <SettingRow
+        title={t("settings.motion.title")}
+        description={t("settings.motion.description")}
+        titleKey="settings.motion.title"
+        descKey="settings.motion.description"
+        explained
+        control={
+          <Segmented label={t("settings.motion.title")} options={MOTIONS.map((value) => ({ value, label: motionLabels[value] }))} value={motion} onChange={setMotion} />
+        }
+      />
       <SettingRow
         title={t("settings.look_quality.title")}
         description={t("settings.look_quality.description")}

@@ -40,6 +40,12 @@ img {
   max-width: 100%;
 }
 
+/* nothing in the app is a file to carry away: a held link or picture must not fly after the pointer */
+a,
+img {
+  -webkit-user-drag: none;
+}
+
 [data-window-drag] {
   -webkit-app-region: drag;
 }

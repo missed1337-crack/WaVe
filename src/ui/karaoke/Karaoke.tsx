@@ -23,7 +23,7 @@ import { ArtistLinks } from "../shell/ArtistLinks";
 import { formatTime } from "../shell/island/Scrubber";
 import { CoverControl } from "./CoverControl";
 import { Backdrop } from "./backdrop/Backdrop";
-import { layoutFor } from "./layout";
+import { deskFor, layoutFor } from "./layout";
 import { LyricsPane } from "./LyricsPane";
 import { useRomanization } from "./romanization";
 import type { LyricsTrack } from "../ports/lyricsTools";
@@ -41,7 +41,9 @@ import { chooseScene, setVisualSettings, useVisualSettings } from "../visual/set
 import { setStudioOpen, useStudioOpen } from "../visual/studioOpen";
 import { useLook } from "../ports/theme";
 import { templateFor } from "../ports/visual";
+import { Cover } from "../components/Cover";
 import styles from "./Karaoke.module.css";
+import desk from "./Desk.module.css";
 import { useControlsMode } from "./controlsMode";
 import { useSceneInk } from "./sceneInk";
 import { useRest } from "./useRest";
@@ -56,24 +58,24 @@ const SEEK_STEP_MS = 5_000;
 const VOLUME_STEP = 0.05;
 const NO_LINES: Line[] = [];
 const DEFAULT_VOLUME_LEVEL = 0.7;
-const COVER_GROWTH = 24;
-const WIDE = layoutFor(1200);
-const NARROW = layoutFor(1100);
-// Column edges interpolate linearly between the measured 1100 px and 1200 px windows
-const along = (wide: number, narrow: number, width: number) => narrow + ((wide - narrow) * (width - 1100)) / 100;
+const LYRICS = layoutFor(1200).lyrics;
+/** The parts a phone and a computer share are laid out by their own styles. */
+const skin = phone ? styles : desk;
 
 function dropPointerFocus(event: MouseEvent): void {
   if (event.detail > 0 && document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
 }
 
-function useWindowWidth(): number {
-  const [width, setWidth] = useState(() => window.innerWidth);
+const windowSize = () => ({ width: window.innerWidth, height: window.innerHeight });
+
+function useWindowSize(): { width: number; height: number } {
+  const [size, setSize] = useState(windowSize);
   useEffect(() => {
-    const onResize = () => setWidth(window.innerWidth);
+    const onResize = () => setSize(windowSize());
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
-  return width;
+  return size;
 }
 
 interface GlyphButtonProps {
@@ -238,7 +240,7 @@ function LyricsPill({ track, mode, stageOn, busy, open }: LyricsPillProps): JSX.
   const wordTimed = useLyrics((state) => state.wordTimed);
   const trackId = useLyrics((state) => state.trackId);
   return (
-    <div className={styles.pill} data-open={open ? "" : undefined} data-busy={busy ? "" : undefined} data-no-window-drag>
+    <div className={phone ? styles.pill : `${styles.pill} ${desk.pill}`} data-open={open ? "" : undefined} data-busy={busy ? "" : undefined} data-no-window-drag>
       <GlyphButton icon="remove" size={18} label={t("ui.karaoke.earlier")} className={styles.small} onClick={() => lyricsCommands.nudgeOffset(-100)} />
       <button type="button" aria-label={t("ui.karaoke.offset")} className={styles.offset} onClick={() => lyricsCommands.clearOffset()}>
         {`${(offsetMs / 1000).toFixed(1)}s`}
@@ -325,8 +327,8 @@ function Tools({ onStage, track, mode, lyricsReady, sceneOffered, stageOn, hidde
   }, [open]);
 
   return (
-    <div ref={box} className={styles.tools} data-tools="" data-hold="">
-      {phone ? null : (
+    <div ref={box} className={skin.tools} data-tools="" data-hold="">
+      {phone || !stageOn ? null : (
         <GlyphButton
           icon={hidden ? "lyrics" : "text-hide"}
           label={t(hidden ? "ui.karaoke.text_show" : "ui.karaoke.text_hide")}
@@ -351,7 +353,7 @@ function Tools({ onStage, track, mode, lyricsReady, sceneOffered, stageOn, hidde
       {sceneOffered && stageOn ? (
         <GlyphButton icon="edit" label={t("visual.editor.edit")} className={styles.tool} onClick={() => setStudioOpen(true)} tour="scene-edit" />
       ) : null}
-      {sceneOffered ? (
+      {phone && sceneOffered ? (
         <GlyphButton
           icon={stageOn ? "cassette-filled" : "cassette"}
           label={t(stageOn ? "ui.karaoke.stage_off" : "ui.karaoke.stage_on")}
@@ -365,14 +367,43 @@ function Tools({ onStage, track, mode, lyricsReady, sceneOffered, stageOn, hidde
   );
 }
 
-function LyricsColumn({ track, mode }: { track: LyricsTrack | null; mode: HighlightMode }): JSX.Element | null {
+interface LooksProps {
+  scene: boolean;
+  hidden: boolean;
+  sceneOffered: boolean;
+  onStage(on: boolean): void;
+}
+
+/** The cover alone, the cover with the words, or the scene. */
+function Looks({ scene, hidden, sceneOffered, onStage }: LooksProps): JSX.Element {
   const { t } = useTranslation();
+  const now = scene ? "scene" : hidden ? "cover" : "text";
+  const show = (look: "cover" | "text" | "scene") => {
+    if (look !== "scene") hideLyrics(look === "cover");
+    if ((look === "scene") !== scene) onStage(look === "scene");
+  };
+  return (
+    <div role="radiogroup" aria-label={t("ui.karaoke.look")} className={`${desk.pane} ${desk.looks}`} data-pane-rim="" data-hold="" data-no-window-drag data-tour="look-switch">
+      {(["cover", "text", "scene"] as const).map((look) =>
+        look === "scene" && !sceneOffered ? null : (
+          <button key={look} type="button" role="radio" aria-checked={look === now} className={desk.look} onClick={() => show(look)}>
+            {t(`ui.karaoke.look_${look}`)}
+          </button>
+        ),
+      )}
+    </div>
+  );
+}
+
+function LyricsColumn({ track, mode, fontSize }: { track: LyricsTrack | null; mode: HighlightMode; fontSize: number }): JSX.Element | null {
+  const { t } = useTranslation();
+  const layout = useMemo(() => ({ ...LYRICS, fontSize }), [fontSize]);
   const trackId = track?.id ?? null;
   const status = useLyrics((state) => (state.trackId === trackId ? state.status : "loading"));
   if (status === "ready") {
     return (
-      <div className={styles.lines}>
-        <LyricsPane onSeek={(ms) => void playerEngine.seek(ms)} layout={WIDE.lyrics} mode={mode} />
+      <div className={skin.lines}>
+        <LyricsPane onSeek={(ms) => void playerEngine.seek(ms)} layout={layout} mode={mode} />
       </div>
     );
   }
@@ -408,11 +439,10 @@ function Timeline({ fallbackMs }: { fallbackMs: number }): JSX.Element {
   const playerPositionMs = usePlayerStore((state) => state.positionMs);
   const durationMs = playerDurationMs > 0 ? playerDurationMs : fallbackMs;
   const positionMs = Math.min(playerPositionMs, durationMs);
-  return (
-    <>
+  const bar = (
       <Bar
         label={t("ui.karaoke.seek")}
-        className={styles.seek}
+        className={skin.seek}
         value={durationMs > 0 ? positionMs / durationMs : 0}
         valueNow={Math.round(positionMs / 1000)}
         valueMax={Math.round(durationMs / 1000)}
@@ -424,6 +454,19 @@ function Timeline({ fallbackMs }: { fallbackMs: number }): JSX.Element {
           if (durationMs > 0) void playerEngine.seek(Math.min(durationMs, Math.max(0, positionMs + direction * SEEK_STEP_MS)));
         }}
       />
+  );
+  if (!phone) {
+    return (
+      <div className={desk.line}>
+        <span>{formatTime(positionMs)}</span>
+        {bar}
+        <span>{formatTime(durationMs)}</span>
+      </div>
+    );
+  }
+  return (
+    <>
+      {bar}
       <div className={styles.times}>
         <span>{formatTime(positionMs)}</span>
         <span>{formatTime(durationMs)}</span>
@@ -446,7 +489,7 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
     })),
   );
   const track = player.currentTrack;
-  const width = useWindowWidth();
+  const size = useWindowSize();
   const liked = useIsTrackLiked(track?.id);
   const like = useLikeTrack();
   const unlike = useUnlikeTrack();
@@ -509,14 +552,17 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
     ...(look.play === "accent" ? { "--look-play": "var(--btn-primary-bg)", "--look-play-ink": "var(--btn-primary-text)" } : {}),
   };
 
-  const vars = {
-    ...phoneLook,
-    "--k-left": `${Math.max(24, along(WIDE.cover.x, NARROW.cover.x, width) - COVER_GROWTH)}px`,
-    "--k-lyrics": `${along(WIDE.lyrics.x, NARROW.lyrics.x, width)}px`,
-    "--k-lines": `${WIDE.lyrics.width}px`,
-  } as CSSProperties;
   const maximized = isMaximized || isFullScreen;
   const stageOn = visual.chosen && visual.enabled && visual.stage;
+  const alone = hidden && !stageOn;
+  const place = deskFor(size.width, size.height, alone);
+  const vars = {
+    ...phoneLook,
+    "--d-side": `${place.side}px`,
+    "--d-cover": `${place.cover}px`,
+    "--k-lyrics": `${place.lyrics}px`,
+    "--k-lines": `${place.lines}px`,
+  } as CSSProperties;
   const [lightScene, setLightScene] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const columnRef = useRef<HTMLElement>(null);
@@ -558,54 +604,68 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
   const hideHint = useCallback(() => setHint(false), []);
 
   const opinion = track ? (
-    <div className={styles.opinion} data-hold="">
+    <div className={skin.opinion} data-hold="">
       <GlyphButton
         icon="dislike"
         label={t("ui.recs.dislike")}
         hint={t("ui.recs.dislike_hint")}
-        className={styles.like}
+        className={skin.like}
         onClick={() => songMenuNotInterested?.(track, "exact")}
       />
       <GlyphButton
         icon={liked ? "liked" : "like"}
         label={t(liked ? "ui.karaoke.unlike" : "ui.karaoke.like")}
-        className={styles.like}
+        className={skin.like}
         onClick={() => (liked ? unlike.mutate(track.id) : like.mutate(track))}
       />
     </div>
   ) : null;
 
   const transport = (
-    <div className={styles.transport} data-hold="">
+    <div className={skin.transport} data-hold="">
       <GlyphButton
         icon="shuffle"
         size={18}
         label={t(player.shuffle ? "ui.karaoke.shuffle_on" : "ui.karaoke.shuffle_off")}
-        className={`${styles.side} ${styles.mode}`}
+        className={`${skin.side} ${skin.mode}`}
         on={player.shuffle}
         onClick={() => playerEngine.setShuffle(!player.shuffle)}
       />
-      <GlyphButton icon="previous" label={t("ui.karaoke.previous")} className={styles.side} onClick={() => void playerEngine.skipPrevious()} />
+      <GlyphButton icon="previous" label={t("ui.karaoke.previous")} className={skin.side} onClick={() => void playerEngine.skipPrevious()} />
       <button
         type="button"
-        className={styles.play}
+        className={skin.play}
         data-playing={playing ? "" : undefined}
         aria-label={t(playing ? "ui.karaoke.pause" : "ui.karaoke.play")}
         onClick={() => void playerEngine.togglePlayPause()}
       >
-        <MorphPlayIcon playing={playing} size={38} />
+        <MorphPlayIcon playing={playing} size={phone ? 38 : 32} />
       </button>
-      <GlyphButton icon="next" label={t("ui.karaoke.next")} className={styles.side} onClick={() => void playerEngine.skipNext()} />
+      <GlyphButton icon="next" label={t("ui.karaoke.next")} className={skin.side} onClick={() => void playerEngine.skipNext()} />
       <GlyphButton
         icon={player.repeat === "one" ? "repeat-one" : "repeat"}
         size={18}
         label={t(`ui.karaoke.repeat_${player.repeat}`)}
-        className={`${styles.side} ${styles.mode} ${styles.repeat}`}
+        className={`${skin.side} ${skin.mode}`}
         on={player.repeat !== "off"}
         onClick={() => playerEngine.setRepeat(nextRepeatMode(player.repeat, isRadioContext(player.playbackContext)))}
       />
     </div>
   );
+
+  const title = <Marquee id={`${track?.id}|${track?.title}`}>{() => track?.title ?? ""}</Marquee>;
+  const artist = (
+    <Marquee id={`${track?.id}|${track?.artists}`}>
+      {(copy) => (
+        <>
+          {phone && <Icon name="track" size={18} />}
+          {track ? <ArtistLinks track={track} focusable={!copy} /> : null}
+        </>
+      )}
+    </Marquee>
+  );
+  const timeline = <Timeline fallbackMs={track?.durationMs ?? 0} />;
+  const tools = visual.chosen ? <Tools onStage={showStage} track={track} mode={mode} lyricsReady={lyricsReady && !hidden} hidden={hidden} sceneOffered={visual.enabled} stageOn={stageOn} /> : null;
 
   return (
     <div
@@ -618,7 +678,7 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
       data-reading={phone && reading ? "" : undefined}
       data-tuning={phone && editing && stageOn ? "" : undefined}
       data-stage={stageOn ? "" : undefined}
-      data-alone={hidden && !stageOn ? "" : undefined}
+      data-alone={alone ? "" : undefined}
       data-layout={phone ? look.layout : undefined}
       data-centred={phone && look.centred ? "" : undefined}
       data-playing={playing ? "" : undefined}
@@ -663,32 +723,48 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
       </header>
 
       {stageOn ? <div className={styles.stageDim} /> : null}
-      <div className={stageOn ? styles.stageZone : styles.zoneOff}>
-        <section ref={columnRef} className={styles.left} onClick={dropPointerFocus}>
+      {phone ? (
+        <div className={stageOn ? styles.stageZone : styles.zoneOff}>
+          <section ref={columnRef} className={styles.left} onClick={dropPointerFocus}>
+            <CoverControl src={track?.coverUrl ?? ""} playing={playing} />
+            <h1 className={styles.title}>{title}</h1>
+            <p className={styles.artist}>{artist}</p>
+            {timeline}
+            {transport}
+            {track ? <PlayerTools onCollapse={onClose} track={track} lyrics={reading} onLyrics={() => setReading(!reading)} /> : null}
+          </section>
+        </div>
+      ) : (
+        <section ref={columnRef} className={desk.view} data-playing={playing ? "" : undefined} data-behind={stageOn ? "" : undefined} onClick={dropPointerFocus}>
           <CoverControl src={track?.coverUrl ?? ""} playing={playing} />
-          <h1 className={styles.title}>
-            <Marquee id={`${track?.id}|${track?.title}`}>{() => track?.title ?? ""}</Marquee>
-          </h1>
-          <p className={styles.artist}>
-            <Marquee id={`${track?.id}|${track?.artists}`}>
-              {(copy) => (
-                <>
-                  {phone && <Icon name="track" size={18} />}
-                  {track ? <ArtistLinks track={track} focusable={!copy} /> : null}
-                </>
-              )}
-            </Marquee>
-          </p>
-          {!phone && opinion}
-          <Timeline fallbackMs={track?.durationMs ?? 0} />
+          <div className={desk.words}>
+            <h1 className={desk.title}>{title}</h1>
+            <p className={desk.artist}>{artist}</p>
+            {stageOn ? null : opinion}
+          </div>
+        </section>
+      )}
+
+      {phone || !visual.chosen ? null : <Looks scene={stageOn} hidden={hidden} sceneOffered={visual.enabled} onStage={showStage} />}
+      {phone ? (
+        tools
+      ) : visual.chosen ? (
+        <div className={`${desk.pane} ${desk.dock}`} data-pane-rim="" data-hold="" onClick={dropPointerFocus}>
           {transport}
-          {phone && track ? <PlayerTools onCollapse={onClose} track={track} lyrics={reading} onLyrics={() => setReading(!reading)} /> : null}
-          <div className={styles.volume} data-hold="">
+          {stageOn && track ? (
+            <div className={desk.song}>
+              <Cover src={track.coverUrl} size={52} />
+              <p>{track.title}</p>
+              <p>{track.artists}</p>
+            </div>
+          ) : null}
+          {timeline}
+          {stageOn ? opinion : null}
+          <div className={desk.volume}>
             <button
               type="button"
               aria-label={t(level > 0 ? "ui.karaoke.mute" : "ui.karaoke.unmute")}
-              className={styles.mute}
-              data-no-window-drag
+              className={desk.mute}
               onClick={() => {
                 if (level === 0) return setLevel(restoreLevel.current);
                 restoreLevel.current = level;
@@ -699,7 +775,7 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
             </button>
             <Bar
               label={t("ui.karaoke.volume")}
-              className={styles.level}
+              className={desk.level}
               value={level}
               valueNow={Math.round(level * 100)}
               valueMax={100}
@@ -708,11 +784,10 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
               onStep={(direction) => setLevel(level + direction * VOLUME_STEP)}
             />
           </div>
-        </section>
-      </div>
-
-      {visual.chosen ? <Tools onStage={showStage} track={track} mode={mode} lyricsReady={lyricsReady && !hidden} hidden={hidden} sceneOffered={visual.enabled} stageOn={stageOn} /> : null}
-      {!visual.chosen || hidden || (phone && !reading) ? null : stageOn && !phone ? <StageLyricsHelp track={track} /> : <LyricsColumn track={track} mode={mode} />}
+          {tools}
+        </div>
+      ) : null}
+      {!visual.chosen || hidden || (phone && !reading) ? null : stageOn && !phone ? <StageLyricsHelp track={track} /> : <LyricsColumn track={track} mode={mode} fontSize={phone ? LYRICS.fontSize : place.fontSize} />}
       {phone && editing && stageOn ? <SceneSheet /> : null}
       {hint ? <CornerHint onDone={hideHint} /> : null}
       {touring && !hint ? <SceneTour onDone={finishTour} /> : null}

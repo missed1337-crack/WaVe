@@ -79,7 +79,7 @@ export function CoverShelf({ name, title, icon, shelf: state, songs, size, lead,
   return (
     <section className={shelf.shelf} aria-label={title} data-shelf={name}>
       <ShelfHeading icon={icon} title={title} busy={state.busy} onRefresh={state.refresh} />
-      <div className={shelf.row}>
+      <div className={shelf.row} data-scroll-x="">
         {lead}
         <div key={state.round} className={rowClass(state, styles.covers)}>
           {songs.map((track, index) => (

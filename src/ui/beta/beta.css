@@ -33,13 +33,9 @@
   backdrop-filter: var(--beta-lens) blur(9px) saturate(1.5) !important;
 }
 
-/* the page is seen through a bar: its words get a shadow to stand on */
+/* the page is seen through a bar: it is dimmed a little, so that the words stand out without a shadow of their own */
 :root[data-interface="beta"][data-theme="dark"][data-glass="clear"]:not([data-reduce-effects]) [data-lensed="bar"] {
-  text-shadow: 0 0 10px rgb(0 0 0 / 60%), 0 1px 2px rgb(0 0 0 / 50%);
-}
-
-:root[data-interface="beta"][data-theme="dark"][data-glass="clear"] [data-lensed="bar"] [aria-current] {
-  text-shadow: none;
+  backdrop-filter: var(--beta-lens) blur(3px) saturate(1.6) brightness(0.62) !important;
 }
 
 /* soft: a light milky pane that keeps the colours */
@@ -50,12 +46,45 @@
   --n-pane-sheen: linear-gradient(color-mix(in srgb, #fff 7%, transparent), transparent) !important;
 }
 
+/* light runs along the edge of the glass after the pointer; without one it rests at the upper left */
+:root[data-ui="nuvo"][data-interface="beta"]:not([data-reduce-effects]) :is([data-zone][data-lens], [data-island], [data-pane-rim])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1.5px;
+  border-radius: inherit;
+  background:
+    radial-gradient(150px circle at var(--rim-x, 22%) var(--rim-y, 0px), rgb(255 255 255 / 92%), transparent 72%),
+    radial-gradient(420px circle at var(--rim-x, 22%) var(--rim-y, 0px), color-mix(in srgb, var(--beta-glow, var(--n-accent)) 74%, #fff), transparent 74%);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/* and a wide soft reflection lies on the pane itself */
+:root[data-ui="nuvo"][data-interface="beta"]:not([data-reduce-effects]) :is([data-zone][data-lens], [data-island], [data-pane-rim])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(260px circle at var(--rim-x, 22%) var(--rim-y, 0px), rgb(255 255 255 / 13%), transparent 76%);
+  pointer-events: none;
+}
+
 /* covers lean towards the pointer */
 :root[data-interface="beta"] :is([data-mix], [data-song], [data-flip], [data-tilt]) {
   transform: perspective(760px) rotateX(0deg) rotateY(0deg);
   transition:
     transform 0.6s var(--beta-out),
     filter 0.4s;
+}
+
+:root[data-interface="beta"][data-platform="android"] [data-tilt] {
+  touch-action: pan-y;
 }
 
 :root[data-interface="beta"] [data-leaning]:is([data-mix], [data-song], [data-flip], [data-tilt]) {
@@ -113,9 +142,6 @@
     animation-delay: 120ms;
   }
 
-  :root[data-interface="beta"]:not([data-reduce-effects]) :is(button, a):hover > svg:only-child {
-    animation: beta-nod 0.5s var(--beta-out);
-  }
 }
 
 @keyframes beta-page {
@@ -153,12 +179,6 @@
     opacity: 0;
     transform: translateX(-14px);
     filter: blur(4px);
-  }
-}
-
-@keyframes beta-nod {
-  40% {
-    transform: scale(1.2) rotate(-7deg);
   }
 }
 

@@ -1,5 +1,6 @@
 import "./android/boot";
 import { webReady } from "./web/boot";
+import { sayStarted } from "./web/started";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { LOCALE_BOOT_KEY, configureI18n, onLocaleChange, prepareLocale, setLocale, translate } from "@/i18n";
@@ -87,5 +88,6 @@ if (rootElement) {
   const boot = location.hash.startsWith("#/notch") ? notchWindow : location.hash.startsWith("#/pocket") ? pocketWindow : mainWindow;
   void webReady.then(boot).then((root) => {
     ReactDOM.createRoot(rootElement).render(<React.StrictMode>{root}</React.StrictMode>);
+    sayStarted();
   });
 }

@@ -13,7 +13,7 @@
 .rows {
   display: grid;
   gap: 16px;
-  margin-inline: calc(-1 * var(--n-gutter, 12px));
+  margin-inline: calc(-1 * (var(--n-gutter, 12px) + var(--page-left, 0px))) calc(-1 * var(--n-gutter, 12px));
   padding-block: 26px;
   overflow: hidden;
 }
@@ -21,13 +21,13 @@
 .track {
   display: flex;
   width: max-content;
-  animation: wall 90s linear infinite;
   will-change: transform;
+  touch-action: pan-y;
+  cursor: grab;
 }
 
-.track:nth-child(2) {
-  animation-duration: 110s;
-  animation-direction: reverse;
+.track:active {
+  cursor: grabbing;
 }
 
 .half {
@@ -48,7 +48,9 @@
   background: var(--n-fill);
   color: #fff;
   text-align: start;
-  cursor: pointer;
+  cursor: inherit;
+  /* the covers lean into the turn while the row is dragged or thrown */
+  transform: perspective(620px) rotateY(var(--spin, 0deg));
   transition:
     scale 0.5s cubic-bezier(0.2, 1.5, 0.35, 1),
     border-radius 0.4s;
@@ -99,28 +101,14 @@
 }
 
 @media (hover: hover) {
-  .rows:hover .track {
-    animation-play-state: paused;
-  }
-
   .cover:hover {
     z-index: 1;
     scale: 1.1;
   }
 }
 
-.rows:focus-within .track {
-  animation-play-state: paused;
-}
-
 .cover:active {
   scale: 0.95;
-}
-
-@keyframes wall {
-  to {
-    transform: translateX(-50%);
-  }
 }
 
 /* posters of different sizes */

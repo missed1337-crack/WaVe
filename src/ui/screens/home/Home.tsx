@@ -7,6 +7,7 @@ import { TasteAsk } from "../../recs/TasteAsk";
 import { useSync } from "../../ports/sync";
 import { EmptyState } from "../../components/EmptyState";
 import { Enter } from "../../components/Enter";
+import { useArranger } from "../../arrange/arrange";
 import { offlineMixes, offlineSongs } from "../../ports/homeShelves";
 import { useTranslation } from "../../ports/i18n";
 import { useOfflineMode, useStreamingReachable } from "../../ports/network";
@@ -20,7 +21,8 @@ import { MixCard } from "./MixCard";
 import { GenreShelf, LikeShelf, ShuffleShelf, SongsForYou, StyleShelf } from "./Shelves";
 import { ColdStartSlot, HiddenLinkSlot } from "./slots";
 import { CoverWall, MixBoard } from "../../beta/BetaHome";
-import { useBeta } from "../../shell/interfaceMode";
+import { NewCovers, TopPicks } from "../../pure/PureHome";
+import { useBeta, usePure } from "../../shell/interfaceMode";
 import { WaveHero } from "./wave/WaveHero";
 import styles from "./Home.module.css";
 
@@ -101,6 +103,7 @@ export function Home(): JSX.Element | null {
   const { t, locale } = useTranslation();
   const navigate = useNavigate();
   const beta = useBeta();
+  const pure = usePure();
   const account = useSync()?.account;
   const [filter, setFilter] = useState("all");
   const all = useHomeMixes();
@@ -113,6 +116,8 @@ export function Home(): JSX.Element | null {
   const mixes = offline ? (kept?.mixes ?? null) : all;
   const ring = useMemo(() => (mixes ? ringTracks(mixes) : []), [mixes]);
 
+  // the hook has to stand before the early return, so it is given the finished list through a function
+  const arrange = useArranger("home");
   if (mixes === null) return null;
   const open = (href: string) => navigateWithTransition(navigate, href);
 
@@ -123,11 +128,13 @@ export function Home(): JSX.Element | null {
     sections.push({ key: "cold-start", node: <ColdStartSlot />, own: true });
     for (const { genre, query } of starterGenres(locale)) sections.push({ key: `genre:${genre}`, node: <GenreShelf genre={genre} query={query} /> });
   }
-  if (ring.length > 0) sections.push({ key: "discover", node: beta ? <CoverWall tracks={ring} /> : <DiscoverArc tracks={ring} /> });
+  if (ring.length > 0) sections.push({ key: "discover", node: pure ? <NewCovers tracks={ring} /> : beta ? <CoverWall tracks={ring} /> : <DiscoverArc tracks={ring} /> });
   if (mixes.length > 0) {
     sections.push({
       key: "mixes",
-      node: beta ? (
+      node: pure ? (
+        <TopPicks mixes={mixes} onOpen={(mix) => open(`/collection?type=playlist&id=${encodeURIComponent(mix.id)}`)} />
+      ) : beta ? (
         <MixBoard mixes={mixes} onOpen={(mix) => open(`/collection?type=playlist&id=${encodeURIComponent(mix.id)}`)} />
       ) : (
         <div className={styles.mixes} data-reveal="">
@@ -167,6 +174,9 @@ export function Home(): JSX.Element | null {
     });
   }
 
+  // shelves of an artist change from day to day: the first and the second of them have a place each
+  const likes = sections.filter(({ key }) => key.startsWith("like:"));
+  const placeOf = (section: { key: string }) => (section.key.startsWith("like:") ? `like-${likes.findIndex(({ key }) => key === section.key) + 1}` : section.key.replace(/:offline$/, ""));
   const ru = locale === "ru";
   const groups = [
     { id: "all", name: ru ? "Всё" : "All", show: (_: string) => true },
@@ -175,6 +185,7 @@ export function Home(): JSX.Element | null {
     { id: "artists", name: ru ? "Артисты" : "Artists", show: (k: string) => k.startsWith("like:") },
   ].filter(g => sections.some(s => g.show(s.key)));
   const selected = groups.find(g => g.id === filter) ?? groups[0];
+  const arranged = arrange(sections, placeOf);
   // the beta opens with the wave as a stage; its tabs stand under it and never take it away
   const stage = beta ? sections.find((section) => section.key === "wave") : undefined;
   return (
@@ -192,16 +203,18 @@ export function Home(): JSX.Element | null {
           ))}
         </div>
       </header>
-      <div key={selected.id} className={styles.feed}>
-      {sections.filter(s => s !== stage && selected.show(s.key)).map((section, index) =>
-        section.own ? (
-          <div key={section.key}>{section.node}</div>
-        ) : (
-          <Enter key={section.key} index={index} screen="home">
-            <div data-zone={section.key === "discover" && beta ? "covers" : section.key === "mixes" ? "mixes" : section.key === "wave" ? undefined : "shelves"}>{section.node}</div>
-          </Enter>
-        ),
-      )}
+      <div key={selected.id} className={styles.feed} data-arrange="home">
+      {arranged.items.filter(s => s !== stage && selected.show(s.key)).map((section, index) => (
+        <div key={section.key} {...arranged.marks(placeOf(section))}>
+          {section.own ? (
+            section.node
+          ) : (
+            <Enter index={index} screen="home">
+              <div data-zone={section.key === "discover" && beta ? "covers" : section.key === "mixes" ? "mixes" : section.key === "wave" ? undefined : "shelves"}>{section.node}</div>
+            </Enter>
+          )}
+        </div>
+      ))}
       </div>
       <HiddenLinkSlot />
     </div>

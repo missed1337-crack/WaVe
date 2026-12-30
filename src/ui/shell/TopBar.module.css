@@ -205,7 +205,5 @@
 }
 
 
-:global(:root[data-interface="amoled"]) .tucked { visibility: visible; opacity: 1; }
-:global(:root[data-interface="amoled"]) .bar { background: #000; }
 
 .tucked:has([data-phase="out"]) { visibility:visible; opacity:1; pointer-events:none; }

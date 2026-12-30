@@ -299,59 +299,9 @@
   --desktop-bar: var(--float-solid);
 }
 
-/* AMOLED is independent of the saved palette and sampled cover colours. */
-:root[data-ui="nuvo"][data-interface="amoled"] {
-  color-scheme: dark;
-  --n-field: #000 !important;
-  --n-deep: #000 !important;
-  --n-raised: #181818 !important;
-  --n-ink: #fafafa !important;
-  --n-ink-2: #bcbcbc !important;
-  --n-ink-3: #969696 !important;
-  --n-hair: #ffffff17 !important;
-  --n-tint: #252525 !important;
-  --n-accent: #fff !important;
-  --n-control: #fff !important;
-  --n-on-control: #090909 !important;
-  --n-ring: #fff !important;
-  --n-progress: #ffffff36 !important;
-  --n-chrome: #101010 !important;
-  --n-glass: #151515 !important;
-  --n-glass-thick: #191919 !important;
-  --float: #161616 !important;
-  --float-dense: #131313 !important;
-  --float-solid: #161616 !important;
-  --float-blur: none !important;
-  --n-pop: #161616 !important;
-  --n-pop-solid: #161616 !important;
-  --n-pane: #101010 !important;
-  --n-pane-thick: #151515 !important;
-  --n-sheet: #131313 !important;
-  --n-tray: #1c1c1c !important;
-  --n-tray-hover: #292929 !important;
-  --n-fill: #ffffff16 !important;
-  --n-hover: #ffffff10 !important;
-  --n-lens: #303030 !important;
-  --n-pane-blur: none !important;
-  --n-pop-blur: none !important;
-  --n-glass-blur: none !important;
-  --n-active-icon-glow: none !important;
-  --n-active-glow: none !important;
-  --desktop-dialog: #111 !important;
-  --desktop-tint: #000 !important;
-  --desktop-bar: #000 !important;
-  --desktop-edge: #222 !important;
-  --desktop-blur: none !important;
-}
-
 /* the mark is white: on a light page it takes the colour of the text */
-:root[data-ui="nuvo"][data-theme="light"]:not([data-interface="amoled"]) img[data-wave-logo] {
+:root[data-ui="nuvo"][data-theme="light"] img[data-wave-logo] {
   filter: brightness(0) opacity(0.88);
-}
-
-/* AMOLED is always dark, also when the theme under it is a light one */
-:root[data-ui="nuvo"][data-interface="amoled"] {
-  --n-danger-ink: #ff7b72;
 }
 
 /* windows are scrolled without a bar at their side */

@@ -1,4 +1,4 @@
-import { useMemo, type CSSProperties, type JSX } from "react";
+import { useMemo, useRef, type CSSProperties, type JSX, type ReactNode } from "react";
 import { Cover } from "../components/Cover";
 import { Icon } from "../icons/Icon";
 import { useTranslation } from "../ports/i18n";
@@ -7,6 +7,7 @@ import { playMix, type HomeMix, type Track } from "../ports/recs";
 import { mixText } from "../screens/home/homeModel";
 import { useTrackMenu } from "../screens/entity/useTrackMenu";
 import { ArtistLinks } from "../shell/ArtistLinks";
+import { useSpin } from "./spin";
 import styles from "./BetaHome.module.css";
 
 /** Enough covers for one half of a moving row to be wider than any screen. */
@@ -19,7 +20,17 @@ function filled(tracks: readonly Track[], from: number): Array<{ track: Track; a
   });
 }
 
-/** New music as two rows of covers that never stop, one against the other. */
+function SpinningRow({ line, children }: { line: number; children: ReactNode }): JSX.Element {
+  const row = useRef<HTMLDivElement>(null);
+  useSpin(row, line === 0 ? 90 : 110, line === 0 ? 1 : -1);
+  return (
+    <div ref={row} className={styles.track} data-spin="">
+      {children}
+    </div>
+  );
+}
+
+/** New music as two rows of covers that pass by, one against the other; a hand can turn either of them. */
 export function CoverWall({ tracks }: { tracks: Track[] }): JSX.Element {
   const { t } = useTranslation();
   const menu = useTrackMenu();
@@ -29,7 +40,7 @@ export function CoverWall({ tracks }: { tracks: Track[] }): JSX.Element {
       <h2 className={styles.heading}>{t("ui.recs.home.discover")}</h2>
       <div className={styles.rows}>
         {rows.map((row, line) => (
-          <div key={line} className={styles.track}>
+          <SpinningRow key={line} line={line}>
             {[0, 1].map((copy) => (
               <div key={copy} className={styles.half} aria-hidden={copy === 1 || undefined}>
                 {row.map(({ track, at }, index) => (
@@ -51,7 +62,7 @@ export function CoverWall({ tracks }: { tracks: Track[] }): JSX.Element {
                 ))}
               </div>
             ))}
-          </div>
+          </SpinningRow>
         ))}
       </div>
       {menu.element}

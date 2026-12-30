@@ -198,6 +198,7 @@ export function createAndroidShell(bridge: Bridge): NuvoShell {
       return fetch(`${CORE_ORIGIN}/shell/clip/${id}`, { method: "DELETE" }).then(() => undefined);
     },
     appearanceReady: () => bridge.send("app.ready"),
+    haptic: (kind) => bridge.send("app.haptic", { kind }),
     appearanceApplying: () => undefined,
     setThumbarLabels: (labels) => bridge.send("player.labels", labels),
     accountOpen: (service) => bridge.call("account.open", { service }),

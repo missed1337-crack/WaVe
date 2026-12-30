@@ -134,10 +134,6 @@
   }
 }
 
-:global(:root[data-interface="amoled"]) .tile:not([data-kind="artist"]) .art { border-radius:20px; }
-:global(:root[data-interface="amoled"]) .tile[data-kind="liked"] .art { background:radial-gradient(ellipse at 32% 120%,#fff 4%,#b4a1ff 24%,#482da1 44%,#100e1e 76%); }
-:global(:root[data-interface="amoled"]) .tile[data-kind="liked"] .art > span { background:transparent!important; }
-:global(:root[data-interface="amoled"]) .title { font-weight:700; }
 
 /* the phone: two covers side by side, as wide as the screen allows */
 :global(:root[data-platform="android"]) .grid {
@@ -160,3 +156,6 @@
 :global(:root[data-interface="beta"]) .tile[data-kind="artist"] .art { border-radius: 50%; }
 :global(:root[data-interface="beta"]) .tile .text { padding: 2px 8px 0; }
 :global(:root[data-interface="beta"]) .tile .title { font-weight: 600; font-size: 15px; }
+
+:global(:root[data-interface="pure"]) .tile:not([data-kind="artist"]) .art { border-radius: 14px; }
+:global(:root[data-interface="pure"]) .tile .title { font-weight: 500; }

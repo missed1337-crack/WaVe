@@ -43,6 +43,7 @@ class Operations(private val app: App, private val page: Page) {
         }
         when (op) {
             "app.ready", "app.quitReady" -> if (op == "app.quitReady") PlayerService.quitReady(app)
+            "app.haptic" -> page.touchFeel(args.optString("kind"))
             "app.toBackground" -> answer(page.activity?.moveTaskToBack(true))
             "app.quit" -> answer(PlayerService.quit(app))
             "app.notify" -> answer(page.activity == null && Notices.show(app, args.getString("title"), args.getString("body")))
