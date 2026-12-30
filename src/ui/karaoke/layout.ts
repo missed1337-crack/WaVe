@@ -63,7 +63,7 @@ export interface Desk {
 }
 
 /** What the window bar and the dock take from the height of the full-screen player. */
-const BARS_PX = 62 + 126;
+const BARS_PX = 62 + 112;
 const NAME_PX = 104;
 const between = (least: number, value: number, most: number) => Math.round(Math.min(most, Math.max(least, value)));
 

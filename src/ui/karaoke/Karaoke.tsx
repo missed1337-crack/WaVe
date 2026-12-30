@@ -754,7 +754,7 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
           {transport}
           {stageOn && track ? (
             <div className={desk.song}>
-              <Cover src={track.coverUrl} size={52} />
+              <Cover src={track.coverUrl} size={44} />
               <p>{track.title}</p>
               <p>{track.artists}</p>
             </div>

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.3
+
+- The bar at the bottom of the full-screen player on the computer is smaller: lower, narrower, with smaller buttons.
+
+### По-русски
+
+- Нижняя панель полноэкранного плеера на компьютере стала меньше: ниже, уже и с кнопками поменьше.
+
 ## 2.0.2
 
 - One design. The classic interface is gone, everyone gets the new one.
