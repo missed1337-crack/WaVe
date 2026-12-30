@@ -19,13 +19,15 @@ export const setLight = (colour: string | null) => useLight.setState({ colour })
 export type ThemeMode = "light" | "dark" | "system";
 
 // The one hook a port holds: screens may not import next-themes
-export function useLook(): { preset: PresetId; mode: PresetMode } {
+export function useLook(): { preset: PresetId; mode: PresetMode; black: boolean } {
   const preset = useLookStore((s) => s.preset);
+  const wantsBlack = useLookStore((s) => s.black);
   const custom = useAppearanceStore(activeTheme);
   const { resolvedTheme } = useTheme();
   const requested = resolvedTheme === "light" ? "light" : "dark";
   // a custom theme has both modes and the default preset's light rules
-  return custom ? { preset: "nuvo", mode: requested } : { preset, mode: resolvePresetMode(getPreset(preset), requested) };
+  const mode = custom ? requested : resolvePresetMode(getPreset(preset), requested);
+  return { preset: custom ? "nuvo" : preset, mode, black: wantsBlack && mode === "dark" };
 }
 
 export function useThemeMode(): ThemeMode {
@@ -55,10 +57,10 @@ export function applySavedLook(): void {
   const light = saved === "system" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: light)").matches;
   const wanted: PresetMode = saved === "light" ? "light" : light ? "light" : "dark";
   const custom = activeTheme(useAppearanceStore.getState());
-  const { preset: presetId, accent } = useLookStore.getState();
+  const { preset: presetId, accent, black } = useLookStore.getState();
   const preset = getPreset(presetId);
   const mode = custom ? wanted : resolvePresetMode(preset, wanted);
-  if (custom) applyTokens(root, `custom:${custom.id}`, withAccent(themeTokens(custom, mode), accent, true));
-  else applyPresetTokens(root, preset, mode, accent, useLight.getState().colour);
+  if (custom) applyTokens(root, `custom:${custom.id}`, withAccent(themeTokens(custom, mode), accent, true), black && mode === "dark");
+  else applyPresetTokens(root, preset, mode, accent, useLight.getState().colour, black);
   root.dataset.theme = mode;
 }

@@ -41,6 +41,7 @@ describe("look store migration", () => {
       clearPanels: false,
       coverGlow: false,
       accentFromCover: true,
+      black: false,
       backgroundImage: "data:image/png;base64,AA",
       backgroundDim: 50,
       backgroundBlur: 20,

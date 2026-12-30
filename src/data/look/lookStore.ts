@@ -27,6 +27,8 @@ export interface LookFields {
   coverGlow: boolean;
   clearPanels: boolean;
   accentFromCover: boolean;
+  /** AMOLED: the dark theme with every ground pure black. */
+  black: boolean;
   backgroundImage: string | null;
   backgroundBlur: number;
   backgroundDim: number;
@@ -43,6 +45,7 @@ export const LOOK_DEFAULTS: LookFields = {
   coverGlow: true,
   clearPanels: false,
   accentFromCover: false,
+  black: false,
   backgroundImage: null,
   backgroundBlur: 10,
   backgroundDim: 25,
@@ -123,6 +126,7 @@ interface LookState extends LookFields {
   setCoverGlow(on: boolean): void;
   setClearPanels(on: boolean): void;
   setAccentFromCover(on: boolean): void;
+  setBlack(on: boolean): void;
   setBackgroundImage(image: string | null): void;
   setBackgroundBlur(blur: number): void;
   setBackgroundDim(dim: number): void;
@@ -145,6 +149,7 @@ export const useLookStore = create<LookState>()(
       setCoverGlow: (coverGlow) => set({ coverGlow }),
       setClearPanels: (clearPanels) => set({ clearPanels }),
       setAccentFromCover: (accentFromCover) => set({ accentFromCover }),
+      setBlack: (black) => set({ black }),
       setBackgroundImage: (backgroundImage) => set({ backgroundImage }),
       setBackgroundBlur: (blur) => set({ backgroundBlur: clampBlur(blur) }),
       setBackgroundDim: (dim) => set({ backgroundDim: clampDim(dim) }),
@@ -177,6 +182,7 @@ export const useLookStore = create<LookState>()(
         coverGlow,
         clearPanels,
         accentFromCover,
+        black,
         backgroundImage,
         backgroundBlur,
         backgroundDim,
@@ -191,6 +197,7 @@ export const useLookStore = create<LookState>()(
         coverGlow,
         clearPanels,
         accentFromCover,
+        black,
         backgroundImage,
         backgroundBlur,
         backgroundDim,
@@ -206,6 +213,7 @@ export const useLookStore = create<LookState>()(
           ...stored,
           preset: migratePresetId(stored.preset) ?? current.preset,
           clearPanels: stored.clearPanels === true,
+          black: stored.black === true,
           accent: isAccent(stored.accent) ? stored.accent : null,
           backgroundBlur: isNumber(stored.backgroundBlur) ? clampBlur(stored.backgroundBlur) : current.backgroundBlur,
           backgroundDim: isNumber(stored.backgroundDim) ? clampDim(stored.backgroundDim) : current.backgroundDim,

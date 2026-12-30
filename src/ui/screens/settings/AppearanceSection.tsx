@@ -17,7 +17,8 @@ import { ThemeLibrary } from "./ThemeLibrary";
 import styles from "./sections.module.css";
 
 const COLUMNS = 3;
-const MODES: ThemeMode[] = ["system", "light", "dark"];
+type ModeCard = ThemeMode | "black";
+const MODES: ModeCard[] = ["system", "light", "dark", "black"];
 
 export function PresetGrid(): JSX.Element {
   const { t } = useTranslation();
@@ -69,7 +70,7 @@ export function PresetGrid(): JSX.Element {
   );
 }
 
-function WindowSketch({ mode }: { mode: "light" | "dark" }): JSX.Element {
+function WindowSketch({ mode }: { mode: "light" | "dark" | "black" }): JSX.Element {
   return (
     <span className={styles.sketch} data-mode={mode}>
       <span className={styles.sketchSide}>
@@ -98,14 +99,21 @@ function WindowSketch({ mode }: { mode: "light" | "dark" }): JSX.Element {
 
 function ModeCards(): JSX.Element {
   const { t } = useTranslation();
-  const theme = useThemeMode();
+  const mode = useThemeMode();
   const setThemeMode = useSetThemeMode();
+  const black = useCustomizationStore((state) => state.black);
+  const setBlack = useCustomizationStore((state) => state.setBlack);
+  const theme: ModeCard = black && mode === "dark" ? "black" : mode;
+  const pick = (card: ModeCard) => {
+    setBlack(card === "black");
+    setThemeMode(card === "black" ? "dark" : card);
+  };
 
   return (
     <div className={styles.modes} data-tour="modes">
       <div className={styles.modeGrid}>
         {MODES.map((mode) => (
-          <button key={mode} type="button" aria-pressed={theme === mode} className={styles.mode} onClick={() => revealThemeChange(() => setThemeMode(mode))}>
+          <button key={mode} type="button" aria-pressed={theme === mode} className={styles.mode} onClick={() => revealThemeChange(() => pick(mode))}>
             <span className={styles.modeFrame}>
               {mode === "system" ? (
                 <span className={styles.split}>

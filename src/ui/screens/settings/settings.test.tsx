@@ -44,6 +44,7 @@ const mocks = vi.hoisted(() => {
     "settings.theme.system": "System",
     "settings.theme.light": "Light",
     "settings.theme.dark": "Dark",
+    "settings.theme.black": "AMOLED",
     "ui.sound.tab_eq": "Equalizer",
     "ui.settings.normalize": "Even out loudness",
     "ui.settings.keep_speed": "Keep speed for next tracks",
@@ -102,6 +103,8 @@ const mocks = vi.hoisted(() => {
       setPreset: vi.fn(),
       accentFromCover: false,
       setAccentFromCover: vi.fn(),
+      black: false,
+      setBlack: vi.fn(),
       accent: null,
       setAccent: vi.fn(),
       setDots: vi.fn(),
@@ -490,6 +493,10 @@ describe("each setting writes through its port", () => {
     expect(mocks.custom.getState().setAccentFromCover).toHaveBeenCalledWith(true);
     click(byText("Dark"));
     expect(mocks.setThemeMode).toHaveBeenCalledWith("dark");
+    expect(mocks.custom.getState().setBlack).toHaveBeenLastCalledWith(false);
+    click(byText("AMOLED"));
+    expect(mocks.setThemeMode).toHaveBeenLastCalledWith("dark");
+    expect(mocks.custom.getState().setBlack).toHaveBeenLastCalledWith(true);
     openSection("Language");
     click(document.querySelector("button[lang=ru]")!);
     expect(mocks.setLocale).toHaveBeenCalledWith("ru");

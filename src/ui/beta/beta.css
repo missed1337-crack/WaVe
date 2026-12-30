@@ -46,8 +46,31 @@
   --n-pane-sheen: linear-gradient(color-mix(in srgb, #fff 7%, transparent), transparent) !important;
 }
 
+/* no glass: solid flat panes, nothing behind them is read or blurred */
+:root[data-ui="nuvo"][data-interface="beta"][data-glass="none"]:not([data-reduce-effects]) {
+  --float: var(--float-solid) !important;
+  --float-dense: var(--float-solid) !important;
+  --float-blur: none !important;
+  --n-pane: var(--float-solid) !important;
+  --n-pane-sheen: linear-gradient(transparent, transparent) !important;
+  --desktop-bar: var(--float-solid) !important;
+  --desktop-edge: color-mix(in srgb, var(--n-ink) 9%, transparent) !important;
+  --n-panel-rim: inset 0 0 0 1px color-mix(in srgb, var(--n-ink) 9%, transparent) !important;
+  --n-tray-edge: inset 0 0 0 1px color-mix(in srgb, var(--n-ink) 5%, transparent) !important;
+  --n-drop: color-mix(in srgb, var(--n-control, var(--n-ink)) 24%, var(--float-solid)) !important;
+  --n-drop-rim: inset 0 0 0 1px color-mix(in srgb, var(--n-ink) 10%, transparent) !important;
+}
+
+/* the samples in the settings go on showing what they are */
+:root[data-interface="beta"][data-glass="none"] :not([data-pane]),
+:root[data-interface="beta"][data-glass="none"] :is(*)::before,
+:root[data-interface="beta"][data-glass="none"] :is(*)::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
 /* light runs along the edge of the glass after the pointer; without one it rests at the upper left */
-:root[data-ui="nuvo"][data-interface="beta"]:not([data-reduce-effects]) :is([data-zone][data-lens], [data-island], [data-pane-rim])::before {
+:root[data-ui="nuvo"][data-interface="beta"]:not([data-reduce-effects], [data-glass="none"]) :is([data-zone][data-lens], [data-island], [data-pane-rim])::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -65,7 +88,7 @@
 }
 
 /* and a wide soft reflection lies on the pane itself */
-:root[data-ui="nuvo"][data-interface="beta"]:not([data-reduce-effects]) :is([data-zone][data-lens], [data-island], [data-pane-rim])::after {
+:root[data-ui="nuvo"][data-interface="beta"]:not([data-reduce-effects], [data-glass="none"]) :is([data-zone][data-lens], [data-island], [data-pane-rim])::after {
   content: "";
   position: absolute;
   inset: 0;

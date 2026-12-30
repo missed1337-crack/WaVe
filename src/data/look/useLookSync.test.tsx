@@ -24,7 +24,7 @@ beforeEach(() => {
   theme.choice = "dark";
   theme.resolved = "dark";
   theme.setTheme.mockClear();
-  useLookStore.setState({ preset: "nuvo", coverGlow: true, accentFromCover: false, backgroundImage: null, themeBeforePreset: null });
+  useLookStore.setState({ preset: "nuvo", coverGlow: true, accentFromCover: false, black: false, backgroundImage: null, themeBeforePreset: null });
   useAppearanceStore.setState({ draft: null });
   root = createRoot(document.createElement("div"));
 });
@@ -49,6 +49,18 @@ describe("useLookSync", () => {
     expect(document.documentElement.dataset.preset).toBe("frost");
     expect(rootStyle("--n-field")).toBe(getPreset("frost").tokens.dark!["n-field"]);
     expect(document.documentElement.dataset.coverGlow).toBe("off");
+  });
+
+  it("AMOLED turns the grounds of the dark theme black and leaves the light one alone", () => {
+    useLookStore.setState({ preset: "frost", black: true });
+    act(() => root.render(<Probe />));
+    expect([rootStyle("--n-field"), rootStyle("--n-deep")]).toEqual(["#000000", "#000000"]);
+    expect(rootStyle("--n-ink")).toBe(getPreset("frost").tokens.dark!["n-ink"]);
+    expect(document.documentElement.hasAttribute("data-black")).toBe(true);
+    theme.resolved = "light";
+    act(() => root.render(<Probe key="light" />));
+    expect(rootStyle("--n-field")).toBe(getPreset("frost").tokens.light!["n-field"]);
+    expect(document.documentElement.hasAttribute("data-black")).toBe(false);
   });
 
   it("the mode a retired one-mode preset replaced comes back once, and no preset forces a mode", () => {

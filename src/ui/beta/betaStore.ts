@@ -2,8 +2,8 @@ import { create } from "zustand";
 import { useSync } from "../ports/sync";
 import { SCENE_IDS, type SceneId } from "./sceneShader";
 
-/** Two kinds of glass: like a lens, and soft. */
-export const GLASSES = ["clear", "blur"] as const;
+/** Two kinds of glass, like a lens and soft, and none at all: solid panes. */
+export const GLASSES = ["clear", "blur", "none"] as const;
 export type Glass = (typeof GLASSES)[number];
 
 /** The wave of the usual design stays one of the pictures. */

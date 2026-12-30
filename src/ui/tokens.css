@@ -312,6 +312,13 @@
   --desktop-bar: var(--float-solid);
 }
 
+/* AMOLED: panes stand on black as well, whatever lies behind the page */
+:root[data-ui="nuvo"][data-black][data-panels][data-panels][data-panels] {
+  --float-ground: #000;
+  --float-tint: #000;
+  --float-solid: #0b0b0d;
+}
+
 /* the mark is white: on a light page it takes the colour of the text */
 :root[data-ui="nuvo"][data-theme="light"] img[data-wave-logo] {
   filter: brightness(0) opacity(0.88);

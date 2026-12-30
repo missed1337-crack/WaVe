@@ -2,6 +2,7 @@ import { useState, type CSSProperties, type JSX } from "react";
 import { usePlans } from "../plans/plansState";
 import { useTranslation } from "../ports/i18n";
 import { useCustomizationStore } from "../ports/settings";
+import { useLook } from "../ports/theme";
 import { Icon } from "../icons/Icon";
 import { SettingBlock, SettingGroup } from "../screens/settings/controls";
 import { allows, chooseBeta, GLASSES, GLOW_IDS, GLOWS, MOON, PICTURES, tierFor, useBetaShown, useTier, type Picture, type Tier } from "./betaStore";
@@ -28,6 +29,7 @@ export function BetaSettings(): JSX.Element {
   const { glass, picture, glow } = useBetaShown();
   const tier = useTier();
   const wallpaper = useCustomizationStore((state) => state.backgroundImage !== null);
+  const black = useLook().black;
   const [seen, setSeen] = useState<Picture>(picture);
   const plans = () => usePlans.setState({ open: true });
 
@@ -79,7 +81,7 @@ export function BetaSettings(): JSX.Element {
           })}
         </div>
       </SettingBlock>
-      <SettingBlock title={t("ui.beta.glow")} description={t(wallpaper ? "ui.beta.glow_hidden" : "ui.beta.glow_line")} titleKey="ui.beta.glow" descKey="ui.beta.glow_line">
+      <SettingBlock title={t("ui.beta.glow")} description={t(wallpaper ? "ui.beta.glow_hidden" : black ? "ui.beta.glow_black" : "ui.beta.glow_line")} titleKey="ui.beta.glow" descKey="ui.beta.glow_line">
         <div className={styles.glows} role="group" aria-label={t("ui.beta.glow")}>
           {GLOW_IDS.map((id) => {
             const needs = tierFor(id);

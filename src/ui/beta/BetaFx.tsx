@@ -199,7 +199,7 @@ function useRimLight(): void {
       }
     };
     const move = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse" || reducedEffectsNow() || motionNow() === "none") return;
+      if (event.pointerType !== "mouse" || reducedEffectsNow() || motionNow() === "none" || document.documentElement.dataset.glass === "none") return;
       at = { x: event.clientX, y: event.clientY };
       if (!handle) handle = requestAnimationFrame(shine);
     };

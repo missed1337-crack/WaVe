@@ -15,6 +15,8 @@ it("keeps the choice and reads anything unknown as the usual look", async () => 
   vi.resetModules();
   const { useBetaLook, chooseBeta } = await import("./betaStore");
   expect(useBetaLook.getState()).toEqual({ glass: "clear", picture: "columns", glow: "blue" });
-  chooseBeta({ glass: "blur" });
-  expect(JSON.parse(localStorage.getItem("wave.beta")!)).toMatchObject({ glass: "blur" });
+  chooseBeta({ glass: "none" });
+  expect(JSON.parse(localStorage.getItem("wave.beta")!)).toMatchObject({ glass: "none" });
+  vi.resetModules();
+  expect((await import("./betaStore")).useBetaLook.getState().glass).toBe("none");
 });

@@ -1993,6 +1993,8 @@
       "glass_clear_line": "A lens: the edges bend the light",
       "glass_blur": "Blur",
       "glass_blur_line": "Light and soft",
+      "glass_none": "No glass",
+      "glass_none_line": "Solid panels, less work for the device",
       "picture": "Figure on Home",
       "picture_line": "Drawn with dots, moves with the music.",
       "picture_wave": "Wave",
@@ -2010,6 +2012,7 @@
       "picture_skull": "Skull",
       "glow": "Glow",
       "glow_line": "The colour of the light behind the pages.",
+      "glow_black": "In AMOLED the pages are black; the colour stays on the buttons and the figure.",
       "glow_hidden": "Your wallpaper covers it now.",
       "glow_moon": "Moon",
       "glow_blue": "Blue",
@@ -2042,7 +2045,7 @@
         "has_2": "Equaliser, speed and karaoke",
         "has_3": "Song downloads",
         "has_4": "One account on all devices",
-        "has_5": "The beta design and two kinds of glass"
+        "has_5": "Two kinds of glass and a black AMOLED theme"
       },
       "plus": {
         "name": "Plus",
@@ -2499,10 +2502,11 @@
       }
     },
     "theme": {
-      "description": "Light, dark or follow the system",
+      "description": "Light, dark, black AMOLED or follow the system",
       "system": "System",
       "light": "Light",
-      "dark": "Dark"
+      "dark": "Dark",
+      "black": "AMOLED"
     },
     "shortcuts": {
       "tab_main_app": "In the app",
@@ -2835,7 +2839,7 @@
       "karaoke": "words, sync, timing",
       "scene": "visualizer, animation",
       "theme": "color, colour, preset",
-      "dark": "dark mode, light mode, night",
+      "dark": "dark mode, light mode, black, amoled, oled, night",
       "accent": "color from cover",
       "css": "style, stylesheet",
       "fonts": "typeface, text size",

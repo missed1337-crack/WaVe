@@ -30,7 +30,12 @@ const OLDER_NAMES: Record<string, string> = {
   "btn-primary-text": "var(--n-on-control, var(--n-field))",
 };
 
-export function applyTokens(root: HTMLElement, key: string, tokens: Tokens): void {
+/** AMOLED: every ground of a dark look goes black, its ink and accent stay. */
+const BLACK: Tokens = { "n-field": "#000000", "n-deep": "#000000", "n-raised": "#0e0e10" };
+
+export function applyTokens(root: HTMLElement, key: string, look: Tokens, black = false): void {
+  const tokens = black ? { ...look, ...BLACK } : look;
+  root.toggleAttribute("data-black", black);
   const stale: string[] = [];
   for (let i = 0; i < root.style.length; i += 1) {
     const name = root.style.item(i);
@@ -42,6 +47,6 @@ export function applyTokens(root: HTMLElement, key: string, tokens: Tokens): voi
   root.dataset.look = key;
 }
 
-export function applyPresetTokens(root: HTMLElement, preset: Preset, mode: PresetMode, accent: string | null = null, light: string | null = null): void {
-  applyTokens(root, `${preset.id}:${mode}`, presetLook(preset, mode, accent, light));
+export function applyPresetTokens(root: HTMLElement, preset: Preset, mode: PresetMode, accent: string | null = null, light: string | null = null, black = false): void {
+  applyTokens(root, `${preset.id}:${mode}`, presetLook(preset, mode, accent, light), black && mode === "dark");
 }

@@ -531,7 +531,8 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
   const lines = useLyrics((state) => state.lines);
   const timedWords = lines.some((line) => line.words?.length);
   const hidden = useLyricsHidden() && !phone && visual.chosen;
-  const lightLook = useLook().mode === "light";
+  const { mode: lookMode, black } = useLook();
+  const lightLook = lookMode === "light";
   const scene = useMemo(() => {
     const template = templateFor(visual.template, track?.id ?? "", timedWords, visual.scene, lightLook);
     return phone ? abovePlayer(template) : template;
@@ -695,7 +696,7 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
           onTone={setLightScene}
           onLuma={phone ? undefined : onLuma}
         />
-      ) : (
+      ) : black ? null : (
         <Backdrop cover={track?.coverUrl ?? ""} open />
       )}
       {phone && look.layout === "backdrop" && !stageOn ? <CoverBack src={track?.coverUrl ?? ""} /> : null}

@@ -55,7 +55,7 @@ export function Field(): JSX.Element {
   const options = usePageBackdropStore((s) => s.options);
   const playing = usePlayingCover();
   const sky = options?.sky;
-  const cover = useCoverSrc(coverGlow && !calm && (sky || !reduced) ? (pageCover ?? (playing || undefined)) : undefined);
+  const cover = useCoverSrc(coverGlow && !calm && !look.black && (sky || !reduced) ? (pageCover ?? (playing || undefined)) : undefined);
   const dark = look.mode === "dark";
   return (
     <div className={styles.field} aria-hidden="true" data-mode={look.mode}>

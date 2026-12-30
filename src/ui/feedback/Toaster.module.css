@@ -55,6 +55,10 @@
   max-width: 100%;
 }
 
+:global(:root[data-glass="none"]) .card {
+  background: var(--n-pop-solid);
+}
+
 .card:has(.actions) {
   padding-right: 10px;
 }

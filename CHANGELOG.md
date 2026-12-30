@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.4
+
+- The glass can be turned off: Settings, Theme, Glass, No glass. The menu, the player and every window become solid, nothing is blurred.
+- A black AMOLED theme beside the dark one: the pages and the full-screen player are pure black, the panels almost.
+
+### По-русски
+
+- Стекло можно выключить совсем: Настройки, Тема, Стекло, «Без стекла». Меню, плеер и все окна становятся сплошными, размытия нет.
+- Чёрная тема AMOLED рядом с тёмной: страницы и полноэкранный плеер полностью чёрные, панели почти чёрные.
+
 ## 2.0.3
 
 - The bar at the bottom of the full-screen player on the computer is smaller: lower, narrower, with smaller buttons.
