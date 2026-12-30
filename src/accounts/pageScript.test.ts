@@ -50,6 +50,39 @@ describe("the script run in a service's page", () => {
     expect(await signed.call("soundcloud", { path: "me", params: {} })).toEqual({ ok: false, error: "http:401" });
   });
 
+  it("asks Yandex Music who is signed in, and the next look knows", async () => {
+    let answer: unknown = { result: { hasPlus: false } };
+    const fetch = vi.fn(async (_url: string, _init: unknown) => ({ ok: true, json: async () => answer }));
+    let now = 10_000;
+    const guest = page({ fetch, location: { hostname: "music.yandex.ru" }, Date: { now: () => now } });
+    expect(guest.signedIn("yandex")).toBe(false);
+    await new Promise((done) => setTimeout(done));
+    expect(guest.signedIn("yandex")).toBe(false);
+    expect(fetch).toHaveBeenCalledOnce();
+    answer = { result: { uid: 7 } };
+    now += 2_500;
+    expect(guest.signedIn("yandex")).toBe(false);
+    await new Promise((done) => setTimeout(done));
+    expect(guest.signedIn("yandex")).toBe(true);
+    expect(fetch).toHaveBeenLastCalledWith("https://api.music.yandex.ru/account/about", { credentials: "include" });
+  });
+
+  it("reads Yandex Music's lists only, and posts long rows of ids", async () => {
+    const fetch = vi.fn(async (_url: string, _init: { body?: FormData }) => ({ ok: true, json: async () => ({ result: [{ id: 1 }] }) }));
+    const signed = page({ fetch, FormData, location: { hostname: "music.yandex.by" } });
+    expect(await signed.call("yandex", { path: "users/7/playlists/3", params: { richTracks: "false" } })).toEqual({ ok: true, value: [{ id: 1 }] });
+    expect(fetch).toHaveBeenLastCalledWith("https://api.music.yandex.by/users/7/playlists/3?richTracks=false", { credentials: "include" });
+    await signed.call("yandex", { path: "tracks", params: { trackIds: "1,2" } });
+    expect(fetch.mock.lastCall?.[0]).toBe("https://api.music.yandex.by/tracks");
+    expect(fetch.mock.lastCall?.[1].body?.getAll("trackIds")).toEqual(["1", "2"]);
+    fetch.mockClear();
+    for (const path of ["users/7/likes/tracks/add", "users/7/playlists/3/delete", "account/settings", "users/7/playlists/3/../../x"])
+      expect(await signed.call("yandex", { path, params: {} })).toEqual({ ok: false, error: "not-allowed" });
+    expect(fetch).not.toHaveBeenCalled();
+    const blocked = page({ fetch: async () => ({ ok: false, status: 451 }), location: { hostname: "music.yandex.ru" } });
+    expect(await blocked.call("yandex", { path: "account/about", params: {} })).toEqual({ ok: false, error: "http:451" });
+  });
+
   it("keeps quotes in a parameter inside the text", async () => {
     const api = vi.fn(async () => 1);
     const nasty = '");globalThis.hit=1;("\u2028';
@@ -61,7 +94,7 @@ describe("the script run in a service's page", () => {
 describe("validAccountCall", () => {
   it("takes a short path with text parameters only", () => {
     expect(validAccountCall({ path: "me", params: { a: "1" } })).toEqual({ path: "me", params: { a: "1" } });
-    for (const bad of [null, {}, { path: 1, params: {} }, { path: "me", params: { a: 1 } }, { path: "me", params: [] }, { path: "x".repeat(200), params: {} }])
+    for (const bad of [null, {}, { path: 1, params: {} }, { path: "me", params: { a: 1 } }, { path: "me", params: [] }, { path: "x".repeat(200), params: {} }, { path: "me", params: { a: "x".repeat(5_000) } }])
       expect(validAccountCall(bad)).toBeNull();
   });
 });

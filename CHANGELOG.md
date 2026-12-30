@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.0
+
+- Music can be moved from a Yandex Music account: Import, From an account, Sign in to Yandex Music. Likes and playlists come over, private ones and the ones you liked too.
+- You sign in on Yandex's own page, WaVe doesn't see the password. Yandex Music doesn't answer in some countries and through a VPN; WaVe says so.
+
+### По-русски
+
+- Музыку можно перенести из аккаунта Яндекс Музыки: Импорт, Из аккаунта, Войти в Яндекс Музыку. Переносятся «Мне нравится» и плейлисты, закрытые и лайкнутые тоже.
+- Вход идёт на странице самого Яндекса, пароль WaVe не видит. В некоторых странах и через VPN Яндекс Музыка не отвечает, WaVe об этом скажет.
+
 ## 2.0.5
 
 - A new installation starts without glass; it is turned on in Settings, Theme, Glass. A look you have chosen yourself stays.

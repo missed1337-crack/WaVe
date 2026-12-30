@@ -66,7 +66,7 @@ async function getResult(path: string, http: Http, budget: Budget): Promise<unkn
   return body.result;
 }
 
-function rowOf(track: unknown, albumTitle?: string): ImportRow | null {
+export function rowOf(track: unknown, albumTitle?: string): ImportRow | null {
   if (!isObj(track)) return null;
   const title = text(track.title);
   if (!title) return null;

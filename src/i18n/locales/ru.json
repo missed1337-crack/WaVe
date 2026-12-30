@@ -297,11 +297,11 @@
     "imports": {
       "title": "Импорт",
       "tab_link": "Ссылка",
-      "tab_account": "VK и SoundCloud",
+      "tab_account": "Из аккаунта",
       "tab_file": "Файл",
       "link_label": "Ссылка на плейлист или альбом",
       "link_placeholder": "Вставьте ссылку из Spotify, YouTube Music, SoundCloud, Apple Music, Deezer или Яндекс Музыки",
-      "file_hint": "Экспорт из Spotify, Soundiiz, TuneMyMusic или Google Takeout, плейлисты M3U, XSPF, CSV и TXT или файл плейлиста WaVe. Из Яндекс Музыки, Звука, Apple Music, Deezer или Tidal сначала выгрузите через Soundiiz или TuneMyMusic.",
+      "file_hint": "Экспорт из Spotify, Soundiiz, TuneMyMusic или Google Takeout, плейлисты M3U, XSPF, CSV и TXT или файл плейлиста WaVe. Из Звука, Apple Music, Deezer или Tidal сначала выгрузите через Soundiiz или TuneMyMusic.",
       "choose_file": "Выбрать файл",
       "read": "Прочитать",
       "cancel": "Отмена",
@@ -337,8 +337,10 @@
         "vk": "Плейлист VK"
       },
       "account": {
+        "sign_in_yandex": "Войти в Яндекс Музыку",
         "sign_in_vk": "Войти в VK",
         "sign_in_soundcloud": "Войти в SoundCloud",
+        "line_yandex": "«Мне нравится» и плейлисты, закрытые тоже",
         "line_vk": "«Моя музыка» и плейлисты",
         "line_soundcloud": "Лайки и плейлисты, закрытые тоже",
         "privacy": "Вход открывается на странице самого сервиса. Пароль WaVe не видит и в аккаунте ничего не меняет.",
@@ -346,6 +348,7 @@
         "profile_placeholder": "SoundCloud без входа: имя профиля",
         "signing": "Войдите на странице {service}. После входа она закроется сама.",
         "listing": "Читаю лайки и плейлисты…",
+        "likes_yandex": "Мне нравится",
         "likes_vk": "Моя музыка",
         "likes_soundcloud": "Лайки",
         "untitled": "Без названия",
@@ -399,7 +402,7 @@
         "unsupported_host": "WaVe не умеет импортировать с {host}.",
         "bad_link": "Вставьте ссылку на плейлист или альбом.",
         "spotify_file_only": "По ссылке WaVe читает открытые плейлисты и альбомы Spotify. Любимые треки и остальное экспортируйте в файл и импортируйте файл.",
-        "region_blocked": "Яндекс Музыка не отвечает из вашего региона или через VPN. Откройте ссылку без VPN или выгрузите плейлист в файл через Soundiiz или TuneMyMusic и импортируйте файл.",
+        "region_blocked": "Яндекс Музыка не отвечает из вашего региона или через VPN. Отключите VPN и попробуйте снова или выгрузите плейлист в файл через Soundiiz или TuneMyMusic и импортируйте файл.",
         "login_required": "Эта ссылка требует входа, поэтому WaVe не может её прочитать. Сделайте плейлист публичным и попробуйте снова.",
         "vk_account": "Музыку VK видно только после входа. Войдите в VK, и WaVe покажет ваши плейлисты.",
         "account_expired": "Вход больше не действует. Войдите ещё раз.",
@@ -1473,6 +1476,8 @@
           "deezer_line": "По ссылке на плейлист",
           "youtube": "YouTube Music",
           "youtube_line": "По ссылке на плейлист",
+          "yandex": "Яндекс Музыка",
+          "yandex_line": "Со входом в аккаунт: лайки и плейлисты",
           "vk": "VK",
           "vk_line": "«Моя музыка» и плейлисты после входа",
           "soundcloud": "SoundCloud",
@@ -2908,7 +2913,7 @@
       "import": {
         "title": "Импорт музыки",
         "description": "Плейлисты, файлы и папки",
-        "find": "перенос spotify apple youtube vk вк soundcloud"
+        "find": "перенос яндекс музыка yandex spotify apple youtube vk вк soundcloud"
       }
     },
     "find": {

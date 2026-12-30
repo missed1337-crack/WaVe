@@ -291,11 +291,11 @@
     "imports": {
       "title": "Import",
       "tab_link": "Link",
-      "tab_account": "VK and SoundCloud",
+      "tab_account": "From an account",
       "tab_file": "File",
       "link_label": "Playlist or album link",
       "link_placeholder": "Paste a link from Spotify, YouTube Music, SoundCloud, Apple Music, Deezer or Yandex Music",
-      "file_hint": "Exports from Spotify, Soundiiz, TuneMyMusic or Google Takeout, M3U, XSPF, CSV and TXT playlists, or a WaVe playlist file. For Yandex Music, Zvuk, Apple Music, Deezer or Tidal, export with Soundiiz or TuneMyMusic first.",
+      "file_hint": "Exports from Spotify, Soundiiz, TuneMyMusic or Google Takeout, M3U, XSPF, CSV and TXT playlists, or a WaVe playlist file. For Zvuk, Apple Music, Deezer or Tidal, export with Soundiiz or TuneMyMusic first.",
       "choose_file": "Choose a file",
       "read": "Read",
       "cancel": "Cancel",
@@ -327,8 +327,10 @@
         "vk": "VK playlist"
       },
       "account": {
+        "sign_in_yandex": "Sign in to Yandex Music",
         "sign_in_vk": "Sign in to VK",
         "sign_in_soundcloud": "Sign in to SoundCloud",
+        "line_yandex": "Likes and playlists, private ones too",
         "line_vk": "“My music” and playlists",
         "line_soundcloud": "Likes and playlists, private ones too",
         "privacy": "You sign in on the service's own page. WaVe doesn't see the password and changes nothing in the account.",
@@ -336,6 +338,7 @@
         "profile_placeholder": "SoundCloud without sign-in: username",
         "signing": "Sign in on the {service} page. It closes by itself afterwards.",
         "listing": "Reading likes and playlists…",
+        "likes_yandex": "Likes",
         "likes_vk": "My music",
         "likes_soundcloud": "Likes",
         "untitled": "Untitled",
@@ -379,7 +382,7 @@
         "unsupported_host": "WaVe can't import from {host}.",
         "bad_link": "Paste a playlist or album link.",
         "spotify_file_only": "WaVe reads public Spotify playlists and albums by link. For Liked songs and anything else, export it as a file and import the file.",
-        "region_blocked": "Yandex Music doesn't answer from your region or through your VPN. Open the link without a VPN, or export the playlist to a file with Soundiiz or TuneMyMusic and import the file.",
+        "region_blocked": "Yandex Music doesn't answer from your region or through your VPN. Turn the VPN off and try again, or export the playlist to a file with Soundiiz or TuneMyMusic and import the file.",
         "login_required": "This link needs a sign-in, so WaVe can't read it. Make the playlist public and try again.",
         "vk_account": "VK shows its music only after a sign-in. Sign in to VK and WaVe lists your playlists.",
         "account_expired": "The sign-in no longer holds. Sign in again.",
@@ -1413,6 +1416,8 @@
           "deezer_line": "From a playlist link",
           "youtube": "YouTube Music",
           "youtube_line": "From a playlist link",
+          "yandex": "Yandex Music",
+          "yandex_line": "Signed in: likes and playlists",
           "vk": "VK",
           "vk_line": "“My music” and playlists after a sign-in",
           "soundcloud": "SoundCloud",
@@ -2826,7 +2831,7 @@
       "import": {
         "title": "Import music",
         "description": "Playlists, files and folders",
-        "find": "transfer spotify apple youtube vk soundcloud"
+        "find": "transfer yandex spotify apple youtube vk soundcloud"
       }
     },
     "find": {

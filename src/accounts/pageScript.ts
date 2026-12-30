@@ -3,11 +3,11 @@
  * WaVe sees neither the password nor the token: only the lists it asked for. One text for both shells: Electron
  * passes it to executeJavaScript, the Android build puts it into the app's assets (vite.android.config.ts).
  */
-export const ACCOUNT_SERVICES = ["vk", "soundcloud"] as const;
+export const ACCOUNT_SERVICES = ["yandex", "vk", "soundcloud"] as const;
 export type AccountService = (typeof ACCOUNT_SERVICES)[number];
 
 export interface AccountCall {
-  /** VK: a method name. SoundCloud: a path of its web API. */
+  /** VK: a method name. SoundCloud and Yandex Music: a path of the web API. */
   path: string;
   params: Record<string, string>;
 }
@@ -55,7 +55,40 @@ export const ACCOUNT_SCRIPT = `(() => {
     },
   };
 
-  const services = { vk, soundcloud };
+  const YA_PATH = /^(account\\/about|tracks|users\\/\\d+\\/(playlists\\/list|likes\\/playlists|playlists\\/\\d+))$/;
+  const yaFetch = async (path, params) => {
+    const address = "https://api." + location.hostname + "/" + path;
+    let answer;
+    if (path === "tracks") {
+      // a hundred ids are too long for an address: the page posts them as well
+      const body = new FormData();
+      for (const id of String(params.trackIds || "").split(",")) body.append("trackIds", id);
+      answer = await fetch(address, { method: "POST", body, credentials: "include" }).catch(() => refuse("network"));
+    } else {
+      const query = String(new URLSearchParams(params));
+      answer = await fetch(address + (query ? "?" + query : ""), { credentials: "include" }).catch(() => refuse("network"));
+    }
+    if (!answer.ok) refuse("http:" + answer.status);
+    const value = await answer.json();
+    return value && value.result !== undefined ? value.result : value;
+  };
+  const yandex = {
+    // the sign-in cookie is closed to scripts, so the service is asked who is here; the answer is there at the next look
+    signedIn() {
+      const seen = (window.waveAccount = window.waveAccount || { at: 0, uid: 0 });
+      if (!seen.uid && Date.now() - seen.at > 2000) {
+        seen.at = Date.now();
+        yaFetch("account/about", {}).then((me) => { seen.uid = Number(me && me.uid) || 0; }, () => {});
+      }
+      return seen.uid > 0;
+    },
+    async call(path, params) {
+      if (!YA_PATH.test(path)) refuse("not-allowed");
+      return yaFetch(path, params);
+    },
+  };
+
+  const services = { yandex, vk, soundcloud };
   return {
     signedIn: (service) => !!services[service].signedIn(),
     call: (service, path, params) =>
@@ -76,10 +109,13 @@ export function isAccountService(value: unknown): value is AccountService {
   return typeof value === "string" && (ACCOUNT_SERVICES as readonly string[]).includes(value);
 }
 
+/** A hundred song ids of Yandex Music, those of a person's own uploads included. */
+const MAX_VALUE_CHARS = 4_100;
+
 export function validAccountCall(value: unknown): AccountCall | null {
   const { path, params } = (value ?? {}) as { path?: unknown; params?: unknown };
   if (typeof path !== "string" || path.length > 120 || typeof params !== "object" || params === null || Array.isArray(params)) return null;
   const entries = Object.entries(params);
-  if (entries.length > 12 || entries.some(([key, item]) => key.length > 40 || typeof item !== "string" || item.length > 200)) return null;
+  if (entries.length > 12 || entries.some(([key, item]) => key.length > 40 || typeof item !== "string" || item.length > MAX_VALUE_CHARS)) return null;
   return { path, params: Object.fromEntries(entries) as Record<string, string> };
 }

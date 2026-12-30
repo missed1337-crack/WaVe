@@ -40,6 +40,7 @@ const PASSING = new Set(["network", "timeout", "vk:1", "vk:6", "vk:10", "http:42
 function refusal(code: string): ImportError {
   if (code === "signed-out" || code === "vk:5" || code === "http:401") return new ImportError("account_expired");
   if (code === "vk:14") return new ImportError("account_captcha");
+  if (code === "http:451") return new ImportError("region_blocked");
   if (code === "network" || code === "timeout") return new ImportError("network");
   if (["vk:15", "vk:201", "http:403", "http:404"].includes(code)) return new ImportError("gone");
   return new ImportError("account_refused", undefined, code);

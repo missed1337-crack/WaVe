@@ -13,7 +13,7 @@ import { useAddMusic, useAddMusicFolder } from "../local/addMusic";
 import styles from "./ColdStart.module.css";
 
 const OUTLINE_CARDS = 4;
-const IMPORT_LINKS = ["spotify", "apple", "youtube", "vk", "soundcloud"] as const;
+const IMPORT_LINKS = ["yandex", "spotify", "apple", "youtube", "vk", "soundcloud"] as const;
 
 function Building(): JSX.Element {
   const { t } = useTranslation();

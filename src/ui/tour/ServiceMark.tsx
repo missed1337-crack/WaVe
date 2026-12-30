@@ -62,6 +62,18 @@ const MARKS: Record<ImportSource, () => JSX.Element> = {
       }
     />
   ),
+  yandex: () => (
+    <Cut
+      shape={<circle cx="12" cy="12" r="11" />}
+      figure={
+        <path
+          d="M12.9 3.9 13.6 9.2 17.4 6.4 15 10.4 20.4 11 15.2 12.7 18.8 16.3 14.2 14.4 13.9 20 11.8 14.8 7.9 18.6 9.9 13.8 4.1 13.4 9.5 11.6 6.3 7.2 11 9.6z"
+          strokeWidth="0.6"
+          strokeLinejoin="round"
+        />
+      }
+    />
+  ),
   vk: () => (
     <Cut
       shape={<rect x="1" y="1" width="22" height="22" rx="6.5" />}

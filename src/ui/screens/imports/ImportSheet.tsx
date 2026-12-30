@@ -38,7 +38,7 @@ export interface ImportSheetProps {
   open: boolean;
   onClose(): void;
   actions: ImportActions;
-  /** Reading a whole account: VK and SoundCloud. */
+  /** Reading a whole account: Yandex Music, VK and SoundCloud. */
   transfer?: TransferPorts;
   initialLink?: string;
   initialMode?: ImportMode;

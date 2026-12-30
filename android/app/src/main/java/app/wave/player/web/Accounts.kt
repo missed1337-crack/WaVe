@@ -90,7 +90,8 @@ class Accounts(private val app: App) {
         private var computerPage = false
         private var gone = false
         private val openedAt = System.currentTimeMillis()
-        private val quietMs = if (site.cookieHosts.any { "${site.cookie}=" in CookieManager.getInstance().getCookie("https://$it/").orEmpty() }) QUIET_MS else 0
+        private val kept = site.cookieHosts.any(::hasSignIn)
+        private val quietMs = if (kept) QUIET_MS else 0
 
         init {
             view.settings.apply {
@@ -107,8 +108,13 @@ class Accounts(private val app: App) {
                 override fun onPermissionRequest(request: PermissionRequest) = request.deny()
             }
             buildDialog(activity)
-            view.loadUrl(site.start)
+            view.loadUrl(if (kept) site.home ?: site.start else site.start)
             look()
+        }
+
+        /** Yandex gives a guest the same cookie with a mark in it. */
+        private fun hasSignIn(host: String) = CookieManager.getInstance().getCookie("https://$host/").orEmpty().split(";").any {
+            it.substringBefore("=").trim() == site.cookie && it.substringAfter("=", "").trim().let { value -> value.isNotEmpty() && !value.startsWith("noauth") }
         }
 
         private fun buildDialog(activity: MainActivity) {
@@ -254,7 +260,15 @@ class Accounts(private val app: App) {
         }
     }
 
-    private class Site(val start: String, val computer: String?, val cookie: String, val pages: Set<String>, val cookieHosts: List<String>)
+    /** `home` is where a kept sign-in is looked at, if not on the sign-in page. */
+    private class Site(
+        val start: String,
+        val computer: String?,
+        val cookie: String,
+        val pages: Set<String>,
+        val cookieHosts: List<String>,
+        val home: String? = null,
+    )
 
     private companion object {
         const val POLL_MS = 700L
@@ -264,7 +278,16 @@ class Accounts(private val app: App) {
         /** Too many calls, and a check that the person is no robot: another page changes neither. */
         val PASSING = setOf("vk:6", "vk:14")
         const val CALL_TIMEOUT_MS = 30_000L
+        val YANDEX_ENDS = listOf("ru", "by", "kz", "uz", "com")
         val SITES = mapOf(
+            "yandex" to Site(
+                "https://passport.yandex.ru/auth?origin=music_web&retpath=https%3A%2F%2Fmusic.yandex.ru%2F",
+                null,
+                "Session_id",
+                YANDEX_ENDS.map { "music.yandex.$it" }.toSet(),
+                YANDEX_ENDS.flatMap { listOf("yandex.$it", "music.yandex.$it", "passport.yandex.$it") } + listOf("sso.passport.yandex.ru", "ya.ru", "sso.ya.ru"),
+                home = "https://music.yandex.ru/",
+            ),
             "vk" to Site(
                 "https://m.vk.com/",
                 "https://vk.com/",

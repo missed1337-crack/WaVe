@@ -1,9 +1,10 @@
 import { BrowserWindow, type Session } from "electron";
 import { callExpression, signedInExpression, type AccountAnswer, type AccountCall, type AccountService } from "../../src/accounts/pageScript";
 import { AccountHost, type AccountPage } from "./host";
-import { KEPT_COOKIE, START } from "./pages";
+import { isKept, KEPT_COOKIE, startAddress } from "./pages";
 
 const SIZE: Record<AccountService, { width: number; height: number }> = {
+  yandex: { width: 960, height: 760 },
   vk: { width: 960, height: 720 },
   soundcloud: { width: 960, height: 760 },
 };
@@ -40,9 +41,13 @@ function openPage(service: AccountService, partition: Session, parent: () => Bro
   };
   window.on("page-title-updated", (event) => event.preventDefault());
   contents.on("did-navigate", showAddress);
-  void window.loadURL(START[service]).catch(() => undefined);
+  const kept = async () => (await partition.cookies.get({ name: KEPT_COOKIE[service] })).some(isKept);
+  void kept()
+    .catch(() => false)
+    .then((known) => (window.isDestroyed() ? undefined : window.loadURL(startAddress(service, known))))
+    .catch(() => undefined);
   return {
-    kept: async () => (await partition.cookies.get({ name: KEPT_COOKIE[service] })).length > 0,
+    kept,
     address: () => (window.isDestroyed() ? "" : contents.getURL()),
     signedIn: () => contents.executeJavaScript(signedInExpression(service)) as Promise<boolean>,
     call: async (call: AccountCall) => JSON.parse((await contents.executeJavaScript(callExpression(service, call))) as string) as AccountAnswer,

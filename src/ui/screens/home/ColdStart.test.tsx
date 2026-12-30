@@ -66,7 +66,7 @@ describe("ColdStart", () => {
     const bring = host.querySelector("[data-bring]")!;
     expect(bring).toBeTruthy();
     expect(bring.textContent).toBe(
-      "ui.home.bring.titleui.home.bring.fromui.tour.start.sources.spotifyui.tour.start.sources.appleui.tour.start.sources.youtubeui.tour.start.sources.vkui.tour.start.sources.soundcloudui.home.bring.orui.home.bring.filesui.home.bring.folderui.home.bring.drop",
+      "ui.home.bring.titleui.home.bring.fromui.tour.start.sources.yandexui.tour.start.sources.spotifyui.tour.start.sources.appleui.tour.start.sources.youtubeui.tour.start.sources.vkui.tour.start.sources.soundcloudui.home.bring.orui.home.bring.filesui.home.bring.folderui.home.bring.drop",
     );
     act(() => button("ui.tour.start.sources.apple")!.click());
     expect(mocks.openImport).toHaveBeenCalledWith("apple");

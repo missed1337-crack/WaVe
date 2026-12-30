@@ -197,7 +197,7 @@ export function TransferPane({ ports, post, target, title, tabs, headingId, note
           {title}
           <p className={sheet.line} role="status">
             {phase.kind === "signing"
-              ? t("ui.imports.account.signing", { service: t(`ui.imports.source.${phase.service}`) })
+              ? t("ui.imports.account.signing", { service: t(`ui.imports.source.${phase.service === "yandex" ? "yandex-music" : phase.service}`) })
               : t("ui.imports.account.listing")}
           </p>
           <div className={glass.footer}>

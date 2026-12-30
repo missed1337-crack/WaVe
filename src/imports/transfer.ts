@@ -6,6 +6,7 @@ import type { Sleep } from "./http";
 import { readSoundcloud } from "./soundcloudAccount";
 import { ImportError, type ImportSummary, type ImportTarget, type Listing } from "./types";
 import { readVk } from "./vk";
+import { readYandex } from "./yandexAccount";
 
 export interface TransferPorts {
   /** Null where there is no sign-in window. Answers null when the user shut it. */
@@ -56,7 +57,14 @@ export function createTransfer(daemon: TransferDaemon, shell: AccountShell | und
             if (opened !== "signed-in") return null;
             onSignedIn();
             const read = createAccountRead(shell, service, sleep);
-            return await (service === "vk" ? readVk(read, signal) : readSoundcloud(read, daemon, signal));
+            switch (service) {
+              case "vk":
+                return await readVk(read, signal);
+              case "yandex":
+                return await readYandex(read, signal);
+              case "soundcloud":
+                return await readSoundcloud(read, daemon, signal);
+            }
           } finally {
             signal.removeEventListener("abort", stop);
           }
@@ -82,7 +90,7 @@ export interface MoveResult {
 }
 
 /** Without a way on, every list after this one would fail the same way. */
-const ENDS_ALL = new Set(["account_expired", "account_captcha", "locked"]);
+const ENDS_ALL = new Set(["account_expired", "account_captcha", "region_blocked", "locked"]);
 
 export async function moveLists(
   lists: readonly AccountList[],

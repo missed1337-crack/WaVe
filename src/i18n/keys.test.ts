@@ -212,7 +212,7 @@ const DYNAMIC: Record<string, string[]> = {
   "ui.history.filter_": ["all", "completed", "skipped"],
   "ui.stats.top_": ["tracks", "artists", "albums", "playlists", "genres"],
   "ui.tour.prompt.": ["chapter", "chapter_line", "later", "later_line", "all", "all_line"],
-  "ui.tour.start.sources.": ["spotify", "apple", "deezer", "youtube", "vk", "soundcloud"].flatMap((name) => [name, `${name}_line`]),
+  "ui.tour.start.sources.": ["yandex", "spotify", "apple", "deezer", "youtube", "vk", "soundcloud"].flatMap((name) => [name, `${name}_line`]),
   "ui.tour.steps.": [
     "add",
     "eq",
@@ -234,9 +234,9 @@ const DYNAMIC: Record<string, string[]> = {
     "sleep",
     "speed",
   ],
-  "ui.imports.account.likes_": ["vk", "soundcloud"],
-  "ui.imports.account.line_": ["vk", "soundcloud"],
-  "ui.imports.account.sign_in_": ["vk", "soundcloud"],
+  "ui.imports.account.likes_": ["yandex", "vk", "soundcloud"],
+  "ui.imports.account.line_": ["yandex", "vk", "soundcloud"],
+  "ui.imports.account.sign_in_": ["yandex", "vk", "soundcloud"],
   "ui.imports.chip.": ["review", "matched", "all"],
   "ui.imports.empty.": ["review", "other"],
   "ui.imports.error.": [
