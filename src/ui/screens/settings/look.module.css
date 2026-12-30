@@ -4,26 +4,9 @@
   gap: 12px;
 }
 
-.themeIcon {
-  position: relative;
-  overflow: hidden;
-}
-
-.themeIcon > span {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  left: 10px;
-  height: 22px;
-  border-radius: 9px;
-}
-
-.themeIcon > i {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  width: 14px;
-  height: 14px;
+.themeDot {
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
 }
 
@@ -602,67 +585,85 @@
   overflow-wrap: anywhere;
 }
 
+/* a row of small colours; only the name of the chosen one, or of the one under the pointer, is written */
 .accents {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-  gap: 14px 6px;
-  padding: 6px 0 2px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-left: -7px;
 }
 
 .accent {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 2px;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  padding: 0;
   border: 0;
-  border-radius: 12px;
-  background: transparent;
+  border-radius: 50%;
+  background: none;
   cursor: pointer;
 }
 
 .accentDot {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  place-items: center;
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
   border-radius: 50%;
   outline: 2px solid transparent;
   outline-offset: 3px;
-  background: var(--swatch, var(--n-tray));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--n-ink) 12%, transparent);
-  color: var(--on-swatch, var(--n-ink));
+  background: var(--swatch, transparent);
   transition:
-    transform var(--n-t-quick) var(--n-ease-out),
+    scale 0.35s cubic-bezier(0.2, 1.5, 0.35, 1),
     outline-color var(--n-t-quick) var(--n-ease-out);
+}
+
+.accent[data-own] .accentDot {
+  border: 2px solid var(--n-ink-3);
 }
 
 .accentDot[data-wheel] {
   background: conic-gradient(#ff463b, #f5f56c, #92f24a, #c6fbe2, #4a8bff, #8a79ff, #f2c6fa, #ff463b);
-  color: #0b0c0a;
 }
 
 .accent:hover .accentDot {
-  transform: scale(1.06);
+  scale: 1.12;
 }
 
 .accent:active .accentDot {
-  transform: scale(0.95);
+  scale: 0.92;
 }
 
 .accent[aria-pressed="true"] .accentDot {
-  outline-color: var(--n-control, var(--n-ink));
+  outline-color: var(--n-ink);
+}
+
+.accent:focus-visible {
+  outline: 2px solid var(--n-ring, var(--n-ink));
 }
 
 .accentName {
+  margin-left: 10px;
   color: var(--n-ink-2);
-  font: 400 12px/1.25 var(--n-font);
-  text-align: center;
+  font: 500 13px/1.25 var(--n-font);
 }
 
-.accent[aria-pressed="true"] .accentName {
-  color: var(--n-ink);
-  font-weight: 500;
+:global(:root[data-platform="android"]) .accents {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  justify-items: center;
+  margin: 0;
+}
+
+:global(:root[data-platform="android"]) .accent {
+  width: 44px;
+  height: 44px;
+}
+
+:global(:root[data-platform="android"]) .accentName {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin: 6px 0 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

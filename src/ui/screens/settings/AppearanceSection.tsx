@@ -62,7 +62,7 @@ export function PresetGrid(): JSX.Element {
             className={styles.preset}
             onClick={() => revealThemeChange(() => pick(preset.id))}
           >
-            <span className={styles.presetName}>{t(`settings.preset.names.${preset.id}`)}</span>
+            {t(`settings.preset.names.${preset.id}`)}
           </button>
         );
       })}

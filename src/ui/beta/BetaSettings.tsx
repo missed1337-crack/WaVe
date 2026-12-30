@@ -4,8 +4,9 @@ import { useTranslation } from "../ports/i18n";
 import { useCustomizationStore } from "../ports/settings";
 import { useLook } from "../ports/theme";
 import { Icon } from "../icons/Icon";
-import { SettingBlock, SettingGroup } from "../screens/settings/controls";
-import { allows, chooseBeta, GLASSES, GLOW_IDS, GLOWS, MOON, PICTURES, tierFor, useBetaShown, useTier, type Picture, type Tier } from "./betaStore";
+import { useEffectsStore } from "../effects";
+import { Segmented, SettingBlock, SettingGroup, SettingRow, Switch } from "../screens/settings/controls";
+import { allows, chooseBeta, GLASSES, GLOW_IDS, GLOWS, MOON, PICTURES, SPARKS, tierFor, useBetaShown, useTier, type Picture, type Tier } from "./betaStore";
 import { BetaScene } from "./BetaScene";
 import styles from "./beta.module.css";
 
@@ -21,12 +22,25 @@ function Lock({ tier }: { tier: Tier }): JSX.Element {
 
 function Still({ picture }: { picture: Picture }): JSX.Element {
   // one moving sample at a time: a page of live canvases would run out of contexts
-  return picture === "wave" ? <span className={styles.waves} aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></span> : <BetaScene scene={picture} cell={3} sample />;
+  return picture === "wave" ? (
+    <span className={styles.waves} aria-hidden="true">
+      <i />
+      <i />
+      <i />
+      <i />
+      <i />
+      <i />
+      <i />
+    </span>
+  ) : (
+    <BetaScene scene={picture} cell={3} sample />
+  );
 }
 
 export function BetaSettings(): JSX.Element {
   const { t } = useTranslation();
-  const { glass, picture, glow } = useBetaShown();
+  const { glass, picture, glow, rim, sparks } = useBetaShown();
+  const calm = useEffectsStore((state) => state.reduce || state.motion === "none" || state.motion === "little");
   const tier = useTier();
   const wallpaper = useCustomizationStore((state) => state.backgroundImage !== null);
   const black = useLook().black;
@@ -44,7 +58,15 @@ export function BetaSettings(): JSX.Element {
             <i />
           </span>
           {GLASSES.map((id) => (
-            <button key={id} type="button" className={styles.pane} data-pane={id} data-lens={id === "clear" ? "" : undefined} aria-pressed={glass === id} onClick={() => chooseBeta({ glass: id })}>
+            <button
+              key={id}
+              type="button"
+              className={styles.pane}
+              data-pane={id}
+              data-lens={id === "clear" ? "" : undefined}
+              aria-pressed={glass === id}
+              onClick={() => chooseBeta({ glass: id })}
+            >
               <b>{t(`ui.beta.glass_${id}`)}</b>
               <span>{t(`ui.beta.glass_${id}_line`)}</span>
               {glass === id ? <Icon name="check" size={16} className={styles.paneCheck} /> : null}
@@ -52,6 +74,31 @@ export function BetaSettings(): JSX.Element {
           ))}
         </div>
       </SettingBlock>
+      <SettingRow
+        title={t("ui.beta.rim")}
+        description={t(glass === "none" ? "ui.beta.rim_solid" : "ui.beta.rim_line")}
+        titleKey="ui.beta.rim"
+        descKey="ui.beta.rim_line"
+        explained
+        control={
+          <Switch label={t("ui.beta.rim")} checked={rim && glass !== "none"} disabled={glass === "none"} onChange={(next) => chooseBeta({ rim: next })} />
+        }
+      />
+      <SettingRow
+        title={t("ui.beta.sparks")}
+        description={t(calm ? "ui.beta.sparks_calm" : "ui.beta.sparks_line")}
+        titleKey="ui.beta.sparks"
+        descKey="ui.beta.sparks_line"
+        explained
+        control={
+          <Segmented
+            label={t("ui.beta.sparks")}
+            options={SPARKS.map((value) => ({ value, label: t(`ui.beta.sparks_${value}`) }))}
+            value={sparks}
+            onChange={(value) => chooseBeta({ sparks: value })}
+          />
+        }
+      />
       <SettingBlock title={t("ui.beta.picture")} description={t("ui.beta.picture_line")} titleKey="ui.beta.picture" descKey="ui.beta.picture_line">
         <div className={styles.stage}>
           <Still key={seen} picture={seen} />
@@ -65,6 +112,8 @@ export function BetaSettings(): JSX.Element {
                 key={id}
                 type="button"
                 aria-pressed={picture === id}
+                aria-label={needs && !open ? `${t(`ui.beta.picture_${id}`)}, ${t(`ui.plans.${needs}.name`)}` : undefined}
+                title={needs && !open ? t(`ui.plans.${needs}.name`) : undefined}
                 data-seen={seen === id ? "" : undefined}
                 onPointerEnter={(event) => event.pointerType === "mouse" && setSeen(id)}
                 onFocus={() => setSeen(id)}
@@ -75,13 +124,18 @@ export function BetaSettings(): JSX.Element {
                 }}
               >
                 {t(`ui.beta.picture_${id}`)}
-                {needs && !open ? <Lock tier={needs} /> : null}
+                {needs && !open ? <Icon name="lock" size={16} className={styles.locked} /> : null}
               </button>
             );
           })}
         </div>
       </SettingBlock>
-      <SettingBlock title={t("ui.beta.glow")} description={t(wallpaper ? "ui.beta.glow_hidden" : black ? "ui.beta.glow_black" : "ui.beta.glow_line")} titleKey="ui.beta.glow" descKey="ui.beta.glow_line">
+      <SettingBlock
+        title={t("ui.beta.glow")}
+        description={t(wallpaper ? "ui.beta.glow_hidden" : black ? "ui.beta.glow_black" : "ui.beta.glow_line")}
+        titleKey="ui.beta.glow"
+        descKey="ui.beta.glow_line"
+      >
         <div className={styles.glows} role="group" aria-label={t("ui.beta.glow")}>
           {GLOW_IDS.map((id) => {
             const needs = tierFor(id);

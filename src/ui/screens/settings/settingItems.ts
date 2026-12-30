@@ -72,6 +72,8 @@ export const SETTING_ITEMS: SettingItem[] = [
   titled("Lyrics", "settings.visual_player", "scene"),
   row("Theme", "ui.sizes.title", "ui.sizes.line"),
   row("Theme", "ui.beta.glass", "ui.beta.glass_line"),
+  row("Theme", "ui.beta.rim", "ui.beta.rim_line", "rim"),
+  row("Theme", "ui.beta.sparks", "ui.beta.sparks_line", "sparks"),
   row("Theme", "ui.beta.picture", "ui.beta.picture_line"),
   row("Theme", "ui.beta.glow", "ui.beta.glow_line"),
   row("Theme", "settings.preset.title", "settings.preset.description", "theme"),

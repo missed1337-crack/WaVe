@@ -92,51 +92,58 @@
   transform: scale(0.97);
 }
 
+/* only words, like the pictures above them */
 .presets {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 22px;
 }
 
 .preset {
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  padding: 8px;
-  border: 1px solid transparent;
-  border-radius: 14px;
-  background: var(--n-tray);
-  cursor: pointer;
-}
-
-.preset:hover {
-  background: var(--n-tray-hover);
-}
-
-.preset[aria-pressed="true"] {
-  border-color: var(--n-control, var(--n-ink));
-}
-
-.presetText {
-  display: flex;
-  flex-direction: column;
+  position: relative;
+  display: inline-flex;
   align-items: center;
-  gap: 2px;
-}
-
-.presetName {
+  gap: 8px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
   color: var(--n-ink-2);
-  font: 400 13px/1.25 var(--n-font);
+  font: 500 14px/1.2 var(--n-font);
+  cursor: pointer;
+  transition: color 0.2s;
 }
 
-.preset[aria-pressed="true"] .presetName {
+.preset::after {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  content: "";
+  transform: scaleX(0);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.preset:hover,
+.preset[aria-pressed="true"] {
   color: var(--n-ink);
-  font-weight: 500;
 }
 
-.presetMode {
-  color: var(--n-ink-3);
-  font: 400 11px/1.25 var(--n-font);
+.preset[aria-pressed="true"]::after {
+  transform: none;
+}
+
+.preset:focus-visible {
+  outline: 2px solid var(--n-ring, var(--n-ink));
+  outline-offset: 4px;
+}
+
+:global(:root[data-platform="android"]) .preset {
+  min-height: 42px;
 }
 
 .modes {

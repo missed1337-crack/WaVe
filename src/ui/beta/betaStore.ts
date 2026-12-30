@@ -40,14 +40,21 @@ export function useTier(): Tier | null {
   return plan === "plus" || plan === "pro" ? plan : null;
 }
 
+/** The dots that fly from under a press and the petals after a like. */
+export const SPARKS = ["off", "few", "usual"] as const;
+export type Sparks = (typeof SPARKS)[number];
+
 interface BetaLook {
   glass: Glass;
   picture: Picture;
   glow: Glow;
+  /** Coloured light on the edges of the panes. */
+  rim: boolean;
+  sparks: Sparks;
 }
 
 const KEY = "wave.beta";
-const DEFAULTS: BetaLook = { glass: "clear", picture: "columns", glow: "blue" };
+const DEFAULTS: BetaLook = { glass: "none", picture: "columns", glow: "blue", rim: true, sparks: "usual" };
 
 function kept(): BetaLook {
   try {
@@ -56,6 +63,8 @@ function kept(): BetaLook {
       glass: GLASSES.includes(raw.glass as Glass) ? (raw.glass as Glass) : DEFAULTS.glass,
       picture: PICTURES.includes(raw.picture as Picture) ? (raw.picture as Picture) : DEFAULTS.picture,
       glow: GLOW_IDS.includes(raw.glow as Glow) ? (raw.glow as Glow) : DEFAULTS.glow,
+      rim: raw.rim !== false,
+      sparks: SPARKS.includes(raw.sparks as Sparks) ? (raw.sparks as Sparks) : DEFAULTS.sparks,
     };
   } catch {
     return DEFAULTS;
@@ -73,12 +82,14 @@ export function chooseBeta(change: Partial<BetaLook>): void {
   }
 }
 
+export const resetBeta = (): void => chooseBeta(DEFAULTS);
+
 /** What may be shown now: a picture or colour of a plan that ran out steps back to a free one. */
 export function useBetaShown(): BetaLook {
   const look = useBetaLook();
   const tier = useTier();
   return {
-    glass: look.glass,
+    ...look,
     picture: allows(tier, tierFor(look.picture)) ? look.picture : DEFAULTS.picture,
     glow: allows(tier, tierFor(look.glow)) ? look.glow : DEFAULTS.glow,
   };

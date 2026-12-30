@@ -1995,6 +1995,15 @@
       "glass_blur_line": "Light and soft",
       "glass_none": "No glass",
       "glass_none_line": "Solid panels, less work for the device",
+      "rim": "Light on the edges",
+      "rim_line": "Coloured light on the edges of the menu and the player, it follows the pointer.",
+      "rim_solid": "There is none without glass.",
+      "sparks": "Sparks on a press",
+      "sparks_line": "Dots under the finger and petals after a like.",
+      "sparks_calm": "The Animations section turns them off now.",
+      "sparks_off": "None",
+      "sparks_few": "Few",
+      "sparks_usual": "Usual",
       "picture": "Figure on Home",
       "picture_line": "Drawn with dots, moves with the music.",
       "picture_wave": "Wave",
@@ -2408,7 +2417,7 @@
       "save_error": "WaVe couldn't save its copy. Free some disk space and try again",
       "media_error": "This file doesn't play here. Save it as MP4 (H.264) or WebM and choose it again",
       "reset_all": "Reset the whole look",
-      "reset_all_desc": "Returns the wallpaper, theme, fonts and custom CSS to their defaults. Your saved themes and CSS stay for later"
+      "reset_all_desc": "Returns the wallpaper, theme, glass, figure, sparks, fonts and custom CSS to their defaults. Your saved themes and CSS stay for later"
     },
     "language": {
       "label": "Language",
@@ -2840,6 +2849,8 @@
       "scene": "visualizer, animation",
       "theme": "color, colour, preset",
       "dark": "dark mode, light mode, black, amoled, oled, night",
+      "rim": "outline, border, blue, glow, rim",
+      "sparks": "dots, particles, tap, click, petals",
       "accent": "color from cover",
       "css": "style, stylesheet",
       "fonts": "typeface, text size",

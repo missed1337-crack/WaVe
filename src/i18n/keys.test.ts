@@ -45,6 +45,7 @@ const DYNAMIC: Record<string, string[]> = {
   "ui.sizes.zone_": ["all", "menu", "player", "arts", "title", "covers", "mixes", "shelves", "page", "queue", "settings", "popups", "windows"],
   "ui.sizes.knob_": ["size", "width", "height", "icons", "text", "cover", "list", "round", "cover_round"],
   "ui.beta.glass_": ["clear", "clear_line", "blur", "blur_line", "none", "none_line"],
+  "ui.beta.sparks_": ["off", "few", "usual"],
   "ui.beta.picture_": ["wave", "columns", "planet", "hands", "chrome", "statue", "petals", "david", "temple", "amphora", "helmet", "wings", "skull"],
   "ui.beta.glow_": ["moon", "blue", "blood", "toxic", "gold", "violet"],
   "ui.plans.": ["free", "plus", "pro"].flatMap((id) => ["name", "line", "has_1", "has_2", "has_3", "has_4"].map((key) => `${id}.${key}`)).concat("free.has_5"),

@@ -46,7 +46,13 @@
 .sky > i {
   position: absolute;
   border-radius: 50%;
-  background: radial-gradient(ellipse at 40% 45%, color-mix(in oklab, var(--beta-glow, #8b91a3) 55%, white) 0, var(--beta-glow, #5c6170) 24%, color-mix(in oklab, var(--beta-glow, #3a3e4a) 45%, black) 52%, transparent 71%);
+  background: radial-gradient(
+    ellipse at 40% 45%,
+    color-mix(in oklab, var(--beta-glow, #8b91a3) 55%, white) 0,
+    var(--beta-glow, #5c6170) 24%,
+    color-mix(in oklab, var(--beta-glow, #3a3e4a) 45%, black) 52%,
+    transparent 71%
+  );
   filter: blur(46px);
   opacity: 0.5;
   will-change: transform;
@@ -289,45 +295,65 @@
   }
 }
 
+/* only words: the chosen one is bright and has a line under it */
 .pictures {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 2px 22px;
 }
 
 .pictures > button {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 38px;
-  padding: 0 15px;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0;
   border: 0;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--n-ink) 8%, transparent);
-  color: var(--n-ink);
-  font: 500 13.5px/1.2 var(--n-font);
+  border-radius: 6px;
+  background: none;
+  color: var(--n-ink-2);
+  font: 500 14px/1.2 var(--n-font);
   cursor: pointer;
-  transition:
-    scale 0.4s cubic-bezier(0.2, 1.5, 0.35, 1),
-    background-color 0.2s;
+  transition: color 0.2s;
 }
 
-.pictures > button:hover {
-  background: color-mix(in srgb, var(--n-ink) 15%, transparent);
+.pictures > button::after {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  content: "";
+  transform: scaleX(0);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.pictures > button:active {
-  scale: 0.94;
+.pictures > button:hover,
+.pictures > button[aria-pressed="true"] {
+  color: var(--n-ink);
+}
+
+.pictures > button[aria-pressed="true"]::after {
+  transform: none;
 }
 
 .pictures > button:focus-visible {
   outline: 2px solid var(--n-ring, var(--n-ink));
-  outline-offset: 2px;
+  outline-offset: 4px;
 }
 
-.pictures > button[aria-pressed="true"] {
-  background: var(--n-control, var(--n-ink));
-  color: var(--n-on-control, var(--n-field));
+:global(:root[data-platform="android"]) .pictures > button {
+  min-height: 42px;
+}
+
+.locked {
+  width: 12px;
+  height: 12px;
+  margin-left: -2px;
+  opacity: 0.6;
 }
 
 /* Every light is shown as a small night page lit by it, the way it falls behind the real ones */

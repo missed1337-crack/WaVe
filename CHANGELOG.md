@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0.5
+
+- A new installation starts without glass; it is turned on in Settings, Theme, Glass. A look you have chosen yourself stays.
+- The coloured light on the edges of the menu and the player can be turned off: Settings, Theme, Light on the edges.
+- Sparks on a press: none, few or usual, in the same place.
+- The figures, the styles and the accent colours in the settings are calmer: words and small dots without boxes.
+
+### По-русски
+
+- Новая установка начинается без стекла, его включают в Настройках, Тема, Стекло. Вид, который вы выбрали сами, останется.
+- Цветную подсветку краёв меню и плеера можно выключить: Настройки, Тема, «Подсветка краёв».
+- Искры при нажатии: нет, мало или обычно, там же.
+- Фигуры, стили и цвета акцента в настройках стали спокойнее: слова и маленькие кружки без плашек.
+
 ## 2.0.4
 
 - The glass can be turned off: Settings, Theme, Glass, No glass. The menu, the player and every window become solid, nothing is blurred.

@@ -30,12 +30,7 @@ interface PendingCss {
 
 function ThemeSwatch({ theme, mode }: { theme: NuvoTheme; mode: "light" | "dark" }): JSX.Element {
   const roles = rolesFor(theme, theme.modes[mode] ? mode : theme.defaultMode);
-  return (
-    <span className={`${sections.presetIcon} ${styles.themeIcon}`} style={{ background: roles.field }} aria-hidden="true">
-      <span style={{ background: roles.raised }} />
-      <i style={{ background: roles.accent }} />
-    </span>
-  );
+  return <i className={styles.themeDot} style={{ background: roles.accent }} aria-hidden="true" />;
 }
 
 export function ThemeLibrary(): JSX.Element {
@@ -132,10 +127,7 @@ export function ThemeLibrary(): JSX.Element {
               }}
             >
               <ThemeSwatch theme={theme} mode={mode} />
-              <span className={sections.presetText}>
-                <span className={sections.presetName}>{theme.name}</span>
-                <span className={sections.presetMode}>{t("appearance.theme.custom")}</span>
-              </span>
+              {theme.name}
             </button>
           ))}
         </div>

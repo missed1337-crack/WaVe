@@ -3,7 +3,7 @@ import { motionNow, reducedEffectsNow, type Motion } from "../effects";
 import { usePlayerStore } from "../ports/player";
 import { onWeb, phone } from "../ports/platform";
 import { setLight } from "../ports/theme";
-import { GLOWS, MOON, useBetaShown } from "./betaStore";
+import { GLOWS, MOON, useBetaLook, useBetaShown } from "./betaStore";
 import { watchLenses } from "./lens";
 import styles from "./beta.module.css";
 
@@ -22,6 +22,8 @@ interface Bit {
 const TAU = Math.PI * 2;
 const RING = 26;
 const PETALS = 22;
+const FEW_RING = 10;
+const FEW_PETALS = 8;
 const MAX_BITS = 260;
 const TILTS = "[data-mix], [data-song], [data-flip], [data-tilt]";
 const TILT_DEG = 9;
@@ -29,18 +31,30 @@ const TILT_DEG = 9;
 const TILT_TOUCH_DEG = 26;
 const TILT_SHARE: Record<Motion, number> = { none: 0, little: 0.5, usual: 1, lots: 1.7 };
 
-const ring = (x: number, y: number): Bit[] =>
-  Array.from({ length: RING }, (_, at) => {
-    const angle = (at / RING) * TAU;
-    const speed = 95 + (at % 2) * 55;
-    return { x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, age: 0, life: 0.55, size: 1.5, turn: 0, petal: false };
+const ring = (x: number, y: number, few: boolean): Bit[] => {
+  const count = few ? FEW_RING : RING;
+  return Array.from({ length: count }, (_, at) => {
+    const angle = (at / count) * TAU;
+    const speed = few ? 80 : 95 + (at % 2) * 55;
+    return { x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, age: 0, life: few ? 0.4 : 0.55, size: few ? 1.1 : 1.5, turn: 0, petal: false };
   });
+};
 
-const bloom = (x: number, y: number): Bit[] =>
-  Array.from({ length: PETALS }, () => {
+const bloom = (x: number, y: number, few: boolean): Bit[] =>
+  Array.from({ length: few ? FEW_PETALS : PETALS }, () => {
     const angle = Math.random() * TAU;
     const speed = 60 + Math.random() * 190;
-    return { x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 130, age: 0, life: 1.2 + Math.random() * 0.9, size: 5 + Math.random() * 7, turn: Math.random() * TAU, petal: true };
+    return {
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 130,
+      age: 0,
+      life: 1.2 + Math.random() * 0.9,
+      size: 5 + Math.random() * 7,
+      turn: Math.random() * TAU,
+      petal: true,
+    };
   });
 
 /** Rings of dots under a press and petals after a like. The canvas sleeps while there is nothing to draw. */
@@ -94,8 +108,10 @@ function useSparks(canvasRef: React.RefObject<HTMLCanvasElement | null>): void {
         context.clearRect(0, 0, canvas.width, canvas.height);
       }
     };
-    const add = (more: Bit[]) => {
-      if (reducedEffectsNow() || motionNow() === "little") return;
+    const add = (make: (x: number, y: number, few: boolean) => Bit[], x: number, y: number) => {
+      const { sparks } = useBetaLook.getState();
+      if (sparks === "off" || reducedEffectsNow() || motionNow() === "little") return;
+      const more = make(x, y, sparks === "few");
       bits = [...bits, ...more].slice(-MAX_BITS);
       if (handle) return;
       const ratio = Math.min(2, window.devicePixelRatio || 1);
@@ -107,7 +123,7 @@ function useSparks(canvasRef: React.RefObject<HTMLCanvasElement | null>): void {
     };
     const press = (event: PointerEvent) => {
       const target = event.target instanceof Element ? event.target.closest("button, a, [role=button], [role=link], [role=menuitem]") : null;
-      if (target && event.button === 0) add(ring(event.clientX, event.clientY));
+      if (target && event.button === 0) add(ring, event.clientX, event.clientY);
     };
     let wait = 0;
     const like = (event: MouseEvent) => {
@@ -117,7 +133,7 @@ function useSparks(canvasRef: React.RefObject<HTMLCanvasElement | null>): void {
       wait = window.setTimeout(() => {
         if (!button.isConnected || !button.hasAttribute("data-liked")) return;
         const box = button.getBoundingClientRect();
-        add(bloom(box.left + box.width / 2, box.top + box.height / 2));
+        add(bloom, box.left + box.width / 2, box.top + box.height / 2);
       }, 90);
     };
     document.addEventListener("pointerdown", press, true);
@@ -199,7 +215,14 @@ function useRimLight(): void {
       }
     };
     const move = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse" || reducedEffectsNow() || motionNow() === "none" || document.documentElement.dataset.glass === "none") return;
+      if (
+        event.pointerType !== "mouse" ||
+        reducedEffectsNow() ||
+        motionNow() === "none" ||
+        document.documentElement.dataset.glass === "none" ||
+        !useBetaLook.getState().rim
+      )
+        return;
       at = { x: event.clientX, y: event.clientY };
       if (!handle) handle = requestAnimationFrame(shine);
     };
@@ -223,9 +246,21 @@ function useSongTurn(): void {
     if (!id || reducedEffectsNow()) return;
     for (const player of document.querySelectorAll("[data-island]")) {
       const cover = player.querySelector("img")?.parentElement;
-      cover?.animate([{ opacity: 0, transform: "scale(.88)" }, { opacity: 1, transform: "none" }], { duration: 460, easing: "cubic-bezier(.16,1,.3,1)" });
+      cover?.animate(
+        [
+          { opacity: 0, transform: "scale(.88)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 460, easing: "cubic-bezier(.16,1,.3,1)" },
+      );
       const words = player.querySelector("[data-island-title]")?.parentElement ?? cover?.nextElementSibling;
-      words?.animate([{ opacity: 0, transform: "translateY(12px)", filter: "blur(6px)" }, { opacity: 1, transform: "none", filter: "none" }], { duration: 520, delay: 90, fill: "backwards", easing: "cubic-bezier(.16,1,.3,1)" });
+      words?.animate(
+        [
+          { opacity: 0, transform: "translateY(12px)", filter: "blur(6px)" },
+          { opacity: 1, transform: "none", filter: "none" },
+        ],
+        { duration: 520, delay: 90, fill: "backwards", easing: "cubic-bezier(.16,1,.3,1)" },
+      );
     }
   }, [id]);
 }
@@ -244,7 +279,11 @@ export const bends = !onWeb || "chrome" in window;
 
 /** Marks the page with the chosen glass and carries everything that moves over it. */
 export function BetaLayer(): JSX.Element {
-  const { glass, glow } = useBetaShown();
+  const { glass, glow, rim } = useBetaShown();
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-no-rim", !rim);
+    return () => document.documentElement.removeAttribute("data-no-rim");
+  }, [rim]);
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.glass = glass;

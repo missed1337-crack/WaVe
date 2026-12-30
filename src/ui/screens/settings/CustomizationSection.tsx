@@ -14,6 +14,7 @@ import {
   wallpaperKind,
   type WallpaperFit,
 } from "../../ports/settings";
+import { resetBeta } from "../../beta/betaStore";
 import { WallpaperMedia, useDimFloor } from "../../field/Field";
 import { FLOOR_BLUR } from "../../field/wallpaperTone";
 import { MEDIA_REFUSALS, MEDIA_TYPES } from "../../mediaFiles";
@@ -30,6 +31,7 @@ export async function resetCustomization(): Promise<void> {
   const look = useCustomizationStore.getState();
   look.resetAll();
   look.setPreset("nuvo");
+  resetBeta();
   const appearance = useAppearanceStore.getState();
   const saved = await appearance.save({
     active: { presetId: "nuvo" },
@@ -336,7 +338,12 @@ export function MotionSection(): JSX.Element {
         descKey="settings.motion.description"
         explained
         control={
-          <Segmented label={t("settings.motion.title")} options={MOTIONS.map((value) => ({ value, label: motionLabels[value] }))} value={motion} onChange={setMotion} />
+          <Segmented
+            label={t("settings.motion.title")}
+            options={MOTIONS.map((value) => ({ value, label: motionLabels[value] }))}
+            value={motion}
+            onChange={setMotion}
+          />
         }
       />
       <SettingRow

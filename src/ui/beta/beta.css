@@ -22,7 +22,13 @@
   --float-blur: blur(14px) saturate(1.6) !important;
   --desktop-bar: color-mix(in srgb, var(--float-tint) 34%, transparent) !important;
   --n-panel-rim: inset 0 0 0 1px color-mix(in srgb, #fff 13%, transparent), inset 0 1px 0 rgb(255 255 255 / 20%) !important;
-  --n-pane-sheen: linear-gradient(165deg, color-mix(in srgb, #fff 11%, transparent), transparent 34%, transparent 80%, color-mix(in srgb, #fff 6%, transparent)) !important;
+  --n-pane-sheen: linear-gradient(
+    165deg,
+    color-mix(in srgb, #fff 11%, transparent),
+    transparent 34%,
+    transparent 80%,
+    color-mix(in srgb, #fff 6%, transparent)
+  ) !important;
 }
 
 :root[data-interface="beta"][data-glass="clear"]:not([data-reduce-effects]) [data-lensed] {
@@ -61,6 +67,11 @@
   --n-drop-rim: inset 0 0 0 1px color-mix(in srgb, var(--n-ink) 10%, transparent) !important;
 }
 
+/* solid panes stay near the dark page instead of standing out as grey plates */
+:root[data-ui="nuvo"][data-interface="beta"][data-glass="none"]:not([data-theme="light"], [data-black]) {
+  --float-solid: color-mix(in srgb, color-mix(in srgb, var(--float-tint) 45%, #0b0c10) 95%, var(--n-ink));
+}
+
 /* the samples in the settings go on showing what they are */
 :root[data-interface="beta"][data-glass="none"] :not([data-pane]),
 :root[data-interface="beta"][data-glass="none"] :is(*)::before,
@@ -70,7 +81,8 @@
 }
 
 /* light runs along the edge of the glass after the pointer; without one it rests at the upper left */
-:root[data-ui="nuvo"][data-interface="beta"]:not([data-reduce-effects], [data-glass="none"]) :is([data-zone][data-lens], [data-island], [data-pane-rim])::before {
+:root[data-ui="nuvo"][data-interface="beta"]:not([data-reduce-effects], [data-no-rim], [data-glass="none"])
+  :is([data-zone][data-lens], [data-island], [data-pane-rim])::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -88,7 +100,8 @@
 }
 
 /* and a wide soft reflection lies on the pane itself */
-:root[data-ui="nuvo"][data-interface="beta"]:not([data-reduce-effects], [data-glass="none"]) :is([data-zone][data-lens], [data-island], [data-pane-rim])::after {
+:root[data-ui="nuvo"][data-interface="beta"]:not([data-reduce-effects], [data-no-rim], [data-glass="none"])
+  :is([data-zone][data-lens], [data-island], [data-pane-rim])::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -164,7 +177,6 @@
   :root[data-interface="beta"]:not([data-reduce-effects]) [role="menu"] [role^="menuitem"]:nth-child(n + 5) {
     animation-delay: 120ms;
   }
-
 }
 
 @keyframes beta-page {
