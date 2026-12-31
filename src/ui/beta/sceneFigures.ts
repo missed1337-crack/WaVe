@@ -1,8 +1,15 @@
 /** The marching every 3D figure shares, and the figures of the antique hall. */
 export const MARCH = `
+// "+ min(time, 0.0)" adds nothing, but it keeps the compiler of Windows from writing the loop out, which froze the page for seconds
 vec3 normal(vec3 p) {
-  vec2 e = vec2(0.004, 0.0);
-  return normalize(vec3(map(p + e.xyy) - map(p - e.xyy), map(p + e.yxy) - map(p - e.yxy), map(p + e.yyx) - map(p - e.yyx)));
+  vec3 n = vec3(0.0);
+  for (int i = 0; i < 64; i++) {
+    float k = float(i);
+    if (k > 5.5 + min(time, 0.0)) break;
+    vec3 e = (1.0 - 2.0 * mod(k, 2.0)) * step(abs(vec3(0.0, 1.0, 2.0) - floor(k / 2.0)), vec3(0.5));
+    n += e * map(p + e * 0.004);
+  }
+  return normalize(n);
 }
 float march(vec3 from, vec3 ray) {
   float far = 0.0;

@@ -1,6 +1,8 @@
 import { BetaSettings } from "../../beta/BetaSettings";
-import { useId, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type CSSProperties, type JSX, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "../../components/Button";
+import panel from "../../components/ChoicePanel.module.css";
+import { Lens } from "../../components/Lens";
 import { useSizes } from "../../sizes/sizes";
 import { useModalStore } from "../../ports/navigation";
 import { Icon } from "../../icons/Icon";
@@ -8,7 +10,7 @@ import { CUSTOM_PREFIX, useAppearanceStore } from "../../ports/appearance";
 import { phone } from "../../ports/platform";
 import { useTranslation } from "../../ports/i18n";
 import { LOCALE_OPTIONS, PRIMARY_LOCALES, useCustomizationStore, type Locale } from "../../ports/settings";
-import { PRESETS, revealThemeChange, useSetThemeMode, useThemeMode, type ThemeMode } from "../../ports/theme";
+import { PRESETS, revealThemeChange, useLook, useSetThemeMode, useThemeMode, type ThemeMode } from "../../ports/theme";
 import { Segmented, SettingBlock, SettingGroup, SettingRow, Switch } from "./controls";
 import { AccentSwatches } from "./AccentBlock";
 import { CustomCssBlock, ResetAppearanceRow } from "./CustomCssBlock";
@@ -16,7 +18,7 @@ import { ResetAllRow } from "./CustomizationSection";
 import { ThemeLibrary } from "./ThemeLibrary";
 import styles from "./sections.module.css";
 
-const COLUMNS = 3;
+const COLUMNS = 5;
 type ModeCard = ThemeMode | "black";
 const MODES: ModeCard[] = ["system", "light", "dark", "black"];
 
@@ -30,6 +32,8 @@ export function PresetGrid(): JSX.Element {
     setPreset(id);
     if (custom) void useAppearanceStore.getState().save({ active: { presetId: id } });
   };
+  const { mode } = useLook();
+  const lens = useId();
   const gridRef = useRef<HTMLDivElement>(null);
 
   const moveFocus = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -49,9 +53,10 @@ export function PresetGrid(): JSX.Element {
   };
 
   return (
-    <div ref={gridRef} role="group" aria-label={t("settings.preset.title")} className={styles.presets} onKeyDown={moveFocus} data-tour="presets">
+    <div ref={gridRef} role="group" aria-label={t("settings.preset.title")} className={panel.panel} onKeyDown={moveFocus} data-tour="presets">
       {PRESETS.map((preset) => {
         const pressed = preset.id === active && !custom;
+        const tokens = preset.tokens[mode] ?? preset.tokens[preset.modes[0]];
         return (
           <button
             key={preset.id}
@@ -59,9 +64,11 @@ export function PresetGrid(): JSX.Element {
             data-preset={preset.id}
             aria-pressed={pressed}
             tabIndex={pressed || (custom && preset.id === active) ? 0 : -1}
-            className={styles.preset}
+            className={panel.choice}
             onClick={() => revealThemeChange(() => pick(preset.id))}
           >
+            {pressed ? <Lens group={lens} value={preset.id} radius={18} /> : null}
+            <span className={panel.drop} style={{ "--page": tokens?.["n-field"], "--drop": tokens?.["n-accent"] } as CSSProperties} aria-hidden="true" />
             {t(`settings.preset.names.${preset.id}`)}
           </button>
         );

@@ -29,6 +29,9 @@ const inTurn = (make: () => void): void => {
   );
 };
 
+/** The width at which the page takes its phone form. */
+export const narrow = (): MediaQueryList => matchMedia("(width <= 900px)");
+
 export const calm = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** A phone gives a page only a few drawing contexts, so the figures of a row draw in turn on this one. */

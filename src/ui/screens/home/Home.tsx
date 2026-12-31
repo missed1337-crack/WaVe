@@ -59,38 +59,44 @@ function useOfflineHome(mixes: HomeMix[] | null): { mixes: HomeMix[]; songs: Tra
   return kept;
 }
 
-const ALPHA_SEEN = "wave.welcome.alpha-1.0";
+const NEWS_SEEN = "wave.welcome.2.2";
 
 function Welcome({ ru, online }: { ru: boolean; online: boolean }) {
   const [open, setOpen] = useState(() => {
-    try { return !localStorage.getItem(ALPHA_SEEN); }
-    catch { return false; }
+    try {
+      return !localStorage.getItem(NEWS_SEEN);
+    } catch {
+      return false;
+    }
   });
   return (
     <>
-      <AlphaWelcome ru={ru} open={open} setOpen={setOpen} />
+      <ReleaseNews ru={ru} open={open} setOpen={setOpen} />
       <TasteAsk ready={!open && online} />
     </>
   );
 }
 
-function AlphaWelcome({ ru, open, setOpen }: { ru: boolean; open: boolean; setOpen: (open: boolean) => void }) {
+function ReleaseNews({ ru, open, setOpen }: { ru: boolean; open: boolean; setOpen: (open: boolean) => void }) {
   const close = () => {
     setOpen(false);
-    try { localStorage.setItem(ALPHA_SEEN, "1"); }
-    catch { /* The dialog still closes if storage is unavailable. */ }
+    try {
+      localStorage.setItem(NEWS_SEEN, "1");
+    } catch {
+      /* The dialog still closes if storage is unavailable. */
+    }
   };
   return (
     <Sheet
       glass
       open={open}
       onClose={close}
-      title={ru ? "Наконец-то вышла WaVe Alpha 1.0!" : "WaVe Alpha 1.0 is finally here!"}
+      title={ru ? "Вышел релиз WaVe 2.2" : "WaVe 2.2 is out"}
       actions={[{ label: ru ? "Начать слушать" : "Start listening", primary: true, onClick: close }]}
     >
       {ru
-        ? "Спасибо, что вы с нами! Теперь площадку можно выбрать прямо в строке поиска. А если трек не запустится, WaVe попробует найти его на другой площадке."
-        : "Thanks for being here! Pick a service right in the search bar. If a track won’t play, WaVe will try to find it on the other service."}
+        ? "Спасибо, что вы с нами! Фигуру и тему теперь выбирают на одной панели в разделе «Тема». А лайки и плейлисты из Яндекс Музыки можно перенести в разделе «Импорт музыки»."
+        : "Thanks for being here! The figure and the theme are now picked on one panel under Theme. Likes and playlists from Yandex Music can be moved over under Import music."}
     </Sheet>
   );
 }
@@ -150,15 +156,16 @@ export function Home(): JSX.Element | null {
 
   // shelves of an artist change from day to day: the first and the second of them have a place each
   const likes = sections.filter(({ key }) => key.startsWith("like:"));
-  const placeOf = (section: { key: string }) => (section.key.startsWith("like:") ? `like-${likes.findIndex(({ key }) => key === section.key) + 1}` : section.key.replace(/:offline$/, ""));
+  const placeOf = (section: { key: string }) =>
+    section.key.startsWith("like:") ? `like-${likes.findIndex(({ key }) => key === section.key) + 1}` : section.key.replace(/:offline$/, "");
   const ru = locale === "ru";
   const groups = [
     { id: "all", name: ru ? "Всё" : "All", show: (_: string) => true },
     { id: "mix", name: ru ? "Миксы" : "Mixes", show: (k: string) => k === "mixes" },
     { id: "new", name: ru ? "Открытия" : "Discover", show: (k: string) => k === "discover" || k.startsWith("shuffle") || k.startsWith("genre:") },
     { id: "artists", name: ru ? "Артисты" : "Artists", show: (k: string) => k.startsWith("like:") },
-  ].filter(g => sections.some(s => g.show(s.key)));
-  const selected = groups.find(g => g.id === filter) ?? groups[0];
+  ].filter((g) => sections.some((s) => g.show(s.key)));
+  const selected = groups.find((g) => g.id === filter) ?? groups[0];
   const arranged = arrange(sections, placeOf);
   // Home opens with the wave as a stage; its tabs stand under it and never take it away
   const stage = sections.find((section) => section.key === "wave");
@@ -167,9 +174,11 @@ export function Home(): JSX.Element | null {
       <Welcome ru={ru} online={!offline} />
       {stage?.node}
       <header className={styles.welcome}>
-        <h1 data-beta-title=""><span>{account ? (ru ? "Привет, " : "Hi, ") + account.user : ru ? "Для вас" : "For you"}</span></h1>
+        <h1 data-beta-title="">
+          <span>{account ? (ru ? "Привет, " : "Hi, ") + account.user : ru ? "Для вас" : "For you"}</span>
+        </h1>
         <div className={look.sectionSwitch}>
-          {groups.map(group => (
+          {groups.map((group) => (
             <button key={group.id} type="button" aria-pressed={selected === group} onClick={() => setFilter(group.id)}>
               {selected === group && <Lens group="home-feed" value={group.id} radius={17} />}
               {group.name}
@@ -178,17 +187,21 @@ export function Home(): JSX.Element | null {
         </div>
       </header>
       <div key={selected.id} className={styles.feed} data-arrange="home">
-      {arranged.items.filter(s => s !== stage && selected.show(s.key)).map((section, index) => (
-        <div key={section.key} {...arranged.marks(placeOf(section))}>
-          {section.own ? (
-            section.node
-          ) : (
-            <Enter index={index} screen="home">
-              <div data-zone={section.key === "discover" ? "covers" : section.key === "mixes" ? "mixes" : section.key === "wave" ? undefined : "shelves"}>{section.node}</div>
-            </Enter>
-          )}
-        </div>
-      ))}
+        {arranged.items
+          .filter((s) => s !== stage && selected.show(s.key))
+          .map((section, index) => (
+            <div key={section.key} {...arranged.marks(placeOf(section))}>
+              {section.own ? (
+                section.node
+              ) : (
+                <Enter index={index} screen="home">
+                  <div data-zone={section.key === "discover" ? "covers" : section.key === "mixes" ? "mixes" : section.key === "wave" ? undefined : "shelves"}>
+                    {section.node}
+                  </div>
+                </Enter>
+              )}
+            </div>
+          ))}
       </div>
       <HiddenLinkSlot />
     </div>

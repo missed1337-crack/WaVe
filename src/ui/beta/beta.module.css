@@ -296,66 +296,6 @@
 }
 
 /* only words: the chosen one is bright and has a line under it */
-.pictures {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 22px;
-}
-
-.pictures > button {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: var(--n-ink-2);
-  font: 500 14px/1.2 var(--n-font);
-  cursor: pointer;
-  transition: color 0.2s;
-}
-
-.pictures > button::after {
-  position: absolute;
-  right: 0;
-  bottom: 4px;
-  left: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: currentColor;
-  content: "";
-  transform: scaleX(0);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.pictures > button:hover,
-.pictures > button[aria-pressed="true"] {
-  color: var(--n-ink);
-}
-
-.pictures > button[aria-pressed="true"]::after {
-  transform: none;
-}
-
-.pictures > button:focus-visible {
-  outline: 2px solid var(--n-ring, var(--n-ink));
-  outline-offset: 4px;
-}
-
-:global(:root[data-platform="android"]) .pictures > button {
-  min-height: 42px;
-}
-
-.locked {
-  width: 12px;
-  height: 12px;
-  margin-left: -2px;
-  opacity: 0.6;
-}
-
 /* Every light is shown as a small night page lit by it, the way it falls behind the real ones */
 .glows {
   display: grid;

@@ -1,15 +1,17 @@
-/** The song in the window of the first page is played by the player itself, which lies ready under the page. */
-import { useEffect, useState, useSyncExternalStore, type JSX } from "react";
+/** The song of the first page is played by the player itself, which lies ready under the page. */
+import { useEffect, useSyncExternalStore } from "react";
 import { useCoverColors } from "@/data/covers/colors";
 import { windowCover } from "@/data/covers/coverUrl";
 import { searchSoundCloud } from "@/data/search/soundcloudSearch";
 import { soundBus } from "@/engine";
 import { playerEngine, playerRuntime, usePlayerStore } from "@/engine/compat";
 import type { Track } from "@/engine/types";
+import { autoPreamp } from "@/features/sound/lib/eq";
+import { useSoundStore } from "@/features/sound/store/soundStore";
 import { lyrics } from "@/lyrics";
 import { createPulse } from "@/ui/screens/home/wave/pulse";
 import { beat } from "./Figure";
-import { Stage, WAITING, type StageProps } from "./Stage";
+import { readSong, writeSong } from "./song";
 
 const SONG = "случайно наступил на шприц";
 /** The artist's own upload. */
@@ -32,25 +34,52 @@ export function playSong(song: Track): void {
   } else playerEngine.playTrack(song, [song]);
 }
 
+export const toggle = (): void => playerEngine.togglePlayPause();
+export const seek = (ms: number): void => playerEngine.seek(ms);
+
+/** Tries an equalizer on the song without writing it into the visitor's settings; null brings those back. */
+export function shape(gains: number[] | null): void {
+  const { eqEnabled, gains: own, bypass, autoGain } = useSoundStore.getState();
+  const now = gains ?? own;
+  soundBus().shapeEq({ enabled: gains ? true : eqEnabled, gains: now, preampDb: gains || autoGain ? autoPreamp(now) : 0, bypass: gains ? false : bypass });
+}
+
 const subscribeLyrics = (listener: () => void) => lyrics().subscribe(listener);
 const readLyrics = () => lyrics().getState();
 
-export function LiveStage(props: Omit<StageProps, "view" | "onPlay" | "onSeek" | "busy" | "note">): JSX.Element {
-  const { t } = props;
+/** Draws nothing: it tells the page what the player does. */
+export function LiveSong(): null {
   const track = usePlayerStore((state) => state.currentTrack);
   const status = usePlayerStore((state) => state.status);
   const durationMs = usePlayerStore((state) => state.durationMs);
   const words = useSyncExternalStore(subscribeLyrics, readLyrics);
   const colours = useCoverColors(track?.coverUrl ?? "");
-  const [positionMs, setPosition] = useState(0);
   const playing = status === "playing";
 
   useEffect(() => {
-    if (track) void lyrics().follow(track);
+    if (!track) return;
+    void lyrics().follow(track);
+    writeSong({ title: track.title, artist: track.artists, ...(track.id !== OWN && { cover: windowCover(track.coverUrl, 512) ?? "" }) });
+    // the player sets its own equalizer for every new track
+    const again = setTimeout(() => readSong().gains && shape(readSong().gains), 300);
+    return () => clearTimeout(again);
   }, [track]);
 
   useEffect(() => {
-    const read = () => setPosition(playerRuntime.getCurrentTimeMs());
+    if (colours) writeSong({ colours: [colours.color1, colours.color2] });
+  }, [colours]);
+
+  useEffect(() => {
+    writeSong({ playing, loading: !playing && status !== "paused" && status !== "idle", durationMs: durationMs || track?.durationMs || 0 });
+  }, [playing, status, durationMs, track]);
+
+  const synced = words.trackId === track?.id && words.synced;
+  const { lines, currentLine } = words;
+  useEffect(() => writeSong({ lines: synced ? lines.map((line) => line.text) : [] }), [synced, lines]);
+  useEffect(() => writeSong({ line: currentLine }), [currentLine]);
+
+  useEffect(() => {
+    const read = () => writeSong({ positionMs: playerRuntime.getCurrentTimeMs() });
     read();
     if (!playing) return;
     const timer = setInterval(read, TICK_MS);
@@ -61,6 +90,7 @@ export function LiveStage(props: Omit<StageProps, "view" | "onPlay" | "onSeek" |
     if (!playing) return;
     const pulse = createPulse();
     const stop = soundBus().subscribeSpectrum(({ bands, wave, sampleRate }) => pulse.hear(bands, wave, sampleRate));
+    const page = document.getElementById("wave-welcome");
     let last = performance.now();
     let handle = requestAnimationFrame(function step(at) {
       const seconds = Math.min(0.1, (at - last) / 1000);
@@ -69,6 +99,7 @@ export function LiveStage(props: Omit<StageProps, "view" | "onPlay" | "onSeek" |
       const ease = Math.min(1, seconds * 24);
       beat.bass += (pulse.now.beat * 0.35 + pulse.now.kick * 0.65 - beat.bass) * ease;
       beat.high += (pulse.now.high - beat.high) * ease;
+      page?.style.setProperty("--bass", beat.bass.toFixed(3));
       handle = requestAnimationFrame(step);
     });
     return () => {
@@ -76,32 +107,11 @@ export function LiveStage(props: Omit<StageProps, "view" | "onPlay" | "onSeek" |
       stop();
       beat.bass = 0;
       beat.high = 0;
+      page?.style.setProperty("--bass", "0");
     };
   }, [playing]);
 
-  const timed = words.trackId === track?.id && words.synced ? words.lines.map((line) => line.text) : [];
-  const quiet = status === "paused" || status === "idle";
-  return (
-    <Stage
-      {...props}
-      busy={!playing && !quiet}
-      note={playing ? t.demo.note : !quiet ? t.demo.starting : positionMs === 0 ? t.demo.again : ""}
-      view={{
-        title: track?.title ?? WAITING.title,
-        artist: track?.artists ?? WAITING.artist,
-        cover: (track && windowCover(track.coverUrl, 512)) ?? "",
-        colours: colours ? [colours.color1, colours.color2] : null,
-        playing,
-        positionMs,
-        durationMs: durationMs || track?.durationMs || 0,
-        lines: timed,
-        line: words.currentLine,
-      }}
-      onPlay={() => playerEngine.togglePlayPause()}
-      onSeek={(ms) => {
-        setPosition(ms);
-        playerEngine.seek(ms);
-      }}
-    />
-  );
+  // the visitor's own sound comes back when the page goes
+  useEffect(() => () => shape(null), []);
+  return null;
 }

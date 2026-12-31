@@ -1,13 +1,14 @@
 import "@/ui/fonts.css";
-import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type JSX, type ReactNode } from "react";
-import { SCENE_IDS } from "@/ui/beta/sceneShader";
+import { useEffect, useRef, useState, type CSSProperties, type JSX, type ReactNode } from "react";
 import { Icon } from "@/ui/icons/Icon";
 import { CONTACT, PRICE } from "@/ui/plans/plansState";
 import logo from "@/wave.png";
-import { playerStarted } from "../started";
-import { calm, Figure } from "./Figure";
-import type { LiveStage } from "./live";
-import { Stage, WAITING } from "./Stage";
+import { calm, Figure, narrow } from "./Figure";
+import { Demo } from "./Demo";
+import { Equalizer } from "./Equalizer";
+import { Figures, Import, Karaoke } from "./Scenes";
+import { livePart, openThrough, toggleSong, useSong } from "./song";
+import { Stage } from "./Stage";
 import { russian, texts, type Texts } from "./texts";
 import styles from "./welcome.module.css";
 
@@ -15,10 +16,10 @@ declare const __APP_VERSION__: string;
 
 const CODE = "https://github.com/missed1337-crack/WaVe";
 const FILES = `${CODE}/releases/latest/download/WaVe-${__APP_VERSION__}`;
+/** 2.2.0 is spoken of as 2.2. */
+const RELEASE = __APP_VERSION__.replace(/\.0$/, "");
 const COLOURS = ["#c9cdd8", "#1d7dff", "#ff1f3d", "#7dff2a", "#ffb02e", "#9a4dff"];
 const USUAL = { corners: 32, size: 50, colour: COLOURS[1] };
-
-type Live = ComponentType<Parameters<typeof LiveStage>[0]>;
 
 /** Comes in once it is reached; without motion it is simply there. */
 function Reveal({ children, className, id }: { children: ReactNode; className?: string; id?: string }): JSX.Element {
@@ -38,24 +39,35 @@ function Reveal({ children, className, id }: { children: ReactNode; className?: 
   );
 }
 
-function Player({ t, onEnter, onOpen }: { t: Texts; onEnter(): Promise<void>; onOpen(): void }): JSX.Element {
-  const [step, setStep] = useState<"waiting" | "starting" | "failed">("waiting");
-  const [live, setLive] = useState<{ Stage: Live } | null>(null);
-  const start = async () => {
-    if (step === "starting") return;
-    setStep("starting");
-    try {
-      const [{ LiveStage: Loaded, findSong, playSong }] = await Promise.all([import("./live"), onEnter()]);
-      const [song] = await Promise.all([findSong(), playerStarted]);
-      playSong(song);
-      setLive({ Stage: Loaded });
-    } catch {
-      setStep("failed");
-    }
-  };
-  if (live) return <live.Stage t={t} onOpen={onOpen} />;
-  const note = step === "starting" ? t.demo.starting : step === "failed" ? t.demo.failed : "";
-  return <Stage view={WAITING} t={t} busy={step === "starting"} note={note} onPlay={() => void start()} onSeek={() => undefined} onOpen={null} />;
+/** The player's side of the song, once there is one. */
+function LivePart(): JSX.Element | null {
+  const { step } = useSong();
+  const Part = step === "live" ? livePart() : null;
+  return Part && <Part />;
+}
+
+function HearButton({ t }: { t: Texts }): JSX.Element {
+  const { playing, loading } = useSong();
+  return (
+    <button type="button" className={styles.soft} aria-busy={loading} onClick={() => void toggleSong()}>
+      <Icon name={playing ? "pause" : "play"} size={20} />
+      {playing ? t.demo.pause : loading ? t.demo.starting : t.sound.hear}
+    </button>
+  );
+}
+
+/** The words light up as the page is read. */
+function Lit({ text }: { text: string }): JSX.Element {
+  const words = text.split(" ");
+  return (
+    <p className={styles.lit} data-rise="" style={{ "--words": words.length } as CSSProperties}>
+      {words.map((word, index) => (
+        <span key={index} style={{ "--index": index } as CSSProperties}>
+          {word}{" "}
+        </span>
+      ))}
+    </p>
+  );
 }
 
 function Editor({ t }: { t: Texts }): JSX.Element {
@@ -81,11 +93,25 @@ function Editor({ t }: { t: Texts }): JSX.Element {
       <div className={styles.knobs}>
         <label>
           {t.editor.corners}
-          <input type="range" min={0} max={48} value={look.corners} onChange={(event) => setLook({ ...look, corners: Number(event.target.value) })} />
+          <input
+            type="range"
+            min={0}
+            max={48}
+            value={look.corners}
+            style={{ "--part": look.corners / 48 } as CSSProperties}
+            onChange={(event) => setLook({ ...look, corners: Number(event.target.value) })}
+          />
         </label>
         <label>
           {t.editor.size}
-          <input type="range" min={0} max={100} value={look.size} onChange={(event) => setLook({ ...look, size: Number(event.target.value) })} />
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={look.size}
+            style={{ "--part": look.size / 100 } as CSSProperties}
+            onChange={(event) => setLook({ ...look, size: Number(event.target.value) })}
+          />
         </label>
         <div role="radiogroup" aria-label={t.editor.colour}>
           <span aria-hidden="true">{t.editor.colour}</span>
@@ -109,12 +135,18 @@ function Editor({ t }: { t: Texts }): JSX.Element {
   );
 }
 
-const PARTS = ["player", "features", "plans", "questions"] as const;
+const PARTS = ["player", "try", "features", "plans", "questions"] as const;
+const PHOTOS = ["phone-skull", "phone-look", "phone", "phone-import", "phone-figure"];
+/** Where on the screen a rising part starts to stand up, and over how much of the screen it does. */
+const RISE_FROM = 1;
+const RISE_OVER = 0.72;
 
 export function Welcome({ onEnter, onOpen }: { onEnter(): Promise<void>; onOpen(): void }): JSX.Element {
   const t = texts();
   const page = useRef<HTMLDivElement>(null);
   const go = (part: string) => page.current?.querySelector(`#welcome-${part}`)?.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" });
+
+  useEffect(() => openThrough(onEnter), [onEnter]);
 
   useEffect(() => {
     const scroller = page.current;
@@ -122,17 +154,27 @@ export function Welcome({ onEnter, onOpen }: { onEnter(): Promise<void>; onOpen(
     scroller.focus({ preventScroll: true });
     if (calm()) return;
     let handle = 0;
+    const rising = [...scroller.querySelectorAll<HTMLElement>("[data-rise]")];
     const write = () => {
       handle = 0;
-      scroller.style.setProperty("--gone", String(Math.min(1, scroller.scrollTop / scroller.clientHeight)));
+      const screen = scroller.clientHeight;
+      scroller.style.setProperty("--gone", Math.min(1, scroller.scrollTop / screen).toFixed(4));
+      const tops = rising.map((part) => part.getBoundingClientRect().top);
+      rising.forEach((part, index) => {
+        const risen = (screen * RISE_FROM - tops[index]) / (screen * RISE_OVER);
+        part.style.setProperty("--rise", Math.max(0, Math.min(1, risen)).toFixed(4));
+      });
     };
+    write();
     const moved = () => {
       handle ||= requestAnimationFrame(write);
     };
     scroller.addEventListener("scroll", moved, { passive: true });
+    addEventListener("resize", moved);
     return () => {
       cancelAnimationFrame(handle);
       scroller.removeEventListener("scroll", moved);
+      removeEventListener("resize", moved);
     };
   }, []);
 
@@ -147,6 +189,7 @@ export function Welcome({ onEnter, onOpen }: { onEnter(): Promise<void>; onOpen(
         <span className={styles.brand}>
           <img src={logo} alt="" width={28} height={28} />
           WaVe
+          <small>{RELEASE}</small>
         </span>
         <nav>
           {PARTS.map((part) => (
@@ -159,12 +202,17 @@ export function Welcome({ onEnter, onOpen }: { onEnter(): Promise<void>; onOpen(
       </header>
 
       <main>
+        <LivePart />
         <section className={styles.hero}>
-          <Figure scene="hands" cell={5} className={styles.hands} />
+          <Figure scene="hands" cell={narrow().matches ? 3 : 5} className={styles.hands} />
           <h1>
-            {t.title.map((line) => (
+            {t.title.map((line, row) => (
               <span key={line}>
-                <span>{line}</span>
+                {line.split(" ").map((word, index) => (
+                  <span key={word} style={{ "--index": row * 2 + index } as CSSProperties}>
+                    {word}{" "}
+                  </span>
+                ))}
               </span>
             ))}
           </h1>
@@ -179,29 +227,73 @@ export function Welcome({ onEnter, onOpen }: { onEnter(): Promise<void>; onOpen(
           </div>
         </section>
 
+        <section className={styles.first} data-rise="">
+          <picture>
+            <source media="(width <= 900px)" srcSet="/shots/phone.webp" width={780} height={1688} />
+            <img className={styles.window} src="/shots/home.webp" alt={t.wave.shot} width={1360} height={860} draggable={false} />
+          </picture>
+        </section>
+
+        <Reveal className={styles.about}>
+          <h2>{t.wave.title}</h2>
+          <Lit text={t.wave.text} />
+        </Reveal>
+
         <Reveal id="welcome-player" className={styles.listen}>
           <h2>{t.demo.title}</h2>
-          <Player t={t} onEnter={onEnter} onOpen={onOpen} />
+          <Stage t={t} onOpen={onOpen} />
         </Reveal>
 
-        <Reveal id="welcome-features" className={styles.wide}>
+        <Reveal id="welcome-try">
           <div className={styles.words}>
-            <h2>{t.wave.title}</h2>
-            <p>{t.wave.text}</p>
+            <h2>{t.play.title}</h2>
+            <p>{t.play.text}</p>
           </div>
-          <img className={styles.window} src="/shots/home.webp" alt={t.wave.shot} width={1360} height={860} loading="lazy" draggable={false} />
+          <Demo t={t} onOpen={onOpen} />
         </Reveal>
 
-        <Reveal>
+        <Reveal id="welcome-features">
           <div className={styles.words}>
             <h2>{t.figures.title}</h2>
             <p>{t.figures.text}</p>
           </div>
-          <ul className={styles.figures}>
-            {SCENE_IDS.map((id) => (
-              <li key={id}>
-                <Figure scene={id} cell={3} small />
-                {t.figures.names[id]}
+          <Figures t={t} />
+        </Reveal>
+
+        <Reveal className={styles.split}>
+          <div className={styles.words}>
+            <h2>{t.sound.title}</h2>
+            <p>{t.sound.text}</p>
+            <HearButton t={t} />
+          </div>
+          <Equalizer t={t} />
+        </Reveal>
+
+        <Reveal className={styles.sing}>
+          <Karaoke t={t} />
+          <div className={styles.words}>
+            <h2>{t.karaoke.title}</h2>
+            <p>{t.karaoke.text}</p>
+          </div>
+        </Reveal>
+
+        <Reveal className={`${styles.split} ${styles.turned}`}>
+          <div className={styles.words}>
+            <h2>{t.move.title}</h2>
+            <p>{t.move.text}</p>
+          </div>
+          <Import t={t} />
+        </Reveal>
+
+        <Reveal className={styles.photos}>
+          <div className={styles.words}>
+            <h2>{t.photos.title}</h2>
+            <p>{t.photos.text}</p>
+          </div>
+          <ul data-rise="" tabIndex={0} aria-label={t.photos.title}>
+            {PHOTOS.map((name, index) => (
+              <li key={name} style={{ "--index": index } as CSSProperties}>
+                <img src={`/shots/${name}.webp`} alt={t.photos.names[index]} width={780} height={1688} loading="lazy" draggable={false} />
               </li>
             ))}
           </ul>
@@ -232,6 +324,9 @@ export function Welcome({ onEnter, onOpen }: { onEnter(): Promise<void>; onOpen(
           <div>
             <h2>{t.devices.title}</h2>
             <p>{t.devices.text}</p>
+            <p className={styles.release}>
+              {t.devices.release} {RELEASE}
+            </p>
             <ul>
               <li>
                 <a href={`${FILES}.exe`}>
@@ -301,14 +396,14 @@ export function Welcome({ onEnter, onOpen }: { onEnter(): Promise<void>; onOpen(
         </Reveal>
 
         <Reveal className={styles.end}>
-          <Figure scene="petals" cell={5} />
+          <Figure scene="petals" />
           <h2>{t.end}</h2>
           {openButton}
         </Reveal>
       </main>
 
       <footer className={styles.foot}>
-        <span>WaVe {__APP_VERSION__}</span>
+        <span>WaVe {RELEASE}</span>
         <a href={CODE} target="_blank" rel="noreferrer">
           {t.footer.source}
         </a>

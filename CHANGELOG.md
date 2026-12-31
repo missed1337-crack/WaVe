@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.2.0
+
+- WaVe is a release now, not an alpha.
+- The figure and the theme are chosen on one panel each: Settings, Theme.
+- The figures appear up to four times faster and no longer hold the page up while they do. They look the same.
+- The website has a new start page: a song plays right on it with its lyrics, the menus of the player can be pressed, the equalizer changes the sound. The pictures fit a phone.
+
+### По-русски
+
+- WaVe теперь релиз, а не альфа.
+- Фигуру и тему выбирают на одной панели: Настройки, Тема.
+- Фигуры появляются до четырёх раз быстрее, и страница при этом не замирает. Выглядят они так же.
+- У сайта новая начальная страница: песня играет прямо на ней вместе с текстом, меню плеера можно понажимать, эквалайзер меняет звук. Картинки подходят под телефон.
+
 ## 2.1.0
 
 - Music can be moved from a Yandex Music account: Import, From an account, Sign in to Yandex Music. Likes and playlists come over, private ones and the ones you liked too.

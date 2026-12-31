@@ -1,0 +1,90 @@
+/* One quiet pane with an even place for every choice */
+.panel {
+  display: grid;
+  grid-template-columns: repeat(var(--across, 5), minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--n-ink) 6%, transparent);
+  box-shadow: var(--n-groove);
+  isolation: isolate;
+}
+
+.choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  color: var(--n-ink-2);
+  cursor: pointer;
+  font: 560 13.5px/1.2 var(--n-font);
+  white-space: nowrap;
+  transition:
+    background-color 0.18s,
+    color 0.18s;
+}
+
+.choice[data-double] {
+  grid-column: span 2;
+}
+
+.choice:hover:not([aria-pressed="true"]),
+.choice[data-seen]:not([aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--n-ink) 7%, transparent);
+  color: var(--n-ink);
+}
+
+.choice[aria-pressed="true"] {
+  color: var(--n-on-drop);
+}
+
+.choice:focus-visible {
+  outline: 2px solid var(--n-ring, var(--n-ink));
+  outline-offset: -2px;
+}
+
+.choice > svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-left: -3px;
+  opacity: 0.6;
+}
+
+/* the page of a look with its accent lying on it */
+.drop {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 68% 68%, var(--drop) 42%, transparent 46%), var(--page);
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 26%, transparent);
+}
+
+@media (width <= 760px) {
+  .panel {
+    grid-template-columns: repeat(var(--across-phone, 2), minmax(0, 1fr));
+  }
+
+  .choice {
+    min-height: 48px;
+    font-size: 14px;
+  }
+
+  .choice[data-double] {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice {
+    transition: none;
+  }
+}

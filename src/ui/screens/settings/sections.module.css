@@ -92,60 +92,6 @@
   transform: scale(0.97);
 }
 
-/* only words, like the pictures above them */
-.presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 22px;
-}
-
-.preset {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: var(--n-ink-2);
-  font: 500 14px/1.2 var(--n-font);
-  cursor: pointer;
-  transition: color 0.2s;
-}
-
-.preset::after {
-  position: absolute;
-  right: 0;
-  bottom: 4px;
-  left: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: currentColor;
-  content: "";
-  transform: scaleX(0);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.preset:hover,
-.preset[aria-pressed="true"] {
-  color: var(--n-ink);
-}
-
-.preset[aria-pressed="true"]::after {
-  transform: none;
-}
-
-.preset:focus-visible {
-  outline: 2px solid var(--n-ring, var(--n-ink));
-  outline-offset: 4px;
-}
-
-:global(:root[data-platform="android"]) .preset {
-  min-height: 42px;
-}
-
 .modes {
   display: flex;
   flex-direction: column;

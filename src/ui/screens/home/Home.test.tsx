@@ -103,14 +103,14 @@ async function mount() {
 }
 
 describe("Home mixes", () => {
-  it("remembers dismissing the Alpha welcome", async () => {
-    localStorage.removeItem("wave.welcome.alpha-1.0");
+  it("remembers dismissing the news of the release", async () => {
+    localStorage.removeItem("wave.welcome.2.2");
     mocks.homeMixes.mockResolvedValue([]);
     await mount();
     const sheet = document.querySelector('[role="dialog"]')!;
-    expect(sheet.textContent).toContain("WaVe Alpha 1.0");
+    expect(sheet.textContent).toContain("WaVe 2.2");
     act(() => sheet.querySelector("button")!.click());
-    expect(localStorage.getItem("wave.welcome.alpha-1.0")).toBe("1");
+    expect(localStorage.getItem("wave.welcome.2.2")).toBe("1");
   });
   it("leads with For you as the first poster, then New to you and the daily mixes numbered from 2", async () => {
     mocks.homeMixes.mockResolvedValue([

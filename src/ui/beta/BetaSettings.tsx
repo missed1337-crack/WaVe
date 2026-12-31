@@ -1,10 +1,12 @@
-import { useState, type CSSProperties, type JSX } from "react";
+import { useId, useState, type CSSProperties, type JSX } from "react";
 import { usePlans } from "../plans/plansState";
 import { useTranslation } from "../ports/i18n";
 import { useCustomizationStore } from "../ports/settings";
 import { useLook } from "../ports/theme";
 import { Icon } from "../icons/Icon";
 import { useEffectsStore } from "../effects";
+import panel from "../components/ChoicePanel.module.css";
+import { Lens } from "../components/Lens";
 import { Segmented, SettingBlock, SettingGroup, SettingRow, Switch } from "../screens/settings/controls";
 import { allows, chooseBeta, GLASSES, GLOW_IDS, GLOWS, MOON, PICTURES, SPARKS, tierFor, useBetaShown, useTier, type Picture, type Tier } from "./betaStore";
 import { BetaScene } from "./BetaScene";
@@ -44,6 +46,7 @@ export function BetaSettings(): JSX.Element {
   const tier = useTier();
   const wallpaper = useCustomizationStore((state) => state.backgroundImage !== null);
   const black = useLook().black;
+  const lens = useId();
   const [seen, setSeen] = useState<Picture>(picture);
   const plans = () => usePlans.setState({ open: true });
 
@@ -103,7 +106,7 @@ export function BetaSettings(): JSX.Element {
         <div className={styles.stage}>
           <Still key={seen} picture={seen} />
         </div>
-        <div className={styles.pictures} role="group" aria-label={t("ui.beta.picture")}>
+        <div className={panel.panel} style={{ "--across": 7, "--across-phone": 3 } as CSSProperties} role="group" aria-label={t("ui.beta.picture")}>
           {PICTURES.map((id) => {
             const needs = tierFor(id);
             const open = allows(tier, needs);
@@ -111,6 +114,8 @@ export function BetaSettings(): JSX.Element {
               <button
                 key={id}
                 type="button"
+                className={panel.choice}
+                data-double={id === "wave" ? "" : undefined}
                 aria-pressed={picture === id}
                 aria-label={needs && !open ? `${t(`ui.beta.picture_${id}`)}, ${t(`ui.plans.${needs}.name`)}` : undefined}
                 title={needs && !open ? t(`ui.plans.${needs}.name`) : undefined}
@@ -123,8 +128,9 @@ export function BetaSettings(): JSX.Element {
                   else plans();
                 }}
               >
+                {picture === id ? <Lens group={lens} value={picture} radius={18} /> : null}
                 {t(`ui.beta.picture_${id}`)}
-                {needs && !open ? <Icon name="lock" size={16} className={styles.locked} /> : null}
+                {needs && !open ? <Icon name="lock" size={16} /> : null}
               </button>
             );
           })}

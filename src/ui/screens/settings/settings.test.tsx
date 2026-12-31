@@ -192,8 +192,8 @@ vi.mock("../../ports/settings", () => ({
 }));
 vi.mock("../../ports/theme", () => ({
   PRESETS: [
-    { id: "nuvo", modes: ["light", "dark"] },
-    { id: "amber", modes: ["light", "dark"] },
+    { id: "nuvo", modes: ["light", "dark"], tokens: { light: { "n-field": "#fff", "n-accent": "#111" }, dark: { "n-field": "#000", "n-accent": "#eee" } } },
+    { id: "amber", modes: ["light", "dark"], tokens: { light: { "n-field": "#fff", "n-accent": "#111" }, dark: { "n-field": "#000", "n-accent": "#eee" } } },
   ],
   ACCENTS: [
     { id: "sage", colour: "#dcecc9" },
