@@ -24,6 +24,18 @@ const noHoverOnPhones: Plugin = {
 const START = `
 <style>
   html { background: #070907; --sys-top: env(safe-area-inset-top, 0px); --sys-bottom: env(safe-area-inset-bottom, 0px); --sys-left: env(safe-area-inset-left, 0px); --sys-right: env(safe-area-inset-right, 0px); }
+  /* iPhone. The line at the bottom of the screen needs less room than Safari sets aside for it. On the Home Screen a page
+     opens too short by the status bar, and Safari gives it the whole screen only once <html> is that high (WebKit 301108, 313800);
+     what lies inside keeps to the part that is drawn, or its lower edge would be cut off until then. A locked body can hold it back. */
+  @supports (-webkit-touch-callout: none) {
+    html { --sys-bottom: min(env(safe-area-inset-bottom, 0px), max(env(safe-area-inset-bottom, 0px) - 18px, 14px)); }
+    @media (display-mode: standalone), (display-mode: fullscreen) {
+      html:root { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); }
+      html:root > body, html:root #root { height: 100dvh; }
+      html:root > body { overflow: visible; }
+      html:root #root { overflow: hidden; }
+    }
+  }
   html[data-short] { --sys-bottom: 0px; }
   html, body { overscroll-behavior: none; }
   html[data-welcome] #root { visibility: hidden; }

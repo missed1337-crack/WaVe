@@ -28,6 +28,7 @@ const button = (name: string) =>
   [...document.querySelectorAll("button")].find((node) => node.textContent === name || node.getAttribute("aria-label") === name)!;
 
 beforeEach(() => {
+  localStorage.setItem("wave.welcome.2.2", "1");
   root = createRoot(document.body.appendChild(document.createElement("div")));
 });
 afterEach(() => {
@@ -45,6 +46,13 @@ describe("help sheets", () => {
     expect(document.body.textContent).toContain("ui.settings.whats_new.title(0.3.0)");
     expect([...document.querySelectorAll("li")].map((item) => item.textContent)).toEqual(["01Sort the library."]);
     expect(document.body.textContent).toContain("Faster start.");
+  });
+
+  it("keeps quiet after an update while the word about the release is still to be read", async () => {
+    mocks.fresh = true;
+    localStorage.removeItem("wave.welcome.2.2");
+    await act(async () => root.render(<HelpSheets />));
+    expect(document.body.textContent).not.toContain("ui.settings.whats_new.title");
   });
 
   it("the About card shows the tour again from its first chapter", async () => {

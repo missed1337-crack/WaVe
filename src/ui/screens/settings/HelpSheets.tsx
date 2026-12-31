@@ -6,6 +6,7 @@ import { Toggle } from "../../components/Toggle";
 import { Icon } from "../../icons/Icon";
 import { useTranslation } from "../../ports/i18n";
 import { phone } from "../../ports/platform";
+import { newsWaiting } from "../home/releaseNews";
 import { notesFor, takeWhatsNew, useAppVersion } from "../../ports/settings";
 import { appFacts, openExternal, systemReport } from "../../ports/system";
 import { useTour } from "../../tour/tourStore";
@@ -29,7 +30,8 @@ export function HelpSheets(): JSX.Element {
   const open = useHelpSheet((state) => state.open);
   const close = useHelpSheet((state) => state.close);
   useEffect(() => {
-    if (takeWhatsNew(version, notesFor(version).length > 0)) useHelpSheet.getState().show("news");
+    // one window about an update is enough: the word about the release goes first
+    if (takeWhatsNew(version, notesFor(version).length > 0) && !newsWaiting()) useHelpSheet.getState().show("news");
   }, [version]);
   return (
     <>
@@ -110,7 +112,9 @@ function ReportSheet({ version, onClose }: { version: string; onClose(): void })
             <Button size="s" disabled={!diagnostics} onClick={() => void copyDiagnostics()}>
               {t("ui.settings.problem.copy_diagnostics")}
             </Button>
-            {copyStatus && <span role="status">{t(copyStatus === "copied" ? "ui.settings.problem.copied_diagnostics" : "ui.settings.problem.copy_failed")}</span>}
+            {copyStatus && (
+              <span role="status">{t(copyStatus === "copied" ? "ui.settings.problem.copied_diagnostics" : "ui.settings.problem.copy_failed")}</span>
+            )}
           </>
         ) : null}
       </div>

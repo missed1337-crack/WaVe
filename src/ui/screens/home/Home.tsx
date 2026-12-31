@@ -16,6 +16,7 @@ import { navigateWithTransition } from "../../shell/navigate";
 import { useAddMusic, useAddMusicFolder } from "../local/addMusic";
 import { ringTracks } from "./discover/ring";
 import { arrangeMixes, likeArtists, starterGenres } from "./homeModel";
+import { newsRead, newsWaiting } from "./releaseNews";
 import { GenreShelf, LikeShelf, ShuffleShelf, SongsForYou, StyleShelf } from "./Shelves";
 import { ColdStartSlot, HiddenLinkSlot } from "./slots";
 import { CoverWall, MixBoard } from "../../beta/BetaHome";
@@ -59,16 +60,8 @@ function useOfflineHome(mixes: HomeMix[] | null): { mixes: HomeMix[]; songs: Tra
   return kept;
 }
 
-const NEWS_SEEN = "wave.welcome.2.2";
-
 function Welcome({ ru, online }: { ru: boolean; online: boolean }) {
-  const [open, setOpen] = useState(() => {
-    try {
-      return !localStorage.getItem(NEWS_SEEN);
-    } catch {
-      return false;
-    }
-  });
+  const [open, setOpen] = useState(newsWaiting);
   return (
     <>
       <ReleaseNews ru={ru} open={open} setOpen={setOpen} />
@@ -80,11 +73,7 @@ function Welcome({ ru, online }: { ru: boolean; online: boolean }) {
 function ReleaseNews({ ru, open, setOpen }: { ru: boolean; open: boolean; setOpen: (open: boolean) => void }) {
   const close = () => {
     setOpen(false);
-    try {
-      localStorage.setItem(NEWS_SEEN, "1");
-    } catch {
-      /* The dialog still closes if storage is unavailable. */
-    }
+    newsRead();
   };
   return (
     <Sheet

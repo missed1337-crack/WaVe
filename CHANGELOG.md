@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.1
+
+- Website on an iPhone's Home Screen: the page takes the whole screen, no empty strip is left under it. An icon added earlier gets this too.
+- The bottom menu and the player sit closer to the lower edge on an iPhone.
+
+### По-русски
+
+- Сайт на экране «Домой» айфона: страница занимает весь экран, пустой полосы под ней не остаётся. Для значка, добавленного раньше, тоже.
+- Нижнее меню и плеер на айфоне стоят ближе к нижнему краю.
+
 ## 2.2.0
 
 - WaVe is a release now, not an alpha.
