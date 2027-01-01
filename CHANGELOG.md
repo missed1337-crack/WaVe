@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.1
+
+- On a phone the lower bar keeps its new look when nothing is playing. Before, it went back to the old round capsules.
+
+### По-русски
+
+- На телефоне нижняя панель остаётся новой, когда ничего не играет. Раньше она возвращалась к старым круглым капсулам.
+
 ## 2.3.0
 
 - A new look for the whole app. Everything lives in one swarm of dots: the figure on the home page, the cover of a song, the line of its progress, the genres in the search. The dots fly from one to the other and move with the music.

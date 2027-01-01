@@ -74,7 +74,8 @@ export function BetaDock(): JSX.Element {
   const dock = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const song = usePlayerStore((state) => state.currentTrack !== null);
-  const joint = song ? JOINT : BAR / 2;
+  // the same tiles with a song above them and without: only the upper outer corners change
+  const top = song ? JOINT : BAR / 2;
   const active = pathname === "/profile" ? "profile" : activeNav(pathname);
 
   useEffect(() => setOpen(false), [pathname]);
@@ -106,9 +107,9 @@ export function BetaDock(): JSX.Element {
         initial={false}
         animate={{
           height: open ? rows.length * ROW + PANE + PAD * 2 : BAR,
-          borderTopLeftRadius: open ? 30 : joint,
-          borderTopRightRadius: open ? 30 : joint,
-          borderBottomRightRadius: joint,
+          borderTopLeftRadius: open ? 30 : top,
+          borderTopRightRadius: open ? 30 : JOINT,
+          borderBottomRightRadius: JOINT,
           borderBottomLeftRadius: BAR / 2,
         }}
         transition={SPRING}
