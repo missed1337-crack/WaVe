@@ -26,7 +26,9 @@ export function Marquee({ id, children }: MarqueeProps): JSX.Element {
     let live = true;
     const measure = () => {
       const width = text.current?.offsetWidth ?? 0;
-      if (live) setShift(width > outer.clientWidth + 1 && !still() ? width + MARQUEE_GAP_PX : 0);
+      const { paddingInlineStart, paddingInlineEnd } = getComputedStyle(outer);
+      const room = outer.clientWidth - (parseFloat(paddingInlineStart) || 0) - (parseFloat(paddingInlineEnd) || 0);
+      if (live) setShift(width > room + 1 && !still() ? width + MARQUEE_GAP_PX : 0);
     };
     measure();
     // the first song may be measured before its font is there

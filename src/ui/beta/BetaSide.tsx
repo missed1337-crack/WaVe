@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { AccountButton } from "../account/AccountButton";
 import { useArranged } from "../arrange/arrange";
 import { LAYER_ATTRIBUTE } from "../components/layers";
-import { Lens } from "../components/Lens";
+import { Drop } from "../components/Drop";
 import { useContextMenu } from "../components/Menu";
 import { Tooltip } from "../components/Tooltip";
 import { Icon } from "../icons/Icon";
@@ -23,7 +23,7 @@ import styles from "./BetaSide.module.css";
 /** What the pane takes from the left edge, its margin included; mirrors .side in the styles. */
 export const BETA_SIDE = 82;
 
-/** The beta's menu on a computer: a pane of glass along the left edge, a picture for every section and nothing else. */
+/** The menu on a computer: thin pictures along the left edge with no pane under them, and a drop that flows to the open section. */
 export function BetaSide(): JSX.Element {
   const { t } = useTranslation();
   const { pathname } = useLocation();
@@ -55,11 +55,12 @@ export function BetaSide(): JSX.Element {
 
   return (
     <>
-      <aside ref={side} className={styles.side} data-lens="" data-zone="menu" data-arrange-panel="" data-no-window-drag>
+      <aside ref={side} className={styles.side} data-zone="menu" data-arrange-panel="" data-no-window-drag>
         <a href="#/" className={styles.mark} aria-label="WaVe" data-no-window-drag onClick={(event) => go(event, "/")}>
           <img data-wave-logo="" src={waveLogo} width={32} height={32} alt="" />
         </a>
         <nav aria-label={t("ui.nav.label")} className={styles.group} data-arrange="menu" data-no-window-drag onKeyDown={onKeyDown}>
+          <Drop at={active} className={styles.light} />
           {menu.items.map(({ id, icon, label, href }) => (
             <Tooltip key={id} text={label} side="right">
               {id === "search" ? (
@@ -77,7 +78,6 @@ export function BetaSide(): JSX.Element {
                 </button>
               ) : (
                 <a href={`#${href}`} data-nav={id} aria-label={label} aria-current={id === active ? "page" : undefined} className={styles.item} {...menu.marks(id)} onClick={(event) => go(event, href)}>
-                  {id === active ? <Lens group="beta-side" value={id} radius={18} className={styles.light} /> : null}
                   <Icon name={icon} size={24} />
                 </a>
               )}

@@ -286,6 +286,24 @@
         "title": "What suits this computer?",
         "hint": "Switch and watch the sky.",
         "keep": "Keep this"
+      },
+      "hero": {
+        "morning": {
+          "first": "Morning",
+          "second": "on repeat"
+        },
+        "day": {
+          "first": "Daytime",
+          "second": "in headphones"
+        },
+        "evening": {
+          "first": "Evening",
+          "second": "takes its time"
+        },
+        "night": {
+          "first": "The night",
+          "second": "is yours"
+        }
       }
     },
     "imports": {
@@ -869,7 +887,22 @@
       "tab_artists": "Artists",
       "tab_playlists": "Playlists",
       "tabs": "Result types",
-      "top": "Top result"
+      "top": "Top result",
+      "genre": {
+        "pop": "Pop",
+        "hiphop": "Hip-hop",
+        "rock": "Rock",
+        "electronic": "Electronic",
+        "phonk": "Phonk",
+        "metal": "Metal",
+        "indie": "Indie",
+        "rnb": "R&B",
+        "jazz": "Jazz",
+        "lofi": "Lo-fi",
+        "dnb": "Drum and bass",
+        "russian": "Russian"
+      },
+      "genres": "Genres"
     },
     "sound": {
       "tab_eq": "Equalizer",
@@ -1321,7 +1354,7 @@
       "pocket_place_kept": "It opens where you left it",
       "pocket_size_kept": "It keeps its size; this desktop chooses the place",
       "pocket_window_back": "Closing WaVe's window while it is open keeps the music playing. Its corner arrows bring the window back",
-      "profile_line": "Profile, statistics, plan"
+      "profile_line": "Profile and statistics"
     },
     "status": {
       "failed": "Your library stopped",
@@ -1885,7 +1918,6 @@
       "search": "Find by name",
       "show_all": "All",
       "show_here": "Online",
-      "show_plan": "With a plan",
       "show_banned": "Banned",
       "nobody": "Nobody found.",
       "here": "Online now",
@@ -1927,16 +1959,7 @@
       "delete_text": "The account, likes, playlists, history and picture are erased from the server. They cannot be brought back.",
       "ban_done": "{name}: account banned",
       "unban_done": "{name}: ban lifted",
-      "delete_done": "{name}: account deleted",
-      "plan": "Subscription",
-      "plan_none": "None",
-      "plan_30": "A month",
-      "plan_90": "3 months",
-      "plan_365": "A year",
-      "plan_ever": "Forever",
-      "plan_take": "Take away",
-      "plan_given": "{name}: {plan} given",
-      "plan_taken": "{name}: plan taken away"
+      "delete_done": "{name}: account deleted"
     },
     "toast": {
       "swipe": "Swipe to dismiss"
@@ -2035,54 +2058,33 @@
       "glow_gold": "Gold",
       "glow_violet": "Violet"
     },
-    "plans": {
-      "title": "Pricing",
-      "row": "Subscription",
-      "yours": "Your plan",
-      "included": "Included",
-      "choose": "Choose plan",
-      "yearly": "Yearly",
-      "a_month": "/mo",
-      "a_year": "/yr",
-      "until": "Until {when}",
-      "forever": "No end date",
-      "note": "Everything that was free stays free.",
-      "ask_title": "{plan} plan",
-      "ask_text": "There are no payments in the app. Message the author, @devmode_wtf on Telegram, with your login: {user}. The plan will appear in your account by itself.",
-      "ask_text_guest": "There are no payments in the app. Sign in to WaVe, then message the author, @devmode_wtf on Telegram, with your login.",
-      "ask_open": "Open Telegram",
-      "free": {
-        "name": "Free",
-        "price": "Free",
-        "line": "All the music and everything WaVe can do.",
-        "has_1": "Music, mixes and My Wave",
-        "has_2": "Equaliser, speed and karaoke",
-        "has_3": "Song downloads",
-        "has_4": "One account on all devices",
-        "has_5": "Two kinds of glass and a black AMOLED theme"
-      },
-      "plus": {
-        "name": "Plus",
-        "line": "Support WaVe and make your profile stand out.",
-        "has_1": "Everything in Free",
-        "has_2": "A Plus badge next to your name",
-        "has_3": "A living ring around your picture",
-        "has_4": "The Hands, Chrome and Wings figures"
-      },
-      "pro": {
-        "name": "Pro",
-        "line": "The whole look of WaVe, without limits.",
-        "has_1": "Everything in Plus",
-        "has_2": "A Pro badge and a shimmering name",
-        "has_3": "The Statue, Petals and Helmet figures",
-        "has_4": "Four more glow colours"
-      }
-    },
     "arrange": {
       "line": "Drag the icons as you like. The menu can go to the top or to the left",
       "line_phone": "Drag things as you like",
       "back": "Undo all",
       "open": "Rearrange"
+    },
+    "now": {
+      "title": "Now playing",
+      "close": "Close",
+      "full": "Full screen",
+      "next": "Up next"
+    },
+    "free": {
+      "subscription": "Subscription",
+      "hint": "Press to get rid of it",
+      "button": "The player is completely free",
+      "note_all": "All features, figures and colours are open to everyone. There is no subscription any more.",
+      "note_risk": "You use WaVe at your own risk. Music, covers and lyrics belong to their authors and rights holders.",
+      "note_ai": "WaVe was made with the help of AI on the basis of an open-source player, so it may have mistakes.",
+      "ok": "Got it"
+    },
+    "agreement": {
+      "title": "User agreement",
+      "read": "Read it all",
+      "refuse": "I do not accept",
+      "accept": "Accept",
+      "refused": "WaVe cannot be used without the agreement. Close the app and remove it from your device."
     }
   },
   "appearance": {

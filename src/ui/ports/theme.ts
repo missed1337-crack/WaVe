@@ -64,3 +64,5 @@ export function applySavedLook(): void {
   else applyPresetTokens(root, preset, mode, accent, useLight.getState().colour, black);
   root.dataset.theme = mode;
 }
+
+export { WAVE_MARK } from "@/data/look/waveMark";

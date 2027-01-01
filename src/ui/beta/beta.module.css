@@ -44,17 +44,18 @@
 }
 
 .sky > i {
+  --light: var(--song, var(--beta-glow, #6f7689));
   position: absolute;
   border-radius: 50%;
   background: radial-gradient(
     ellipse at 40% 45%,
-    color-mix(in oklab, var(--beta-glow, #8b91a3) 55%, white) 0,
-    var(--beta-glow, #5c6170) 24%,
-    color-mix(in oklab, var(--beta-glow, #3a3e4a) 45%, black) 52%,
+    color-mix(in oklab, var(--light) 70%, white) 0,
+    var(--light) 24%,
+    color-mix(in oklab, var(--light) 45%, black) 52%,
     transparent 71%
   );
   filter: blur(46px);
-  opacity: 0.5;
+  opacity: 0.24;
   will-change: transform;
 }
 
@@ -71,7 +72,7 @@
   left: 12%;
   width: 34%;
   height: 120%;
-  opacity: 0.36;
+  opacity: 0.13;
   animation: sky-two 32s ease-in-out infinite alternate;
 }
 
@@ -399,29 +400,6 @@
   border-radius: 50%;
   background: #fff;
   color: #0a0b0d;
-}
-
-.night > .lock {
-  position: absolute;
-  right: 7px;
-  bottom: 7px;
-  padding: 4px 8px 4px 6px;
-  border-radius: 99px;
-  background: rgb(8 9 12 / 58%);
-  color: #fff;
-}
-
-.lock {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--n-ink-2);
-  font: 600 11.5px/1 var(--n-font);
-}
-
-.lock > svg {
-  width: 13px;
-  height: 13px;
 }
 
 @media (max-width: 500px) {

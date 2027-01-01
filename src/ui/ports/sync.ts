@@ -12,7 +12,6 @@ import {
   releaseVersion,
   banUser,
   deleteUser,
-  grantPlan,
   readAdminDetails,
   readAdminOverview,
   sharePlays,
@@ -24,7 +23,7 @@ import { CoreError } from "@/imports/core";
 import { pickPicture, squarePicture } from "./playlistTools";
 
 export { syncNow } from "@/data/library/sync";
-export { banUser, deleteUser, grantPlan, releaseVersion, changeSyncPassword, readAdminDetails, readAdminOverview, readSync, renameAccount, sharePlays, signInToSync, signOutOfSync };
+export { banUser, deleteUser, releaseVersion, changeSyncPassword, readAdminDetails, readAdminOverview, readSync, renameAccount, sharePlays, signInToSync, signOutOfSync };
 export { pickPicture as pickAccountPicture, removeAvatar as removeAccountPicture };
 export type { SyncAdminDetails, SyncAdminOverview, SyncStatus };
 

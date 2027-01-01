@@ -358,117 +358,189 @@
   .genreArc button:first-child { grid-column: 1 / -1; }
 }
 
-/* the beta: a stage as wide as the page. The words stand behind the figure, as tall as they fit */
+/* The stage: the swarm makes its figure at the right, the words of the hour lie wide at the lower left */
+.anchor {
+  position: absolute;
+  inset: 0;
+}
+
 :global(:root[data-interface="beta"]) .hero {
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: calc(clamp(460px, 100vh - 190px, 780px) + 84px);
+  align-items: flex-end;
+  min-height: clamp(400px, 100vh - 318px, 760px);
   margin-inline: calc(-1 * (var(--n-gutter, 12px) + var(--page-left, 0px))) calc(-1 * var(--n-gutter, 12px));
-  /* the stage reaches below its last line, so that the light around the button fades out before the edge */
-  margin-bottom: -84px;
-  padding: 0 24px 90px calc(24px + var(--page-left, 0px));
-  overflow: clip;
+  padding: 0 24px 20px calc(var(--n-gutter, 12px) + var(--page-left, 0px));
 }
 
 :global(:root[data-interface="beta"]) .art {
-  inset: 0 0 calc(7% + 84px);
-  mask-image: linear-gradient(#000 66%, transparent 84%);
+  inset: -54px 0 -10px 40%;
 }
 
 :global(:root[data-interface="beta"]) .copy {
-  align-items: center;
+  width: 100%;
   max-width: 100%;
-  text-align: center;
+  pointer-events: none;
+}
+
+:global(:root[data-interface="beta"]) .copy > * {
+  pointer-events: auto;
 }
 
 :global(:root[data-interface="beta"]) .title {
-  position: absolute;
-  inset: 9% 0 auto;
-  z-index: -2;
-  font-size: min(17.5cqw, 34vh);
-  font-weight: 600;
-  letter-spacing: -0.065em;
-  line-height: 1;
+  width: calc(100% / 1.2);
+  font-size: min(8.4cqw, 17.5vh, 146px);
+  font-weight: 690;
+  letter-spacing: -0.055em;
+  line-height: 0.93;
   white-space: nowrap;
+  transform: scaleX(1.2);
+  transform-origin: 0 0;
+  pointer-events: none;
 }
 
-:global(:root[data-interface="beta"]) .title > span {
-  padding-inline: 0.06em;
-  margin-inline: -0.06em;
-  background: linear-gradient(var(--n-ink) 18%, color-mix(in srgb, var(--n-ink) 14%, transparent) 92%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  padding-bottom: 0.14em;
+:global(:root[data-interface="beta"]) .title.title > span {
+  display: block;
+  width: fit-content;
+  padding-bottom: 0.08em;
+}
+
+:global(:root[data-interface="beta"]) .title > span + span {
+  color: color-mix(in srgb, var(--n-ink) 38%, transparent);
 }
 
 :global(:root[data-interface="beta"]) .line {
-  margin: 0;
+  margin: 12px 0 0 3px;
   max-width: 44ch;
-  color: var(--n-ink);
+  color: var(--n-ink-2);
   font-size: 16px;
 }
 
+:global(:root[data-interface="beta"]) .buttons {
+  gap: 8px;
+  margin-top: 20px;
+}
+
 :global(:root[data-interface="beta"]) .play {
-  position: relative;
-  overflow: hidden;
   height: 60px;
-  padding: 0 34px 0 28px;
+  padding: 0 34px 0 26px;
   border-color: transparent;
   background: var(--n-ink);
   color: var(--n-field);
   font-size: 17px;
   transition:
     transform 0.45s cubic-bezier(0.2, 1.6, 0.35, 1),
-    box-shadow 0.4s;
+    border-radius 0.5s cubic-bezier(0.2, 1.4, 0.35, 1);
+}
+
+/* while it plays the pill is a tile */
+:global(:root[data-interface="beta"]) .play[data-playing] {
+  border-radius: 20px;
+  text-shadow: none;
 }
 
 :global(:root[data-interface="beta"]) .tune {
   width: 60px;
   height: 60px;
   border-color: transparent;
-  background: var(--n-pane-sheen), var(--desktop-bar);
-  -webkit-backdrop-filter: var(--desktop-blur);
-  backdrop-filter: var(--desktop-blur);
-  box-shadow: var(--n-panel-rim);
+  background: color-mix(in srgb, var(--n-ink) 9%, var(--n-deep));
+}
+
+:global(:root[data-interface="beta"]) .tune:hover {
+  background: color-mix(in srgb, var(--n-ink) 17%, var(--n-deep));
 }
 
 :global(:root[data-interface="beta"]) .play:hover {
   background: var(--n-ink);
   text-shadow: none;
-  transform: scale(1.06);
-  box-shadow: 0 0 54px color-mix(in srgb, var(--beta-glow, var(--n-ink)) 60%, transparent);
+  transform: scale(1.05);
 }
 
-:global(:root[data-interface="beta"]) .play:active { transform: scale(0.94); }
+:global(:root[data-interface="beta"]) :is(.play, .tune):active { transform: scale(0.92); }
 
 @media (prefers-reduced-motion: no-preference) {
-  :global(:root[data-interface="beta"]) :is(.line, .buttons) { animation: hero-in 0.9s 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-  :global(:root[data-interface="beta"]) .buttons { animation-delay: 0.55s; }
+  :global(:root[data-interface="beta"]:not([data-reduce-effects])) .title.title > span { animation: line-in 0.95s calc(0.12s + var(--word, 0) * 0.11s) cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  :global(:root[data-interface="beta"]) :is(.line, .buttons) { animation: hero-in 0.8s 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  :global(:root[data-interface="beta"]) .buttons { animation-delay: 0.48s; }
   :global(:root[data-interface="beta"]) .tune > svg { transition: rotate 0.6s cubic-bezier(0.2, 1.5, 0.35, 1); }
   :global(:root[data-interface="beta"]) .tune:hover > svg { rotate: 90deg; }
-
-  /* the stage sinks back while the page is scrolled */
-  @supports (animation-timeline: scroll()) {
-    :global(:root[data-interface="beta"]:not([data-reduce-effects])) .art {
-      animation: stage-back linear both;
-      animation-timeline: --page-scroll;
-      animation-range: 0 620px;
-    }
-  }
 }
 
-@keyframes stage-back {
-  to { transform: translateY(150px) scale(0.86); opacity: 0.15; }
+/* a line comes out of the one under it */
+@keyframes line-in {
+  from { clip-path: inset(0 0 100% 0); opacity: 0; transform: translateY(0.9em); filter: none; }
+  to { clip-path: inset(-20% -10% -20% -10%); }
 }
 
 @keyframes hero-in {
-  from { opacity: 0; transform: translateY(26px); filter: blur(8px); }
+  from { opacity: 0; transform: translateY(20px); }
 }
 
+/* the phone: the figure over the whole width, the words under it, the round button at the thumb */
 @media (max-width: 600px) {
-  :global(:root[data-interface="beta"]) .hero { min-height: calc(100dvh - 240px); margin-bottom: -60px; padding: 0 16px 64px; }
-  :global(:root[data-interface="beta"]) .art { position: absolute; width: auto; height: auto; inset: 8% 0 calc(26% + 45px); mask-image: none; }
-  :global(:root[data-interface="beta"]) .title { inset: 2% 0 auto; margin: 0; font-size: 18.5vw; line-height: 1; }
-  :global(:root[data-interface="beta"]) :is(.play, .tune) { height: 56px; }
+  :global(:root[data-interface="beta"]) .hero {
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: stretch;
+    min-height: calc(100dvh - 268px);
+    padding: 0 16px 6px;
+  }
+
+  :global(:root[data-interface="beta"]) .art {
+    position: absolute;
+    width: auto;
+    height: auto;
+    inset: -40px -6px 212px;
+  }
+
+  :global(:root[data-interface="beta"]) .copy {
+    display: grid;
+    grid-template: "title title" auto "line buttons" auto / minmax(0, 1fr) auto;
+    align-items: center;
+    text-align: start;
+  }
+
+  :global(:root[data-interface="beta"]) .title {
+    grid-area: title;
+    margin: 0;
+    font-size: 13.6vw;
+    line-height: 0.94;
+  }
+
+  :global(:root[data-interface="beta"]) .line {
+    grid-area: line;
+    margin: 0 12px 0 2px;
+    font-size: 17px;
+  }
+
+  :global(:root[data-interface="beta"]) .buttons {
+    grid-area: buttons;
+    flex-direction: row-reverse;
+    margin-top: 10px;
+  }
+
+  :global(:root[data-interface="beta"]) .play {
+    justify-content: center;
+    width: 74px;
+    min-width: 0;
+    height: 74px;
+    padding: 0;
+  }
+
+  :global(:root[data-interface="beta"]) .play[data-playing] {
+    border-radius: 24px;
+  }
+
+  :global(:root[data-interface="beta"]) .play > span {
+    position: absolute;
+    opacity: 0;
+  }
+
+  :global(:root[data-interface="beta"]) .play > svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  :global(:root[data-interface="beta"]) .tune {
+    width: 52px;
+    height: 52px;
+  }
 }

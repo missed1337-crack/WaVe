@@ -314,6 +314,9 @@
 
 /* Shared sliding selection for the home, library and listening periods. */
 .sectionSwitch.sectionSwitch {
+  --n-drop:var(--n-ink);
+  --n-on-drop:var(--n-field);
+  --n-drop-rim:none;
   display:flex;
   align-items:center;
   isolation:isolate;
@@ -321,7 +324,6 @@
   padding:4px;
   border-radius: var(--n-r-pill);
   background:color-mix(in srgb,var(--n-ink) 7%,transparent);
-  box-shadow:var(--n-groove);
   scrollbar-width:none;
 }
 .sectionSwitch.sectionSwitch > button {
@@ -367,4 +369,54 @@
 
 @media (min-width: 548px) {
   :global(:root[data-interface="beta"]) .pageTitle { font-size: clamp(46px, 8.4vw, 124px); }
+}
+
+/* tabs as words: the size of a heading, with a bead that runs under them */
+.words.words {
+  position: relative;
+  display: flex;
+  gap: clamp(16px, 2vw, 30px);
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 14px;
+  overflow-x: auto;
+  isolation: isolate;
+  scrollbar-width: none;
+}
+
+.words.words > button {
+  flex: none;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  box-shadow: none;
+  color: color-mix(in srgb, var(--n-ink) 34%, transparent);
+  font: 680 clamp(23px, 2.5vw, 36px) / 1.16 var(--n-font);
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.35s;
+}
+
+.words.words > button:hover {
+  color: color-mix(in srgb, var(--n-ink) 66%, transparent);
+}
+
+.words.words > button:is([aria-selected="true"], [aria-pressed="true"]) {
+  color: var(--n-ink);
+}
+
+.words.words > button:focus-visible {
+  outline: 2px solid var(--n-ring);
+  outline-offset: 3px;
+}
+
+.words > .bead {
+  top: auto;
+  bottom: 2px;
+  height: 5px;
+  border-radius: 3px;
 }

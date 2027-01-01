@@ -1,4 +1,4 @@
-/* 14px of air and 68px of pane: BETA_SIDE in BetaSide.tsx */
+/* 14px of air and 68px of menu: BETA_SIDE in BetaSide.tsx */
 .side {
   position: absolute;
   inset: 14px auto 14px 14px;
@@ -9,12 +9,8 @@
   gap: 12px;
   box-sizing: border-box;
   width: 68px;
-  padding: 14px 7px 8px;
+  padding: 10px 7px 6px;
   border-radius: 28px;
-  background: var(--n-pane-sheen), var(--desktop-bar);
-  -webkit-backdrop-filter: var(--desktop-blur);
-  backdrop-filter: var(--desktop-blur);
-  box-shadow: var(--n-panel-rim), 0 22px 44px -28px rgb(0 0 0 / 70%);
   user-select: none;
 }
 
@@ -29,7 +25,8 @@
   flex: none;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  position: relative;
   width: 100%;
   isolation: isolate;
 }
@@ -45,7 +42,7 @@
   border: 0;
   border-radius: 20px;
   background: transparent;
-  color: var(--n-ink);
+  color: color-mix(in srgb, var(--n-ink) 58%, transparent);
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -54,7 +51,6 @@
 }
 
 .item:is(:hover, [aria-expanded="true"]):not([aria-current]) {
-  background: color-mix(in srgb, var(--n-ink) 10%, transparent);
   color: var(--n-ink);
 }
 
@@ -62,9 +58,8 @@
   color: var(--n-field);
 }
 
-.item > .light {
-  background: var(--n-ink);
-  box-shadow: none;
+.group > .light {
+  border-radius: 20px;
 }
 
 .item > svg {

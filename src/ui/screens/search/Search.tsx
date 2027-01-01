@@ -3,7 +3,7 @@ import { playlistHref } from "../../app/hrefs";
 import { useCallback, useEffect, useMemo, useRef, useState, type JSX, type KeyboardEvent } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Enter } from "../../components/Enter";
-import { Lens } from "../../components/Lens";
+import { Drop } from "../../components/Drop";
 import { SourcePicker } from "./SourcePicker";
 import { Popover } from "../../components/Popover";
 import { useToastStore } from "../../feedback/toastStore";
@@ -40,6 +40,9 @@ import { AddToPlaylistPopover } from "../../shell/popovers/AddToPlaylistPopover"
 import { useImportsUi } from "../imports/importsUi";
 import look from "../look.module.css";
 import { MediaRowPlaceholder } from "../MediaRow";
+import { SwarmAnchor } from "../../swarm/SwarmAnchor";
+import { useSwarm } from "../../swarm/swarmStore";
+import { Genres } from "./Genres";
 import { LinkBlock } from "./LinkBlock";
 import { SharePreview } from "./SharePreview";
 import {
@@ -100,6 +103,19 @@ function linkIn(text: string): string | null {
 function playTrack(track: Track, queue: Track[]) {
   playerEngine.primeUserGesture();
   void playerEngine.playTrack(track, queue, "search");
+}
+
+/** The query is written with the swarm when the typing stops for this long. */
+const SPELL_MS = 320;
+const SPELL_MOST = 22;
+
+function useSettled(value: string, wait: number): string {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSettled(value), wait);
+    return () => window.clearTimeout(timer);
+  }, [value, wait]);
+  return settled;
 }
 
 export function Search(): JSX.Element {
@@ -352,7 +368,12 @@ export function Search(): JSX.Element {
     );
   } else if (trimmed === "") {
     phase = "history";
-    body = <SearchHistory onActivate={activateHistory} />;
+    body = (
+      <>
+        <SearchHistory onActivate={activateHistory} hint={!online} />
+        {online ? <Genres /> : null}
+      </>
+    );
   } else if (noResults) {
     phase = "none";
     list = <p className={styles.line}>{t("ui.search.none", { query: trimmed })}</p>;
@@ -369,14 +390,17 @@ export function Search(): JSX.Element {
     phase = "results";
     list = <LeadList groups={groups} filter={filter} onActivate={activate} />;
   }
+  const alive = useSwarm((state) => state.alive);
+  const typed = useSettled(trimmed, SPELL_MS);
+  const spelled = alive && linkText === null && trimmed !== "" && typed.length > 1 && typed.length <= SPELL_MOST ? typed : null;
   const swapKey = `${searchSource}:${filter}:${phase}`;
 
   const tabs = (
     <div className={styles.tabs}>
-      <div className={`${styles.tablist} ${look.sectionSwitch}`} role="tablist" aria-label={t("ui.search.tabs")}>
+      <div className={look.words} role="tablist" aria-label={t("ui.search.tabs")}>
+        <Drop at={filter} axis="x" className={look.bead} />
         {SEARCH_FILTERS.filter((id) => !soundCloudOnly || id === "all" || id === "songs").map((id) => (
           <button key={id} type="button" role="tab" aria-selected={id === filter} className={look.tab} onClick={() => setFilter(id)}>
-            {id === filter ? <Lens group="search-filter" value={filter} radius={17} /> : null}
             {t(`ui.search.tab_${id}`)}
           </button>
         ))}
@@ -420,6 +444,11 @@ export function Search(): JSX.Element {
 
         {online || soundCloudActive ? null : <p className={styles.subline}>{t(offlineMode ? "ui.search.offline_mode" : "ui.search.offline")}</p>}
       </Enter>
+      {spelled ? (
+        <div className={styles.spelled}>
+          <SwarmAnchor shape={{ kind: "words", text: spelled }} className={styles.letters} />
+        </div>
+      ) : null}
       <Enter index={1} screen="search">
         <div className={styles.results} ref={resultsRef} onKeyDown={onRowsKeyDown}>
           {list === null ? (

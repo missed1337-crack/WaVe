@@ -5,7 +5,7 @@ import { Icon } from "../icons/Icon";
 import { phone } from "../ports/platform";
 import { WindowButtons } from "../shell/WindowButtons";
 import { BetaScene } from "../beta/BetaScene";
-import { useBetaShown } from "../beta/betaStore";
+import { useBetaLook } from "../beta/betaStore";
 import styles from "./StateCard.module.css";
 
 interface StateCardProps {
@@ -27,7 +27,7 @@ export function StateCard({ title, line, role = "dialog", busy = false, shake = 
   const titleId = useId();
   const lineId = useId();
   const cardRef = useRef<HTMLDivElement>(null);
-  const { picture } = useBetaShown();
+  const { picture } = useBetaLook();
 
   useLayer(true, cardRef, { onEscape: () => undefined });
 

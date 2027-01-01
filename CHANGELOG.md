@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.3.0
+
+- A new look for the whole app. Everything lives in one swarm of dots: the figure on the home page, the cover of a song, the line of its progress, the genres in the search. The dots fly from one to the other and move with the music.
+- The song has a page of its own: a large cover that gathers from the dots, the title in big letters, what plays next. A press on the cover in the player opens it.
+- New menu, home page, search, library, settings and player, on a computer and on a phone. On a phone the small player can be swiped: sideways for the next song, up for the song's page.
+- The subscription is gone. Press on it and it breaks into pieces: the player is free, whole, for everyone.
+- WaVe has a user agreement. It is shown once at the start and stays in Settings, About WaVe.
+
+### По-русски
+
+- Новый вид всего приложения. Всё живёт в одном рое точек: фигура на главной, обложка песни, полоса её хода, жанры в поиске. Точки перелетают из одного в другое и двигаются под музыку.
+- У песни своя страница: большая обложка собирается из точек, название крупными буквами, что играет дальше. Открывается нажатием на обложку в плеере.
+- Новые меню, главная, поиск, медиатека, настройки и плеер, на компьютере и на телефоне. На телефоне маленький плеер можно смахнуть: вбок — следующая песня, вверх — страница песни.
+- Подписки больше нет. Нажмите на неё, и она разлетится на осколки: плеер бесплатный целиком и для всех.
+- У WaVe появилось пользовательское соглашение. Оно показывается один раз при запуске и остаётся в Настройках, «О WaVe».
+
 ## 2.2.1
 
 - Website on an iPhone's Home Screen: the page takes the whole screen, no empty strip is left under it. An icon added earlier gets this too.

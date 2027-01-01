@@ -6,7 +6,7 @@ import { Button } from "../components/Button";
 import { LAYER_ATTRIBUTE, pushLayer } from "../components/layers";
 import { Menu, type MenuItem } from "../components/Menu";
 import { Slider } from "../components/Slider";
-import { usePlans } from "../plans/plansState";
+import { useFree } from "../free/freeState";
 import { useTranslation } from "../ports/i18n";
 import { useModalStore } from "../ports/navigation";
 import { useCustomizationStore } from "../ports/settings";
@@ -174,7 +174,7 @@ function Editor({ frame }: { frame: Frame }): JSX.Element {
     const modal = useModalStore.getState();
     if (zone === "settings") modal.openSettings();
     else if (modal.settingsOpen) modal.closeSettings();
-    usePlans.setState({ open: zone === "windows" });
+    useFree.setState({ noteOpen: zone === "windows" });
     if (!frame.phone) useShellStore.getState().setQueueOpen(zone === "queue");
     if (zone !== "all" && HOME.includes(zone)) {
       void navigate("/");

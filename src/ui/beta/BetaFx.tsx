@@ -3,7 +3,7 @@ import { motionNow, reducedEffectsNow, type Motion } from "../effects";
 import { usePlayerStore } from "../ports/player";
 import { onWeb, phone } from "../ports/platform";
 import { setLight } from "../ports/theme";
-import { GLOWS, MOON, useBetaLook, useBetaShown } from "./betaStore";
+import { GLOWS, MOON, useBetaLook } from "./betaStore";
 import { watchLenses } from "./lens";
 import styles from "./beta.module.css";
 
@@ -279,7 +279,7 @@ export const bends = !onWeb || "chrome" in window;
 
 /** Marks the page with the chosen glass and carries everything that moves over it. */
 export function BetaLayer(): JSX.Element {
-  const { glass, glow, rim } = useBetaShown();
+  const { glass, glow, rim } = useBetaLook();
   useEffect(() => {
     document.documentElement.toggleAttribute("data-no-rim", !rim);
     return () => document.documentElement.removeAttribute("data-no-rim");

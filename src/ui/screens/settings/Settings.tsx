@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type JSX, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { LAYER_ATTRIBUTE, pushLayer, trapTab, usePresence } from "../../components/layers";
-import { Lens } from "../../components/Lens";
+import { Drop } from "../../components/Drop";
 import { Icon } from "../../icons/Icon";
 import { loadAllLocales, useTranslation } from "../../ports/i18n";
 import { useModalStore } from "../../ports/navigation";
@@ -197,6 +197,7 @@ export function Settings(): JSX.Element | null {
             aria-label={t("settings.title")}
             onKeyDown={onNavKey}
           >
+            {phone ? null : <Drop at={`${active}|${visible.length}`} className={styles.bead} />}
             {groups.length === 0 ? (
               <p className={styles.noMatch}>{t("ui.settings.no_match", { query: query.trim() })}</p>
             ) : (
@@ -218,7 +219,6 @@ export function Settings(): JSX.Element | null {
                           setInside(true);
                         }}
                       >
-                        {id === active && !phone ? <Lens group="settings-section" value={active} radius={16} /> : null}
                         <SectionTile id={id} className={styles.tile} />
                         <span className={styles.itemLabel}>{t(SECTIONS[id].labelKey)}</span>
                         {phone ? <Icon name="forward" size={16} /> : null}

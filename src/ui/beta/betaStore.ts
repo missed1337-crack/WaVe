@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { useSync } from "../ports/sync";
 import { SCENE_IDS, type SceneId } from "./sceneShader";
 
 /** Two kinds of glass, like a lens and soft, and none at all: solid panes. */
@@ -16,30 +15,6 @@ export const MOON = "#c9cdd8";
 export type Glow = keyof typeof GLOWS;
 export const GLOW_IDS = Object.keys(GLOWS) as Glow[];
 
-export type Tier = "plus" | "pro";
-const RANK: Record<Tier, number> = { plus: 1, pro: 2 };
-
-const NEEDS: Partial<Record<Picture | Glow, Tier>> = {
-  hands: "plus",
-  chrome: "plus",
-  wings: "plus",
-  statue: "pro",
-  petals: "pro",
-  helmet: "pro",
-  blood: "pro",
-  toxic: "pro",
-  gold: "pro",
-  violet: "pro",
-};
-
-export const tierFor = (id: Picture | Glow): Tier | null => NEEDS[id] ?? null;
-export const allows = (tier: Tier | null, wanted: Tier | null): boolean => wanted === null || (tier !== null && RANK[tier] >= RANK[wanted]);
-
-export function useTier(): Tier | null {
-  const plan = useSync()?.account?.plan;
-  return plan === "plus" || plan === "pro" ? plan : null;
-}
-
 /** The dots that fly from under a press and the petals after a like. */
 export const SPARKS = ["off", "few", "usual"] as const;
 export type Sparks = (typeof SPARKS)[number];
@@ -54,7 +29,7 @@ interface BetaLook {
 }
 
 const KEY = "wave.beta";
-const DEFAULTS: BetaLook = { glass: "none", picture: "columns", glow: "blue", rim: true, sparks: "usual" };
+const DEFAULTS: BetaLook = { glass: "none", picture: "columns", glow: "moon", rim: true, sparks: "usual" };
 
 function kept(): BetaLook {
   try {
@@ -83,14 +58,3 @@ export function chooseBeta(change: Partial<BetaLook>): void {
 }
 
 export const resetBeta = (): void => chooseBeta(DEFAULTS);
-
-/** What may be shown now: a picture or colour of a plan that ran out steps back to a free one. */
-export function useBetaShown(): BetaLook {
-  const look = useBetaLook();
-  const tier = useTier();
-  return {
-    ...look,
-    picture: allows(tier, tierFor(look.picture)) ? look.picture : DEFAULTS.picture,
-    glow: allows(tier, tierFor(look.glow)) ? look.glow : DEFAULTS.glow,
-  };
-}

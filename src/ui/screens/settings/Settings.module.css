@@ -31,13 +31,8 @@
   max-height: calc(100% - 48px);
   padding: 12px;
   border-radius: 38px;
-  background: var(--n-pane-sheen), var(--desktop-dialog, var(--n-pane-thick));
-  -webkit-backdrop-filter: var(--desktop-blur, var(--n-pane-blur));
-  backdrop-filter: var(--desktop-blur, var(--n-pane-blur));
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--n-ink) 12%, transparent),
-    inset 0 1px 0 color-mix(in srgb, #fff 26%, transparent),
-    0 40px 90px -30px rgb(0 0 0 / 65%);
+  background: color-mix(in srgb, var(--n-ink) 3%, var(--n-deep));
+  box-shadow: 0 40px 90px -30px rgb(0 0 0 / 80%);
   color: var(--n-ink);
   font-family: var(--n-font);
   animation: panel-in 0.46s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -59,7 +54,6 @@
   overflow: hidden;
   border-radius: 28px;
   background: color-mix(in srgb, var(--n-ink) 5%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--n-ink) 6%, transparent);
 }
 
 .profile {
@@ -159,6 +153,7 @@
 }
 
 .nav {
+  position: relative;
   display: flex;
   isolation: isolate;
   min-height: 0;
@@ -215,8 +210,14 @@
 }
 
 .item[aria-selected="true"] {
-  color: var(--n-on-drop);
-  font-weight: 600;
+  color: var(--n-field);
+  font-weight: 650;
+}
+
+.nav > .bead {
+  right: 4px;
+  left: 4px;
+  border-radius: 16px;
 }
 
 .tile {
@@ -226,13 +227,8 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 10px;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--tone) 78%, #fff), var(--tone) 62%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 38%),
-    inset 0 0 0 0.5px rgb(255 255 255 / 20%),
-    0 4px 10px -5px var(--tone);
-  color: #fff;
+  color: inherit;
+  opacity: 0.86;
 }
 
 .large {
@@ -240,11 +236,25 @@
   width: 60px;
   height: 60px;
   border-radius: 20px;
+  background: var(--n-ink);
+  color: var(--n-field);
+  opacity: 1;
 }
 
-.large > svg {
+.large > :is(svg, img) {
   width: 32px;
   height: 32px;
+}
+
+/* the mark of WaVe is a white picture: on a light tile it turns dark, and back on a dark one */
+.large > img,
+:global(:root:not([data-platform="android"])) .item[aria-selected="true"] img {
+  filter: brightness(0);
+}
+
+:global(:root[data-ui="nuvo"][data-theme="light"]) .large > img[data-wave-logo],
+:global(:root[data-ui="nuvo"][data-theme="light"]:not([data-platform="android"])) .item[aria-selected="true"] img[data-wave-logo] {
+  filter: none;
 }
 
 .itemLabel {
@@ -290,8 +300,8 @@
 .title {
   align-self: end;
   margin: 0;
-  font: 650 30px/36px var(--n-font);
-  letter-spacing: -0.03em;
+  font: 700 36px/40px var(--n-font);
+  letter-spacing: -0.045em;
 }
 
 .description {
@@ -410,8 +420,8 @@
 
 .phoneTitle {
   margin: 0;
-  font: 650 28px/34px var(--n-font);
-  letter-spacing: -0.03em;
+  font: 720 34px/40px var(--n-font);
+  letter-spacing: -0.045em;
 }
 
 :global(:root[data-platform="android"]) .panel {
@@ -421,9 +431,7 @@
   max-height: none;
   padding: 0;
   border-radius: 0;
-  background: var(--n-pane-sheen), var(--n-pane-thick);
-  -webkit-backdrop-filter: var(--n-pane-blur);
-  backdrop-filter: var(--n-pane-blur);
+  background: color-mix(in srgb, var(--n-ink) 2%, var(--n-deep));
   box-shadow: none;
 }
 

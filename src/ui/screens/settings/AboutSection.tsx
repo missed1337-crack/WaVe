@@ -12,6 +12,8 @@ import { AppLinks } from "./AppLinks";
 import { onWeb } from "../../ports/platform";
 import { NuvoNotice } from "./NuvoNotice";
 import { SourceLink } from "./SourceLink";
+import { Icon } from "../../icons/Icon";
+import { readAgreement } from "../../legal/agreementStore";
 
 // required by the AGPL section 7(b) term in NOTICE; a legal notice, so it is never translated
 const ENGINE_CREDIT = "Visual engine by Denys Ziuziuk and contributors · nuvo.quest";
@@ -45,6 +47,12 @@ export function AboutSection(): JSX.Element {
       <SettingGroup label={t("settings.page.help")}>
         <HelpLinks />
         <DonateLink />
+        {matchesQuery(query, ["ui.agreement.title"]) ? (
+          <button type="button" className={styles.action} onClick={readAgreement}>
+            {t("ui.agreement.title")}
+            <Icon name="forward" size={16} className={styles.actionIcon} />
+          </button>
+        ) : null}
       </SettingGroup>
       <details className={styles.agreement}>
         <summary>{locale === "ru" ? "Лицензия" : "Licence"}</summary>

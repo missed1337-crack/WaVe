@@ -1,0 +1,47 @@
+/* The app waits under a blank sheet; the swarm lies over it (Swarm.module.css) */
+.opening {
+  position: absolute;
+  inset: 0;
+  z-index: 290;
+  display: grid;
+  place-items: center;
+  background: var(--n-deep, #060608);
+  transition: opacity 0.55s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+.opening > * {
+  grid-area: 1 / 1;
+}
+
+.opening[data-stage="leaving"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* stands where the website shows it while the player is fetched (vite.web.config.ts) */
+.mark {
+  width: 84px;
+  height: 84px;
+  margin-top: -38px;
+  fill: var(--n-ink, #f5f5f7);
+  transition:
+    opacity 0.22s,
+    scale 0.3s cubic-bezier(0.5, 0, 0.8, 0.4);
+}
+
+.opening:not([data-stage="mark"]) .mark {
+  opacity: 0;
+  scale: 1.7;
+}
+
+.seed {
+  width: 84px;
+  height: 50px;
+  margin-top: -38px;
+}
+
+.word {
+  display: block;
+  width: min(80vw, 860px);
+  aspect-ratio: 2.3;
+}

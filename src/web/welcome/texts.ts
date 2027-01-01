@@ -1,6 +1,6 @@
 /** The first page has its own few words: the player's texts come only with the player. */
 const ru = {
-  nav: { player: "Послушать", try: "Попробовать", features: "Возможности", plans: "Тарифы", questions: "Вопросы" },
+  nav: { player: "Послушать", try: "Попробовать", features: "Возможности", free: "Бесплатно", questions: "Вопросы" },
   open: "Открыть плеер",
   title: ["Музыка", "на своей волне"],
   lead: "YouTube, SoundCloud и ваши файлы в одном плеере. Открывается прямо в браузере, есть для Windows и Android.",
@@ -136,28 +136,14 @@ const ru = {
     iphone_text: "Откройте сайт в Safari, затем «Поделиться» и «На экран Домой»",
     shot: "WaVe на телефоне",
   },
-  plans: {
-    title: "Музыка бесплатная",
-    text: "Подписка меняет только оформление и поддерживает WaVe.",
-    month: "₽ в месяц",
-    list: [
-      {
-        name: "Free",
-        line: "Вся музыка и всё, что умеет WaVe",
-        has: ["Музыка, миксы и «Моя волна»", "Эквалайзер, скорость и караоке", "Скачивание песен", "Один аккаунт на всех устройствах"],
-      },
-      {
-        name: "Плюс",
-        line: "Поддержать WaVe и выделить профиль",
-        has: ["Всё, что есть в Free", "Значок рядом с ником", "Живое кольцо вокруг аватарки", "Фигуры «Руки», «Хром» и «Крылья»"],
-      },
-      {
-        name: "Про",
-        line: "Всё оформление без ограничений",
-        has: ["Всё, что есть в Плюсе", "Значок «Про» и переливающийся ник", "Фигуры «Статуя», «Лепестки» и «Шлем»", "Ещё четыре цвета сияния"],
-      },
-    ],
-    ask: "Подключить через Telegram",
+  free: {
+    title: "Платить не за что",
+    text: "Все функции открыты всем. Подписка осталась только для того, чтобы её разбить.",
+    subscription: "Подписка",
+    hint: "Нажмите, чтобы убрать",
+    button: "Плеер полностью бесплатный",
+    risk: "Вы пользуетесь WaVe на свой страх и риск. Музыка принадлежит её авторам и правообладателям. WaVe сделан с помощью ИИ, в нём могут быть ошибки.",
+    close: "Закрыть",
   },
   questions: {
     title: "Вопросы",
@@ -173,11 +159,11 @@ const ru = {
     ],
   },
   end: "Включайте",
-  footer: { source: "Исходный код", licence: "Лицензия", news: "Что нового", author: "Автор" },
+  footer: { source: "Исходный код", licence: "Лицензия", agreement: "Соглашение", news: "Что нового", author: "Автор" },
 };
 
 const en: typeof ru = {
-  nav: { player: "Listen", try: "Try it", features: "Features", plans: "Plans", questions: "Questions" },
+  nav: { player: "Listen", try: "Try it", features: "Features", free: "Free", questions: "Questions" },
   open: "Open the player",
   title: ["Music", "on your own wave"],
   lead: "YouTube, SoundCloud and your own files in one player. It opens right in the browser and comes for Windows and Android.",
@@ -313,28 +299,14 @@ const en: typeof ru = {
     iphone_text: "Open the site in Safari, then Share and Add to Home Screen",
     shot: "WaVe on a phone",
   },
-  plans: {
-    title: "The music is free",
-    text: "A subscription only changes the looks and supports WaVe.",
-    month: "₽ a month",
-    list: [
-      {
-        name: "Free",
-        line: "All the music and everything WaVe can do",
-        has: ["Music, mixes and My Wave", "Equalizer, speed and karaoke", "Song downloads", "One account on every device"],
-      },
-      {
-        name: "Plus",
-        line: "Support WaVe and stand out",
-        has: ["Everything in Free", "A badge next to your name", "A living ring around your picture", "The Hands, Chrome and Wings figures"],
-      },
-      {
-        name: "Pro",
-        line: "Every look without limits",
-        has: ["Everything in Plus", "The Pro badge and a shimmering name", "The Statue, Petals and Helmet figures", "Four more colours of light"],
-      },
-    ],
-    ask: "Get it through Telegram",
+  free: {
+    title: "Nothing to pay for",
+    text: "All features are open to everyone. The subscription is only here to be broken.",
+    subscription: "Subscription",
+    hint: "Press to get rid of it",
+    button: "The player is completely free",
+    risk: "You use WaVe at your own risk. Music belongs to its authors and rights holders. WaVe was made with the help of AI and may have mistakes.",
+    close: "Close",
   },
   questions: {
     title: "Questions",
@@ -350,7 +322,7 @@ const en: typeof ru = {
     ],
   },
   end: "Press play",
-  footer: { source: "Source code", licence: "Licence", news: "What's new", author: "Author" },
+  footer: { source: "Source code", licence: "Licence", agreement: "User agreement", news: "What's new", author: "Author" },
 };
 
 export type Texts = typeof ru;

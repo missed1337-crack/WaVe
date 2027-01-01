@@ -8,18 +8,7 @@ import { TextField } from "../components/TextField";
 import { useToastStore } from "../feedback/toastStore";
 import { Icon } from "../icons/Icon";
 import { useTranslation } from "../ports/i18n";
-import { PlanBadge } from "../plans/PlanBadge";
-import type { Tier } from "../beta/betaStore";
-import {
-  banUser,
-  deleteUser,
-  grantPlan,
-  readAdminDetails,
-  readAdminOverview,
-  syncErrorKey,
-  type SyncAdminDetails,
-  type SyncAdminOverview,
-} from "../ports/sync";
+import { banUser, deleteUser, readAdminDetails, readAdminOverview, syncErrorKey, type SyncAdminDetails, type SyncAdminOverview } from "../ports/sync";
 import { formatTime } from "../screens/stats/statsModel";
 import styles from "./AdminWindow.module.css";
 
@@ -48,12 +37,10 @@ const HERE_MS = 10 * MINUTE;
 
 const lastSeen = (user: User): number => Math.max(user.lastPlayAt ?? 0, user.lastSeenAt ?? 0);
 const isHere = (user: User): boolean => Date.now() - lastSeen(user) < HERE_MS;
-const planOf = (user: User): Tier | null => (user.plan?.tier === "plus" || user.plan?.tier === "pro" ? user.plan.tier : null);
 
 const SHOWN = {
   all: { label: "ui.admin.show_all", takes: () => true },
   here: { label: "ui.admin.show_here", takes: isHere },
-  plan: { label: "ui.admin.show_plan", takes: (user: User) => planOf(user) !== null },
   closed: { label: "ui.admin.show_banned", takes: (user: User) => Boolean(user.bannedAt) },
 } as const;
 type Shown = keyof typeof SHOWN;
@@ -163,21 +150,17 @@ function People({ users, chosen, onOpen }: { users: User[]; chosen: number | nul
       </div>
       {list.length === 0 ? <p className={styles.empty}>{t("ui.admin.nobody")}</p> : null}
       <ul className={styles.list}>
-        {list.map((user) => {
-          const plan = planOf(user);
-          return (
-            <li key={user.id}>
-              <button type="button" className={styles.user} aria-pressed={chosen === user.id} onClick={() => onOpen(user.id)}>
-                <Letter user={user} />
-                <span className={styles.text}>
-                  <b>{user.name}</b>
-                  <span>{user.bannedAt ? <em className={styles.banned}>{t("ui.admin.banned")}</em> : ago(lastSeen(user))}</span>
-                </span>
-                {plan ? <PlanBadge tier={plan} /> : null}
-              </button>
-            </li>
-          );
-        })}
+        {list.map((user) => (
+          <li key={user.id}>
+            <button type="button" className={styles.user} aria-pressed={chosen === user.id} onClick={() => onOpen(user.id)}>
+              <Letter user={user} />
+              <span className={styles.text}>
+                <b>{user.name}</b>
+                <span>{user.bannedAt ? <em className={styles.banned}>{t("ui.admin.banned")}</em> : ago(lastSeen(user))}</span>
+              </span>
+            </button>
+          </li>
+        ))}
       </ul>
     </section>
   );
@@ -231,16 +214,12 @@ function Person({ details, onChanged, onDeleted }: { details: SyncAdminDetails; 
   const when = useWhen();
   const ago = useAgo();
   const { user } = details;
-  const plan = planOf(user);
   return (
     <>
       <div className={styles.hero}>
         <Letter user={user} size={60} />
         <div>
-          <h3>
-            {user.name}
-            {plan ? <PlanBadge tier={plan} /> : null}
-          </h3>
+          <h3>{user.name}</h3>
           <p>
             {t("ui.admin.seen", { when: ago(lastSeen(user)) })} · {t("ui.admin.registered", { when: when(user.createdAt) })}
           </p>
@@ -255,10 +234,11 @@ function Person({ details, onChanged, onDeleted }: { details: SyncAdminDetails; 
           [t("ui.admin.likes"), user.likes.toLocaleString()],
         ]}
       />
-      <div className={styles.pane}>
-        <Plan key={user.id} user={user} onChanged={onChanged} />
-        {user.admin === false ? <Actions user={user} onChanged={onChanged} onDeleted={onDeleted} /> : null}
-      </div>
+      {user.admin === false ? (
+        <div className={styles.pane}>
+          <Actions user={user} onChanged={onChanged} onDeleted={onDeleted} />
+        </div>
+      ) : null}
       <Details details={details} />
     </>
   );
@@ -325,61 +305,6 @@ function Actions({ user, onChanged, onDeleted }: { user: SyncAdminDetails["user"
         {t(shown === "ban" ? "ui.admin.ban_text" : "ui.admin.delete_text")}
       </Sheet>
     </div>
-  );
-}
-
-const TERMS = [30, 90, 365, null] as const;
-
-/** Gives a plan, adds time to it or takes it away. Any of it can be changed back, so nothing is asked. */
-function Plan({ user, onChanged }: { user: SyncAdminDetails["user"]; onChanged(): void }): JSX.Element {
-  const { t } = useTranslation();
-  const when = useWhen();
-  const held = user.plan ?? null;
-  const [tier, setTier] = useState<Tier>(held?.tier === "pro" ? "pro" : "plus");
-  const [busy, setBusy] = useState(false);
-  const give = async (wanted: Tier | null, days: number | null) => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      await grantPlan(user.id, wanted, days);
-      const key = wanted ? "ui.admin.plan_given" : "ui.admin.plan_taken";
-      useToastStore.getState().show({ message: t(key, { name: user.name, plan: wanted ? t(`ui.plans.${wanted}.name`) : "" }), variant: "checkmark" });
-      onChanged();
-    } catch (error) {
-      useToastStore.getState().show({ message: t(syncErrorKey(error)), variant: "error" });
-    }
-    setBusy(false);
-  };
-  return (
-    <section className={styles.plan} aria-label={t("ui.admin.plan")}>
-      <header>
-        <b>{t("ui.admin.plan")}</b>
-        <span>{held ? (held.until ? t("ui.plans.until", { when: when(held.until) }) : t("ui.plans.forever")) : t("ui.admin.plan_none")}</span>
-      </header>
-      <div className={styles.tier}>
-        <Tabs
-          label={t("ui.admin.plan")}
-          value={tier}
-          onChange={setTier}
-          items={[
-            { id: "plus", label: t("ui.plans.plus.name") },
-            { id: "pro", label: t("ui.plans.pro.name") },
-          ]}
-        />
-        {held ? (
-          <Button size="s" className={styles.erase} disabled={busy} onClick={() => void give(null, null)}>
-            {t("ui.admin.plan_take")}
-          </Button>
-        ) : null}
-      </div>
-      <div className={styles.terms}>
-        {TERMS.map((days) => (
-          <Button key={days ?? "ever"} disabled={busy} onClick={() => void give(tier, days)}>
-            {t(`ui.admin.plan_${days ?? "ever"}`)}
-          </Button>
-        ))}
-      </div>
-    </section>
   );
 }
 

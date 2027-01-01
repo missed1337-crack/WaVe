@@ -169,6 +169,12 @@ describe("start-up", () => {
     }
   });
 
+  it("a trial copy has a profile of its own", () => {
+    const app = fakeApp();
+    keepUserData(app, true);
+    expect(path.normalize(app.userData)).toBe(path.normalize("/home/u/.config/wave-test"));
+  });
+
   it("one app id in the code and the build config", () => {
     const pkg = JSON.parse(fs.readFileSync(path.resolve("package.json"), "utf8")) as { desktopName: string; build: { appId: string } };
     expect(pkg.build.appId).toBe(APP_ID);

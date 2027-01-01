@@ -48,7 +48,7 @@ import { DISCORD_APPLICATION_ID, DiscordPresence, socketCandidates } from "./dis
 import { CHANNELS, IpcRegistry } from "./ipc";
 import { bridgeOf, chromiumProxy, chromiumRule, credentialsOf, detectSystemProxy, networkBody, withCredentials, type ProxySources } from "./proxy";
 import { chromiumUsage, CrashPolicy, IconInstaller, revealTarget, homeRoots, Shutdown, SleepBlocker } from "./lifecycle";
-import { APP_ID, applySwitches, guardContents, keepUserData, MainWindowController, onSecondInstance, takeInstanceLock } from "./mainWindow";
+import { APP_ID, applySwitches, guardContents, keepUserData, MainWindowController, onSecondInstance, takeInstanceLock, TRIAL_ID } from "./mainWindow";
 import { allowCheck, allowRequest, contentSecurityPolicy } from "./policy";
 import { notchActionToCommand, PlayerRelay, toNotchState } from "./relay";
 import { startPanelBus, type PanelBus } from "./panelBus";
@@ -67,7 +67,7 @@ import { relaxCors, rewriteRequestHeaders } from "./requestRules";
 import { saveFilter, validateSaveText, writeTextAtomic } from "./saveText";
 import { coreCall } from "./coreCall";
 import { coreBinaryName, coreSocketPath } from "./socketPath";
-import { editionOf, updateChannel } from "./edition";
+import { editionOf, isTrial, trialCore, updateChannel } from "./edition";
 import { createBackend, parseFeed, releasePageUrl, Updater, updateMode, type AutoUpdaterLike, type UpdateBackend } from "./updater";
 import { createClipExport, saveFolder } from "./clipExport";
 import { createFileActions } from "./fileActions";
@@ -110,9 +110,11 @@ const trackedExec: Exec = (file, args, timeoutMs) =>
     children.add(child);
   });
 
-keepUserData(app);
+const manifest = JSON.parse(fs.readFileSync(path.join(app.getAppPath(), "package.json"), "utf8")) as { nuvoEdition?: unknown; waveTrial?: unknown };
+const trial = isTrial(manifest);
+keepUserData(app, trial);
 // Without it Windows groups the taskbar button and names notifications "electron.app.Nuvo", apart from the installer's shortcuts
-if (process.platform === "win32") app.setAppUserModelId(APP_ID);
+if (process.platform === "win32") app.setAppUserModelId(trial ? TRIAL_ID : APP_ID);
 applySwitches(app, compositor !== "none");
 protocol.registerSchemesAsPrivileged([{ scheme: CORE_SCHEME, privileges: CORE_SCHEME_PRIVILEGES }]);
 process.on("uncaughtException", (error) => log("[main] uncaught", error));
@@ -171,14 +173,14 @@ export function runMain(startYoutube: StartYoutubeService | null): void {
   };
   let lastSaveDir: string | null = null;
 
-  const edition = editionOf(JSON.parse(fs.readFileSync(path.join(app.getAppPath(), "package.json"), "utf8")) as { nuvoEdition?: unknown });
+  const edition = editionOf(manifest);
   const socketPath = coreSocketPath({ platform: process.platform, env: process.env, tmpdir: os.tmpdir(), random: randomBytes(16).toString("hex") });
   const coreBinary = coreBinaryName(process.platform);
   const core = createCoreHost({
     binaryPath: app.isPackaged ? path.join(process.resourcesPath, "bin", coreBinary) : path.join(app.getAppPath(), "core", "target", "debug", coreBinary),
     socketPath,
     // e2e pins the edition through the environment
-    env: { NUVO_CORE_EDITION: edition, ...process.env },
+    env: { NUVO_CORE_EDITION: edition, ...process.env, ...(trial ? trialCore(app.getPath("userData")) : {}) },
     onStatus: (status) => {
       sendToMain(CHANNELS.coreStatus, status);
       // a restarted daemon starts direct; it has to hear the proxy again
@@ -309,7 +311,8 @@ export function runMain(startYoutube: StartYoutubeService | null): void {
   const updater = new Updater({
     mode: updateMode({
       platform: process.platform,
-      packaged: app.isPackaged,
+      // a trial copy never turns into the release
+      packaged: app.isPackaged && !trial,
       appImage: Boolean(process.env.APPIMAGE),
       installed: fs.existsSync(path.join(path.dirname(process.execPath), "Uninstall WaVe.exe")),
     }),
@@ -1073,8 +1076,10 @@ export function runMain(startYoutube: StartYoutubeService | null): void {
     session.defaultSession.setPermissionRequestHandler((_wc, permission, done, details) =>
       done(allowRequest(permission, details.requestingUrl ?? "", details as { mediaTypes?: string[] }, appLocation)),
     );
-    if (app.isPackaged) app.setAsDefaultProtocolClient("wave");
-    else app.setAsDefaultProtocolClient("wave", process.execPath, [path.resolve(process.argv[1] ?? ".")]);
+    // links belong to WaVe, not to a trial copy beside it
+    if (app.isPackaged) {
+      if (!trial) app.setAsDefaultProtocolClient("wave");
+    } else app.setAsDefaultProtocolClient("wave", process.execPath, [path.resolve(process.argv[1] ?? ".")]);
     registerIpc();
     // before the window loads: the renderer sends the Notch settings as soon as it mounts
     startNotch();

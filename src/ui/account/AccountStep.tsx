@@ -4,6 +4,7 @@ import { useCoreStatus } from "../ports/core";
 import { useTranslation } from "../ports/i18n";
 import { ownServer, readSync, useSync } from "../ports/sync";
 import { useGateStore } from "../screens/lock/gateState";
+import { AgreementWindows } from "../legal/AgreementWindows";
 import { AccountWindows } from "./AccountWindows";
 import { SignInForm } from "./SignInForm";
 
@@ -27,14 +28,19 @@ function remember(signedIn: boolean): void {
 }
 
 /** The first step of a build made for one server: nobody is in without an account. Without such a server it lets everybody by. */
-export function AccountStep({ children }: { children: ReactNode }): JSX.Element | null {
-  return ownServer() === "" ? (
+export function AccountStep({ children }: { children: ReactNode }): JSX.Element {
+  return (
     <>
-      {children}
-      <AccountWindows />
+      {ownServer() === "" ? (
+        <>
+          {children}
+          <AccountWindows />
+        </>
+      ) : (
+        <Step>{children}</Step>
+      )}
+      <AgreementWindows />
     </>
-  ) : (
-    <Step>{children}</Step>
   );
 }
 

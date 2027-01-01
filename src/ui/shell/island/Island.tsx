@@ -31,7 +31,6 @@ import {
   toVolumeGain,
   toVolumeLevel,
   usePlayerState,
-  usePlayerStore,
 } from "../../ports/player";
 import { recsEnabled, useCurrentPick } from "../../ports/recs";
 import { useCustomizationStore } from "../../ports/settings";
@@ -106,7 +105,8 @@ const SPARE: Record<string, string> = { "now-playing": "1", pocket: "2", shuffle
 export function Island(): JSX.Element | null {
   const { t, locale } = useTranslation();
   const player = usePlayerState();
-  const setFullscreen = usePlayerStore((state) => state.setFullscreen);
+  const nowOpen = useShellStore((state) => state.nowOpen);
+  const setNowOpen = useShellStore((state) => state.setNowOpen);
   const queueOpen = useShellStore((state) => state.queueOpen);
   const toggleQueue = useShellStore((state) => state.toggleQueue);
   const setQueueOpen = useShellStore((state) => state.setQueueOpen);
@@ -178,7 +178,7 @@ export function Island(): JSX.Element | null {
 
   const openPlayer = () => {
     setOpen(false);
-    setFullscreen(true);
+    setNowOpen(!nowOpen);
   };
 
   // a popover trigger says expanded, not pressed; the open one is lit like a pressed toggle
@@ -308,7 +308,7 @@ export function Island(): JSX.Element | null {
         onWheel={onVolumeWheel}
       />
     ),
-    "now-playing": <IconButton icon="now-playing" label={t("player.open_player")} onClick={openPlayer} />,
+    "now-playing": <IconButton icon="now-playing" label={t(nowOpen ? "ui.now.close" : "player.open_player")} active={nowOpen} className={nowOpen ? styles.on : undefined} onClick={openPlayer} />,
     pocket: <PocketButton />,
     queue: (
       <IconButton
@@ -339,6 +339,7 @@ export function Island(): JSX.Element | null {
       data-island=""
       data-controls={controls}
       data-notice={notice || player.outputSilent ? "" : undefined}
+      data-now={nowOpen ? "" : undefined}
       {...{ [LAYER_ATTRIBUTE]: "" }}
     >
       <div className={styles.now}>

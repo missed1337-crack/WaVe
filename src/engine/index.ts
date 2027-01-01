@@ -61,6 +61,11 @@ const isPlaying = () => booted?.engine.getView().status === "playing";
 /** False before the engine stands: the sign-in and the error page are drawn without it. */
 export const usePlaying = (): boolean => useSyncExternalStore(subscribeIfStarted, isPlaying);
 
+const songId = () => booted?.engine.getView().current?.track.id ?? null;
+
+/** The song on the player, whether it sounds or waits; none before the engine stands. */
+export const usePlayingId = (): string | null => useSyncExternalStore(subscribeIfStarted, songId);
+
 export function nextRepeat(mode: RepeatMode, station: boolean): RepeatMode {
   const order: RepeatMode[] = station ? ["off", "one"] : ["off", "all", "one"];
   return order[(order.indexOf(mode) + 1) % order.length];

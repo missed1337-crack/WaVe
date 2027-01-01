@@ -1,7 +1,7 @@
 .grid {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(184px, 1fr));
   gap: 24px;
 }
 
@@ -46,7 +46,7 @@
   width: 100%;
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: 20px;
+  border-radius: 26px;
 }
 
 .tile[data-kind="artist"] .art {
@@ -111,7 +111,7 @@
 .box {
   width: 100%;
   aspect-ratio: 1;
-  border-radius: 20px;
+  border-radius: 26px;
   background: var(--n-fill);
 }
 
@@ -145,14 +145,25 @@
 :global(:root[data-platform="android"]) .subtitle { font: 400 14px/1.5 var(--n-font); }
 :global(:root[data-platform="android"]) .tile[data-kind="liked"] .text { gap: 0; }
 
-/* the beta: each one is a card of glass */
-:global(:root[data-interface="beta"]) .tile {
-  padding: 8px 8px 14px;
-  border-radius: 30px;
-  background: color-mix(in srgb, var(--n-ink) 7%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--n-ink) 9%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent);
+/* a pressed cover falls apart into grains and comes together again */
+.art > span {
+  mask: radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + 0.8px)) 50% 50% / 9px 9px;
+  transition:
+    --dot 0.5s cubic-bezier(0.2, 1, 0.3, 1),
+    filter 300ms;
 }
-:global(:root[data-interface="beta"]) .tile .art { border-radius: 23px; }
-:global(:root[data-interface="beta"]) .tile[data-kind="artist"] .art { border-radius: 50%; }
-:global(:root[data-interface="beta"]) .tile .text { padding: 2px 8px 0; }
-:global(:root[data-interface="beta"]) .tile .title { font-weight: 600; font-size: 15px; }
+
+.tile:active .art > span {
+  --dot: 3.4px;
+  transition-duration: 0.12s;
+}
+
+.tile .title {
+  font-weight: 620;
+  font-size: 15px;
+  letter-spacing: -0.015em;
+}
+
+:global(:root[data-reduce-effects]) .art > span {
+  mask: none;
+}

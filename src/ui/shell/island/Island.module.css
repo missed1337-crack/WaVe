@@ -324,20 +324,46 @@
 
 @container player (max-width:1200px){.well{gap:0}.well button{width:30px}.volume{width:54px}}
 
-/* the beta: the usual places of everything, in a long capsule */
+/* One dark pill. The song runs through all of it as grains (now/Dots.tsx), the buttons lie on top */
 :global(:root[data-interface="beta"]) .bar.bar[data-controls] {
   inset: auto 14px 14px calc(var(--rail-space, 0px) + 14px);
   height: 72px;
-  padding: 0 6px;
+  padding: 0 8px;
   border: 0;
   border-radius: 36px;
-  background: var(--n-pane-sheen), var(--desktop-bar);
-  box-shadow: var(--n-panel-rim), 0 22px 44px -26px rgb(0 0 0 / 80%);
+  background: var(--phone-tile);
+  box-shadow: 0 22px 44px -26px rgb(0 0 0 / 80%);
+  isolation: isolate;
+  transition: background-color 0.8s;
 }
 
-:global(:root[data-interface="beta"]) .bar.bar .open > :first-child { width: 54px !important; height: 54px !important; border-radius: 50% !important; }
-:global(:root[data-interface="beta"]) .bar.bar .now { padding-left: 4px; }
-:global(:root[data-interface="beta"]) .bar.bar .actions { padding-right: 14px; }
-:global(:root[data-interface="beta"]) .play { transition: transform 0.4s cubic-bezier(0.2, 1.6, 0.35, 1); }
-:global(:root[data-interface="beta"]) .play:hover { transform: scale(1.08); }
-:global(:root[data-interface="beta"]) .play:active { transform: scale(0.9); }
+:global(:root[data-interface="beta"]) .bar.bar[data-controls] .centre { position: static; display: flex; justify-content: center; padding: 0; }
+:global(:root[data-interface="beta"]) .bar.bar[data-controls="side"] .centre { justify-content: flex-start; }
+:global(:root[data-interface="beta"]) .bar .transport { position: relative; z-index: 1; gap: 8px; }
+:global(:root[data-interface="beta"]) .bar.bar .open > :first-child { width: 56px !important; height: 56px !important; border-radius: 50% !important; }
+:global(:root[data-interface="beta"]) .bar.bar .now { padding-left: 0; }
+:global(:root[data-interface="beta"]) .bar.bar .actions { padding-right: 12px; }
+:global(:root[data-interface="beta"]) .bar .title { font-size: 15px; font-weight: 650; letter-spacing: -0.02em; }
+
+/* a tile while it plays, a drop while it waits */
+:global(:root[data-interface="beta"]) .bar .play {
+  width: 58px;
+  height: 46px;
+  border-radius: 23px;
+  background: var(--n-ink);
+  color: var(--n-field);
+  transition:
+    border-radius 0.5s cubic-bezier(0.2, 1.4, 0.35, 1),
+    transform 0.4s cubic-bezier(0.2, 1.6, 0.35, 1);
+}
+
+:global(:root[data-interface="beta"]) .bar .play[data-playing] { border-radius: 15px; }
+:global(:root[data-interface="beta"]) .play:hover { transform: scale(1.06); }
+:global(:root[data-interface="beta"]) .play:active { transform: scale(0.88); }
+
+/* on the page of the song its cover and name are there already */
+.bar[data-now] .open { display: none; }
+
+@container player (max-width: 900px) {
+  :global(:root[data-interface="beta"]) .bar .transport { gap: 3px; }
+}

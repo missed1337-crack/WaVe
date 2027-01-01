@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type JSX, type KeyboardEvent, type PointerEvent } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type JSX, type KeyboardEvent, type PointerEvent } from "react";
 import { useTranslation } from "../../ports/i18n";
 import { playerEngine } from "../../ports/player";
+import { Dots } from "../../now/Dots";
 import { isWindowVisible, onWindowVisibilityChange } from "../../ports/window";
 import styles from "./Scrubber.module.css";
 
@@ -25,11 +26,14 @@ interface ScrubberProps {
   durationMs: number;
   tint: string;
   loop?: { a: number | null; b: number | null };
+  /** The whole pill of the player, or a line of its own. */
+  shape?: "pill" | "line";
 }
 
-export function Scrubber({ positionMs, durationMs, tint, loop }: ScrubberProps): JSX.Element {
+export function Scrubber({ positionMs, durationMs, tint, loop, shape = "pill" }: ScrubberProps): JSX.Element {
   const { t } = useTranslation();
   const [dragMs, setDragMs] = useState<number | null>(null);
+  const [peekMs, setPeekMs] = useState<number | null>(null);
 
   const duration = Math.max(0, durationMs);
   const position = dragMs ?? Math.min(positionMs, duration);
@@ -74,7 +78,9 @@ export function Scrubber({ positionMs, durationMs, tint, loop }: ScrubberProps):
       aria-valuenow={Math.round(position / 1000)}
       aria-valuetext={`${formatTime(position)} / ${formatTime(duration)}${loopText ? `, ${loopText}` : ""}`}
       className={styles.scrubber}
-      data-position={formatTime(position)} data-duration={formatTime(duration)}
+      data-shape={shape}
+      data-position={formatTime(position)}
+      data-duration={formatTime(duration)}
       data-dragging={dragMs !== null ? "" : undefined}
       onPointerDown={(event) => {
         if (duration <= 0 || event.button !== 0) return;
@@ -83,17 +89,22 @@ export function Scrubber({ positionMs, durationMs, tint, loop }: ScrubberProps):
       }}
       onPointerMove={(event) => {
         if (dragMs !== null) setDragMs(at(event));
+        if (duration > 0 && (event.pointerType === "mouse" || dragMs !== null)) setPeekMs(at(event));
       }}
+      onPointerLeave={() => setPeekMs(null)}
       onPointerUp={(event) => {
         if (dragMs === null) return;
         setDragMs(null);
+        if (event.pointerType !== "mouse") setPeekMs(null);
         playerEngine.seek(at(event));
       }}
       onPointerCancel={() => setDragMs(null)}
       onKeyDown={onKeyDown}
     >
-      <span className={styles.track} />
-      <span className={styles.fill} style={{ width: (drawn * 100) + "%", "--tint": tint } as CSSProperties} />
+      <span className={styles.water}>
+        <span className={styles.fill} style={{ width: `${drawn * 100}%` }} />
+        <Dots share={drawn} cell={6} className={styles.dots} />
+      </span>
       {loopA !== null ? (
         <span
           className={styles.loop}
@@ -101,6 +112,11 @@ export function Scrubber({ positionMs, durationMs, tint, loop }: ScrubberProps):
           title={loopText ?? undefined}
           style={{ left: share(loopA), width: loopB === null ? 0 : `calc(${share(loopB)} - ${share(loopA)})`, color: tint }}
         />
+      ) : null}
+      {peekMs !== null && duration > 0 ? (
+        <span className={styles.peek} aria-hidden="true" style={{ left: share(peekMs) }}>
+          {formatTime(peekMs)}
+        </span>
       ) : null}
     </div>
   );

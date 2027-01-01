@@ -23,12 +23,13 @@ export interface AppLike {
 
 /** WaVe's own id: build.appId, the .desktop name, the Flatpak and AppStream id, and the Windows AppUserModelID. */
 export const APP_ID = "app.wave.desktop";
+export const TRIAL_ID = `${APP_ID}.test`;
 
 // Fixed profile path: no package or app name may move it; an explicit --user-data-dir is honoured
-export function keepUserData(app: AppLike): void {
+export function keepUserData(app: AppLike, trial = false): void {
   const explicit = app.commandLine.hasSwitch("user-data-dir") ? app.commandLine.getSwitchValue("user-data-dir") : "";
-  const dir = explicit || path.join(app.getPath("appData"), "@nuvo", "client");
-  app.setName("WaVe");
+  const dir = explicit || path.join(app.getPath("appData"), ...(trial ? ["wave-test"] : ["@nuvo", "client"]));
+  app.setName(trial ? "WaVe Test" : "WaVe");
   app.setPath("userData", dir);
 }
 

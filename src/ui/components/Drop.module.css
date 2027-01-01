@@ -1,0 +1,19 @@
+.drop {
+  position: absolute;
+  z-index: -1;
+  border-radius: 18px;
+  background: var(--n-ink);
+  pointer-events: none;
+}
+
+.drop[data-axis="y"] {
+  inset: 0 0 auto;
+}
+
+.drop[data-axis="x"] {
+  inset: 0 auto 0 0;
+}
+
+:global(:root[data-arranging]) .drop {
+  opacity: 0;
+}

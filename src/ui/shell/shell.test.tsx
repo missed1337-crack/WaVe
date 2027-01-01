@@ -54,6 +54,9 @@ vi.mock("../ports/karaoke", () => ({
 }));
 vi.mock("../ports/player", () => ({
   usePlayerStore: (select: (state: typeof player) => unknown) => select(player),
+  usePlaying: () => false,
+  usePlayingId: () => undefined,
+  usePlayingCover: () => "",
   playerEngine: {
     subscribe: () => () => undefined,
     getSnapshot: () => ({ currentTrack: { id: "t1" } }),

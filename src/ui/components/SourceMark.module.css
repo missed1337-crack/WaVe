@@ -1,0 +1,22 @@
+.mark {
+  display: inline-flex;
+  width: 16px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+/* it is known a moment after the song: the words move over for it */
+@media (prefers-reduced-motion: no-preference) {
+  .mark {
+    animation: mark-in 0.4s cubic-bezier(0.2, 1, 0.3, 1);
+  }
+}
+
+@keyframes mark-in {
+  from {
+    width: 0;
+    margin-right: 0;
+    opacity: 0;
+    scale: 0.3;
+  }
+}

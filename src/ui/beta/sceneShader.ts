@@ -4,7 +4,7 @@ import { FIGURES, MARCH } from "./sceneFigures";
 export const SCENE_IDS = ["columns", "planet", "hands", "chrome", "statue", "petals", "david", "temple", "amphora", "helmet", "wings", "skull"] as const;
 export type SceneId = (typeof SCENE_IDS)[number];
 
-const VERTEX = `attribute vec2 position;
+export const SCENE_VERTEX = `attribute vec2 position;
 void main() { gl_Position = vec4(position, 0.0, 1.0); }`;
 
 const HEAD = `precision highp float;
@@ -265,10 +265,19 @@ vec4 scene(vec2 uv) {
   return vec4(vec3(light * smoothstep(0.0, 0.6, enter)), 1.0 - tint);
 }`;
 
-const BODY: Record<SceneId, string> = { columns: COLUMNS, planet: PLANET, hands: HANDS, chrome: CHROME, statue: STATUE, petals: PETALS, ...FIGURES };
+export const SCENE_BODY: Record<SceneId, string> = {
+  columns: COLUMNS,
+  planet: PLANET,
+  hands: HANDS,
+  chrome: CHROME,
+  statue: STATUE,
+  petals: PETALS,
+  ...FIGURES,
+};
 
-const LIGHT = (id: SceneId) =>
-  `${HEAD}${BODY[id]}
+/** The first pass: the light of every cell. The swarm uses it too. */
+export const sceneLight = (body: string) =>
+  `${HEAD}${body}
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2.0 - size) / size.y;
   vec4 c = scene(uv * ZOOM);
@@ -325,7 +334,7 @@ export interface SceneRenderer {
 function build(gl: WebGLRenderingContext, fragment: string): WebGLProgram | null {
   const program = gl.createProgram();
   for (const [type, source] of [
-    [gl.VERTEX_SHADER, VERTEX],
+    [gl.VERTEX_SHADER, SCENE_VERTEX],
     [gl.FRAGMENT_SHADER, fragment],
   ] as const) {
     const shader = gl.createShader(type);
@@ -341,7 +350,7 @@ function build(gl: WebGLRenderingContext, fragment: string): WebGLProgram | null
 }
 
 /** What has to fit when the place is higher than wide, in halves of its width. */
-const WIDE: Record<SceneId, number> = {
+export const SCENE_WIDE: Record<SceneId, number> = {
   columns: 1.5,
   planet: 1.45,
   hands: 1.25,
@@ -359,7 +368,7 @@ const WIDE: Record<SceneId, number> = {
 export function createSceneRenderer(canvas: HTMLCanvasElement, id: SceneId): SceneRenderer | null {
   const gl = canvas.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: true, depth: false, powerPreference: "low-power" });
   if (!gl) return null;
-  const lit = build(gl, LIGHT(id));
+  const lit = build(gl, sceneLight(SCENE_BODY[id]));
   const dots = build(gl, DOTS);
   if (!lit || !dots) return null;
   const buffer = gl.createBuffer();
@@ -390,7 +399,7 @@ export function createSceneRenderer(canvas: HTMLCanvasElement, id: SceneId): Sce
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, picture, 0);
       gl.useProgram(lit);
       set(lit, "size", gridX, gridY);
-      set(lit, "zoom", Math.max(1, (WIDE[id] * gridY) / gridX));
+      set(lit, "zoom", Math.max(1, (SCENE_WIDE[id] * gridY) / gridX));
       gl.useProgram(dots);
       set(dots, "grid", gridX, gridY);
       set(dots, "cell", cell);

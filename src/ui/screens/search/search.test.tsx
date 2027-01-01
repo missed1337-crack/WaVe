@@ -246,7 +246,8 @@ describe("Search", () => {
 
     act(() => button("ui.search.clear_history").click());
     expect(useSearchHistoryStore.getState().items).toEqual([]);
-    expect(text()).toContain("ui.search.hint");
+    expect(text()).not.toContain("ui.search.recent");
+    expect(text()).toContain("ui.search.genres");
   });
 
   it("says so when a search finds nothing", async () => {

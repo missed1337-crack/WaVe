@@ -1,0 +1,101 @@
+.place {
+  position: relative;
+  display: grid;
+  height: 72px;
+}
+
+/* glass: the same light shatter.ts paints on the shards */
+.pane,
+.free {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 22px;
+  font-family: var(--n-font);
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pane {
+  background: linear-gradient(to bottom right, rgb(255 255 255 / 26%), rgb(255 255 255 / 7%) 50%, rgb(255 255 255 / 13%)) #2a2b30;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 34%);
+  color: #fff;
+  transition: scale 0.4s cubic-bezier(0.2, 1.6, 0.35, 1);
+}
+
+.pane > b {
+  font-weight: 720;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.pane > span {
+  color: rgb(255 255 255 / 62%);
+  font-weight: 500;
+  font-size: 13px;
+}
+
+@media (hover: hover) {
+  .pane:hover {
+    scale: 1.015;
+  }
+}
+
+.pane:active {
+  scale: 0.98;
+}
+
+.free {
+  background: #fff;
+  color: #08080a;
+  font-weight: 720;
+  font-size: 16px;
+  letter-spacing: -0.015em;
+}
+
+.free > svg {
+  flex: none;
+  transition: translate 0.4s cubic-bezier(0.2, 1.6, 0.35, 1);
+}
+
+.free:hover > svg {
+  translate: 4px 0;
+}
+
+.free:active {
+  scale: 0.97;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .free {
+    animation: free-in 0.75s cubic-bezier(0.2, 1.7, 0.35, 1) backwards;
+  }
+}
+
+@keyframes free-in {
+  from {
+    scale: 0.55 0.3;
+    opacity: 0;
+  }
+}
+
+:global(:root[data-theme="light"]:not([data-welcome])) .free {
+  background: #08080a;
+  color: #fff;
+}
+
+.note {
+  display: grid;
+  gap: 12px;
+}
+
+.note p {
+  margin: 0;
+}

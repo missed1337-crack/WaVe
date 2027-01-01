@@ -3,9 +3,9 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState, type JSX } from
 import { useNavigate, useLocation } from "react-router-dom";
 import { useArranged } from "../../arrange/arrange";
 import { Button } from "../../components/Button";
+import { Drop } from "../../components/Drop";
 import { EmptyState } from "../../components/EmptyState";
 import { Enter } from "../../components/Enter";
-import { Lens } from "../../components/Lens";
 import { Menu, type MenuItem } from "../../components/Menu";
 import { Icon } from "../../icons/Icon";
 import { useTranslation, type TFunction } from "../../ports/i18n";
@@ -331,59 +331,10 @@ export function Library(): JSX.Element {
   return (
     <div className={styles.page} data-view={view}>
       <Enter index={0} screen="library">
-        <div className={styles.head}>
-          <h1 className={look.pageTitle}>{t("ui.library.title")}</h1>
-          <div className={styles.actions}>
-            <button
-              type="button"
-              className={styles.drop}
-              aria-label={t("ui.export.more")}
-              aria-haspopup="menu"
-              aria-expanded={moreOpen}
-              onClick={(event) => {
-                setMoreAnchor(event.currentTarget);
-                setMoreOpen(true);
-              }}
-            >
-              <Icon name="more" size={18} />
-            </button>
-            {!phone && tab !== "local" ? (
-              <button
-                type="button"
-                className={styles.drop}
-                aria-label={t("ui.library.import")}
-                title={t("ui.library.import")}
-                data-tour="library-import"
-                onClick={() => useImportsUi.getState().openImport()}
-              >
-                <Icon name="import" size={18} />
-              </button>
-            ) : null}
-            {tab === "all" || tab === "playlists" ? (
-              <button
-                type="button"
-                className={styles.create}
-                aria-label={t("ui.library.create_playlist")}
-                title={t("ui.library.create_playlist")}
-                data-tour="new-playlist"
-                onClick={() => useModalStore.getState().openCreatePlaylist()}
-              >
-                <span className={styles.plus}>
-                  <Icon name="add" size={18} />
-                </span>
-                <span className={styles.createLabel}>{t("ui.library.create_playlist")}</span>
-              </button>
-            ) : null}
-          </div>
-        </div>
+        <h1 className={styles.title}>{t("ui.library.title")}</h1>
         <div className={styles.bar}>
-          <div
-            className={`${look.sectionSwitch} ${styles.tabs}`}
-            role="tablist"
-            aria-label={t("ui.library.tabs")}
-            data-tour="library-tabs"
-            data-arrange="library"
-          >
+          <div className={`${look.words} ${styles.tabs}`} role="tablist" aria-label={t("ui.library.tabs")} data-tour="library-tabs" data-arrange="library">
+            <Drop at={tab} axis="x" className={look.bead} />
             {arranged.items.map((item) => (
               <button
                 key={item.id}
@@ -397,7 +348,6 @@ export function Library(): JSX.Element {
                   setOpenAlbum(null);
                 }}
               >
-                {item.id === tab ? <Lens group="library-tab" value={tab} radius={17} /> : null}
                 {item.label}
               </button>
             ))}
@@ -429,14 +379,56 @@ export function Library(): JSX.Element {
               </button>
             ) : (
               <div className={styles.views}>
+                <Drop at={view} axis="x" className={styles.bead} />
                 {(["grid", "list"] as const).map((id) => (
                   <button key={id} type="button" aria-label={t(`ui.library.view_${id}`)} aria-pressed={view === id} onClick={() => changeView(id)}>
-                    {view === id ? <Lens group="library-view" value={view} radius={18} /> : null}
                     <Icon name={id} size={16} />
                   </button>
                 ))}
               </div>
             )}
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className={styles.drop}
+                aria-label={t("ui.export.more")}
+                aria-haspopup="menu"
+                aria-expanded={moreOpen}
+                onClick={(event) => {
+                  setMoreAnchor(event.currentTarget);
+                  setMoreOpen(true);
+                }}
+              >
+                <Icon name="more" size={18} />
+              </button>
+              {!phone && tab !== "local" ? (
+                <button
+                  type="button"
+                  className={styles.drop}
+                  aria-label={t("ui.library.import")}
+                  title={t("ui.library.import")}
+                  data-tour="library-import"
+                  onClick={() => useImportsUi.getState().openImport()}
+                >
+                  <Icon name="import" size={18} />
+                </button>
+              ) : null}
+              {tab === "all" || tab === "playlists" ? (
+                <button
+                  type="button"
+                  className={styles.create}
+                  aria-label={t("ui.library.create_playlist")}
+                  title={t("ui.library.create_playlist")}
+                  data-tour="new-playlist"
+                  onClick={() => useModalStore.getState().openCreatePlaylist()}
+                >
+                  <span className={styles.plus}>
+                    <Icon name="add" size={18} />
+                  </span>
+                  <span className={styles.createLabel}>{t("ui.library.create_playlist")}</span>
+                </button>
+              ) : null}
+            </div>
           </div>
         </div>
       </Enter>

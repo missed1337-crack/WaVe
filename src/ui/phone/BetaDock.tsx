@@ -6,9 +6,10 @@ import { pushLayer } from "../components/layers";
 import { Icon } from "../icons/Icon";
 import { playIcons } from "../icons/iconMotion";
 import type { IconName } from "../icons";
-import { usePlans } from "../plans/plansState";
+import { Subscription } from "../free/Subscription";
 import { useTranslation } from "../ports/i18n";
 import { useModalStore } from "../ports/navigation";
+import { usePlayerStore } from "../ports/player";
 import { useSync } from "../ports/sync";
 import { activeNav, type NavItem } from "../shell/navigate";
 import { useNav } from "../shell/useNav";
@@ -26,7 +27,11 @@ const ICONS: Record<NavItem, IconName> = {
 const QUICK: NavItem[] = ["home", "library", "stats"];
 const BAR = 66;
 const ROW = 50;
+/** «Subscription» under the rows, with the gap above it. */
+const PANE = 66;
 const PAD = 8;
+/** The corner of a tile where it meets another one. */
+const JOINT = 14;
 const SPRING = { type: "spring", stiffness: 420, damping: 34, mass: 0.9 } as const;
 
 interface Section {
@@ -70,6 +75,8 @@ export function BetaDock(): JSX.Element {
   const previous = useRef("/");
   const dock = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const song = usePlayerStore((state) => state.currentTrack !== null);
+  const joint = song ? JOINT : BAR / 2;
   const active = pathname === "/profile" ? "profile" : activeNav(pathname);
 
   useEffect(() => setOpen(false), [pathname]);
@@ -90,18 +97,23 @@ export function BetaDock(): JSX.Element {
   const rows = [
     ...sections.map(({ id, label, href }) => ({ id: id as string, label, icon: <Icon name={ICONS[id]} size={24} />, href, run: undefined })),
     { id: "profile", label: t("ui.account.title"), icon: <Avatar account={account} size={26} />, href: "/profile", run: undefined },
-    { id: "plans", label: t("ui.plans.row"), icon: <Icon name="verified-badge" size={24} />, href: undefined, run: () => usePlans.setState({ open: true }) },
     { id: "settings", label: t("ui.nav.settings"), icon: <Icon name="settings" size={24} />, href: undefined, run: openSettings },
   ];
 
   return (
-    <div ref={dock} className={styles.dock} data-zone="menu">
+    <div ref={dock} className={styles.dock} data-zone="menu" data-song={song ? "" : undefined}>
       <motion.nav
         className={styles.pill}
         data-lens=""
         aria-label={t("ui.nav.label")}
         initial={false}
-        animate={{ height: open ? rows.length * ROW + PAD * 2 : BAR, borderRadius: open ? 28 : BAR / 2 }}
+        animate={{
+          height: open ? rows.length * ROW + PANE + PAD * 2 : BAR,
+          borderTopLeftRadius: open ? 30 : joint,
+          borderTopRightRadius: open ? 30 : joint,
+          borderBottomRightRadius: joint,
+          borderBottomLeftRadius: BAR / 2,
+        }}
         transition={SPRING}
       >
         <AnimatePresence initial={false} mode="popLayout">
@@ -139,6 +151,9 @@ export function BetaDock(): JSX.Element {
                   </motion.button>
                 );
               })}
+              <motion.div className={styles.subscription} initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={SPRING}>
+                <Subscription onLeave={() => setOpen(false)} />
+              </motion.div>
             </motion.div>
           ) : (
             <motion.div key="bar" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: 0.08 } }}>

@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { beforeEach, describe, expect, it, vi, afterEach } from "vitest";
 import { DONE_KEY } from "../firstrun/firstRunModel";
 import { Gate } from "./Gate";
+import { useAgreement } from "../../legal/agreementStore";
 import { useGateStore } from "./gateState";
 import { LockScreen } from "./LockScreen";
 
@@ -21,7 +22,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("../../ports/escape", () => ({ isEscapeGuarded: () => false }));
 vi.mock("../../ports/i18n", () => ({
-  useTranslation: () => ({ t: (key: string, params?: Record<string, unknown>) => (params ? `${key}:${JSON.stringify(params)}` : key) }),
+  useTranslation: () => ({ locale: "ru", t: (key: string, params?: Record<string, unknown>) => (params ? `${key}:${JSON.stringify(params)}` : key) }),
 }));
 vi.mock("../../ports/core", () => ({
   useCoreStatus: () => mocks.status,
@@ -87,6 +88,7 @@ beforeEach(() => {
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
+  useAgreement.setState({ accepted: true });
 });
 
 afterEach(() => {

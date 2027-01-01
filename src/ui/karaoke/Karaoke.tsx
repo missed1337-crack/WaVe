@@ -733,7 +733,7 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
             <p className={styles.artist}>{artist}</p>
             {timeline}
             {transport}
-            {track ? <PlayerTools onCollapse={onClose} track={track} lyrics={reading} onLyrics={() => setReading(!reading)} /> : null}
+            {track ? <PlayerTools track={track} lyrics={reading} onLyrics={() => setReading(!reading)} /> : null}
           </section>
         </div>
       ) : (

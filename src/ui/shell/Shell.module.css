@@ -100,7 +100,7 @@
 
 /* the page runs to the bottom edge and shows through the player and the tabs */
 :global(:root[data-platform="android"]) .column {
-  --page-inset-bottom: calc(158px + var(--sys-bottom, 0px));
+  --page-inset-bottom: calc(150px + var(--sys-bottom, 0px));
   min-height: calc(100% - 180px - var(--sys-bottom, 0px));
   padding-bottom: calc(174px + var(--sys-bottom, 0px));
 }
@@ -128,7 +128,10 @@
 
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .content {
   top: 58px;
-  mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 124px), transparent calc(100% - 44px));
+  mask-image:
+    linear-gradient(transparent, #000 22px, #000 calc(100% - 124px), transparent calc(100% - 44px)),
+    linear-gradient(90deg, transparent calc(var(--rail-space, 0px) - 8px), #000 calc(var(--rail-space, 0px) + 6px));
+  mask-composite: intersect;
 }
 
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .shell[data-nav="top"] .content {
@@ -160,4 +163,19 @@
 
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .shell[data-nav="side"] .column {
   --page-left: calc(var(--rail-space, 0px) + 6px);
+}
+
+/* the page of the song lies where the others do: they fade out and the swarm shows */
+.content {
+  transition:
+    opacity 0.3s,
+    visibility 0s;
+}
+
+.shell[data-now] .content {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.22s,
+    visibility 0s 0.22s;
 }

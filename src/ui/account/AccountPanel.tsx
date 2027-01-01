@@ -25,10 +25,7 @@ import {
   type SyncStatus,
 } from "../ports/sync";
 import { useAdminWindow, useShareQuestion } from "./adminState";
-import { useTier } from "../beta/betaStore";
-import { PlanBadge } from "../plans/PlanBadge";
-import { usePlans } from "../plans/plansState";
-import plans from "../plans/plans.module.css";
+import { Subscription } from "../free/Subscription";
 import { Avatar } from "./Avatar";
 import { SignInForm } from "./SignInForm";
 import styles from "./account.module.css";
@@ -95,6 +92,7 @@ export function AccountPanel({ onClose }: { onClose(): void }): JSX.Element {
         <>
           <p className={styles.note}>{t("ui.account.welcome_line")}</p>
           <SignInForm account={null} />
+          <Subscription onLeave={onClose} />
           <div className={styles.card}>
             <Row icon="grid" label={t("ui.profiles.switch")} onClick={profiles} />
           </div>
@@ -117,7 +115,6 @@ interface SignedInProps {
 function SignedIn({ account, warning, settled, onClose, onProfiles, children }: SignedInProps): JSX.Element {
   const { t } = useTranslation();
   const syncing = useSync()?.running;
-  const tier = useTier();
   const [editor, setEditor] = useState<Editor | null>(null);
   const [busy, setBusy] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
@@ -157,13 +154,7 @@ function SignedIn({ account, warning, settled, onClose, onProfiles, children }: 
     <>
       <div className={styles.head}>
         <button type="button" className={styles.picture} aria-label={t("ui.account.picture")} disabled={busy || !settled} onClick={() => void pick()}>
-          {tier ? (
-            <span className={plans.ringed} data-tier={tier}>
-              <Avatar account={account} size={60} />
-            </span>
-          ) : (
-            <Avatar account={account} size={60} />
-          )}
+          <Avatar account={account} size={60} />
           {settled ? (
             <span className={styles.pictureBadge} aria-hidden="true">
               <Icon name="edit" size={16} />
@@ -171,10 +162,7 @@ function SignedIn({ account, warning, settled, onClose, onProfiles, children }: 
           ) : null}
         </button>
         <span className={styles.who}>
-          <span className={`${styles.name} ${plans.name}`} data-tier={tier ?? undefined}>
-            {account.user}
-          </span>
-          {tier ? <PlanBadge tier={tier} /> : null}
+          <span className={styles.name}>{account.user}</span>
         </span>
         {settled ? (
           <button
@@ -201,15 +189,8 @@ function SignedIn({ account, warning, settled, onClose, onProfiles, children }: 
         </p>
       ) : null}
       {children}
+      <Subscription onLeave={onClose} />
       <div className={styles.tiles}>
-        <Tile
-          icon="verified-badge"
-          label={t("ui.plans.row")}
-          onClick={() => {
-            onClose();
-            usePlans.setState({ open: true });
-          }}
-        />
         <Tile icon="grid" label={t("ui.account.profiles")} onClick={onProfiles} />
         {settled && account.admin ? (
           <Tile

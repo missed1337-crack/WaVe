@@ -3,16 +3,24 @@
   flex-direction: column;
 }
 
-/* The query is the page's headline: the field wears Home's wide face instead of a box */
+/* the field is a pill; the query itself is written large under it, with the swarm */
 .field {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   box-sizing: border-box;
-  height: 48px;
+  height: 60px;
+  padding: 0 8px 0 22px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--n-ink) 7%, var(--n-deep));
   color: var(--n-ink-3);
   cursor: text;
+  transition: background-color 0.3s;
+}
+
+.field:focus-within {
+  background: color-mix(in srgb, var(--n-ink) 11%, var(--n-deep));
 }
 
 .field > svg {
@@ -27,23 +35,23 @@
   padding: 0;
   border: 0;
   background: transparent;
-  caret-color: var(--n-accent);
+  caret-color: var(--n-ink);
   color: var(--n-ink);
-  font-family: var(--n-font);
-  font-size: 32px;
-  font-weight: 600;
-  font-variation-settings:
-    "wdth" 134,
-    "opsz" 144;
-  letter-spacing: -0.03em;
+  font: 560 19px/1.2 var(--n-font);
+  letter-spacing: -0.02em;
   text-overflow: ellipsis;
   outline: none;
 }
 
-/* a pasted link is an address, not a headline */
-.field[data-link] .input {
-  font: 400 17px/normal var(--n-font);
-  letter-spacing: 0;
+.spelled {
+  position: relative;
+  height: clamp(110px, 21vh, 210px);
+  margin-top: 18px;
+}
+
+.letters {
+  position: absolute;
+  inset: 0;
 }
 
 .input::placeholder {
@@ -54,7 +62,7 @@
 .progress {
   position: absolute;
   right: 0;
-  bottom: -4px;
+  bottom: -6px;
   left: 0;
   height: 2px;
   overflow: hidden;
@@ -94,21 +102,9 @@
   font: 400 13px/1.4 var(--n-font);
 }
 
-/* The padding keeps the focus halo inside the scroll box */
 .tabs {
-  display: flex;
-  gap: 4px;
-  margin: -3px -3px 7px;
-  padding: 3px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.tablist {
-  flex: 0 1 auto;
-  box-sizing: border-box;
   min-width: 0;
-  overflow-x: auto;
+  margin-bottom: 8px;
 }
 
 .sourceButton {
@@ -117,13 +113,12 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 38px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 16px;
   color: var(--n-ink);
-  background: var(--n-tray);
-  box-shadow: var(--n-tray-edge);
+  background: color-mix(in srgb, var(--n-ink) 9%, transparent);
   border: none;
-  border-radius: 20px;
+  border-radius: 999px;
   cursor: pointer;
   font: var(--n-type-label);
 }
@@ -135,7 +130,6 @@
 }
 :global(:root[data-platform="android"]) .sourceButton {
   padding: 0 10px;
-  margin-right: -10px;
   gap: 3px;
   min-height: 40px;
 }
@@ -227,8 +221,8 @@
   margin: 0;
   color: var(--n-ink);
   font-family: var(--n-font);
-  font-size: 20px;
-  font-weight: 564;
+  font-size: clamp(22px, 2.3vw, 32px);
+  font-weight: 680;
   font-variation-settings:
     "wdth" 134,
     "opsz" 144;
@@ -393,17 +387,17 @@
 
 :global(:root[data-platform="android"]) .field {
   gap: 10px;
-  padding: 0 16px;
-  border-radius: 24px;
-  background: var(--n-tray);
-  box-shadow: var(--n-tray-edge);
+  height: 56px;
+  padding: 0 6px 0 18px;
 }
 
-:global(:root[data-platform="android"]) .input,
-:global(:root[data-platform="android"]) .field[data-link] .input {
-  font: 400 16px/normal var(--n-font);
-  font-variation-settings: normal;
-  letter-spacing: 0;
+:global(:root[data-platform="android"]) .spelled {
+  height: 92px;
+  margin-top: 14px;
+}
+
+:global(:root[data-platform="android"]) .input {
+  font-size: 17px;
 }
 
 :global(:root[data-platform="android"]) .progress {

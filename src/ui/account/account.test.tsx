@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { syncStatus, type SyncStatus } from "@/data/library/sync";
 import { CoreError } from "@/imports/core";
+import { useAgreement } from "../legal/agreementStore";
 import { useGateStore } from "../screens/lock/gateState";
 import { AccountButton } from "./AccountButton";
 import { AccountPanel } from "./AccountPanel";
@@ -18,7 +19,7 @@ const status = (patch: Partial<SyncStatus> = {}): SyncStatus => ({ account: null
 
 const mocks = vi.hoisted(() => ({ coreRequest: vi.fn(), pause: vi.fn(), show: vi.fn(), pick: vi.fn(), square: vi.fn(), core: "ready" }));
 vi.mock("@/data/core/request", () => ({ coreRequest: mocks.coreRequest, CORE_BASE_URL: "nuvo-core://local" }));
-vi.mock("../ports/i18n", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("../ports/i18n", () => ({ useTranslation: () => ({ t: (key: string) => key, locale: "ru" }) }));
 vi.mock("../ports/core", () => ({ useCoreStatus: () => mocks.core }));
 vi.mock("../ports/player", () => ({ usePlaying: () => false, playerEngine: { pause: mocks.pause } }));
 vi.mock("../ports/playlistTools", () => ({ pickPicture: mocks.pick, squarePicture: mocks.square }));
@@ -30,6 +31,7 @@ let host: HTMLDivElement;
 beforeEach(() => {
   vi.stubEnv("VITE_NUVO_SYNC_SERVER", OWN);
   localStorage.clear();
+  useAgreement.setState({ accepted: true });
   mocks.core = "ready";
   mocks.coreRequest.mockReset();
   syncStatus.setState({ status: null });

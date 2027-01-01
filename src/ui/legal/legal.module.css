@@ -1,0 +1,206 @@
+.layer {
+  composes: layer from "../components/Sheet.module.css";
+}
+
+/* above the sign-in page (950): nobody signs in before the agreement */
+.layer.layer {
+  z-index: 960;
+}
+
+/* the window can still be moved, folded and closed */
+.bar {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: 961;
+  display: flex;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  height: 56px;
+  padding: 12px 12px 0 0;
+}
+
+.backdrop {
+  composes: backdrop from "../components/Sheet.module.css";
+}
+
+.panel {
+  composes: panel from "../components/Sheet.module.css";
+}
+
+/* twice, or the sheet it is made from would win */
+.panel.panel {
+  max-width: 620px;
+  padding: 0;
+  border-radius: 32px;
+  overflow: hidden;
+}
+
+.ask {
+  display: flex;
+  flex-direction: column;
+  max-height: min(760px, 100dvh - 64px);
+  padding: 30px 30px 24px;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.title {
+  margin: 0;
+  font: 720 30px/1.08 var(--n-font);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  margin: 20px -30px 0;
+  padding: 0 30px 20px;
+  overflow: hidden auto;
+  outline: none;
+  overscroll-behavior: contain;
+  mask: linear-gradient(transparent, #000 10px calc(100% - 26px), transparent);
+}
+
+.short {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 0 0;
+  list-style: none;
+}
+
+.short > li {
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--n-ink) 7%, transparent);
+  color: var(--n-ink);
+  font: 560 15.5px/1.4 var(--n-font);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .short > li {
+    animation: short-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+}
+
+@keyframes short-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+.refused {
+  margin: 0 0 14px;
+  color: var(--n-ink);
+  font: 560 14px/1.4 var(--n-font);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.more {
+  margin-right: auto;
+}
+
+/* also on the start page of the site, which has colours of its own */
+.text {
+  padding-top: 8px;
+  color: var(--n-ink-2, rgb(255 255 255 / 66%));
+  font: 450 14.5px/1.55 var(--n-font, inherit);
+}
+
+.text p {
+  margin: 0 0 12px;
+}
+
+.edition {
+  font-size: 13px;
+}
+
+.parts,
+.parts ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.parts {
+  counter-reset: part;
+}
+
+.parts > li {
+  counter-increment: part;
+  counter-reset: point;
+}
+
+.parts h3 {
+  margin: 26px 0 10px;
+  color: var(--n-ink, #fff);
+  font: 680 18px/1.25 var(--n-font, inherit);
+  letter-spacing: -0.02em;
+}
+
+.parts h3::before {
+  content: counter(part) ". ";
+}
+
+.parts ol > li {
+  position: relative;
+  padding: 0 0 9px 42px;
+  counter-increment: point;
+}
+
+.parts ol > li::before {
+  content: counter(part) "." counter(point);
+  position: absolute;
+  left: 0;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* the text scrolls, never the panel: the way to accept stays in sight */
+:global(:root[data-platform="android"]) .panel.panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 24px - var(--sys-top, 0px) - var(--sys-bottom, 0px));
+  padding: 0;
+  overflow: hidden;
+}
+
+:global(:root[data-platform="android"]) .ask {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  padding: 26px 20px 18px;
+}
+
+:global(:root[data-platform="android"]) .title {
+  font-size: 27px;
+}
+
+:global(:root[data-platform="android"]) .scroll {
+  margin-inline: -20px;
+  padding-inline: 20px;
+}
+
+:global(:root[data-platform="android"]) .actions > button {
+  flex: 1;
+  min-height: 48px;
+  justify-content: center;
+}
+
+:global(:root[data-platform="android"]) .actions > .more {
+  flex: 1 0 100%;
+}

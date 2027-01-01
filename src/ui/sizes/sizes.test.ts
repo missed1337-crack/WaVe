@@ -39,7 +39,7 @@ it("sizes everything at once without counting the page twice", () => {
 
 it("lifts the phone's player over a larger menu", () => {
   const phone: Frame = { phone: true, side: false };
-  expect(sizeSheet({ menu: { size: 150 } }, phone, 0)).toContain('[data-zone="player"]{zoom:1;bottom:calc(123px');
+  expect(sizeSheet({ menu: { size: 150 } }, phone, 0)).toContain('[data-zone="player"]{zoom:1;bottom:calc(115px');
   expect(zonesOf(phone)).not.toContain("queue");
   expect(knobsOf("menu", phone)).toEqual(["size", "icons", "round"]);
 });

@@ -9,15 +9,22 @@ import { MorphPlayIcon } from "../../../components/MorphPlayIcon";
 import { useTranslation } from "../../../ports/i18n";
 import { playerEngine, usePlayerStore } from "../../../ports/player";
 import { chosenWave, waveTuning, startWave, waveMode, type WaveMode } from "../../../ports/recs";
-import { BetaScene } from "../../../beta/BetaScene";
-import { useBetaShown } from "../../../beta/betaStore";
+import { SwarmAnchor } from "../../../swarm/SwarmAnchor";
+import { useBetaLook } from "../../../beta/betaStore";
 import { WaveEye } from "./WaveEye";
 import { FavoritesEditor } from "../../../recs/Favorites";
 import styles from "./WaveHero.module.css";
 
+export type DayPart = "morning" | "day" | "evening" | "night";
+
+export function dayPart(hour: number): DayPart {
+  if (hour < 5 || hour > 22) return "night";
+  return hour < 12 ? "morning" : hour < 18 ? "day" : "evening";
+}
+
 export function WaveHero(): JSX.Element {
   const { t, locale } = useTranslation();
-  const { picture } = useBetaShown();
+  const { picture } = useBetaLook();
   const on = usePlayerStore((state) => waveMode(state.playbackContext));
   const sounding = usePlayerStore((state) => state.status === "playing" || state.status === "loading");
   const [chosen, setChosen] = useState<WaveMode>(chosenWave);
@@ -35,6 +42,7 @@ export function WaveHero(): JSX.Element {
   const [starting, setStarting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const playing = on === chosen && sounding;
+  const [part] = useState(() => dayPart(new Date().getHours()));
 
   const start = async (mode: WaveMode) => {
     setStarting(true);
@@ -74,13 +82,19 @@ export function WaveHero(): JSX.Element {
 
   return (
     <section data-tour="home-start" className={styles.hero} aria-labelledby="wave-title" data-wave={chosen}>
-      <div className={styles.art}>{picture !== "wave" ? <BetaScene scene={picture} /> : <WaveEye mode={chosen} playing={sounding} />}</div>
+      <div className={styles.art}>
+        {picture !== "wave" ? (
+          <SwarmAnchor shape={{ kind: "scene", scene: picture }} className={styles.anchor} />
+        ) : (
+          <WaveEye mode={chosen} playing={sounding} />
+        )}
+      </div>
       <div className={styles.copy}>
-        <h2 id="wave-title" className={styles.title} data-zone="title" data-beta-title="">
-          <span>{t(`ui.home.wave.${chosen}.first`)}</span> <span style={{ "--word": 1 } as CSSProperties}>{t(`ui.home.wave.${chosen}.second`)}</span>
+        <h2 id="wave-title" className={styles.title} data-zone="title">
+          <span>{t(`ui.home.hero.${part}.first`)}</span> <span style={{ "--word": 1 } as CSSProperties}>{t(`ui.home.hero.${part}.second`)}</span>
         </h2>
         <p className={styles.line} aria-live="polite" data-problem={problem ? "" : undefined}>
-          {t(problem ?? `ui.home.wave.${chosen}.line`)}
+          {t(problem ?? `ui.home.wave.${chosen}.tab`)}
         </p>
         <div className={styles.buttons}>
           <button

@@ -22,6 +22,11 @@ import { useShallow } from "zustand/react/shallow";
 import { hasOpenLayer, usePresence } from "../components/layers";
 import { useScrollActivity } from "../components/useScrollActivity";
 import { Field } from "../field/Field";
+import { useSongColours } from "../song/songColour";
+import { Opening } from "../swarm/Opening";
+import { Swarm } from "../swarm/Swarm";
+import { useDotReveal } from "../swarm/dotReveal";
+import { Now } from "../now/Now";
 import { reducedEffectsNow } from "../effects";
 import { DURATION_MS, EASE, seconds } from "../motion";
 import { useTranslation } from "../ports/i18n";
@@ -92,6 +97,7 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
   const { t } = useTranslation();
   useLookSync();
   useAppIconSync();
+  useSongColours();
   useToolDownloadToast();
   useEffect(() => void useProfilesStore.getState().load(), []);
   // idempotent: builds the import runtime once, later calls only pass the current translator
@@ -111,7 +117,9 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
       showSettings: store.openSettingsSection,
     })),
   );
-  const { queueOpen, setQueueOpen } = useShellStore(useShallow(({ queueOpen, setQueueOpen }) => ({ queueOpen, setQueueOpen })));
+  const { queueOpen, setQueueOpen, nowOpen, setNowOpen } = useShellStore(
+    useShallow(({ queueOpen, setQueueOpen, nowOpen, setNowOpen }) => ({ queueOpen, setQueueOpen, nowOpen, setNowOpen })),
+  );
   const { fullscreen, setFullscreen } = usePlayerStore(useShallow(({ fullscreen, setFullscreen }) => ({ fullscreen, setFullscreen })));
   const gated = useGateStore((store) => store.locked);
   const trackLoaded = useSyncExternalStore(watchEngine, engineHasTrack, () => false);
@@ -125,6 +133,7 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
   const onKaraokeRoute = pathname === KARAOKE_PATH;
   const studioPhase = usePresence(useStudioOpen() && !phone);
   const karaokeShown = fullscreen || onKaraokeRoute;
+  const nowShown = nowOpen && trackLoaded && !gated;
   useUndoToast(trackLoaded && !karaokeShown && !gated);
 
   const [underlay, setUnderlay] = useState<ReactNode>(children);
@@ -145,6 +154,7 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
     }
   }, [space]);
   useScrollActivity(scroller);
+  useDotReveal(scroller, pathname);
 
   const settingsLink = pathname === "/settings" ? (new URLSearchParams(search).get("section") ?? "") : null;
   const { showSettings } = modal;
@@ -189,13 +199,21 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
     setQueueOpen(false);
   }, [karaokeShown, setQueueOpen, closeSearch]);
 
+  // whoever goes to another page wants to see it
+  useEffect(() => setNowOpen(false), [pathname, search, setNowOpen]);
+
   const onEntityPage = isEntityRoute(pathname);
   const escapeBack = useCallback(() => {
     const covered = karaokeShown || queueOpen || modal.searchOpen || hasOpenLayer();
-    if (covered || !onEntityPage) return false;
+    if (covered) return false;
+    if (nowShown) {
+      setNowOpen(false);
+      return true;
+    }
+    if (!onEntityPage) return false;
     void (window.history.length > 1 ? navigate(-1) : navigate("/library"));
     return true;
-  }, [karaokeShown, queueOpen, modal.searchOpen, onEntityPage, navigate]);
+  }, [karaokeShown, queueOpen, modal.searchOpen, onEntityPage, navigate, nowShown, setNowOpen]);
 
   const { openSearch } = modal;
 
@@ -230,7 +248,7 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
     if (!useGateStore.getState().locked) void addMusic(files);
   });
 
-  const chrome = karaokeShown ? null : (
+  const chrome = karaokeShown || (phone && nowShown) ? null : (
     <motion.div
       key="chrome"
       variants={CHROME}
@@ -249,11 +267,14 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
       className={styles.shell}
       data-edge={edgeToEdge ? "" : undefined}
       data-nav={side ? "side" : "top"}
+      data-now={nowShown ? "" : undefined}
       style={side ? ({ "--rail-space": `${space}px` } as CSSProperties) : undefined}
       onScroll={pinWindow}
     >
       {sheet ? <style>{sheet}</style> : null}
       <Field />
+      <Swarm />
+      <Opening />
       {phone && !gated && <WarmPhoneCovers />}
       <AnimatePresence>{chrome}</AnimatePresence>
       <div ref={scroller} className={`${styles.content} n-scroll`} data-beside-rail data-zone="page" data-locked={karaokeShown || modal.searchOpen ? "" : undefined}>
@@ -263,7 +284,8 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
           </div>
         </ShellScrollContext.Provider>
       </div>
-      {gated ? null : phone ? karaokeShown ? null : <MiniPlayer /> : <Island />}
+      {nowShown ? <Now onClose={() => setNowOpen(false)} /> : null}
+      {gated ? null : phone ? karaokeShown || nowShown ? null : <MiniPlayer /> : <Island />}
       {gated || karaokeShown || studioPhase ? null : <LookPreview />}
       {overlays}
       <ImportsHost />

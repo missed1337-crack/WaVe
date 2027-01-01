@@ -82,7 +82,7 @@
 
 /* light runs along the edge of the glass after the pointer; without one it rests at the upper left */
 :root[data-ui="nuvo"][data-interface="beta"]:not([data-reduce-effects], [data-no-rim], [data-glass="none"])
-  :is([data-zone][data-lens], [data-island], [data-pane-rim])::before {
+  :is([data-zone][data-lens], [data-pane-rim])::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -101,7 +101,7 @@
 
 /* and a wide soft reflection lies on the pane itself */
 :root[data-ui="nuvo"][data-interface="beta"]:not([data-reduce-effects], [data-no-rim], [data-glass="none"])
-  :is([data-zone][data-lens], [data-island], [data-pane-rim])::after {
+  :is([data-zone][data-lens], [data-pane-rim])::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -132,7 +132,7 @@
 @media (prefers-reduced-motion: no-preference) {
   /* a page comes in from the depth */
   :root[data-interface="beta"]:not([data-reduce-effects]) [data-page] > * {
-    animation: beta-page 0.62s var(--beta-out) backwards;
+    animation: beta-page 0.7s var(--beta-out) backwards;
   }
 
   /* shelves rise as they are scrolled to */
@@ -181,9 +181,7 @@
 
 @keyframes beta-page {
   from {
-    opacity: 0;
-    transform: translateY(34px) scale(0.985);
-    filter: blur(10px);
+    transform: translateY(26px);
   }
 }
 
@@ -232,4 +230,9 @@
 
 :root[data-interface="beta"] [data-song] > button > span:first-child {
   border-radius: 28px !important;
+}
+
+/* the tiles at the bottom of the phone take a little of the song */
+:root {
+  --phone-tile: color-mix(in oklab, var(--song, var(--n-ink)) 13%, var(--n-deep));
 }

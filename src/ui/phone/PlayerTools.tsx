@@ -11,7 +11,7 @@ import { PlayerMore } from "../shell/popovers/PlayerMore";
 import styles from "./phone.module.css";
 
 /** The bottom row of the full player: what the desktop keeps in its player bar. */
-export function PlayerTools({ track, lyrics, onLyrics, onCollapse }: { onCollapse(): void; track: Track; lyrics: boolean; onLyrics(): void }): JSX.Element {
+export function PlayerTools({ track, lyrics, tiles, onLyrics }: { /** Tiles side by side, without words. */ tiles?: boolean; track: Track; lyrics: boolean; onLyrics(): void }): JSX.Element {
   const { t, locale } = useTranslation();
   const [panel, setPanel] = useState<"sound" | "add">("sound");
   const [open, setOpen] = useState(false);
@@ -27,17 +27,17 @@ export function PlayerTools({ track, lyrics, onLyrics, onCollapse }: { onCollaps
   ];
   return (
     <>
-      <button className={styles.addTrack} type="button" aria-label={t("ui.phone.add")} onClick={show("add")} data-hold="">
+      <button className={tiles ? styles.tileAdd : styles.addTrack} type="button" aria-label={t("ui.phone.add")} onClick={show("add")} data-hold="">
         <Icon name="playlist-add" size={24} />
       </button>
-      <div className={styles.tools} data-hold="">
+      <div className={tiles ? styles.tiles : styles.tools} data-hold="">
         {tools.map(({ icon, label, run, on }) => (
-          <button key={icon} type="button" className={styles.toolButton} aria-label={label} aria-pressed={on} onClick={run}>
-            {icon === "lyrics" ? <span className={styles.cc} aria-hidden="true">CC</span> :
+          <button key={icon} type="button" className={tiles ? undefined : styles.toolButton} aria-label={label} aria-pressed={on} onClick={run}>
+            {icon === "lyrics" && !tiles ? <span className={styles.cc} aria-hidden="true">CC</span> :
               <Icon name={icon} size={24} />}
           </button>
         ))}
-        <PlayerMore track={track} className={styles.toolButton} show={next => { setTab(next); show("sound")(); }} />
+        <PlayerMore track={track} className={tiles ? undefined : styles.toolButton} show={next => { setTab(next); show("sound")(); }} />
         <Popover
           open={open}
           anchor={null}

@@ -8,7 +8,7 @@ import { Scrubber } from "./Scrubber";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 vi.mock("../../ports/i18n", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock("../../ports/player", () => ({ playerEngine: { seek: vi.fn() } }));
+vi.mock("../../ports/player", () => ({ playerEngine: { seek: vi.fn() }, usePlaying: () => false }));
 
 let root: Root;
 let host: HTMLDivElement;

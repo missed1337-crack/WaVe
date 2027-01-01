@@ -111,52 +111,51 @@
   scale: 0.95;
 }
 
-/* posters of different sizes */
+/* tall posters side by side: one is open, the others are strips of grains */
 .board {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: clamp(180px, 17vw, 260px);
-  gap: 16px;
+  --tall: clamp(300px, 50vh, 460px);
+  display: flex;
+  gap: 10px;
+  height: var(--tall);
 }
 
 .poster {
+  --dot: 3.2px;
   position: relative;
+  flex: 1 1 0;
+  min-width: 0;
   overflow: hidden;
-  border-radius: 34px;
-  background: var(--n-fill);
+  border-radius: 30px;
+  background: #0d0d0f;
   color: #fff;
   isolation: isolate;
+  transition: flex-grow 0.75s cubic-bezier(0.2, 1.02, 0.25, 1);
 }
 
-.poster:first-child {
-  grid-area: span 2 / span 2;
+.board:not(:has(> .poster:is(:hover, :focus-within))) > .poster:first-child,
+.poster:is(:hover, :focus-within) {
+  --dot: 7px;
+  flex-grow: 3.4;
 }
 
-.poster:nth-child(2) {
-  grid-column: span 2;
-}
-
-.poster:nth-child(n + 3):last-child {
-  grid-column: span var(--last, 1);
-}
-
-.poster > span:first-child {
+/* the picture keeps its size; only the window in front of it opens */
+.picture {
   position: absolute;
-  inset: 0;
+  inset: 0 auto 0 50%;
   z-index: -1;
+  width: max(100%, var(--tall));
+  translate: -50%;
+}
+
+.picture > span {
   width: 100% !important;
   height: 100% !important;
 }
 
-.poster img {
+.picture img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: scale 1.1s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.poster:hover img {
-  scale: 1.09;
 }
 
 .poster::after {
@@ -164,19 +163,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: inherit;
-  background: linear-gradient(rgb(0 0 0 / 46%), transparent 40%, rgb(0 0 0 / 78%));
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 14%);
-}
-
-.number {
-  position: absolute;
-  top: 14px;
-  left: 22px;
-  font: 500 clamp(34px, 4vw, 60px) / 1 var(--n-font);
-  letter-spacing: -0.05em;
-  opacity: 0.94;
-  text-shadow: 0 2px 18px rgb(0 0 0 / 45%);
+  background: linear-gradient(transparent 34%, rgb(0 0 0 / 84%));
 }
 
 .open {
@@ -189,62 +176,112 @@
   cursor: pointer;
 }
 
+.spine,
+.name,
+.go {
+  transition:
+    opacity 0.32s,
+    translate 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    scale 0.45s cubic-bezier(0.2, 1.7, 0.35, 1);
+}
+
+.spine {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  max-height: calc(100% - 44px);
+  overflow: hidden;
+  font: 660 clamp(20px, 1.9vw, 30px) / 1.1 var(--n-font);
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  translate: -50%;
+  pointer-events: none;
+}
+
 .name {
   position: absolute;
-  inset: auto 78px 20px 22px;
+  bottom: 24px;
+  left: 26px;
   display: grid;
-  gap: 4px;
+  gap: 6px;
+  width: min(420px, calc(100% - 118px));
+  opacity: 0;
+  translate: 0 18px;
   pointer-events: none;
 }
 
 .name > b {
-  font: 600 clamp(18px, 1.7vw, 25px) / 1.12 var(--n-font);
-  letter-spacing: -0.03em;
-}
-
-.poster:first-child .name > b {
-  font-size: clamp(28px, 3.9vw, 58px);
-  letter-spacing: -0.045em;
+  font: 680 clamp(26px, 3.1vw, 48px) / 1.02 var(--n-font);
+  letter-spacing: -0.05em;
   white-space: normal;
 }
 
 .name > i {
-  font: 400 13px/1.3 var(--n-font);
-  opacity: 0.78;
+  font: 450 14px/1.35 var(--n-font);
+  opacity: 0.72;
 }
 
 .go {
   position: absolute;
-  right: 16px;
-  bottom: 16px;
+  right: 20px;
+  bottom: 20px;
   display: grid;
   place-items: center;
-  width: 50px;
-  height: 50px;
+  width: 58px;
+  height: 58px;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: #fff;
   color: #08080a;
+  opacity: 0;
+  scale: 0.4;
   cursor: pointer;
-  transition: scale 0.45s cubic-bezier(0.2, 1.7, 0.35, 1);
 }
 
-.go:hover {
-  scale: 1.16;
+.board:not(:has(> .poster:is(:hover, :focus-within))) > .poster:first-child,
+.poster:is(:hover, :focus-within) {
+  & > .spine {
+    opacity: 0;
+    translate: -50% -26px;
+  }
+
+  & > .name {
+    opacity: 1;
+    translate: 0;
+    transition-delay: 0.12s;
+  }
+
+  & > .go {
+    opacity: 1;
+    scale: 1;
+    transition-delay: 0.12s, 0.12s, 0s;
+  }
+
+  & > .go:hover {
+    scale: 1.12;
+  }
+
+  & > .go:active {
+    scale: 0.88;
+  }
 }
 
-.go:active {
-  scale: 0.88;
-}
-
-/* a chart in two columns; the line under the pointer turns inside out */
+/* songs in columns of four; the line under the pointer turns inside out */
 .chart {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 28px;
+  grid-template-rows: repeat(4, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(290px, 1fr);
+  column-gap: 18px;
+  row-gap: 2px;
   margin: 0;
   padding: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
   list-style: none;
 }
 
@@ -252,10 +289,12 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 16px;
-  height: 82px;
-  padding: 0 20px 0 6px;
-  border-radius: 26px;
+  gap: 14px;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 72px;
+  padding: 0 14px 0 8px;
+  border-radius: 22px;
   color: var(--n-ink);
   transition:
     background-color 0.3s,
@@ -263,35 +302,26 @@
     padding 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.song::before {
-  content: "";
-  position: absolute;
-  inset: auto 10px 0;
-  height: 1px;
-  background: var(--n-hair);
-}
-
-.place {
-  flex: none;
-  width: 58px;
-  font: 500 38px/1 var(--n-font);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.06em;
-  text-align: center;
-  opacity: 0.32;
-  transition: opacity 0.3s;
+.song[data-current] {
+  background: color-mix(in srgb, var(--n-ink) 8%, transparent);
 }
 
 .words {
   display: grid;
   flex: 1;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
 }
 
 .words > b {
-  font: 600 17px/1.2 var(--n-font);
-  letter-spacing: -0.015em;
+  font: 620 16px/1.25 var(--n-font);
+  letter-spacing: -0.02em;
+}
+
+/* a long name runs out into nothing */
+.words > * {
+  text-overflow: clip;
+  mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
 }
 
 /* the names of the artists stay above the button that covers the line */
@@ -299,29 +329,30 @@
   position: relative;
   justify-self: start;
   max-width: 100%;
-  font: 400 13.5px/1.3 var(--n-font);
-  opacity: 0.7;
+  padding-right: 26px;
+  font: 420 13.5px/1.3 var(--n-font);
+  opacity: 0.6;
 }
 
-.hint {
+.length {
   flex: none;
-  opacity: 0;
-  transition: opacity 0.2s;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  font: 550 12px/1.2 var(--n-font);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
 }
 
 @media (hover: hover) {
   .song:hover {
-    padding-left: 18px;
+    padding-left: 16px;
     background: var(--n-ink);
     color: var(--n-field);
   }
 
   .song:hover :is(a, button) {
     color: inherit;
-  }
-
-  .song:hover :is(.place, .hint) {
-    opacity: 1;
   }
 }
 
@@ -353,57 +384,68 @@
     padding-block: 12px;
   }
 
-  .board {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: 42vw;
-    gap: 10px;
+  /* a finger has nothing to point with: the posters go by, and the one in the middle is whole */
+  .board.board {
+    --tall: min(104vw, 56vh);
+    gap: 12px;
+    margin-inline: calc(-1 * (var(--n-gutter, 12px) + var(--page-left, 0px))) calc(-1 * var(--n-gutter, 12px));
+    padding-inline: 11vw;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
   }
 
-  .poster {
-    border-radius: 28px;
+  .board > .poster.poster {
+    --dot: 7px;
+    flex: none;
+    width: 78vw;
+    border-radius: 34px;
+    scroll-snap-align: center;
+
+    & > .spine {
+      display: none;
+    }
+
+    & > .name {
+      opacity: 1;
+      translate: 0;
+    }
+
+    & > .go {
+      opacity: 1;
+      scale: 1;
+    }
   }
 
-  .poster:nth-child(n + 3):last-child {
-    grid-column: span var(--last-phone, 1);
-  }
-
-  .name {
-    inset: auto 62px 14px 16px;
-  }
-
-  .poster:nth-child(n + 3) .name > i {
-    display: none;
-  }
-
-  .number {
-    top: 12px;
-    left: 16px;
-  }
-
-  .go {
-    right: 12px;
-    bottom: 12px;
-    width: 42px;
-    height: 42px;
+  @supports (animation-timeline: view()) {
+    :global(:root:not([data-reduce-effects])) .poster > .picture {
+      animation: gather linear both;
+      animation-timeline: view(inline);
+      transition: none;
+    }
   }
 
   .chart {
-    grid-template-columns: minmax(0, 1fr);
+    grid-auto-columns: 86%;
+    column-gap: 8px;
+    scroll-snap-type: x mandatory;
   }
 
   .song {
-    gap: 12px;
-    height: 74px;
-    padding: 0 6px 0 0;
+    padding-inline: 4px 8px;
+    scroll-snap-align: start;
   }
+}
 
-  .place {
-    width: 40px;
-    font-size: 28px;
+/* grains at the edge of the screen, a picture in the middle of it */
+@keyframes gather {
+  0%,
+  100% {
+    --dot: 2.2px;
   }
-
-  .hint {
-    display: none;
+  38%,
+  62% {
+    --dot: 7px;
   }
 }
 

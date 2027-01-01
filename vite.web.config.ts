@@ -39,10 +39,10 @@ const START = `
   html[data-short] { --sys-bottom: 0px; }
   html, body { overscroll-behavior: none; }
   html[data-welcome] #root { visibility: hidden; }
-  #wave-start { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; color: #e9ede4; font: 600 15px system-ui, sans-serif; }
+  #wave-start { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; color: #f2f2f3; font: 600 15px system-ui, sans-serif; }
   #wave-start img { width: 84px; height: 84px; border-radius: 22px; animation: wave-start 1.6s ease-in-out infinite alternate; }
   #wave-start p { margin: 0; min-height: 1.3em; }
-  #wave-start button { border: 0; border-radius: 99px; padding: 12px 22px; background: #d9f5b0; color: #10150c; font: inherit; }
+  #wave-start button { border: 0; border-radius: 99px; padding: 12px 22px; background: #fff; color: #08080a; font: inherit; }
   @keyframes wave-start { from { opacity: .45; } }
   @media (prefers-reduced-motion: reduce) { #wave-start img { animation: none; } }
 </style>`;

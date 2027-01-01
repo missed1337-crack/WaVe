@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import { useState, type JSX } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { Cover } from "../../components/Cover";
 import { Icon } from "../../icons/Icon";
@@ -9,7 +9,12 @@ import styles from "./Search.module.css";
 
 export interface SearchHistoryProps {
   onActivate: (item: SearchHistoryItem) => void;
+  /** Says what may be searched for while nothing was yet. */
+  hint?: boolean;
 }
+
+/** So many are shown at once; the genres under them stay in reach. */
+const FEW = 6;
 
 function historyArt(entry: SearchHistoryItem): JSX.Element {
   if (entry.type !== "query") {
@@ -51,13 +56,14 @@ function HistoryRow({
   );
 }
 
-export function SearchHistory({ onActivate }: SearchHistoryProps): JSX.Element {
+export function SearchHistory({ onActivate, hint = true }: SearchHistoryProps): JSX.Element | null {
   const { t } = useTranslation();
+  const [all, setAll] = useState(false);
   const { entries, forget, forgetAll } = useSearchHistoryStore(
     useShallow((history) => ({ entries: history.items, forget: history.removeItem, forgetAll: history.clearHistory })),
   );
 
-  if (!entries.length) return <p className={styles.line}>{t("ui.search.hint")}</p>;
+  if (!entries.length) return !hint ? null : <p className={styles.line}>{t("ui.search.hint")}</p>;
 
   const recent = t("ui.search.recent");
   const removeLabel = t("ui.search.remove");
@@ -70,10 +76,15 @@ export function SearchHistory({ onActivate }: SearchHistoryProps): JSX.Element {
         </button>
       </div>
       <div className={styles.columns}>
-        {entries.map((entry) => (
+        {(all ? entries : entries.slice(0, FEW)).map((entry) => (
           <HistoryRow key={entry.id} entry={entry} removeLabel={removeLabel} onOpen={() => onActivate(entry)} onForget={() => forget(entry.id)} />
         ))}
       </div>
+      {entries.length > FEW ? (
+        <button type="button" className={styles.more} aria-expanded={all} onClick={() => setAll(!all)}>
+          {t(all ? "ui.imports.show_less" : "ui.search.show_all")}
+        </button>
+      ) : null}
     </section>
   );
 }

@@ -192,7 +192,7 @@ export function sizeSheet(sizes: Sizes, frame: Frame, space: number, tones: Tone
   const player = of("player");
   const page = of("page");
   /** The lower bar of the phone with the space under and over it, as phone.module.css has them. */
-  const dock = { high: 74, gap: 12, player: 72 };
+  const dock = { high: 74, gap: 4, player: 72 };
   const playerHeight = frame.phone ? dock.player : 72 * of("player", "height");
   /** By how much the player reaches further into the page than usual. */
   const more = frame.phone ? dock.high * (menu - 1) + dock.player * (player - 1) : (14 + playerHeight) * player - 86;

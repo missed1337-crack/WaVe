@@ -6,7 +6,7 @@ const visit = { search: "", hash: "", standalone: false };
 describe("welcomeWanted", () => {
   it("greets whoever opens the site's address", () => {
     expect(welcomeWanted(visit)).toBe(true);
-    expect(welcomeWanted({ ...visit, search: "?from=chat", hash: "#plans" })).toBe(true);
+    expect(welcomeWanted({ ...visit, search: "?from=chat", hash: "#free" })).toBe(true);
   });
 
   it("goes straight to the player for an installed icon, a link into it and a reload", () => {

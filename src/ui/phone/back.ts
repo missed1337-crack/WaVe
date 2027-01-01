@@ -37,6 +37,7 @@ export function usePhoneBack(active: boolean): void {
       const player = usePlayerStore.getState();
       if (shell.queueOpen) shell.setQueueOpen(false);
       else if (player.fullscreen) player.setFullscreen(false);
+      else if (shell.nowOpen) shell.setNowOpen(false);
       else return goBack(navigate, pathname);
       return true;
     };

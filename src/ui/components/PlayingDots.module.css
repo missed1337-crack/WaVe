@@ -1,0 +1,38 @@
+.dots {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  width: 22px;
+  height: 20px;
+}
+
+.dots > i {
+  width: 4px;
+  height: 100%;
+  background: radial-gradient(circle, currentColor 1.6px, transparent 2.1px) 0 100% / 4px 5px;
+  clip-path: inset(75% 0 0);
+  animation: rise var(--beat) var(--from) steps(3, jump-none) infinite alternate;
+}
+
+.dots[data-still] > i {
+  animation-play-state: paused;
+  opacity: 0.6;
+}
+
+@keyframes rise {
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dots > i {
+    animation: none;
+    clip-path: inset(50% 0 0);
+  }
+}
+
+:global(:root[data-reduce-effects]) .dots > i {
+  animation: none;
+  clip-path: inset(50% 0 0);
+}

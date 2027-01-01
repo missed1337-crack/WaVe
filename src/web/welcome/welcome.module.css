@@ -682,67 +682,78 @@
 }
 
 /* Plans */
-.plans {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+.subscription {
+  width: min(560px, 100%);
+  height: 112px;
   margin-top: 48px;
 }
 
-.plans article {
-  display: flex;
-  flex-direction: column;
-  padding: 30px;
+.page .subscription > button {
+  padding: 0 32px;
+  border-radius: 36px;
+}
+
+.page .subscription > button,
+.page .subscription b {
+  font-size: clamp(21px, 2.6vw, 30px);
+}
+
+.page .subscription span {
+  font-size: 15px;
+}
+
+@media (width <= 560px) {
+  .subscription {
+    height: 84px;
+  }
+
+  .page .subscription > button {
+    padding: 0 20px;
+    border-radius: 28px;
+    font-size: clamp(15px, 4.5vw, 19px);
+  }
+
+  .page .subscription span {
+    font-size: 13px;
+  }
+}
+
+.risk {
+  max-width: 560px;
+  margin-top: 22px;
+  color: var(--soft-ink);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.terms {
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 0;
   border-radius: 34px;
-  background: var(--glass);
-  box-shadow: var(--edge);
+  background: #121317;
+  color: #fff;
+  overscroll-behavior: contain;
 }
 
-.plans article:last-child {
-  background: radial-gradient(120% 80% at 100% 0, rgb(201 205 216 / 24%), transparent), var(--glass);
+.terms::backdrop {
+  background: rgb(0 0 0 / 72%);
 }
 
-.plans h3 {
-  font-size: 22px;
-  font-weight: 750;
+.terms > div {
+  padding: 34px clamp(20px, 5vw, 44px);
 }
 
-.page .price {
-  margin: 16px 0 14px;
-  font-size: 62px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.05em;
+.page .terms h2 {
+  margin: 0 0 14px;
+  font-size: clamp(27px, 4vw, 38px);
 }
 
-.price small {
-  color: var(--soft-ink);
-  font-size: 16px;
-  font-weight: 560;
-  letter-spacing: 0;
-}
-
-.plans p {
-  color: var(--soft-ink);
-}
-
-.page .plans .price {
-  color: var(--ink);
-}
-
-.page .plans ul {
-  display: grid;
-  gap: 10px;
-  margin: 22px 0 30px;
-}
-
-.plans li {
-  padding-left: 20px;
-  background: radial-gradient(circle at 5px 0.72em, var(--moon) 3px, transparent 3.5px);
-}
-
-.plans article > :last-child {
-  margin-top: auto;
+.terms .open {
+  margin-top: 24px;
 }
 
 /* Questions */
@@ -822,7 +833,7 @@
   margin-right: auto;
 }
 
-.foot a:hover {
+.foot :is(a, button):hover {
   color: var(--ink);
 }
 
@@ -853,7 +864,6 @@
     width: min(270px, 72%);
   }
 
-  .plans,
   .page .more {
     grid-template-columns: 1fr;
   }

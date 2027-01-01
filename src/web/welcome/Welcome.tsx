@@ -1,7 +1,10 @@
 import "@/ui/fonts.css";
 import { useEffect, useRef, useState, type CSSProperties, type JSX, type ReactNode } from "react";
 import { Icon } from "@/ui/icons/Icon";
-import { CONTACT, PRICE } from "@/ui/plans/plansState";
+import { Breakable } from "@/ui/free/Breakable";
+import { CONTACT } from "@/ui/free/freeState";
+import { agreementIn } from "@/ui/legal/agreement";
+import { AgreementText } from "@/ui/legal/AgreementText";
 import logo from "@/wave.png";
 import { calm, Figure, narrow } from "./Figure";
 import { Demo } from "./Demo";
@@ -135,7 +138,36 @@ function Editor({ t }: { t: Texts }): JSX.Element {
   );
 }
 
-const PARTS = ["player", "try", "features", "plans", "questions"] as const;
+/** The agreement over the start page, to be read before the player is opened. */
+function Terms({ open, close, onClose }: { open: boolean; close: string; onClose(): void }): JSX.Element {
+  const ref = useRef<HTMLDialogElement>(null);
+  const locale = russian() ? "ru" : "en";
+  useEffect(() => {
+    if (!open) return ref.current?.close();
+    ref.current?.showModal();
+    // the focus goes to the button at the end, and the text with it
+    ref.current?.scrollTo(0, 0);
+  }, [open]);
+  return (
+    <dialog
+      ref={ref}
+      className={styles.terms}
+      aria-label={agreementIn(locale).title}
+      onClose={onClose}
+      onClick={(event) => event.target === event.currentTarget && onClose()}
+    >
+      <div>
+        <h2>{agreementIn(locale).title}</h2>
+        <AgreementText locale={locale} />
+        <button type="button" className={styles.open} onClick={onClose}>
+          {close}
+        </button>
+      </div>
+    </dialog>
+  );
+}
+
+const PARTS = ["player", "try", "features", "free", "questions"] as const;
 const PHOTOS = ["phone-skull", "phone-look", "phone", "phone-import", "phone-figure"];
 /** Where on the screen a rising part starts to stand up, and over how much of the screen it does. */
 const RISE_FROM = 1;
@@ -144,6 +176,8 @@ const RISE_OVER = 0.72;
 export function Welcome({ onEnter, onOpen }: { onEnter(): Promise<void>; onOpen(): void }): JSX.Element {
   const t = texts();
   const page = useRef<HTMLDivElement>(null);
+  const [broken, setBroken] = useState(false);
+  const [terms, setTerms] = useState(false);
   const go = (part: string) => page.current?.querySelector(`#welcome-${part}`)?.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" });
 
   useEffect(() => openThrough(onEnter), [onEnter]);
@@ -350,34 +384,21 @@ export function Welcome({ onEnter, onOpen }: { onEnter(): Promise<void>; onOpen(
           </div>
         </Reveal>
 
-        <Reveal id="welcome-plans">
+        <Reveal id="welcome-free">
           <div className={styles.words}>
-            <h2>{t.plans.title}</h2>
-            <p>{t.plans.text}</p>
+            <h2>{t.free.title}</h2>
+            <p>{t.free.text}</p>
           </div>
-          <div className={styles.plans}>
-            {t.plans.list.map((plan, index) => (
-              <article key={plan.name}>
-                <h3>{plan.name}</h3>
-                <p className={styles.price}>
-                  {[0, PRICE.plus, PRICE.pro][index]} <small>{t.plans.month}</small>
-                </p>
-                <p>{plan.line}</p>
-                <ul>
-                  {plan.has.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-                {index === 0 ? (
-                  openButton
-                ) : (
-                  <a className={styles.soft} href={CONTACT} target="_blank" rel="noreferrer">
-                    {t.plans.ask}
-                  </a>
-                )}
-              </article>
-            ))}
-          </div>
+          <Breakable
+            broken={broken}
+            label={t.free.subscription}
+            hint={t.free.hint}
+            free={t.free.button}
+            className={styles.subscription}
+            onBroken={() => setBroken(true)}
+            onFree={onOpen}
+          />
+          <p className={styles.risk}>{t.free.risk}</p>
         </Reveal>
 
         <Reveal id="welcome-questions" className={styles.split}>
@@ -410,6 +431,9 @@ export function Welcome({ onEnter, onOpen }: { onEnter(): Promise<void>; onOpen(
         <a href={`${CODE}/blob/main/NOTICE`} target="_blank" rel="noreferrer">
           {t.footer.licence}
         </a>
+        <button type="button" onClick={() => setTerms(true)}>
+          {t.footer.agreement}
+        </button>
         <a href={`${CODE}/blob/main/CHANGELOG.md`} target="_blank" rel="noreferrer">
           {t.footer.news}
         </a>
@@ -417,6 +441,7 @@ export function Welcome({ onEnter, onOpen }: { onEnter(): Promise<void>; onOpen(
           {t.footer.author}
         </a>
       </footer>
+      <Terms open={terms} close={t.free.close} onClose={() => setTerms(false)} />
     </div>
   );
 }

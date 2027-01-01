@@ -5,7 +5,7 @@ import { usePlaying } from "../ports/player";
 import { subscribeSpectrum } from "../ports/sound";
 import { isWindowVisible, onWindowVisibilityChange } from "../ports/window";
 import { createPulse } from "../screens/home/wave/pulse";
-import { GLOWS, useBetaShown } from "./betaStore";
+import { GLOWS, useBetaLook } from "./betaStore";
 import { createSceneRenderer, type SceneId } from "./sceneShader";
 import styles from "./beta.module.css";
 
@@ -42,7 +42,7 @@ export function BetaScene({ scene, cell = 4, className, sample = false }: BetaSc
   const strong = useVisualQuality() === "visuals";
   const [onScreen, setOnScreen] = useState(true);
   const [generation, setGeneration] = useState(0);
-  const { glow } = useBetaShown();
+  const { glow } = useBetaLook();
   const listening = playing && !sample && !reduced;
   const moving = visible && onScreen && !reduced;
   const entered = useRef(0);

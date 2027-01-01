@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi, afterEach } from "vitest";
+import { useAgreement } from "../../legal/agreementStore";
 import { Home } from "./Home";
 import { arrangeMixes, byOthers, freshFirst, homeSongs, likeArtists, mosaicCovers, starterGenres } from "./homeModel";
 
@@ -105,8 +106,11 @@ async function mount() {
 describe("Home mixes", () => {
   it("remembers dismissing the news of the release", async () => {
     localStorage.removeItem("wave.welcome.2.2");
+    useAgreement.setState({ accepted: false });
     mocks.homeMixes.mockResolvedValue([]);
     await mount();
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    act(() => useAgreement.setState({ accepted: true }));
     const sheet = document.querySelector('[role="dialog"]')!;
     expect(sheet.textContent).toContain("WaVe 2.2");
     act(() => sheet.querySelector("button")!.click());
@@ -121,9 +125,12 @@ describe("Home mixes", () => {
       { id: "daily-mix-mood-late-night", title: "Late night", description: "", tracks: tracks("m", 4) },
     ]);
     await mount();
-    const cards = [...host.querySelectorAll<HTMLElement>("[data-mix]")];
-    expect(cards.map((card) => card.dataset.mix)).toEqual(["daily-mix-for-you", "daily-mix-discover", "daily-mix-artist-1", "daily-mix-mood-late-night"]);
-    expect(cards.map((card) => card.querySelector("[aria-hidden]")?.textContent)).toEqual(["1", "2", "3", "4"]);
+    const cards = [...host.querySelectorAll<HTMLElement>("[data-poster]")];
+    expect(cards.map((card) => card.dataset.poster)).toEqual(["daily-mix-for-you", "daily-mix-discover", "daily-mix-artist-1", "daily-mix-mood-late-night"]);
+    // a closed poster is named along its edge
+    expect(cards.every((card) => [...card.querySelectorAll("[aria-hidden]")].some((edge) => edge.textContent === card.querySelector("b")!.textContent))).toBe(
+      true,
+    );
     expect(cards[0].textContent).toContain("ui.recs.home.for_you");
     expect(cards[0].textContent).toContain("ui.home.for_you_subtitle");
     expect(cards[1].textContent).toContain("ui.recs.home.discover");
@@ -136,7 +143,7 @@ describe("Home mixes", () => {
   it("opens a mix on click and plays it from its first track with the button, under the mix's own context", async () => {
     mocks.homeMixes.mockResolvedValue([{ id: "daily-mix-for-you", title: "For you", description: "", tracks: tracks("f", 5) }]);
     await mount();
-    const card = host.querySelector<HTMLElement>("[data-mix=daily-mix-for-you]")!;
+    const card = host.querySelector<HTMLElement>("[data-poster=daily-mix-for-you]")!;
     const [open, play] = card.querySelectorAll("button");
     act(() => open.click());
     expect(mocks.go).toHaveBeenCalledWith("/collection?type=playlist&id=daily-mix-for-you");
@@ -158,13 +165,13 @@ describe("Home slots", () => {
     await mount();
     expect(host.querySelector("[data-pick]")).toBeNull();
     expect(host.querySelector("[data-shelf=saved]")).toBeNull();
-    expect(host.querySelector("[data-mix]")).not.toBeNull();
+    expect(host.querySelector("[data-poster]")).not.toBeNull();
   });
 
   it("mounts the cold-start slot when no mix has tracks", async () => {
     mocks.homeMixes.mockResolvedValue([{ id: "daily-mix-for-you", title: "For you", description: "", tracks: [] }]);
     await mount();
-    expect(host.querySelector("[data-mix]")).toBeNull();
+    expect(host.querySelector("[data-poster]")).toBeNull();
     expect(host.querySelector("[data-slot=cold-start]")?.textContent).toBe("cold-start");
   });
 
@@ -245,7 +252,7 @@ describe("Home offline", () => {
     mocks.offlineMixes.mockResolvedValue([{ id: "daily-mix-for-you", title: "For you", description: "", tracks: tracks("f", 4) }]);
     mocks.offlineSongs.mockResolvedValue(tracks("s", 6));
     await mount();
-    expect(host.querySelectorAll("[data-mix]")).toHaveLength(1);
+    expect(host.querySelectorAll("[data-poster]")).toHaveLength(1);
     expect(mocks.genreSongs).not.toHaveBeenCalled();
     expect(mocks.songsLike).not.toHaveBeenCalled();
     expect(mocks.librarySongs).not.toHaveBeenCalled();
@@ -268,7 +275,7 @@ describe("Home offline", () => {
 });
 
 describe("Home mood mixes", () => {
-  const moodCards = () => host.querySelectorAll('[data-mix^="daily-mix-mood-"]');
+  const moodCards = () => host.querySelectorAll('[data-poster^="daily-mix-mood-"]');
 
   it("show no mood tile while the daemon has no mood data, an empty mood, or no answer", async () => {
     mocks.homeMixes.mockResolvedValue([
@@ -277,7 +284,7 @@ describe("Home mood mixes", () => {
       { id: "daily-mix-mood-calm", title: "Calm", description: "", tracks: [] },
     ]);
     await mount();
-    expect(host.querySelectorAll("[data-mix]")).toHaveLength(1);
+    expect(host.querySelectorAll("[data-poster]")).toHaveLength(1);
     expect(moodCards()).toHaveLength(0);
     expect(host.textContent).not.toContain("ui.home.mood_");
 

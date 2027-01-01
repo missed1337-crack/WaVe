@@ -1,8 +1,9 @@
 import { Sheet } from "../../components/Sheet";
-import { Lens } from "../../components/Lens";
+import { Drop } from "../../components/Drop";
 import look from "../look.module.css";
 import { useEffect, useMemo, useState, type JSX, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAgreement } from "../../legal/agreementStore";
 import { TasteAsk } from "../../recs/TasteAsk";
 import { useSync } from "../../ports/sync";
 import { EmptyState } from "../../components/EmptyState";
@@ -61,11 +62,12 @@ function useOfflineHome(mixes: HomeMix[] | null): { mixes: HomeMix[]; songs: Tra
 }
 
 function Welcome({ ru, online }: { ru: boolean; online: boolean }) {
+  const agreed = useAgreement((state) => state.accepted);
   const [open, setOpen] = useState(newsWaiting);
   return (
     <>
-      <ReleaseNews ru={ru} open={open} setOpen={setOpen} />
-      <TasteAsk ready={!open && online} />
+      <ReleaseNews ru={ru} open={open && agreed} setOpen={setOpen} />
+      <TasteAsk ready={!open && online && agreed} />
     </>
   );
 }
@@ -163,13 +165,11 @@ export function Home(): JSX.Element | null {
       <Welcome ru={ru} online={!offline} />
       {stage?.node}
       <header className={styles.welcome}>
-        <h1 data-beta-title="">
-          <span>{account ? (ru ? "Привет, " : "Hi, ") + account.user : ru ? "Для вас" : "For you"}</span>
-        </h1>
-        <div className={look.sectionSwitch}>
+        <h1>{account ? (ru ? "Привет, " : "Hi, ") + account.user : ru ? "Для вас" : "For you"}</h1>
+        <div className={look.words}>
+          <Drop at={selected.id} axis="x" className={look.bead} />
           {groups.map((group) => (
             <button key={group.id} type="button" aria-pressed={selected === group} onClick={() => setFilter(group.id)}>
-              {selected === group && <Lens group="home-feed" value={group.id} radius={17} />}
               {group.name}
             </button>
           ))}

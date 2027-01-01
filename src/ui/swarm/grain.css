@@ -1,0 +1,55 @@
+/* Pictures seen as grains. --dot is the radius of a grain in cells of 9 px: at 7 px they touch and the picture is whole. */
+@property --dot {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 7px;
+}
+
+[data-grain] {
+  mask: radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + 0.8px)) 50% 50% / 9px 9px;
+  transition: --dot 0.8s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+:root[data-reduce-effects] [data-grain] {
+  mask: none;
+}
+
+/* a page that is opened shows through dots that grow until they touch (dotReveal.ts) */
+@property --page-dot {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 11px;
+}
+
+/* for these moments instead of the soft edge the page has of its own */
+[data-dots] {
+  mask: radial-gradient(circle, #000 var(--page-dot), transparent calc(var(--page-dot) + 0.8px)) 0 0 / 14px 14px !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* the app comes out from under its name */
+  :root[data-opening="leaving"] [data-page] {
+    animation: open-page 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  :root[data-opening="leaving"] [data-island] {
+    animation: open-player 0.9s 0.08s cubic-bezier(0.2, 1.2, 0.35, 1) backwards;
+  }
+}
+
+@keyframes open-page {
+  from {
+    transform: translateY(70px);
+  }
+}
+
+@keyframes open-player {
+  from {
+    transform: translateY(130px);
+  }
+}
+
+/* no window opens over the name of the app */
+:root[data-opening]:not([data-opening="leaving"]) :is([data-layer], [role="dialog"]) {
+  display: none;
+}

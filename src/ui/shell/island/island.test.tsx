@@ -69,6 +69,9 @@ const rejectVersion = vi.hoisted(() => vi.fn(async (_id: string) => undefined));
 
 vi.mock("../../ports/player", () => ({
   idKind: () => "youtube",
+  usePlaying: () => mocks.player.status === "playing",
+  usePlayingId: () => undefined,
+  usePlayingCover: () => "",
   usePlayerState: () => mocks.player,
   usePlayerStore: Object.assign((select: (state: typeof mocks.player) => unknown) => select(mocks.player), { getState: () => mocks.player }),
   playerEngine: mocks.engine,
@@ -373,10 +376,13 @@ describe("Island", () => {
     expect(mocks.engine.setVolume).toHaveBeenLastCalledWith(0.65 * 0.65);
   });
 
-  it("opens the karaoke view from the cover and title", () => {
+  it("opens the page of the song from the cover and title, and closes it from there", () => {
     mount();
     click(button("ui.island.open_lyrics")!);
-    expect(mocks.player.setFullscreen).toHaveBeenCalledWith(true);
+    expect(useShellStore.getState().nowOpen).toBe(true);
+    expect(button("ui.now.close")).not.toBeNull();
+    click(button("ui.now.close")!);
+    expect(useShellStore.getState().nowOpen).toBe(false);
   });
 
   it("keeps the tour's lyrics target on the cover and title", () => {
@@ -394,7 +400,7 @@ describe("Island", () => {
     expect(mocks.player.setFullscreen).not.toHaveBeenCalledWith(true);
   });
 
-  it("seeks 5 s with ArrowRight and tints the played part from the left", () => {
+  it("seeks 5 s with ArrowRight and draws its line in dots", () => {
     mount();
     const scrubber = document.querySelector<HTMLElement>('[role="slider"][aria-label="ui.island.seek"]')!;
     act(() => {
@@ -405,9 +411,7 @@ describe("Island", () => {
       scrubber.dispatchEvent(new KeyboardEvent("keydown", { key: "PageDown", bubbles: true }));
     });
     expect(mocks.engine.seek).toHaveBeenLastCalledWith(12_000);
-    const fill = scrubber.querySelector<HTMLElement>("[style*='--tint']")!;
-    expect(parseFloat(fill.style.width) / 100).toBeCloseTo(42_000 / 330_000, 5);
-    expect(fill.style.getPropertyValue("--tint")).toBe("rgba(255, 255, 255, 0.12)");
+    expect(scrubber.querySelector("canvas")).not.toBeNull();
   });
 
   it("marks Queue pressed while the store has the queue open", () => {

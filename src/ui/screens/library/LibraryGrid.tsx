@@ -10,7 +10,7 @@ import styles from "./LibraryGrid.module.css";
 
 // two covers side by side on any phone
 const GAP = phone ? 12 : 24;
-const MIN_TILE = phone ? 136 : 165;
+const MIN_TILE = phone ? 136 : 184;
 /** The space under the cover, a title line, a subtitle line and the space below. */
 const TEXT_HEIGHT = phone ? 8 + 24 + 21 + 12 : 8 + 21 + 19.5 + 24;
 const PLAIN_MAX = 100;
