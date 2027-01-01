@@ -9,8 +9,6 @@
   height: 64px;
   border-radius: 18px;
   background: var(--desktop-bar);
-  -webkit-backdrop-filter: var(--desktop-blur);
-  backdrop-filter: var(--desktop-blur);
   box-shadow: none;
   color: var(--n-ink);
   font-family: var(--n-font);
@@ -307,7 +305,6 @@
 @container player (max-width:700px){.well [data-spare]{display:none}.rate>:last-child{display:none}}
 @container player (max-width:600px){.transport [data-spare]{display:none}}
 
-
 .transport .play > svg { width: 27px; height: 27px; }
 .transport .on[data-active]::after {
   content: "";
@@ -337,7 +334,8 @@
   transition: background-color 0.8s;
 }
 
-:global(:root[data-interface="beta"]) .bar.bar[data-controls] .centre { position: static; display: flex; justify-content: center; padding: 0; }
+/* z-index works on a grid item without a position too: with one the grains would lie over the cover and the heart and take their clicks */
+:global(:root[data-interface="beta"]) .bar.bar[data-controls] .centre { position: static; z-index: auto; display: flex; justify-content: center; padding: 0; }
 :global(:root[data-interface="beta"]) .bar.bar[data-controls="side"] .centre { justify-content: flex-start; }
 :global(:root[data-interface="beta"]) .bar .transport { position: relative; z-index: 1; gap: 8px; }
 :global(:root[data-interface="beta"]) .bar.bar .open > :first-child { width: 56px !important; height: 56px !important; border-radius: 50% !important; }
@@ -361,9 +359,14 @@
 :global(:root[data-interface="beta"]) .play:hover { transform: scale(1.06); }
 :global(:root[data-interface="beta"]) .play:active { transform: scale(0.88); }
 
-/* on the page of the song its cover and name are there already */
-.bar[data-now] .open { display: none; }
+/* on the page of the song the name is there already; the cover stays, a second press on it closes the page */
+.bar[data-now] .text { display: none; }
 
 @container player (max-width: 900px) {
   :global(:root[data-interface="beta"]) .bar .transport { gap: 3px; }
+}
+.slot {
+  display: grid;
+  flex: none;
+  place-items: center;
 }

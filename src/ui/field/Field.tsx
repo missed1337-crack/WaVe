@@ -172,7 +172,7 @@ function Wallpaper({ src }: { src: string }) {
   const fit = useCustomizationStore((s) => s.backgroundFit);
   const visible = useSyncExternalStore(onWindowVisibilityChange, isWindowVisible);
   const systemReduced = useReducedEffects();
-  const asked = useEffectsStore((state) => state.reduce);
+  const asked = useEffectsStore((state) => state.motion === "none");
   // a phone's battery saver asks every page for less motion, and the video the user picked would stand still
   const reduced = phone ? asked : systemReduced;
   // the picture overhangs by two blur radii so the blur never fades its own edges

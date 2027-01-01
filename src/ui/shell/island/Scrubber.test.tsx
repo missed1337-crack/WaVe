@@ -25,7 +25,7 @@ afterEach(() => {
   applyWindowVisibility(true);
 });
 
-const fill = () => host.querySelector<HTMLElement>("[role=slider] span[style]")!.style.width;
+const fill = () => host.querySelector<HTMLElement>("[style*=\"--share\"]")?.style.getPropertyValue("--share");
 
 describe("Scrubber", () => {
   it("holds the line still while the window is hidden and catches up when it is back", () => {

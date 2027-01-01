@@ -24,9 +24,8 @@ export function playIcons(panel: Element | null, delay = 120): void {
 /** Icons move when their button is pointed at, reached by the keyboard or pressed. */
 export function useIconMotion(): void {
   const level = useEffectsStore((state) => state.motion);
-  const reduced = useEffectsStore((state) => state.reduce);
   useEffect(() => {
-    if (level === "none" || reduced) return;
+    if (level === "none") return;
     let on: Element | null = null;
     const wake = (target: EventTarget | null) => {
       const control = target instanceof Element ? target.closest(CONTROLS) : null;
@@ -61,5 +60,5 @@ export function useIconMotion(): void {
       document.removeEventListener("pointerdown", down);
       document.removeEventListener("focusin", focus);
     };
-  }, [level, reduced]);
+  }, [level]);
 }

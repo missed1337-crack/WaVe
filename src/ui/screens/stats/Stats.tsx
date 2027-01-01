@@ -4,7 +4,6 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "../../components/Button";
 import { EmptyState } from "../../components/EmptyState";
 import { Enter } from "../../components/Enter";
-import { Lens } from "../../components/Lens";
 import { Menu, type MenuItem } from "../../components/Menu";
 import { Popover } from "../../components/Popover";
 import { Sheet } from "../../components/Sheet";
@@ -31,6 +30,7 @@ import {
 } from "../../ports/stats";
 import { navigateWithTransition } from "../../shell/navigate";
 import look from "../look.module.css";
+import { reveal } from "../reveal";
 import { Amount, BarChart, Calendar, Clock, Readout, Ring, Section, ShareRows, type BarItem, type ShareItem } from "./charts";
 import { artistHref, GroupRows, SongRows, trackHref } from "./StatsRows";
 import {
@@ -252,20 +252,18 @@ function Top({ stats }: { stats: StatsOverview }): JSX.Element {
   const named = rows.map((row) => (shownKind === "playlists" && row.id === "likes" ? { ...row, title: t("ui.library.liked") } : row));
   return (
     <Section id="top" title={t("ui.stats.top")}>
-      <div className={`${styles.topTabs} ${look.sectionSwitch}`} role="tablist" aria-label={t("ui.stats.top")}>
+      <div className={`${look.words} ${styles.topTabs}`} data-small="" role="tablist" aria-label={t("ui.stats.top")}>
         {kinds.map((item) => (
           <button
             key={item}
             type="button"
             role="tab"
             aria-selected={item === shownKind}
-            className={look.tab}
             onClick={() => {
               setKind(item);
               setAll(false);
             }}
           >
-            {item === shownKind ? <Lens group="stats-top" value={shownKind} radius={17} /> : null}
             {t(`ui.stats.top_${item}`)}
           </button>
         ))}
@@ -375,21 +373,16 @@ function SongStories({ stats, range }: { stats: StatsOverview; range: RangeKey }
     );
   const shown = stories.find(({ id }) => id === chosen) ?? stories[0];
   return (
-    <section className={styles.card} data-stats-section={shown.id}>
-      <div className={`${styles.topTabs} ${look.sectionSwitch}`} role="tablist" aria-label={t("ui.stats.top_tracks")}>
+    <section className={styles.card} data-last="" data-stats-section={shown.id}>
+      <div className={`${look.words} ${styles.topTabs}`} data-small="" role="tablist" aria-label={t("ui.stats.top_tracks")} onClick={reveal}>
         {stories.map(({ id, title }) => (
           <button
             key={id}
             type="button"
             role="tab"
             aria-selected={id === shown.id}
-            className={look.tab}
-            onClick={(event) => {
-              setChosen(id);
-              event.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-            }}
+            onClick={() => setChosen(id)}
           >
-            {id === shown.id ? <Lens group="stats-stories" value={shown.id} radius={17} /> : null}
             {title}
           </button>
         ))}
@@ -403,7 +396,7 @@ function Growing({ stats }: { stats: StatsOverview }): JSX.Element {
   const { t } = useTranslation();
   const days = stats.calendar.filter((day) => day.plays > 0).length;
   return (
-    <div className={styles.card} data-testid="stats-growing">
+    <div className={styles.card} data-last="" data-testid="stats-growing">
       <h2 className={styles.sectionTitle}>{t("ui.stats.growing")}</h2>
       <p className={styles.growingLine}>{t("ui.stats.growing_days", { count: days, total: MIN_CALENDAR_DAYS })}</p>
     </div>
@@ -621,7 +614,7 @@ export function Stats(): JSX.Element {
         <div className={styles.statsHeader}>
           <h1 className={styles.title}>{t("ui.stats.title")}</h1>
           <div className={styles.bar} hidden={state === "never"}>
-            <div className={`${styles.ranges} ${look.sectionSwitch}`} role="tablist" aria-label={t("ui.stats.range")}>
+            <div className={`${look.words} ${styles.ranges}`} role="tablist" aria-label={t("ui.stats.range")} onClick={reveal}>
               {RANGE_KEYS.map((key) => (
                 <button
                   key={key}
@@ -630,27 +623,20 @@ export function Stats(): JSX.Element {
                   aria-selected={key === range}
                   aria-label={key === "custom" ? customLabel : undefined}
                   aria-expanded={key === "custom" ? customOpen : undefined}
-                  className={look.pill}
                   onClick={(event) => pick(key, event.currentTarget)}
                 >
-                  {key === range ? <Lens group="stats-range" value={range} radius={17} /> : null}
-                  {key === "custom" ? (phone ? (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-                      <rect x="3" y="5" width="18" height="16" rx="4" />
-                      <path d="M7.5 3v4m9-4v4M3 10h18M8 15h3" />
-                    </svg>
-                  ) : customLabel) : t(`ui.stats.range_${key}`)}
+                  {key === "custom" ? customLabel : t(`ui.stats.range_${key}`)}
                 </button>
               ))}
             </div>
             <div className={styles.barEnd}>
-              <button type="button" aria-label={t("ui.history.title")} className={`${look.pill} ${look.glass}`} onClick={() => navigateWithTransition(navigate, "/stats/history")}>
-                <Icon name="history" size={phone ? 20 : 16} />
+              <button type="button" aria-label={t("ui.history.title")} className={`${look.pill} ${styles.barButton}`} onClick={() => navigateWithTransition(navigate, "/stats/history")}>
+                <Icon name="history" size={20} />
                 {!phone && t("ui.history.title")}
               </button>
               <button
                 type="button"
-                className={`${look.pill} ${look.glass} ${look.square}`}
+                className={`${look.pill} ${styles.barButton}`}
                 aria-label={t("ui.stats.more_actions")}
                 aria-haspopup="menu"
                 aria-expanded={moreOpen}
@@ -659,7 +645,7 @@ export function Stats(): JSX.Element {
                   setMoreOpen(true);
                 }}
               >
-                <Icon name="more" size={phone ? 20 : 16} />
+                <Icon name="more" size={20} />
               </button>
             </div>
           </div>

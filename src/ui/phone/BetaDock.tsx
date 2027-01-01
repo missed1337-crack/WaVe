@@ -13,7 +13,6 @@ import { usePlayerStore } from "../ports/player";
 import { useSync } from "../ports/sync";
 import { activeNav, type NavItem } from "../shell/navigate";
 import { useNav } from "../shell/useNav";
-import { useArranged } from "../arrange/arrange";
 import { useTabBarDrag } from "./useTabBarDrag";
 import styles from "./BetaDock.module.css";
 
@@ -44,13 +43,12 @@ interface Section {
  *  where it is let go, that section opens, and at the arrows the whole menu does. */
 function Bar({ sections, active, go, unfold }: { sections: Section[]; active: string | null; go(event: Press<HTMLAnchorElement>, href: string): void; unfold(): void }): JSX.Element {
   const { t } = useTranslation();
-  const { items, marks } = useArranged("menu", sections, ({ id }) => id);
-  const { ref, ...drag } = useTabBarDrag(items.findIndex(({ id }) => id === active));
+  const { ref, ...drag } = useTabBarDrag(sections.findIndex(({ id }) => id === active));
   return (
     <div ref={ref} {...drag} className={styles.bar} onDragStart={(event) => event.preventDefault()}>
-      <div className={styles.track} style={{ "--stops": items.length + 1 } as CSSProperties} data-arrange="menu" data-drop-track="" data-resting={items.some(({ id }) => id === active) ? "" : undefined}>
-        {items.map(({ id, label, href }) => (
-          <a key={id} {...marks(id)} data-stop="" draggable={false} href={`#${href}`} data-nav={id} aria-label={label} aria-current={id === active ? "page" : undefined} className={styles.tab} onClick={(event) => go(event, href)}>
+      <div className={styles.track} style={{ "--stops": sections.length + 1 } as CSSProperties} data-drop-track="" data-resting={sections.some(({ id }) => id === active) ? "" : undefined}>
+        {sections.map(({ id, label, href }) => (
+          <a key={id} data-stop="" draggable={false} href={`#${href}`} data-nav={id} aria-label={label} aria-current={id === active ? "page" : undefined} className={styles.tab} onClick={(event) => go(event, href)}>
             <Icon name={ICONS[id]} size={24} />
           </a>
         ))}
@@ -104,7 +102,6 @@ export function BetaDock(): JSX.Element {
     <div ref={dock} className={styles.dock} data-zone="menu" data-song={song ? "" : undefined}>
       <motion.nav
         className={styles.pill}
-        data-lens=""
         aria-label={t("ui.nav.label")}
         initial={false}
         animate={{
@@ -169,7 +166,6 @@ export function BetaDock(): JSX.Element {
         data-nav="search"
         aria-current={active === "search" ? "page" : undefined}
         className={styles.search}
-        data-lens=""
         onClick={(event) => {
           if (active !== "search") previous.current = pathname + search;
           go(event, active === "search" ? previous.current : "/search");

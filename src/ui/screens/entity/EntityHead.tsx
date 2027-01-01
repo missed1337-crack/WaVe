@@ -50,8 +50,8 @@ export function EntityButtons({ playLabel, shuffleLabel, onPlay, onShuffle, save
   const { t } = useTranslation();
   return (
     <div className={styles.buttons} data-buttons="">
-      <button type="button" className={`${look.pill} ${look.solid} ${look.wide}`} data-primary="" data-label="" onClick={onPlay} disabled={idle}>
-        <Icon name="play" size={16} />
+      <button type="button" className={`${look.pill} ${look.solid} ${look.wide} ${styles.play}`} data-primary="" data-label="" onClick={onPlay} disabled={idle}>
+        <Icon name="play" size={phone ? 20 : 18} />
         {playLabel}
       </button>
       <button
@@ -62,7 +62,7 @@ export function EntityButtons({ playLabel, shuffleLabel, onPlay, onShuffle, save
         onClick={onShuffle}
         disabled={idle}
       >
-        <Icon name="shuffle" size={16} />
+        <Icon name="shuffle" size={20} />
         {shuffleLabel}
       </button>
       {download ? <DownloadButton download={download} disabled={idle} /> : null}
@@ -74,7 +74,7 @@ export function EntityButtons({ playLabel, shuffleLabel, onPlay, onShuffle, save
           aria-pressed={saved}
           onClick={onSave}
         >
-          <Icon name={saved ? "check" : "add"} size={16} />
+          <Icon name={saved ? "check" : "add"} size={20} />
         </button>
       ) : null}
       <MoreButton menu={menu} />
@@ -101,7 +101,7 @@ function DownloadButton({ download: { running, start, ids }, disabled }: { downl
         disabled={disabled && !running}
         onClick={(event) => (running ? setAnchor(anchor ? null : event.currentTarget) : start())}
       >
-        <Icon name={complete ? "downloaded" : "download"} size={16} />
+        <Icon name={complete ? "downloaded" : "download"} size={20} />
         {running ? <span className={styles.count}>{`${running.done}/${running.total}`}</span> : null}
       </button>
       <Menu open={anchor !== null && running !== null} anchor={anchor} onClose={() => setAnchor(null)} items={[{ label: t("ui.export.all_stop"), onSelect: () => running?.cancel() }]} />
@@ -197,11 +197,11 @@ export function EntityHead({
                   type="button"
                   aria-label={t("ui.entity.add_to_queue")}
                   title={t("ui.entity.add_to_queue")}
-                  className={phone ? look.icon : `${look.pill} ${look.glass}`}
+                  className={`${look.pill} ${look.glass}`}
                   onClick={onQueue}
                   disabled={idle}
                 >
-                  <Icon name={phone ? "playlist-add" : "add"} size={phone ? 20 : 16} />
+                  <Icon name="playlist-add" size={20} />
                   {!phone && t("ui.entity.add_to_queue")}
                 </button>
               ) : null}

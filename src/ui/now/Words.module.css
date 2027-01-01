@@ -1,0 +1,293 @@
+/* The words of the song on the phone: what stands in their place, and the sheet that tunes them */
+
+.quiet {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  text-align: center;
+}
+
+.quiet p {
+  max-width: 290px;
+  margin: 0;
+  color: var(--n-ink-2);
+  font: 500 15px/1.4 var(--n-font);
+}
+
+.emptyTitle {
+  margin: 0 0 4px;
+  color: var(--n-ink);
+  font: 760 30px/1.1 var(--n-font);
+  letter-spacing: -0.04em;
+}
+
+.maker,
+.working {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+/* tiles side by side: round outside, tight where they meet */
+.sources,
+.ways,
+.modes,
+.versions,
+.shift {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+}
+
+.sources {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+:is(.sheet, .sources, .maker, .working) button {
+  border: 0;
+  background: color-mix(in srgb, var(--n-ink) 8%, transparent);
+  color: var(--n-ink);
+  font: 600 14px/1.2 var(--n-font);
+  letter-spacing: -0.01em;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-radius 0.45s cubic-bezier(0.2, 1.4, 0.35, 1),
+    background-color 0.25s,
+    color 0.25s,
+    scale 0.4s cubic-bezier(0.2, 1.6, 0.35, 1);
+}
+
+:is(.sheet, .sources, .maker, .working) button:active {
+  scale: 0.96;
+}
+
+.sheet button[aria-pressed="true"] {
+  background: var(--n-ink);
+  color: var(--n-field);
+}
+
+.sources .way {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 9px;
+  min-width: 0;
+  height: 92px;
+  padding: 0 6px;
+  border-radius: 14px;
+  font-size: 13px;
+}
+
+.sources .way:first-child {
+  border-radius: 30px 14px 14px 30px;
+}
+
+.sources .way:last-child {
+  border-radius: 14px 30px 30px 14px;
+}
+
+.maker .write {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 60px;
+  border-radius: 30px;
+  background: var(--n-ink);
+  color: var(--n-field);
+  font-size: 16px;
+}
+
+.meter {
+  position: relative;
+  width: 220px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--n-ink) 14%, transparent);
+}
+
+.meter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 30%;
+  border-radius: inherit;
+  background: var(--n-ink);
+  animation: travel 1.2s linear infinite;
+}
+
+.meter[data-known]::after {
+  width: 100%;
+  transform: scaleX(var(--done));
+  transform-origin: left;
+  transition: transform 0.4s var(--n-ease-out);
+  animation: none;
+}
+
+@keyframes travel {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(333.34%);
+  }
+}
+
+.textButton.textButton {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 20px;
+}
+
+/* the sheet */
+.sheet {
+  display: grid;
+  gap: 12px;
+}
+
+.shift {
+  grid-template-columns: 76px minmax(0, 1fr) 76px;
+}
+
+.shift > button {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  height: 72px;
+  padding: 0;
+  border-radius: 14px;
+}
+
+.shift > button:first-child {
+  border-radius: 30px 14px 14px 30px;
+}
+
+.shift > button:last-child {
+  border-radius: 14px 30px 30px 14px;
+}
+
+.shift b {
+  font: 760 24px/1.1 var(--n-font);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.shift small {
+  color: var(--n-ink-2);
+  font: 500 12.5px/1.3 var(--n-font);
+}
+
+.shift > button:disabled {
+  opacity: 1;
+}
+
+.modes {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.modes > button {
+  height: 52px;
+  padding: 0;
+  border-radius: 14px;
+}
+
+.modes > button:first-child {
+  border-radius: 26px 14px 14px 26px;
+}
+
+.modes > button:last-child {
+  border-radius: 14px 26px 26px 14px;
+}
+
+.versions {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
+.versions > button {
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: 20px;
+}
+
+.ways {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ways > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 8px 16px;
+  border-radius: 22px;
+  text-align: start;
+}
+
+.ways > button > :first-child {
+  flex: none;
+}
+
+.ways b {
+  width: 22px;
+  font: 760 17px/1 var(--n-font);
+  letter-spacing: -0.04em;
+}
+
+.timing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.timing:empty {
+  display: none;
+}
+
+.lineOnly {
+  flex: 1;
+  min-width: 160px;
+  color: var(--n-ink-2);
+  font: 500 13px/1.35 var(--n-font);
+}
+
+.small {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.words {
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 24px;
+}
+
+.made {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--n-ink-2);
+  font: 500 13px/1.35 var(--n-font);
+}
+
+.made > span:first-child {
+  flex: 1 0 100%;
+}
+
+.versionMenu {
+  min-width: 200px;
+}

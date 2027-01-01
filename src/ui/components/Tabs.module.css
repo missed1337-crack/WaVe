@@ -38,47 +38,43 @@ a.tab[aria-current="page"] {
   pointer-events: none;
 }
 
+/* words of two brightnesses, as on the pages */
 .tabs[role="tablist"] {
-  isolation: isolate;
   align-self: flex-start;
-  gap: 3px;
+  align-items: baseline;
+  gap: 16px;
   box-sizing: border-box;
-  width: fit-content;
   max-width: 100%;
-  padding: 4px;
-  border-radius: var(--n-r-pill);
-  background: color-mix(in srgb, var(--n-ink) 7%, transparent);
-  box-shadow: var(--n-groove);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .tabs[role="tablist"] .tab {
-  height: 32px;
-  padding: 0 16px;
-  border-radius: var(--n-r-pill);
-  background: transparent;
-  color: var(--n-ink-2);
-  font: 400 14px/32px var(--n-font);
+  min-height: 40px;
+  border-radius: 6px;
+  color: color-mix(in srgb, var(--n-ink) 36%, transparent);
+  font: 620 20px/1.24 var(--n-font);
+  letter-spacing: -0.03em;
   transition:
-    color var(--n-t-quick) var(--n-ease-out),
-    background-color 150ms var(--n-ease-out);
+    color 0.3s,
+    scale 0.4s cubic-bezier(0.2, 1.5, 0.35, 1);
 }
 
 .tabs[role="tablist"] .tab:hover {
-  background: var(--n-hover);
-  color: var(--n-ink);
+  color: color-mix(in srgb, var(--n-ink) 66%, transparent);
+}
+
+.tabs[role="tablist"] .tab:active {
+  scale: 0.95;
 }
 
 .tabs[role="tablist"] .tab[aria-selected="true"] {
-  background: transparent;
-  color: var(--n-on-drop);
+  color: var(--n-ink);
 }
 
-.tabs[role="tablist"] .tab:focus-visible:not([aria-selected="true"]) {
-  background: var(--n-focus-fill);
-}
-
-.tabs[role="tablist"] .tab[aria-selected="true"]:focus-visible .lens {
-  box-shadow: var(--n-drop-rim), var(--n-focus-glow);
+.tabs[role="tablist"] .tab:focus-visible {
+  outline: 2px solid var(--n-ring);
+  outline-offset: -2px;
 }
 
 nav.tabs {

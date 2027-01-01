@@ -24,8 +24,7 @@
 }
 
 .pane {
-  background: linear-gradient(to bottom right, rgb(255 255 255 / 26%), rgb(255 255 255 / 7%) 50%, rgb(255 255 255 / 13%)) #2a2b30;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 34%);
+  background: #2a2b30;
   color: #fff;
   transition: scale 0.4s cubic-bezier(0.2, 1.6, 0.35, 1);
 }

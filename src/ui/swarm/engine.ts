@@ -401,6 +401,11 @@ export function createSwarm(canvas: HTMLCanvasElement, options: SwarmOptions): S
     },
     frame(seconds, beat) {
       receive();
+      // the first picture may still be on its way: until then the grains wait inside the page, not miles below it
+      if (first && now.grid[1] === 1) {
+        now.grid = gridOf(box.width, box.height);
+        lay(now.grid);
+      }
       const jump = Math.abs(box.x - drawnBox.x) + Math.abs(box.y - drawnBox.y);
       const sized = Math.abs(box.width - drawnBox.width) + Math.abs(box.height - drawnBox.height) > 0.5;
       if (jump > 0.1 || sized) resting = 0;

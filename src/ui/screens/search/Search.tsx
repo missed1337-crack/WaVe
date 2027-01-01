@@ -3,7 +3,6 @@ import { playlistHref } from "../../app/hrefs";
 import { useCallback, useEffect, useMemo, useRef, useState, type JSX, type KeyboardEvent } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Enter } from "../../components/Enter";
-import { Drop } from "../../components/Drop";
 import { SourcePicker } from "./SourcePicker";
 import { Popover } from "../../components/Popover";
 import { useToastStore } from "../../feedback/toastStore";
@@ -39,6 +38,7 @@ import { navigateWithTransition } from "../../shell/navigate";
 import { AddToPlaylistPopover } from "../../shell/popovers/AddToPlaylistPopover";
 import { useImportsUi } from "../imports/importsUi";
 import look from "../look.module.css";
+import { reveal } from "../reveal";
 import { MediaRowPlaceholder } from "../MediaRow";
 import { SwarmAnchor } from "../../swarm/SwarmAnchor";
 import { useSwarm } from "../../swarm/swarmStore";
@@ -397,10 +397,9 @@ export function Search(): JSX.Element {
 
   const tabs = (
     <div className={styles.tabs}>
-      <div className={look.words} role="tablist" aria-label={t("ui.search.tabs")}>
-        <Drop at={filter} axis="x" className={look.bead} />
+      <div className={look.words} role="tablist" aria-label={t("ui.search.tabs")} onClick={reveal}>
         {SEARCH_FILTERS.filter((id) => !soundCloudOnly || id === "all" || id === "songs").map((id) => (
-          <button key={id} type="button" role="tab" aria-selected={id === filter} className={look.tab} onClick={() => setFilter(id)}>
+          <button key={id} type="button" role="tab" aria-selected={id === filter} onClick={() => setFilter(id)}>
             {t(`ui.search.tab_${id}`)}
           </button>
         ))}

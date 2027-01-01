@@ -156,6 +156,8 @@ afterEach(() => {
 });
 
 const mount = () => act(() => root.render(<Island />));
+/* the cover of the song: it opens the player */
+const cover = () => document.querySelector<HTMLButtonElement>('[data-tour="lyrics"] > button');
 const button = (name: string) => document.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`);
 const click = (target: Element) =>
   act(() => {
@@ -185,7 +187,7 @@ describe("Island", () => {
     mocks.pick.track = { id: "t1", title: "Teardrop", artists: "Massive Attack", coverUrl: "", durationMs: 330_000 };
     mount();
     act(() => {
-      button("ui.island.open_lyrics")!.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 20, clientY: 20 }));
+      cover()!.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 20, clientY: 20 }));
     });
     expect([...document.querySelectorAll('[role="menuitem"]')].map((b) => b.textContent)).toEqual([
       "ui.recs.menu.exact",
@@ -279,7 +281,7 @@ describe("Island", () => {
     act(() => useCustomizationStore.getState().setShowSource(true));
     const open = () =>
       act(() => {
-        button("ui.island.open_lyrics")!.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 20, clientY: 20 }));
+        cover()!.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 20, clientY: 20 }));
       });
     const item = (label: string) => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((b) => b.textContent === label)!;
     open();
@@ -378,7 +380,7 @@ describe("Island", () => {
 
   it("opens the page of the song from the cover and title, and closes it from there", () => {
     mount();
-    click(button("ui.island.open_lyrics")!);
+    click(cover()!);
     expect(useShellStore.getState().nowOpen).toBe(true);
     expect(button("ui.now.close")).not.toBeNull();
     click(button("ui.now.close")!);
@@ -459,7 +461,7 @@ describe("Island", () => {
   it("keeps the square cover under the vinyl look", () => {
     mocks.look.preset = "vinyl";
     mount();
-    expect(button("ui.island.open_lyrics")!.parentElement!.firstElementChild!.className).not.toContain("vinyl");
+    expect(cover()!.parentElement!.firstElementChild!.className).not.toContain("vinyl");
   });
 
   it("moves the transport to the side when the player controls setting says so", () => {
@@ -475,7 +477,7 @@ describe("Island", () => {
     mount();
     const bar = document.querySelector<HTMLElement>("[data-island]")!;
     const [now, centre, actions] = Array.from(bar.children);
-    expect(now.contains(button("ui.island.open_lyrics"))).toBe(true);
+    expect(now.contains(cover())).toBe(true);
     expect(now.contains(button("ui.island.like"))).toBe(true);
     const transport = centre.querySelectorAll("button");
     expect(transport[0].getAttribute("aria-label")).toBe("player.shuffle_off");

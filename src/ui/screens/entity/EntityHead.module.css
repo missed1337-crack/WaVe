@@ -133,8 +133,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 4px;
   margin-top: auto;
   padding-top: 26px;
 }
@@ -147,17 +146,13 @@
 .buttons {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
 }
 
 .tools {
   display: flex;
   align-items: center;
-  gap: 6px;
-}
-
-.tools > [role="search"] {
-  margin-inline-end: 4px;
+  gap: 4px;
 }
 
 :global(:root[data-platform="android"]) .head {
@@ -200,79 +195,111 @@
 }
 
 :global(:root[data-platform="android"]) .actions {
-  justify-content: center;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
   margin-top: 0;
-  padding-top: 18px;
+  padding-top: 20px;
 }
 
-:global(:root[data-platform="android"]) .buttons {
-  width: 100%;
-  justify-content: center;
-}
-
-:global(:root[data-platform="android"]) .buttons button {
-  min-width: 44px;
-  height: 44px;
-}
-
-:global(:root[data-platform="android"]) .tools {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 3px;
-  gap: 0;
-  flex-wrap: nowrap;
-  border-radius: 24px;
-  background: var(--n-pane-sheen), var(--n-tray);
-  box-shadow: var(--n-tray-edge);
-}
-:global(:root[data-platform="android"]) .tools > [role="search"] {
-  min-width: 0;
-  width: auto;
-  flex: 1 1 0;
-  height: 40px;
-  padding-inline: 10px 6px;
-  margin: 0;
-  background: none;
-  box-shadow: none;
-}
-:global(:root[data-platform="android"]) .tools input {
-  text-overflow: ellipsis;
-}
-:global(:root[data-platform="android"]) .tools > button {
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  background: none;
+/* One strip of tiles on a computer and two on a phone, like the song over the bar at the bottom: rounder at the outer corners */
+.actions :is(.buttons, .tools) > :is(button, [role="search"]) {
+  flex: none;
+  min-width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--tile);
   color: var(--n-ink);
-  box-shadow: none;
-}
-:global(:root[data-platform="android"]) .tools > button:is(:active, [aria-expanded="true"]) {
-  background: var(--n-fill);
 }
 
-:global(:root[data-platform="android"]) .tools {
-  min-width: 0;
-  max-width: 100%;
-  flex-wrap: nowrap;
-}
-:global(:root[data-platform="android"]) .tools:has([role="search"]:focus-within) > button {
-  display: none;
-}
-:global(:root[data-platform="android"]) .tools input {
-  min-width: 0;
-  width: 100%;
+.actions :is(.buttons, .tools) > :is(button, [role="search"]):is(:hover, :focus-within, [aria-expanded="true"]):not(:disabled) {
+  background: var(--tile-hover);
 }
 
-:global(:root[data-platform="android"]) .tools > button {
-  position: relative;
-  flex: 0 0 44px;
-  height: 44px;
+.actions > .buttons > button:first-child {
+  border-start-start-radius: 26px;
+  border-end-start-radius: 26px;
+}
+
+.actions > :last-child > :last-child {
+  border-start-end-radius: 26px;
+  border-end-end-radius: 26px;
+}
+
+.actions .buttons > .play.play {
+  padding-inline: 24px 28px;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  font-size: 15.5px;
+}
+
+.actions .tools > [role="search"] {
+  width: 220px;
+  padding-inline: 16px 12px;
+}
+
+:global(:root[data-platform="android"]) .actions :is(.buttons, .tools) > :is(button, [role="search"]) {
+  flex: 0 0 58px;
+  width: 58px;
+  height: 58px;
+  padding: 0;
   touch-action: manipulation;
 }
 
-.buttons > button,
-.tools > button {
-  border-radius: var(--n-r-pill);
+:global(:root[data-platform="android"]) .actions > .buttons > button[data-label] {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  padding-inline: 12px;
+}
+
+:global(:root[data-platform="android"]) .actions .buttons > .play.play {
+  flex-grow: 2;
+  font-size: 17px;
+}
+
+:global(:root[data-platform="android"]) .actions .tools > [role="search"] {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  padding-inline: 18px 10px;
+}
+
+:global(:root[data-platform="android"]) .actions .tools input {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+
+:global(:root[data-platform="android"]) .actions .tools:has([role="search"]:focus-within) > button {
+  display: none;
+}
+
+:global(:root[data-platform="android"]) .actions > * > * {
+  border-radius: 12px;
+}
+
+:global(:root[data-platform="android"]) .actions > :first-child > :first-child {
+  border-start-start-radius: 29px;
+  border-end-start-radius: 12px;
+}
+
+:global(:root[data-platform="android"]) .actions > :first-child > :last-child {
+  border-start-end-radius: 29px;
+}
+
+:global(:root[data-platform="android"]) .actions > :last-child > :first-child {
+  border-end-start-radius: 29px;
+}
+
+:global(:root[data-platform="android"]) .actions > :last-child > :last-child {
+  border-start-end-radius: 12px;
+  border-end-end-radius: 29px;
+}
+
+:global(:root[data-platform="android"]) .actions > :only-child > :last-child {
+  border-start-end-radius: 29px;
 }
 
 .count {

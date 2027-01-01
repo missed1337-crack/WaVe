@@ -9,9 +9,6 @@
   overflow: hidden;
   border-radius: var(--n-sheet-r);
   background: var(--float-dense);
-  -webkit-backdrop-filter: var(--float-blur);
-  backdrop-filter: var(--float-blur);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   color: var(--n-ink);
   animation: up var(--n-t-entrance) var(--n-ease-out) both;
 }

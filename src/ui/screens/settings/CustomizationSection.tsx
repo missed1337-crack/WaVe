@@ -14,6 +14,7 @@ import {
   wallpaperKind,
   type WallpaperFit,
 } from "../../ports/settings";
+import { GrainRows } from "../../beta/BetaSettings";
 import { resetBeta } from "../../beta/betaStore";
 import { WallpaperMedia, useDimFloor } from "../../field/Field";
 import { FLOOR_BLUR } from "../../field/wallpaperTone";
@@ -254,7 +255,6 @@ export function BackgroundSection(): JSX.Element {
 
 export function PlayerSection(): JSX.Element {
   const { t } = useTranslation();
-  const hasWallpaper = useCustomizationStore((state) => state.backgroundImage !== null);
   const coverGlow = useCustomizationStore((state) => state.coverGlow);
   const showSource = useCustomizationStore((state) => state.showSource);
   const setShowSource = useCustomizationStore((state) => state.setShowSource);
@@ -262,20 +262,20 @@ export function PlayerSection(): JSX.Element {
 
   return (
     <SettingGroup>
+      {phone ? <PlayerLookRows /> : <PlayerPlaceRow />}
       <SettingRow
         title={t("settings.cover_glow.title")}
-        description={t(hasWallpaper ? "settings.cover_glow.disabled_for_wallpaper" : "settings.cover_glow.description")}
+        description={t("settings.cover_glow.description")}
         titleKey="settings.cover_glow.title"
         descKey="settings.cover_glow.description"
         explained
-        control={<Switch label={t("settings.cover_glow.title")} checked={coverGlow && !hasWallpaper} disabled={hasWallpaper} onChange={setCoverGlow} />}
+        control={<Switch label={t("settings.cover_glow.title")} checked={coverGlow} onChange={setCoverGlow} />}
       />
       <SettingRow
         title={t("ui.waveOptions.source")}
         titleKey="ui.waveOptions.source"
         control={<Switch label={t("ui.waveOptions.source")} checked={showSource} onChange={setShowSource} />}
       />
-      {phone ? <PlayerLookRows /> : <PlayerPlaceRow />}
       {phone ? null : <PocketRow />}
     </SettingGroup>
   );
@@ -309,8 +309,6 @@ function PlayerPlaceRow(): JSX.Element {
 
 export function MotionSection(): JSX.Element {
   const { t } = useTranslation();
-  const reduceEffects = useEffectsStore((state) => state.reduce);
-  const setReduceEffects = useEffectsStore((state) => state.setReduce);
   const motion = useEffectsStore((state) => state.motion);
   const setMotion = useEffectsStore((state) => state.setMotion);
   const motionLabels = {
@@ -346,6 +344,7 @@ export function MotionSection(): JSX.Element {
           />
         }
       />
+      <GrainRows />
       <SettingRow
         title={t("settings.look_quality.title")}
         description={t("settings.look_quality.description")}
@@ -361,29 +360,23 @@ export function MotionSection(): JSX.Element {
           />
         }
       />
-      <SettingRow
-        title={t("settings.reduce_effects.title")}
-        description={t("settings.reduce_effects.description")}
-        titleKey="settings.reduce_effects.title"
-        descKey="settings.reduce_effects.description"
-        explained
-        control={<Switch label={t("settings.reduce_effects.title")} checked={reduceEffects} onChange={setReduceEffects} />}
-      />
-      <SettingRow
-        title={t("settings.frame_rate.title")}
-        description={t("settings.frame_rate.description")}
-        titleKey="settings.frame_rate.title"
-        descKey="settings.frame_rate.description"
-        explained
-        control={
-          <Segmented
-            label={t("settings.frame_rate.title")}
-            options={FRAME_CAPS.map((fps) => ({ value: String(fps), label: t("settings.frame_rate.fps", { fps }) }))}
-            value={String(fps)}
-            onChange={(value) => setFps(Number(value) as FrameCap)}
-          />
-        }
-      />
+      {phone ? null : (
+        <SettingRow
+          title={t("settings.frame_rate.title")}
+          description={t("settings.frame_rate.description")}
+          titleKey="settings.frame_rate.title"
+          descKey="settings.frame_rate.description"
+          explained
+          control={
+            <Segmented
+              label={t("settings.frame_rate.title")}
+              options={FRAME_CAPS.map((fps) => ({ value: String(fps), label: t("settings.frame_rate.fps", { fps }) }))}
+              value={String(fps)}
+              onChange={(value) => setFps(Number(value) as FrameCap)}
+            />
+          }
+        />
+      )}
     </SettingGroup>
   );
 }

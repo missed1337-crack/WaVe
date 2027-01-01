@@ -17,7 +17,6 @@ import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { Cover } from "../../components/Cover";
 import { clamp, LAYER_ATTRIBUTE, pushLayer, usePresence } from "../../components/layers";
-import { Lens } from "../../components/Lens";
 import { Icon } from "../../icons/Icon";
 import type { IconName } from "../../icons";
 import { getTranslationsForAllLocales, loadAllLocales, useTranslation } from "../../ports/i18n";
@@ -704,7 +703,6 @@ function Filters({ filter, onFilter }: { filter: SearchFilter; onFilter(next: Se
     <div role="group" aria-label={t("ui.search.tabs")} className={styles.filters}>
       {SEARCH_FILTERS.filter((id) => musicSource() !== "soundcloud" || id === "all" || id === "songs").map((id) => (
         <button key={id} type="button" tabIndex={-1} aria-pressed={id === filter} className={styles.filter} onClick={() => onFilter(id)}>
-          {id === filter ? <Lens group="palette-filter" value={filter} radius={14} /> : null}
           {t(`ui.search.tab_${id}`)}
         </button>
       ))}

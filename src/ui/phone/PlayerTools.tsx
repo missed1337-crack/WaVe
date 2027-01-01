@@ -10,8 +10,8 @@ import { useShellStore } from "../shell/shellStore";
 import { PlayerMore } from "../shell/popovers/PlayerMore";
 import styles from "./phone.module.css";
 
-/** The bottom row of the full player: what the desktop keeps in its player bar. */
-export function PlayerTools({ track, lyrics, tiles, onLyrics }: { /** Tiles side by side, without words. */ tiles?: boolean; track: Track; lyrics: boolean; onLyrics(): void }): JSX.Element {
+/** The tiles under the player: what the desktop keeps in its player bar. */
+export function PlayerTools({ track, lyrics, onLyrics }: { track: Track; lyrics: boolean; onLyrics(): void }): JSX.Element {
   const { t, locale } = useTranslation();
   const [panel, setPanel] = useState<"sound" | "add">("sound");
   const [open, setOpen] = useState(false);
@@ -27,17 +27,22 @@ export function PlayerTools({ track, lyrics, tiles, onLyrics }: { /** Tiles side
   ];
   return (
     <>
-      <button className={tiles ? styles.tileAdd : styles.addTrack} type="button" aria-label={t("ui.phone.add")} onClick={show("add")} data-hold="">
+      <button className={styles.tileAdd} type="button" aria-label={t("ui.phone.add")} onClick={show("add")} data-hold="">
         <Icon name="playlist-add" size={24} />
       </button>
-      <div className={tiles ? styles.tiles : styles.tools} data-hold="">
+      <div className={styles.tiles} data-hold="">
         {tools.map(({ icon, label, run, on }) => (
-          <button key={icon} type="button" className={tiles ? undefined : styles.toolButton} aria-label={label} aria-pressed={on} onClick={run}>
-            {icon === "lyrics" && !tiles ? <span className={styles.cc} aria-hidden="true">CC</span> :
-              <Icon name={icon} size={24} />}
+          <button key={icon} type="button" aria-label={label} aria-pressed={on} onClick={run}>
+            <Icon name={icon} size={24} />
           </button>
         ))}
-        <PlayerMore track={track} className={tiles ? undefined : styles.toolButton} show={next => { setTab(next); show("sound")(); }} />
+        <PlayerMore
+          track={track}
+          show={(next) => {
+            setTab(next);
+            show("sound")();
+          }}
+        />
         <Popover
           open={open}
           anchor={null}

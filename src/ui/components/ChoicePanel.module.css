@@ -1,12 +1,10 @@
-/* One quiet pane with an even place for every choice */
+/* Even tiles with narrow gaps, rounder outside */
 .panel {
   display: grid;
   grid-template-columns: repeat(var(--across, 5), minmax(0, 1fr));
   gap: 4px;
-  padding: 6px;
-  border-radius: 24px;
-  background: color-mix(in srgb, var(--n-ink) 6%, transparent);
-  box-shadow: var(--n-groove);
+  overflow: clip;
+  border-radius: 20px;
   isolation: isolate;
 }
 
@@ -17,15 +15,17 @@
   justify-content: center;
   gap: 9px;
   min-width: 0;
-  min-height: 44px;
+  min-height: 50px;
   padding: 0 8px;
   border: 0;
-  border-radius: 18px;
-  background: none;
-  color: var(--n-ink-2);
+  border-radius: 10px;
+  background: var(--tile);
+  color: var(--n-ink);
   cursor: pointer;
-  font: 560 13.5px/1.2 var(--n-font);
+  font: 620 13.5px/1.2 var(--n-font);
+  letter-spacing: -0.012em;
   white-space: nowrap;
+  isolation: isolate;
   transition:
     background-color 0.18s,
     color 0.18s;
@@ -37,7 +37,7 @@
 
 .choice:hover:not([aria-pressed="true"]),
 .choice[data-seen]:not([aria-pressed="true"]) {
-  background: color-mix(in srgb, var(--n-ink) 7%, transparent);
+  background: var(--tile-hover);
   color: var(--n-ink);
 }
 
@@ -74,7 +74,7 @@
   }
 
   .choice {
-    min-height: 48px;
+    min-height: 54px;
     font-size: 14px;
   }
 

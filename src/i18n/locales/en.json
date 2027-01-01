@@ -279,12 +279,12 @@
       },
       "look": {
         "visuals": "Best visuals",
-        "visuals_note": "The sky moves smoothly. A bit more load.",
+        "visuals_note": "The dust and the figure move smoothly. A bit more load.",
         "performance": "Best performance",
-        "performance_note": "The sky moves, less smoothly. Lighter on this computer.",
+        "performance_note": "The dust and the figure move a little less smoothly. Lighter on this computer.",
         "later": "Decide later",
         "title": "What suits this computer?",
-        "hint": "Switch and watch the sky.",
+        "hint": "Switch and watch the figure.",
         "keep": "Keep this"
       },
       "hero": {
@@ -509,7 +509,6 @@
       "unlike": "Remove from liked songs",
       "next": "Next",
       "previous": "Previous",
-      "open_lyrics": "Open lyrics",
       "pause": "Pause",
       "play": "Play",
       "queue": "Queue",
@@ -1475,7 +1474,7 @@
         "search_bar": "Search lives in the menu. Ctrl K opens it from anywhere",
         "palette": "Songs, artists and links show up as you type. Actions live here too: lyrics, equalizer, settings",
         "nav_recognize": "Hear a song you don’t know? Recognize names it",
-        "lyrics": "Press the cover for full-screen lyrics. F opens them from anywhere",
+        "lyrics": "Click the cover to open the song with its lyrics. On a computer F fills the screen with them",
         "rate": "Like keeps a song in your library. Dislike tells suggestions what to avoid"
       },
       "demo": {
@@ -1492,7 +1491,8 @@
       "remove": "Remove from queue",
       "then_radio": "Then: radio from {seed}",
       "history": "History",
-      "more": "More"
+      "more": "More",
+      "ahead": "{songs} ahead · {length}"
     },
     "signin": {
       "title": "Sign in to YouTube",
@@ -1975,57 +1975,8 @@
       "use": "Done",
       "later": "Later"
     },
-    "sizes": {
-      "title": "Look editor",
-      "line": "Menu, player, windows and covers: the size, corners, colour and place of every part",
-      "open": "Open",
-      "done": "Done",
-      "parts": "Parts of the app",
-      "reset": "Reset this part",
-      "reset_all": "Back to the usual look",
-      "sample_play": "Play",
-      "sample_like": "Like",
-      "zone_all": "Everything",
-      "zone_menu": "Menu",
-      "zone_player": "Player",
-      "zone_title": "Headline",
-      "zone_covers": "Wall of covers",
-      "zone_mixes": "Mixes",
-      "zone_shelves": "Shelves",
-      "zone_page": "Pages",
-      "zone_queue": "Queue",
-      "zone_settings": "Settings",
-      "zone_popups": "Pop-ups",
-      "zone_windows": "Windows",
-      "knob_size": "Size",
-      "knob_width": "Width",
-      "knob_height": "Height",
-      "knob_icons": "Icons",
-      "knob_text": "Captions",
-      "knob_cover": "Cover",
-      "knob_list": "List on the left",
-      "reset_undo": "Undo the reset",
-      "zone_arts": "All covers",
-      "knob_round": "Corners",
-      "knob_cover_round": "Cover corners",
-      "tone": "Colour",
-      "tone_usual": "Usual",
-      "tone_own": "Own colour",
-      "depth": "Density"
-    },
     "beta": {
       "menu": "Open menu",
-      "glass": "Glass",
-      "glass_line": "How the player, menus and every window look.",
-      "glass_clear": "Clear",
-      "glass_clear_line": "A lens: the edges bend the light",
-      "glass_blur": "Blur",
-      "glass_blur_line": "Light and soft",
-      "glass_none": "No glass",
-      "glass_none_line": "Solid panels, less work for the device",
-      "rim": "Light on the edges",
-      "rim_line": "Coloured light on the edges of the menu and the player, it follows the pointer.",
-      "rim_solid": "There is none without glass.",
       "sparks": "Sparks on a press",
       "sparks_line": "Dots under the finger and petals after a like.",
       "sparks_calm": "The Animations section turns them off now.",
@@ -2056,19 +2007,19 @@
       "glow_blood": "Blood",
       "glow_toxic": "Toxic",
       "glow_gold": "Gold",
-      "glow_violet": "Violet"
-    },
-    "arrange": {
-      "line": "Drag the icons as you like. The menu can go to the top or to the left",
-      "line_phone": "Drag things as you like",
-      "back": "Undo all",
-      "open": "Rearrange"
+      "glow_violet": "Violet",
+      "dust": "Dust",
+      "dust_line": "The dots that fly behind the pages. The figure on the home page and the cover in the player stay."
     },
     "now": {
       "title": "Now playing",
       "close": "Close",
       "full": "Full screen",
-      "next": "Up next"
+      "next": "Up next",
+      "words": "Lyrics",
+      "shift": "Lyrics shift",
+      "shift_by": "{seconds} s",
+      "latin": "In Latin letters"
     },
     "free": {
       "subscription": "Subscription",
@@ -2344,15 +2295,15 @@
     },
     "lyrics_highlight": {
       "title": "Lyrics highlight",
-      "description": "How the karaoke view shows what is being sung. Songs without word timing always light the whole line.",
+      "description": "How the part that is sung now is shown. A song without word timing lights up the whole line.",
       "line": "Line",
       "word": "Word",
       "fill": "Fill",
       "step": "Step"
     },
     "karaoke_controls": {
-      "title": "Karaoke controls",
-      "description": "Fade hides the player buttons while a song plays and nothing moves. The pointer or any key brings them back.",
+      "title": "Full-screen buttons",
+      "description": "They hide while a song plays and nothing moves. The mouse or any key brings them back.",
       "fade": "Fade",
       "always": "Always visible"
     },
@@ -2384,13 +2335,12 @@
       }
     },
     "cover_glow": {
-      "title": "Cover glow",
-      "description": "A soft glow of the cover colors behind the player",
-      "disabled_for_wallpaper": "Off while a wallpaper is set"
+      "title": "Colour of the song",
+      "description": "The player, the menu and the light behind the pages take the colour of the cover."
     },
     "navigation": {
-      "title": "Navigation",
-      "description": "Section buttons in the top bar or in a narrow rail on the left",
+      "title": "Menu",
+      "description": "A narrow column on the left or a row at the top",
       "top": "Top",
       "side": "Side"
     },
@@ -2424,7 +2374,7 @@
       "save_error": "WaVe couldn't save its copy. Free some disk space and try again",
       "media_error": "This file doesn't play here. Save it as MP4 (H.264) or WebM and choose it again",
       "reset_all": "Reset the whole look",
-      "reset_all_desc": "Returns the wallpaper, theme, glass, figure, sparks, fonts and custom CSS to their defaults. Your saved themes and CSS stay for later"
+      "reset_all_desc": "Returns the wallpaper, theme, figure, dust, sparks, fonts and custom CSS to their defaults. Your saved themes and CSS stay for later"
     },
     "language": {
       "label": "Language",
@@ -2501,7 +2451,6 @@
     "preset": {
       "title": "Preset",
       "description": "A ready-made look for the whole app",
-      "clear_panels": "Clear panels",
       "accent_from_cover": "Accent from the cover",
       "accent_from_cover_description": "Colors follow the cover of the playing song",
       "names": {
@@ -2663,13 +2612,9 @@
         "unavailable": "This build of WaVe can't connect to Discord."
       }
     },
-    "reduce_effects": {
-      "title": "Reduce effects",
-      "description": "No glow, blur or extra motion. Also on while your system asks for less motion."
-    },
     "frame_rate": {
-      "title": "Moving backgrounds",
-      "description": "Frames per second for the karaoke background. Fewer use less power.",
+      "title": "Full-screen background",
+      "description": "Frames per second of the background while the lyrics fill the screen.",
       "fps": "{fps} fps"
     },
     "page": {
@@ -2690,12 +2635,12 @@
       "trouble": "When something doesn't load",
       "help": "Help",
       "window": "Window",
-      "karaoke": "Karaoke",
+      "karaoke": "Lyrics",
       "scene": "Scene"
     },
     "visual_player": {
       "title": "Scene",
-      "description": "Experimental. In the karaoke view the song draws a scene that moves with the music and carries the lyrics."
+      "description": "The song draws a living picture that moves with the music and shows the lyrics."
     },
     "lyrics_model": {
       "title": "Lyrics model",
@@ -2742,12 +2687,12 @@
       },
       "lyrics": {
         "title": "Lyrics",
-        "description": "The karaoke view and Scene",
+        "description": "Highlighting, word timing and the scene",
         "find": "karaoke, words, text, highlight, whisper, scene, visualizer"
       },
       "theme": {
         "title": "Theme",
-        "description": "Colours of the app, light or dark, and custom CSS",
+        "description": "Light or dark, the figure, the glow and the colours",
         "find": "color, colour, dark mode, light mode, preset, css"
       },
       "fonts": {
@@ -2762,13 +2707,13 @@
       },
       "player": {
         "title": "Player",
-        "description": "How the player bar looks",
-        "find": "player bar, controls, buttons, glow"
+        "description": "Cover, buttons and the colour of the song",
+        "find": "player bar, buttons, controls, cover, vinyl, song colour"
       },
       "motion": {
         "title": "Motion",
-        "description": "Animation, glow and blur",
-        "find": "animation, effects, blur, fps, battery, performance, reduce motion"
+        "description": "How much moves, dust and sparks",
+        "find": "animation, effects, dust, sparks, dots, fps, battery, performance"
       },
       "notch": {
         "title": "Notch",
@@ -2856,7 +2801,6 @@
       "scene": "visualizer, animation",
       "theme": "color, colour, preset",
       "dark": "dark mode, light mode, black, amoled, oled, night",
-      "rim": "outline, border, blue, glow, rim",
       "sparks": "dots, particles, tap, click, petals",
       "accent": "color from cover",
       "css": "style, stylesheet",
@@ -2883,11 +2827,11 @@
       "pocket": "pocket, mini player, small window, always on top, float"
     },
     "look_quality": {
-      "title": "Look on this computer",
-      "description": "Auto picks by this computer's hardware. Best visuals plays the Home sky and the karaoke scene as smoothly as it can. Best performance plays them less smoothly. Everything else looks the same.",
+      "title": "Picture quality",
+      "description": "Dust, figures and scenes. Economy draws them simpler and saves the battery.",
       "auto": "Auto",
-      "visuals": "Best visuals",
-      "performance": "Best performance"
+      "visuals": "Best",
+      "performance": "Economy"
     },
     "accent": {
       "title": "Accent",

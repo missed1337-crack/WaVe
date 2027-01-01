@@ -30,24 +30,10 @@
 .barEnd {
   display: flex;
   flex: none;
-  gap: 8px;
 }
 
-.ranges,
-.topTabs {
-  display: flex;
+.ranges {
   flex: 0 1 auto;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  margin: -3px;
-  padding: 3px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.historyRanges {
-  margin: 0;
 }
 
 .paused {
@@ -193,11 +179,7 @@
 }
 
 .topTabs.topTabs {
-  align-self: flex-start;
-  width: fit-content;
-  max-width: 100%;
-  box-sizing: border-box;
-  margin: 0 0 14px;
+  margin: 0 0 16px;
 }
 
 .rows {
@@ -261,11 +243,11 @@
 }
 
 .dateField input {
-  height: 32px;
+  height: 44px;
   padding: 0 10px;
   border: 0;
-  border-radius: 12px;
-  background: var(--n-fill);
+  border-radius: 14px;
+  background: var(--tile);
   color: var(--n-ink);
   color-scheme: light;
   font: 400 14px var(--n-font);
@@ -350,83 +332,81 @@
   background: rgb(0 0 0 / 0.28);
 }
 
+/* the two buttons are one capsule */
+.barEnd {
+  overflow: clip;
+  border-radius: 99px;
+  background: var(--tile);
+}
 
+.barEnd > button.barButton {
+  height: 46px;
+  border-radius: 0;
+  background: none;
+}
+
+.barEnd > button.barButton:is(:hover, [aria-expanded="true"]) {
+  background: var(--tile);
+}
+
+.barEnd > button.barButton:only-of-type,
+.barEnd > button.barButton:last-of-type {
+  padding-inline-end: 20px;
+}
+
+.barEnd > button.barButton:first-of-type {
+  padding-inline-start: 20px;
+}
 
 :global(:root[data-platform="android"]) .statsHeader {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) auto;
-  align-items:center;
-  row-gap:4px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  row-gap: 20px;
 }
-:global(:root[data-platform="android"]) .statsHeader .bar:not([hidden]) { display:contents; }
-:global(:root[data-platform="android"]) .statsHeader .title { overflow-wrap:anywhere; }
+
+:global(:root[data-platform="android"]) .statsHeader .bar:not([hidden]) {
+  display: contents;
+}
+
+:global(:root[data-platform="android"]) .statsHeader .title {
+  overflow-wrap: anywhere;
+}
+
 :global(:root[data-platform="android"]) .statsHeader .barEnd {
-  grid-area:1 / 2;
-  gap:0;
-}
-:global(:root[data-platform="android"]) .statsHeader .ranges {
-  grid-area:2 / 1 / 3 / -1;
-  justify-content:space-between;
-  margin:0;
-  padding:0;
-  gap:2px;
-}
-:global(:root[data-platform="android"]) .statsHeader .bar button {
-  background:transparent;
-  box-shadow:none;
-  color:var(--n-ink-2);
-  padding:0 5px;
-  min-width:40px;
-  height:42px;
-  font-size:clamp(12px,3.55vw,14px);
-}
-:global(:root[data-platform="android"]) .statsHeader .barEnd button { width:42px; }
-:global(:root[data-platform="android"]) .statsHeader .bar button:is([aria-selected="true"],[aria-expanded="true"],:active) {
-  color:var(--n-ink);
-  text-shadow:none;
-}
-:global(:root[data-platform="android"]) .statsHeader .bar button:focus-visible {
-  outline:2px solid var(--n-ring);
-  outline-offset:-2px;
+  grid-area: 1 / 2;
 }
 
-:global(:root:not([data-platform="android"])) .barEnd button {
-  background:var(--n-fill); box-shadow:none; border-radius: var(--n-r-pill); height:36px;
-}
-:global(:root:not([data-platform="android"])) .barEnd button:hover { background:var(--n-hover); }
-
-:global(:root[data-platform="android"]) .statsHeader .ranges[role="tablist"] {
-  padding:4px;
-  min-width:0;
-  overflow-x:auto;
-}
-:global(:root[data-platform="android"]) .statsHeader .ranges button[role="tab"] {
-  height:34px;
-  flex:1 0 auto;
-  padding-inline:6px;
-  min-width:34px;
-}
-:global(:root[data-platform="android"]) .statsHeader .ranges button[aria-selected="true"] {
-  color:var(--n-on-drop);
+:global(:root[data-platform="android"]) .barEnd > button.barButton {
+  width: 54px;
+  height: 50px;
+  padding: 0;
 }
 
-/* the page is a set of glass cards; the light of the theme lies on them, nothing is blurred behind so that scrolling stays smooth */
+/* the words run to both edges of the screen */
+:global(:root[data-platform="android"]) .ranges.ranges {
+  grid-area: 2 / 1 / 3 / -1;
+  min-width: 0;
+  margin-inline: calc(-1 * var(--n-gutter, 16px));
+  padding-inline: var(--n-gutter, 16px);
+  scroll-padding-inline: var(--n-gutter, 16px);
+}
+
+/* the page is one panel of tiles with narrow gaps, rounder at its outer corners */
 .card,
 .lead,
 .figure {
-  --card-r: 26px;
   position: relative;
   box-sizing: border-box;
   min-width: 0;
-  border-radius: var(--card-r);
-  background: var(--n-pane-sheen), color-mix(in srgb, var(--n-accent) 7%, color-mix(in srgb, var(--n-ink) 5%, transparent));
-  box-shadow: var(--n-pane-rim);
+  border-radius: 14px;
+  background: var(--tile);
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  margin-top: 14px;
+  margin-top: 4px;
   padding: 20px 22px 22px;
   container-type: inline-size;
 }
@@ -472,7 +452,8 @@
   gap: 24px 44px;
   align-items: end;
   overflow: hidden;
-  margin-top: 20px;
+  margin-top: 18px;
+  border-radius: 30px 30px 14px 14px;
   padding: 28px;
   isolation: isolate;
   container-type: inline-size;
@@ -539,9 +520,8 @@
   margin: 20px 0 0;
   padding: 7px 14px 7px 7px;
   border: 0;
-  border-radius: 20px;
-  background: var(--n-drop);
-  box-shadow: var(--n-drop-rim);
+  border-radius: 18px;
+  background: var(--tile);
   color: var(--n-ink);
   text-align: left;
   cursor: pointer;
@@ -578,8 +558,8 @@
 .figures {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 14px;
+  gap: 4px;
+  margin-top: 4px;
 }
 
 .figures[data-compact] {
@@ -587,7 +567,6 @@
 }
 
 .figure {
-  --card-r: 20px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -735,7 +714,7 @@
 .pair {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 0 14px;
+  gap: 0 4px;
 }
 
 .aside {
@@ -834,7 +813,6 @@
   height: 8px;
   border-radius: 99px;
   background: color-mix(in srgb, var(--n-ink) 7%, transparent);
-  box-shadow: var(--n-groove);
 }
 
 .shareBar {
@@ -963,7 +941,7 @@
 .habits {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 4px;
 }
 
 .ring {
@@ -1017,8 +995,7 @@
 .lists {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
-  gap: 0 14px;
-  align-items: start;
+  gap: 0 4px;
 }
 
 .when {
@@ -1028,7 +1005,7 @@
 
 .page[data-detail] .when {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
-  gap: 0 14px;
+  gap: 0 4px;
 }
 
 .sources {
@@ -1055,9 +1032,7 @@
 }
 
 :global(:root[data-platform="android"]) :is(.card, .lead) {
-  --card-r: 24px;
-  margin-top: 12px;
-  padding: 18px 16px;
+  padding: 20px 18px;
 }
 
 :global(:root[data-platform="android"]) .lead {
@@ -1076,8 +1051,8 @@
 
 :global(:root[data-platform="android"]) :is(.figures, .figures[data-compact]) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 12px;
+  gap: 4px;
+  margin-top: 4px;
 }
 
 :global(:root[data-platform="android"]) .habits .figure {
@@ -1108,4 +1083,13 @@
 
 :global(:root[data-platform="android"]) .playGlyph {
   opacity: 0;
+}
+
+.card[data-last] {
+  border-radius: 14px 14px 30px 30px;
+}
+
+/* a tile on a tile keeps the shape of the outer one */
+.habits > .figure {
+  background: var(--tile);
 }

@@ -22,7 +22,7 @@ export interface PlayerLook {
   labels: boolean;
 }
 
-export const PLAYER_LOOK_DEFAULTS: PlayerLook = { layout: "card", blur: 0, dim: 15, corner: 16, play: "white", centred: false, labels: false };
+export const PLAYER_LOOK_DEFAULTS: PlayerLook = { layout: "card", blur: 0, dim: 15, corner: 24, play: "white", centred: false, labels: false };
 
 const KEY = "nuvo.player.look";
 

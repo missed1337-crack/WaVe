@@ -7,7 +7,7 @@ import { strongHardware, useEffectsMark, useEffectsStore, useVisualQuality } fro
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 afterEach(() => {
-  act(() => useEffectsStore.setState({ reduce: false, fps: 15 }));
+  act(() => useEffectsStore.setState({ motion: "usual", fps: 15 }));
   localStorage.clear();
 });
 
@@ -22,11 +22,11 @@ describe("effects", () => {
     act(() => root.render(<Probe />));
     expect(reduced).toBe(false);
     expect(document.documentElement.hasAttribute("data-reduce-effects")).toBe(false);
-    act(() => useEffectsStore.getState().setReduce(true));
+    act(() => useEffectsStore.getState().setMotion("none"));
     act(() => useEffectsStore.getState().setFps(30));
     expect(reduced).toBe(true);
     expect(document.documentElement.hasAttribute("data-reduce-effects")).toBe(true);
-    expect(JSON.parse(localStorage.getItem("nuvo.effects")!)).toEqual({ reduce: true, motion: "usual", fps: 30, look: "auto", lookAsked: false });
+    expect(JSON.parse(localStorage.getItem("nuvo.effects")!)).toEqual({ motion: "none", fps: 30, look: "auto", lookAsked: false });
     act(() => root.unmount());
   });
 });

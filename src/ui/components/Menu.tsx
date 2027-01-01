@@ -7,7 +7,6 @@ import type { IconName } from "../icons";
 import { POPOVER_SHIFT_PX } from "../motion";
 import { Scrim } from "../phone/Scrim";
 import { phone } from "../ports/platform";
-import { useZoneScale } from "../sizes/sizes";
 import { clamp, EDGE_PX, LAYER_ATTRIBUTE, useLayer, usePresence } from "./layers";
 import { Cover } from "./Cover";
 import styles from "./Menu.module.css";
@@ -77,7 +76,6 @@ function listed(items: MenuItem[]): [MenuItem, number][] {
 
 export function Menu({ open, anchor, onClose, items, at, className, head }: MenuProps): JSX.Element | null {
   const phase = usePresence(open);
-  const scale = useZoneScale("popups");
   const panelRef = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<Place | null>(null);
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -103,11 +101,11 @@ export function Menu({ open, anchor, onClose, items, at, className, head }: Menu
     }
     // Keep the last anchor position through the exit animation.
     if (!open) return;
-    const update = () => setPlace(placeMenu(anchor, at, panel.offsetWidth * scale, panel.offsetHeight * scale));
+    const update = () => setPlace(placeMenu(anchor, at, panel.offsetWidth, panel.offsetHeight));
     update();
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
-  }, [mounted, open, anchor, at, items, expanded, scale]);
+  }, [mounted, open, anchor, at, items, expanded]);
 
   useEffect(() => {
     if (mounted && open) playIcons(panelRef.current);
@@ -167,8 +165,8 @@ export function Menu({ open, anchor, onClose, items, at, className, head }: Menu
   };
 
   const style = {
-    left: (place?.left ?? 0) / scale,
-    top: (place?.top ?? 0) / scale,
+    left: place?.left ?? 0,
+    top: place?.top ?? 0,
     transformOrigin: `${place?.flipX ? "100%" : "0"} ${place?.flipY ? "100%" : "0"}`,
     "--shift": `${place?.flipY ? POPOVER_SHIFT_PX : -POPOVER_SHIFT_PX}px`,
   } as CSSProperties;

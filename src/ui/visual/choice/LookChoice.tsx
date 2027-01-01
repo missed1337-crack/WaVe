@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type JSX } from "react";
-import { Lens } from "../../components/Lens";
 import { useTranslation } from "../../ports/i18n";
 import type { Line } from "../../ports/lyrics";
 import { templateFor, type Selection, type Template } from "../../ports/visual";
@@ -116,7 +115,6 @@ export function LookChoice({ light, onChosen }: LookChoiceProps): JSX.Element {
                 disabled={leaving}
                 onClick={() => setView(item)}
               >
-                {item === view ? <Lens group="look-choice" value={view} radius={999} /> : null}
                 {t(`visual.choice.${item}`)}
               </button>
             ))}

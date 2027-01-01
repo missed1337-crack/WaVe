@@ -294,6 +294,7 @@
   grid-template-rows: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 0;
+  touch-action: none;
   padding: calc(8px + var(--sys-top, 0px)) 22px calc(10px + var(--sys-bottom, 0px));
 }
 
@@ -309,15 +310,208 @@
   height: 48px;
 }
 
+.headEnd {
+  display: flex;
+  gap: 8px;
+}
+
+.now .round[aria-pressed="true"] {
+  background: var(--n-ink);
+  color: var(--n-field);
+}
+
 :global(:root[data-platform="android"]) .cover {
+  grid-area: 2 / 1;
   justify-self: center;
   width: min(100%, 100dvh - 420px);
+  -webkit-tap-highlight-color: transparent;
+}
+
+:global(:root[data-platform="android"]) .cover > img {
+  border-radius: var(--look-corner, 24px);
 }
 
 :global(:root[data-platform="android"]) .about {
   display: flex;
+  grid-area: 3 / 1;
   align-items: center;
   gap: 12px;
+  transition: padding 0.5s cubic-bezier(0.3, 1.2, 0.4, 1);
+}
+
+:global(:root[data-platform="android"]) .controls {
+  grid-area: 4 / 1;
+}
+
+/* a tap on the cover plays and pauses; the sign shows for a moment */
+.mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  filter: drop-shadow(0 4px 18px rgb(0 0 0 / 0.55));
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* the words take the place of the cover, which steps aside to the name */
+.words {
+  grid-area: 2 / 1;
+  align-self: stretch;
+  min-height: 0;
+  margin-block: 6px 14px;
+  animation: words-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes words-in {
+  from {
+    opacity: 0;
+    translate: 0 60px;
+  }
+}
+
+.now[data-aside] .cover {
+  grid-area: 3 / 1;
+  z-index: 1;
+  justify-self: start;
+  width: 60px;
+}
+
+.now[data-aside] .cover > img {
+  border-radius: min(18px, var(--look-corner, 24px));
+}
+
+.now[data-aside] .mark {
+  display: none;
+}
+
+.now[data-aside] .about {
+  padding-inline-start: 74px;
+}
+
+.now[data-aside] .title {
+  font-size: 25px;
+}
+
+.now[data-aside] .artist {
+  font-size: 15px;
+}
+
+/* a few grains stay in the air where the page needs the attention */
+.air {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* over a scene and over a cover that fills the page everything is white */
+.now:is([data-stage], [data-behind]) {
+  --n-ink: #fff;
+  --n-ink-2: rgb(255 255 255 / 0.74);
+  --n-ink-3: rgb(255 255 255 / 0.52);
+  --n-field: #0b0b0d;
+}
+
+.stage,
+.stageDim,
+.back {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.stageDim {
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.5), transparent 17%, transparent 46%, rgb(0 0 0 / 0.62) 68%, rgb(0 0 0 / 0.84));
+}
+
+.now[data-stage] .round:not([aria-pressed="true"]),
+.now[data-behind] .round {
+  background: rgb(0 0 0 / 0.38);
+}
+
+.now[data-stage] .cover {
+  display: none;
+}
+
+.now[data-stage][data-words] .stage {
+  opacity: 0.45;
+}
+
+/* the scene is being put together: its sheet takes the place of everything else */
+.now[data-tuning] :is(.head, .about, .controls, .words, .stageDim) {
+  visibility: hidden;
+}
+
+/* the cover is the background: its place stays empty, and a tap there still plays and pauses */
+.now[data-behind] .cover {
+  align-self: stretch;
+  width: 100%;
+  aspect-ratio: auto;
+}
+
+.now[data-behind] .cover > img {
+  display: none;
+}
+
+.now[data-behind][data-words] .cover {
+  display: none;
+}
+
+.back > * {
+  transition: opacity 0.4s var(--n-ease-out);
+}
+
+.now[data-behind][data-words] .back > * {
+  opacity: 0.34;
+}
+
+/* a record that turns while the song plays */
+:global(:root[data-platform="android"]) .cover[data-layout="vinyl"] {
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, #17181d 0 2px, #0c0d10 2px 4px);
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.35);
+}
+
+:global(:root[data-platform="android"]) .cover[data-layout="vinyl"] > img {
+  inset: 8%;
+  width: 84%;
+  height: 84%;
+  border-radius: 50%;
+  animation: record 18s linear infinite paused;
+}
+
+.cover[data-layout="vinyl"][data-playing] > img {
+  animation-play-state: running;
+}
+
+.cover[data-layout="vinyl"]::after {
+  content: "";
+  position: absolute;
+  inset: 45%;
+  border-radius: 50%;
+  background: #0c0d10;
+}
+
+@keyframes record {
+  to {
+    rotate: 1turn;
+  }
+}
+
+:global(:root[data-reduce-effects]) .cover[data-layout="vinyl"] > img {
+  animation: none;
+}
+
+/* the name in the middle, the heart still at the edge */
+.now[data-centred] .about {
+  padding-inline-start: 66px;
+  text-align: center;
 }
 
 :global(:root[data-platform="android"]) .names {
@@ -396,8 +590,8 @@
   padding: 0;
   border: 0;
   border-radius: 39px;
-  background: var(--n-ink);
-  color: var(--n-field);
+  background: var(--look-play, var(--n-ink));
+  color: var(--look-play-ink, var(--n-field));
   transition:
     border-radius 0.5s cubic-bezier(0.2, 1.4, 0.35, 1),
     scale 0.45s cubic-bezier(0.2, 1.7, 0.35, 1);

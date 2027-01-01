@@ -128,9 +128,9 @@
 
 .versionMenu {
   --k-ink: #fff;
-  --n-pop: rgba(20, 20, 24, 0.9);
+  --n-pop: #1b1b1e;
   --n-pop-hover: rgba(255, 255, 255, 0.12);
-  --n-panel-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 16px 40px rgba(0, 0, 0, 0.45);
+  --n-panel-rim: 0 16px 40px rgba(0, 0, 0, 0.45);
   --n-ink: #fff;
   --n-ink-2: rgba(255, 255, 255, 0.7);
 }
@@ -189,19 +189,6 @@
   color: var(--k-ink-3);
 }
 
-.left {
-  position: absolute;
-  width: 400px;
-  height: 590px;
-  transition: left 420ms var(--n-ease-out);
-}
-
-.cover {
-  position: relative;
-  width: 400px;
-  height: 400px;
-}
-
 .mark {
   position: absolute;
   inset: 0;
@@ -216,47 +203,6 @@
   font-variant-numeric: tabular-nums;
   opacity: 0;
   pointer-events: none;
-}
-
-.title,
-.artist {
-  position: absolute;
-  left: 0;
-  width: 300px;
-  margin: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.title {
-  top: 424px;
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -0.4px;
-  line-height: 30px;
-}
-
-.artist {
-  --artist-link-ink: currentColor;
-  top: 457px;
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 20px;
-  color: var(--k-ink);
-}
-
-.opinion {
-  position: absolute;
-  top: 430px;
-  right: -8px;
-  display: flex;
-  gap: 2px;
-}
-
-.like {
-  width: 36px;
-  height: 36px;
 }
 
 .bar {
@@ -298,101 +244,8 @@
   background: var(--k-halo);
 }
 
-.seek {
-  position: absolute;
-  top: 486px;
-  left: 0;
-  width: 400px;
-}
-
-.times {
-  position: absolute;
-  top: 509px;
-  left: 0;
-  display: flex;
-  justify-content: space-between;
-  width: 400px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  font-variant-numeric: tabular-nums;
-  color: var(--k-ink);
-}
-
-.transport {
-  position: absolute;
-  top: 534px;
-  left: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 400px;
-  height: 52px;
-}
-
-.side {
-  width: 44px;
-  height: 44px;
-  color: var(--k-ink);
-}
-
-.side > svg {
-  width: 26px;
-  height: 26px;
-}
-
-.mode {
-  position: relative;
-  width: 36px;
-  height: 36px;
-  color: var(--k-ink-2);
-}
-
-.mode > svg {
-  width: 18px;
-  height: 18px;
-}
-
-.root .mode[data-on] {
-  color: var(--k-ink);
-}
-
-.mode[data-on]::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 0;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.play {
-  width: 52px;
-  height: 52px;
-  color: var(--k-ink);
-}
-
-/* only a scene may be bright right behind the words; over the moving colours a shadow reads as a dirty outline */
-.root[data-stage] :is(.title, .artist, .times) {
-  text-shadow: 0 0 6px var(--k-lift);
-}
-
-.root[data-stage] :is(.opinion, .mute, .tool, .close, .window) svg {
+.root[data-stage] :is(.tool, .close, .window) svg {
   filter: drop-shadow(0 0 3px var(--k-lift));
-}
-
-.tools {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 2px;
 }
 
 .tool {
@@ -404,11 +257,6 @@
   color: var(--k-ink);
 }
 
-.transport > button,
-.opinion > button,
-.mute,
-.times > span,
-.tools,
 .close,
 .windowButtons {
   transition:
@@ -419,53 +267,15 @@
     transform 150ms var(--n-ease-out);
 }
 
-.times > span,
-.opinion > button {
-  transition-delay: 30ms, 30ms, 0s, 0s, 0s;
-}
-
-.transport > button:nth-child(2),
-.transport > button:nth-child(4) {
-  transition-delay: 30ms, 30ms, 0s, 0s, 0s;
-}
-
-.transport > button:nth-child(1),
-.transport > button:nth-child(5),
-.mute,
-.tools {
-  transition-delay: 60ms, 60ms, 0s, 0s, 0s;
-}
-
 .root[data-rest] {
   cursor: none;
 }
 
-.root[data-rest] :is(.transport > button, .opinion > button, .mute, .times > span, .tools, .close, .windowButtons) {
+.root[data-rest] :is(.close, .windowButtons) {
   opacity: 0;
   pointer-events: none;
   transition-duration: 600ms;
   transition-delay: 0s;
-}
-
-.root[data-rest] :is(.transport > button, .opinion > button, .mute, .times > span) {
-  translate: 0 4px;
-}
-
-.root[data-rest] .seek {
-  pointer-events: none;
-}
-
-.root[data-rest] .seek .track {
-  transform: scaleX(0.3);
-  transition: transform 700ms var(--n-ease-inout);
-}
-
-.lines {
-  position: absolute;
-  top: 62px;
-  bottom: 0;
-  left: var(--k-lyrics);
-  width: var(--k-lines);
 }
 
 .quiet {
@@ -662,22 +472,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .left {
-    transition: none;
-  }
 
   .root :where(button):active {
     transform: none;
   }
 
-  .transport > button,
-  .opinion > button,
-  .mute,
-  .times > span {
-    translate: none !important;
-  }
-
-  .root[data-rest] .seek .track,
   .track {
     transition: none;
   }
@@ -714,10 +513,6 @@
 }
 
 .zoneOff {
-  display: contents;
-}
-
-.stageZone {
   display: contents;
 }
 
@@ -825,345 +620,3 @@
   translate: -50% 0;
   pointer-events: none;
 }
-
-/* Phone: one column. The cover gives its place to the lyrics, everything under it stays */
-:global(:root[data-platform="android"]) .top {
-  top: var(--sys-top, 0px);
-  z-index: 2;
-  height: 56px;
-  pointer-events: none;
-}
-
-:global(:root[data-platform="android"]) .top > * {
-  pointer-events: auto;
-}
-
-:global(:root[data-platform="android"]) .close {
-  top: 6px;
-  left: 10px;
-  width: 44px;
-  height: 44px;
-}
-
-:global(:root[data-platform="android"]) .left {
-  inset: calc(var(--sys-top, 0px) + 60px) 24px calc(var(--sys-bottom, 0px) + 12px);
-  z-index: 1;
-  display: grid;
-  grid-template: minmax(0, 1fr) auto auto auto auto auto auto / minmax(0, 1fr) auto;
-  grid-template-areas:
-    "cover cover"
-    "title add"
-    "artist add"
-    "seek seek"
-    "times times"
-    "transport transport"
-    "tools tools";
-  width: auto;
-  height: auto;
-}
-
-:global(:root[data-platform="android"]) .left > * {
-  position: static;
-  width: auto;
-}
-
-:global(:root[data-platform="android"]) .cover {
-  position: relative;
-  grid-area: cover;
-  place-self: center;
-  width: min(100%, calc(100dvh - var(--sys-top, 0px) - var(--sys-bottom, 0px) - 396px), 460px);
-  height: auto;
-  aspect-ratio: 1;
-}
-
-:global(:root[data-platform="android"]) .cover > :first-child {
-  width: 100% !important;
-  height: 100% !important;
-}
-
-:global(:root[data-platform="android"]) .root:is([data-reading], [data-stage]) .cover {
-  visibility: hidden;
-}
-
-:global(:root[data-platform="android"]) .title {
-  grid-area: title;
-  margin-top: 20px;
-  font-size:clamp(24px,7vw,32px);
-  font-weight:850;
-  line-height:1.24;
-  letter-spacing:-.035em;
-  text-overflow:clip;
-  mask-image:linear-gradient(to right,#000 calc(100% - 14px),transparent);
-}
-
-:global(:root[data-platform="android"]) .artist {
-  grid-area: artist;
-  margin-top: 2px;
-  font-size: 16px;
-  line-height: 24px;
-  color: var(--k-ink-2);
-}
-
-:global(:root[data-platform="android"]) .opinion {
-  top:4px;
-  left:50%;
-  right:auto;
-  transform:translateX(-50%);
-  gap:0;
-}
-
-:global(:root[data-platform="android"]) .like {
-  width: 48px;
-  height: 48px;
-}
-
-:global(:root[data-platform="android"]) .seek {
-  grid-area: seek;
-  height: 36px;
-  margin-top: 10px;
-}
-
-:global(:root[data-platform="android"]) .track {
-  top: 13px;
-  height: 10px;
-  border-radius: 999px;
-  background:rgb(255 255 255 / 15%);
-}
-
-:global(:root[data-platform="android"]) .seek .track { scale:none; }
-:global(:root[data-platform="android"]) .artist svg {
-  display:inline-block;
-  position:relative;
-  top:-2px;
-  vertical-align:middle;
-  margin-right:6px;
-  padding:3px;
-  box-sizing:border-box;
-  background:#ffffff18;
-  border-radius:50%;
-}
-
-:global(:root[data-platform="android"]) .seek {
-  position: relative;
-  top: auto;
-}
-
-:global(:root[data-platform="android"]) .times {
-  grid-area: times;
-  color:var(--k-ink-2);
-  margin-top: -3px;
-  font-weight:400;
-}
-
-:global(:root[data-platform="android"]) .transport {
-  grid-area: transport;
-  justify-content: space-between;
-  gap: 0;
-  height: 84px;
-}
-
-:global(:root[data-platform="android"]) .side {
-  width: 56px;
-  height: 56px;
-}
-
-:global(:root[data-platform="android"]) .side > svg {
-  width: 32px;
-  height: 32px;
-}
-
-:global(:root[data-platform="android"]) .mode {
-  width: 48px;
-  height: 48px;
-}
-
-:global(:root[data-platform="android"]) .mode > svg {
-  width: 22px;
-  height: 22px;
-}
-
-:global(:root[data-platform="android"]) .play {
-  width: 72px;
-  height: 72px;
-}
-
-/* a gradient lies between the scene and the words here, so nothing needs an outline */
-:global(:root[data-platform="android"]) .root[data-stage] :is(.title, .artist, .times) {
-  text-shadow: none;
-}
-
-:global(:root[data-platform="android"]) .root[data-stage] :is(.transport, .opinion, .mute, .tool, .close) svg {
-  filter: none;
-}
-
-:global(:root[data-platform="android"]) .root[data-layout="card"] .cover > :first-child {
-  border-radius: var(--look-corner, 16px) !important;
-}
-
-:global(:root[data-platform="android"]) .root[data-layout="card"] .mark {
-  border-radius: var(--look-corner, 16px);
-}
-
-/* the cover is the background: its place stays empty, and a tap there still plays and pauses */
-:global(:root[data-platform="android"]) .root[data-layout="backdrop"] .cover {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
-}
-
-:global(:root[data-platform="android"]) .root[data-layout="backdrop"] .cover > :first-child {
-  visibility: hidden;
-}
-
-:global(:root[data-platform="android"]) .root[data-layout="backdrop"] .mark {
-  background: none;
-}
-
-:global(:root[data-platform="android"]) .root[data-layout="backdrop"][data-reading] [data-cover-back] {
-  opacity: 0.35;
-}
-
-[data-cover-back] {
-  transition: opacity 300ms var(--n-ease-out);
-}
-
-:global(:root[data-platform="android"]) .root[data-layout="vinyl"] .cover {
-  border-radius: 50%;
-  background: repeating-radial-gradient(circle, #15161a 0 2px, #0c0d10 2px 4px);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
-}
-
-:global(:root[data-platform="android"]) .root[data-layout="vinyl"] .cover > :first-child {
-  position: absolute;
-  inset: 7%;
-  width: 86% !important;
-  height: 86% !important;
-  border-radius: 50% !important;
-  animation: record 18s linear infinite paused;
-}
-
-:global(:root[data-platform="android"]) .root[data-layout="vinyl"][data-playing] .cover > :first-child {
-  animation-play-state: running;
-}
-
-:global(:root[data-platform="android"]) .root[data-layout="vinyl"] .cover::after {
-  content: "";
-  position: absolute;
-  inset: 44%;
-  border: 5px solid rgba(12, 13, 16, 0.9);
-  border-radius: 50%;
-  background: #e9e9ea;
-}
-
-:global(:root[data-platform="android"]) .root[data-layout="vinyl"] .mark {
-  z-index: 1;
-  border-radius: 50%;
-}
-
-@keyframes record {
-  to {
-    transform: rotate(1turn);
-  }
-}
-
-:global(:root[data-reduce-effects]) .root[data-layout="vinyl"] .cover > :first-child {
-  animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .root[data-layout="vinyl"] .cover > :first-child {
-    animation: none !important;
-  }
-}
-
-:global(:root[data-platform="android"]) .root[data-centred] .left {
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
-  grid-template-areas:
-    "cover cover cover"
-    ". title add"
-    ". artist add"
-    "seek seek seek"
-    "times times times"
-    "transport transport transport"
-    "tools tools tools";
-}
-:global(:root[data-platform="android"]) .root[data-centred] :is(.title, .artist) { text-align:center; }
-
-:global(:root[data-platform="android"]) .stageDim {
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent 17%, transparent 46%, rgba(0, 0, 0, 0.62) 68%, rgba(0, 0, 0, 0.8));
-  opacity: 1;
-}
-
-:global(:root[data-platform="android"]) .tools {
-  top: calc(var(--sys-top, 0px) + 6px);
-  right: 10px;
-  bottom: auto;
-}
-
-:global(:root[data-platform="android"]) .tool {
-  width: 44px;
-  height: 44px;
-}
-
-:global(:root[data-platform="android"]) .root:not([data-reading]) .tool[aria-expanded] {
-  display: none;
-}
-
-:global(:root[data-platform="android"]) .pill {
-  top: 50px;
-  right: 0;
-  bottom: auto;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  width: max-content;
-  max-width: calc(100vw - 20px);
-  height: auto;
-  padding: 6px;
-  border-radius: 22px;
-  background: rgba(14, 15, 20, 0.94);
-}
-
-:global(:root[data-platform="android"]) :is(.small, .offset, .words, .romaji) {
-  min-width: 40px;
-  height: 40px;
-  font-size: 13px;
-}
-
-:global(:root[data-platform="android"]) :is(.lines, .quiet) {
-  top: calc(var(--sys-top, 0px) + 56px);
-  right: 24px;
-  bottom: calc(var(--sys-bottom, 0px) + 334px);
-  left: 24px;
-  z-index: 1;
-  width: auto;
-}
-
-:global(:root[data-platform="android"]) .made {
-  display: none;
-}
-
-:global(:root[data-platform="android"]) .root [data-stage-reveal] {
-  opacity: 1;
-}
-
-/* the scene is being put together: its sheet takes the place of the title and the buttons */
-:global(:root[data-platform="android"]) .root[data-tuning] :is(.left, .top, .tools, .stageLayer, .stageDim) {
-  visibility: hidden;
-}
-
-.root .transport .play {
-  background: #f7f7f7;
-  color: #080808;
-  border-radius: 50%;
-}
-.root .transport .play:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.root .transport .side:not(.mode) { color: #aaa; }
-.root .transport .side:not(.mode):hover { color: #fff; }
-.root .transport .mode > svg { width: 24px; height: 24px; }
-:global(:root[data-platform="android"]) .transport .play {
-  width: clamp(60px,18vw,72px);
-  height: clamp(60px,18vw,72px);
-}
-:global(:root[data-platform="android"]) .transport .play > svg { width: 76%; height: 76%; }
-:global(:root[data-platform="android"]) .transport .side > svg { width: 25px; height: 25px; }
-:global(:root[data-platform="android"]) .transport .mode { height: 52px; }

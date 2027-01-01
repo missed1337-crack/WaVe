@@ -1,7 +1,6 @@
 import { PlayerMore } from "../popovers/PlayerMore";
 import { SourceMark } from "../../components/SourceMark";
 import { useEffect, useRef, useState, type CSSProperties, type JSX, type MouseEvent, type ReactNode, type WheelEvent } from "react";
-import { useArranged } from "../../arrange/arrange";
 import { onWeb } from "../../ports/platform";
 import { Button } from "../../components/Button";
 import { Cover } from "../../components/Cover";
@@ -99,6 +98,9 @@ function useCoverTint(url: string | undefined, light: boolean): string {
   return tint?.key === key ? tint.value : fallback;
 }
 
+const RATE = ["like", "dislike"];
+const TRANSPORT = ["shuffle", "previous", "play", "next", "repeat"];
+const WELL = ["more", "add", "volume", "level", "now-playing", ...(onWeb ? [] : ["pocket"]), "queue"];
 /** Buttons that leave a narrow player: "1" goes first. */
 const SPARE: Record<string, string> = { "now-playing": "1", pocket: "2", shuffle: "", repeat: "" };
 
@@ -138,9 +140,6 @@ export function Island(): JSX.Element | null {
 
   const pick = useCurrentPick();
   const notice = useNotInterestedStore((state) => state.notice);
-  const well = useArranged("player", ["more", "add", "volume", "level", "now-playing", ...(onWeb ? [] : ["pocket"]), "queue"], (id) => id);
-  const transport = useArranged("transport", ["shuffle", "previous", "play", "next", "repeat"], (id) => id);
-  const rate = useArranged("rate", ["like", "dislike"], (id) => id);
   const [dislikeMenu, setDislikeMenu] = useState({ open: false, at: { x: 0, y: 0 } });
   const hasTrack = Boolean(track);
 
@@ -325,9 +324,9 @@ export function Island(): JSX.Element | null {
       />
     ),
   };
-  const slots = ({ items, marks }: typeof well) =>
-    items.map((id) => (
-      <span key={id} className="arrange-slot" data-slot={id} data-spare={SPARE[id]} {...marks(id)}>
+  const slots = (ids: readonly string[]) =>
+    ids.map((id) => (
+      <span key={id} className={styles.slot} data-spare={SPARE[id]}>
         {buttons[id]}
       </span>
     ));
@@ -394,11 +393,9 @@ export function Island(): JSX.Element | null {
               )}
             </Tooltip>
           </span>
-          <button type="button" className={styles.hit} aria-label={t("ui.island.open_lyrics")} />
+          <button type="button" className={styles.hit} aria-label={t(nowOpen ? "ui.now.close" : "player.open_player")} />
         </div>
-        <span className={styles.rate} data-arrange="rate">
-          {slots(rate)}
-        </span>
+        <span className={styles.rate}>{slots(RATE)}</span>
         <span className={styles.live} aria-live="polite">
           {line?.kind === "notice" ? line.text : ""}
         </span>
@@ -411,16 +408,12 @@ export function Island(): JSX.Element | null {
       </div>
 
       <div className={styles.centre}>
-        <div className={styles.transport} data-arrange="transport">
-          {slots(transport)}
-        </div>
+        <div className={styles.transport}>{slots(TRANSPORT)}</div>
         <Scrubber positionMs={player.positionMs} durationMs={durationMs} tint={tint} loop={{ a: loopA, b: loopB }} />
       </div>
 
       <div className={styles.actions}>
-        <div className={styles.well} data-arrange="player">
-          {slots(well)}
-        </div>
+        <div className={styles.well}>{slots(WELL)}</div>
       </div>
 
       {standIn ? (

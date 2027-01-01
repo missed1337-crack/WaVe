@@ -431,9 +431,7 @@
 
 .sourceMenu.sourceMenu {
   background:var(--float);
-  backdrop-filter:var(--float-blur);
-  -webkit-backdrop-filter:var(--float-blur);
-  border:1px solid var(--n-hair);
+  border:0;
   border-radius:18px;
   box-shadow:0 10px 30px #0002;
 }

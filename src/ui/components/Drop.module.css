@@ -13,7 +13,3 @@
 .drop[data-axis="x"] {
   inset: 0 auto 0 0;
 }
-
-:global(:root[data-arranging]) .drop {
-  opacity: 0;
-}

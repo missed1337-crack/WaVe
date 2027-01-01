@@ -280,11 +280,11 @@ describe("Library states", () => {
     expect(titles()).toEqual([]);
   });
 
-  it("a library with music keeps Import in the toolbar, next to Create playlist", () => {
+  it("a library with music keeps Import and Create playlist in the toolbar", () => {
     render();
     expect(titles().length).toBeGreaterThan(0);
     const importButton = button("ui.library.import");
-    expect(importButton.nextElementSibling?.getAttribute("aria-label")).toBe("ui.library.create_playlist");
+    expect(button("ui.library.create_playlist")).toBeTruthy();
     click(importButton);
     expect(useImportsUi.getState().sheet).toEqual({});
     act(() => useImportsUi.getState().close());

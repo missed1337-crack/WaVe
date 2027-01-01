@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type JSX, type KeyboardEvent, type PointerEvent } from "react";
 import { useTranslation } from "../../ports/i18n";
 import { playerEngine } from "../../ports/player";
-import { Dots } from "../../now/Dots";
+import { Dots, Glow } from "../../now/Dots";
 import { isWindowVisible, onWindowVisibilityChange } from "../../ports/window";
 import styles from "./Scrubber.module.css";
 
@@ -102,7 +102,7 @@ export function Scrubber({ positionMs, durationMs, tint, loop, shape = "pill" }:
       onKeyDown={onKeyDown}
     >
       <span className={styles.water}>
-        <span className={styles.fill} style={{ width: `${drawn * 100}%` }} />
+        <Glow share={drawn} />
         <Dots share={drawn} cell={6} className={styles.dots} />
       </span>
       {loopA !== null ? (

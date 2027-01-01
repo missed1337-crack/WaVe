@@ -10,7 +10,7 @@ import { playerEngine, usePlayerState } from "../ports/player";
 import { noticeText } from "../recs/UndoNotice";
 import { useShellStore } from "../shell/shellStore";
 import { useNotInterestedStore } from "../recs/notInterested";
-import { Dots } from "../now/Dots";
+import { Dots, Glow } from "../now/Dots";
 import { useMiniSwipe } from "./miniSwipe";
 import styles from "./MiniPlayer.module.css";
 
@@ -80,7 +80,7 @@ export function MiniPlayer(): JSX.Element | null {
       </button>
       <IconButton icon="next" label={t("ui.island.next")} className={styles.button} onClick={() => void playerEngine.skipNext()} />
       <span className={styles.water} aria-hidden="true">
-        <span className={styles.fill} style={{ width: `${share * 100}%` }} />
+        <Glow share={share} />
         <Dots share={share} cell={6} className={styles.dots} />
       </span>
     </div>

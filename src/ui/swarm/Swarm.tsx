@@ -14,7 +14,7 @@ import { blowSwarm, chosenAnchor, onBlow, useSwarm } from "./swarmStore";
 import styles from "./Swarm.module.css";
 import "./grain.css";
 
-const GRAINS = { many: 160 * 160, few: 112 * 112 } as const;
+const GRAINS = { many: 160 * 160, usual: 112 * 112, few: 64 * 64 } as const;
 const MAX_RATIO = 2;
 /** From here on the real cover may take the place of its grains. */
 const SETTLED_S = 1.15;
@@ -74,7 +74,7 @@ export function Swarm(): JSX.Element {
   const calm = useReducedEffects();
   const playing = usePlaying();
   const strong = useVisualQuality() === "visuals";
-  const { glow } = useBetaLook();
+  const { glow, dust } = useBetaLook();
   const song = useSongColour((state) => state.dye);
   const [generation, setGeneration] = useState(0);
   useSongRing();
@@ -92,7 +92,7 @@ export function Swarm(): JSX.Element {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const engine = createSwarm(canvas, { grains: strong && !phone ? GRAINS.many : GRAINS.few, calm, cover: readCover });
+    const engine = createSwarm(canvas, { grains: dust === "few" ? GRAINS.few : strong && !phone ? GRAINS.many : GRAINS.usual, calm, cover: readCover });
     if (!engine) return;
     useSwarm.setState({ alive: true });
     const { pulse } = heard.current;
@@ -110,7 +110,11 @@ export function Swarm(): JSX.Element {
     };
     const tick = (at: number) => {
       handle = requestAnimationFrame(tick);
-      if (at - last < every || !isWindowVisible()) return;
+      if (at - last < every || !isWindowVisible() || useSwarm.getState().covered) return;
+      // without dust only what a page asks for is drawn: the figure, a cover, a word
+      const idle = dust === "off" && useSwarm.getState().anchors.length === 0;
+      if (idle !== canvas.hidden) canvas.hidden = idle;
+      if (idle) return;
       const seconds = Math.min(0.05, last ? (at - last) / 1000 : 0.016);
       last = at;
       pulse.step(seconds);
@@ -181,7 +185,7 @@ export function Swarm(): JSX.Element {
       useSwarm.setState({ alive: false, settled: null });
       engine.dispose();
     };
-  }, [calm, strong, generation]);
+  }, [calm, strong, generation, dust]);
 
   return <canvas ref={canvasRef} className={styles.swarm} data-swarm-field="" aria-hidden="true" />;
 }

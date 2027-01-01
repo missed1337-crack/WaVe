@@ -41,12 +41,10 @@
   box-sizing: border-box;
   width: 100%;
   max-width: 480px;
-  padding: 20px;
-  border-radius: 20px;
-  background: var(--n-pane-sheen), var(--n-pane-thick);
-  -webkit-backdrop-filter: var(--n-pane-blur);
-  backdrop-filter: var(--n-pane-blur);
-  box-shadow: var(--n-panel-shadow);
+  padding: 24px;
+  border-radius: 30px;
+  background: var(--float-solid);
+  box-shadow: var(--n-pane-shadow);
   color: var(--n-ink);
   transform-origin: 50% 50%;
   outline: none;
@@ -54,7 +52,7 @@
 
 .title {
   margin: 0;
-  font: 600 calc(18px * var(--n-scale, 1)) / 1.25 var(--n-font);
+  font: 720 calc(21px * var(--n-scale, 1)) / 1.25 var(--n-font);
   letter-spacing: var(--n-track-title);
   text-wrap: balance;
 }
@@ -62,14 +60,14 @@
 .body {
   margin-top: 6px;
   color: var(--n-ink-2);
-  font: 400 13px/1.45 var(--n-font);
+  font: 480 14px/1.45 var(--n-font);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 4px;
   margin-top: 20px;
 }
 
@@ -100,7 +98,7 @@
   touch-action: none;
   position: relative;
   padding-top: 4px;
-  font-size: calc(17px * var(--n-scale, 1));
+  font-size: calc(20px * var(--n-scale, 1));
 }
 :global(:root[data-platform="android"]) .title::before {
   content: "";
@@ -115,18 +113,15 @@
 }
 :global(:root[data-platform="android"]) .actions > * {
   flex: 1 1 auto;
-  min-height: 42px;
-  border-radius: var(--n-r-pill);
+  min-height: 54px;
+  border-radius: 14px;
+  font-size: 15.5px;
 }
 
 .glass .backdrop {
   background: rgb(0 0 0 / 24%);
 }
 .glass .panel {
-  background: var(--n-pane-sheen), var(--n-pane-thick);
-  -webkit-backdrop-filter: var(--n-pane-blur);
-  backdrop-filter: var(--n-pane-blur);
-  box-shadow: var(--n-pane-shadow);
   display: flex;
   flex-direction: column;
   max-height: calc(100dvh - 48px);
@@ -144,8 +139,8 @@
 }
 .glass .actions > * {
   flex: 1;
-  min-height: 42px;
-  border-radius: var(--n-r-pill);
+  min-height: 50px;
+  border-radius: 14px;
 }
 
 @media(prefers-reduced-motion:no-preference){

@@ -39,8 +39,6 @@
   overflow: hidden;
   border-radius: var(--radius);
   background: var(--n-pop);
-  -webkit-backdrop-filter: var(--n-pop-blur);
-  backdrop-filter: var(--n-pop-blur);
   box-shadow: var(--n-panel-rim);
   color: var(--n-ink);
   outline: none;
@@ -49,8 +47,6 @@
 
 .panel[data-solid] {
   background: var(--n-pop-solid);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 
 .panel[data-state="out"] {
@@ -201,8 +197,6 @@
 :global(:root[data-platform="android"]) .panel {
   border-radius: var(--n-sheet-r);
   background: var(--n-pane-thick);
-  -webkit-backdrop-filter: var(--n-pane-blur);
-  backdrop-filter: var(--n-pane-blur);
   animation: sheet-up var(--n-t-entrance) var(--n-ease-out) both;
 }
 

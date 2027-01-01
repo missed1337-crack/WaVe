@@ -7,7 +7,12 @@ import { MODEL_MB, cancelMaking, madeBy, makeLyrics, makerOffer, useMadeLyrics, 
 import type { LyricsTrack } from "../ports/lyricsTools";
 import { timingModel, useAutoWordTiming, useWordTiming } from "../ports/wordTiming";
 import { openLyricsTool } from "../screens/lyrics/lyricsTools";
-import styles from "./Karaoke.module.css";
+import { phone } from "../ports/platform";
+import onPhone from "../now/Words.module.css";
+import onDesk from "./Karaoke.module.css";
+
+/** The same parts stand in the full screen of a computer and on the page of the song of a phone. */
+const styles = phone ? onPhone : onDesk;
 
 // lyrics files are a few kilobytes; anything far bigger is not one
 const MAX_FILE_BYTES = 512 * 1024;

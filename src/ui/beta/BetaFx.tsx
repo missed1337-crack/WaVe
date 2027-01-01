@@ -1,10 +1,8 @@
 import { useEffect, useRef, type JSX } from "react";
 import { motionNow, reducedEffectsNow, type Motion } from "../effects";
 import { usePlayerStore } from "../ports/player";
-import { onWeb, phone } from "../ports/platform";
 import { setLight } from "../ports/theme";
 import { GLOWS, MOON, useBetaLook } from "./betaStore";
-import { watchLenses } from "./lens";
 import styles from "./beta.module.css";
 
 interface Bit {
@@ -199,43 +197,6 @@ function useTilt(): void {
   }, []);
 }
 
-const PANES = "[data-zone][data-lens], [data-island], [data-pane-rim]";
-
-/** Tells every pane of glass where the pointer is, so the light on its edge follows. */
-function useRimLight(): void {
-  useEffect(() => {
-    let handle = 0;
-    let at = { x: 0, y: 0 };
-    const shine = () => {
-      handle = 0;
-      const panes = [...document.querySelectorAll<HTMLElement>(PANES)].map((pane) => ({ pane, box: pane.getBoundingClientRect() }));
-      for (const { pane, box } of panes) {
-        pane.style.setProperty("--rim-x", `${Math.round(at.x - box.left)}px`);
-        pane.style.setProperty("--rim-y", `${Math.round(at.y - box.top)}px`);
-      }
-    };
-    const move = (event: PointerEvent) => {
-      if (
-        event.pointerType !== "mouse" ||
-        reducedEffectsNow() ||
-        motionNow() === "none" ||
-        document.documentElement.dataset.glass === "none" ||
-        !useBetaLook.getState().rim
-      )
-        return;
-      at = { x: event.clientX, y: event.clientY };
-      if (!handle) handle = requestAnimationFrame(shine);
-    };
-    document.addEventListener("pointermove", move, { passive: true });
-    return () => {
-      cancelAnimationFrame(handle);
-      document.removeEventListener("pointermove", move);
-    };
-  }, []);
-}
-
-const SPRING = "cubic-bezier(.2,1.3,.35,1)";
-
 /** The next song lets its cover appear in the player and lifts its name in. */
 function useSongTurn(): void {
   const id = usePlayerStore((state) => state.currentTrack?.id);
@@ -269,45 +230,22 @@ function Effects(): JSX.Element {
   const canvas = useRef<HTMLCanvasElement>(null);
   useSparks(canvas);
   useTilt();
-  useRimLight();
   useSongTurn();
   return <canvas ref={canvas} className={styles.sparks} aria-hidden="true" />;
 }
 
-// only Chromium bends what is behind a pane
-export const bends = !onWeb || "chrome" in window;
-
-/** Marks the page with the chosen glass and carries everything that moves over it. */
+/** Hands the chosen light to the page and carries everything that moves over it. */
 export function BetaLayer(): JSX.Element {
-  const { glass, glow, rim } = useBetaLook();
-  useEffect(() => {
-    document.documentElement.toggleAttribute("data-no-rim", !rim);
-    return () => document.documentElement.removeAttribute("data-no-rim");
-  }, [rim]);
+  const { glow } = useBetaLook();
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.glass = glass;
-    root.toggleAttribute("data-bends", bends);
     const colour = GLOWS[glow];
     if (colour) root.style.setProperty("--beta-glow", colour);
     setLight(colour ?? MOON);
     return () => {
-      delete root.dataset.glass;
-      root.removeAttribute("data-bends");
       root.style.removeProperty("--beta-glow");
       setLight(null);
     };
-  }, [glass, glow]);
-  return (
-    <>
-      {bends && glass === "clear" ? <Lens /> : null}
-      <Effects />
-    </>
-  );
-}
-
-export function Lens(): JSX.Element {
-  const root = useRef<SVGSVGElement>(null);
-  useEffect(() => (root.current ? watchLenses(root.current, phone) : undefined), []);
-  return <svg ref={root} className={styles.lens} aria-hidden="true" />;
+  }, [glow]);
+  return <Effects />;
 }

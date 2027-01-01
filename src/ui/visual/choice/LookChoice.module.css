@@ -1,8 +1,7 @@
 .root {
   --c-ink: #fff;
   --c-ink-2: rgba(255, 255, 255, 0.62);
-  --c-tray: rgba(255, 255, 255, 0.08);
-  --c-lens: rgba(255, 255, 255, 0.18);
+  --c-paper: #0b0c10;
   position: absolute;
   z-index: 2;
   inset: 0;
@@ -14,8 +13,7 @@
 .root[data-tone="light"] {
   --c-ink: #0b0c10;
   --c-ink-2: rgba(11, 12, 16, 0.6);
-  --c-tray: rgba(11, 12, 16, 0.06);
-  --c-lens: #fff;
+  --c-paper: #fff;
 }
 
 .scene,
@@ -95,29 +93,22 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 12px 28px;
 }
 
 .tray {
-  position: relative;
-  isolation: isolate;
   display: flex;
-  padding: 4px;
-  border-radius: 999px;
-  background: var(--c-tray);
-  transition: background-color var(--n-t-page) var(--n-ease-out);
+  gap: 20px;
 }
 
 .tray .item {
-  --n-drop: var(--c-lens);
-  position: relative;
   display: block;
-  height: 36px;
-  padding: 0 20px;
-  border-radius: 999px;
+  height: 44px;
+  padding: 0;
   background: none;
-  color: var(--c-ink-2);
-  font: 600 14px/36px var(--n-font);
+  color: color-mix(in srgb, var(--c-ink) 36%, transparent);
+  font: 680 27px/44px var(--n-font);
+  letter-spacing: -0.035em;
   transition: color var(--n-t-quick) var(--n-ease-out);
 }
 
@@ -141,9 +132,9 @@
   height: 44px;
   padding: 0 22px;
   border-radius: 999px;
-  background: var(--n-accent);
-  color: #04182c;
-  font: 600 14px/44px var(--n-font);
+  background: var(--c-ink);
+  color: var(--c-paper);
+  font: 650 15px/44px var(--n-font);
   transition:
     opacity var(--n-t-quick) var(--n-ease-out),
     transform var(--n-t-quick) var(--n-ease-out);
@@ -151,13 +142,9 @@
 
 .controls .use:hover,
 .controls .use:focus-visible {
-  background: var(--n-accent);
-  color: #04182c;
+  background: var(--c-ink);
+  color: var(--c-paper);
   opacity: 0.9;
-}
-
-.root[data-light] .controls .use {
-  color: #fff;
 }
 
 .controls .use:active:not(:disabled) {
@@ -166,7 +153,6 @@
 
 .tray .item:focus-visible {
   outline: none;
-  background: var(--c-tray);
   color: var(--c-ink);
 }
 

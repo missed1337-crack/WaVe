@@ -1,4 +1,4 @@
-/* A window of glass: the list lies in it as a pane of its own, the section scrolls beside it */
+/* A window of tiles: the list lies in it as a tile of its own, the section scrolls beside it */
 .layer {
   position: fixed;
   z-index: 200;
@@ -49,11 +49,10 @@
   min-height: 0;
   flex: none;
   flex-direction: column;
-  gap: 10px;
-  padding: 10px 10px 0;
+  gap: 4px;
+  padding: 0;
   overflow: hidden;
   border-radius: 28px;
-  background: color-mix(in srgb, var(--n-ink) 5%, transparent);
 }
 
 .profile {
@@ -61,10 +60,10 @@
   flex: none;
   align-items: center;
   gap: 12px;
-  padding: 9px 14px 9px 10px;
+  padding: 12px 16px 12px 14px;
   border: 0;
-  border-radius: 22px;
-  background: color-mix(in srgb, var(--n-ink) 6%, transparent);
+  border-radius: 12px;
+  background: var(--tile);
   color: var(--n-ink-3);
   font: 400 12.5px/1.3 var(--n-font);
   text-align: left;
@@ -74,7 +73,7 @@
 }
 
 .profile:hover {
-  background: color-mix(in srgb, var(--n-ink) 11%, transparent);
+  background: var(--tile-hover);
 }
 
 .profile > span:first-child {
@@ -101,20 +100,20 @@
 
 .searchWrap {
   display: flex;
-  height: 42px;
+  height: 48px;
   flex: none;
   align-items: center;
   gap: 9px;
-  padding: 0 12px 0 14px;
-  border-radius: 21px;
-  background: color-mix(in srgb, var(--n-ink) 7%, transparent);
+  padding: 0 14px 0 18px;
+  border-radius: 12px;
+  background: var(--tile);
   color: var(--n-ink-3);
   cursor: text;
-  transition: box-shadow 0.2s;
+  transition: background-color 0.2s;
 }
 
 .searchWrap:focus-within {
-  box-shadow: inset 0 0 0 1.5px var(--n-ring);
+  background: var(--tile-hover);
   color: var(--n-ink-2);
 }
 
@@ -159,10 +158,11 @@
   min-height: 0;
   flex: 1;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   overflow-y: auto;
-  margin-inline: -4px;
-  padding: 2px 4px 14px;
+  padding: 12px 10px 14px;
+  border-radius: 12px;
+  background: var(--tile);
 }
 
 .group {
@@ -198,7 +198,7 @@
   background: transparent;
   color: var(--n-ink);
   cursor: pointer;
-  font: 500 14px/1 var(--n-font);
+  font: 600 14.5px/1 var(--n-font);
   text-align: left;
   transition:
     background-color 0.18s,
@@ -215,8 +215,8 @@
 }
 
 .nav > .bead {
-  right: 4px;
-  left: 4px;
+  right: 10px;
+  left: 10px;
   border-radius: 16px;
 }
 
@@ -437,7 +437,7 @@
 
 :global(:root[data-platform="android"]) .aside {
   width: 100%;
-  gap: 12px;
+  gap: 4px;
   padding: calc(6px + var(--sys-top, 0px)) 16px 0;
   overflow-y: auto;
   border-radius: 0;
@@ -451,13 +451,14 @@
 }
 
 :global(:root[data-platform="android"]) .profile {
-  padding: 13px 16px 13px 13px;
-  border-radius: 26px;
+  padding: 15px 18px 15px 15px;
+  border-radius: 28px 28px 12px 12px;
 }
 
 :global(:root[data-platform="android"]) .searchWrap {
-  height: 48px;
-  border-radius: 24px;
+  height: 56px;
+  margin-bottom: 18px;
+  border-radius: 12px 12px 28px 28px;
 }
 
 :global(:root[data-platform="android"]) .search {
@@ -466,47 +467,38 @@
 
 :global(:root[data-platform="android"]) .nav {
   flex: none;
-  gap: 18px;
+  gap: 22px;
   overflow: visible;
   margin: 0;
+  border-radius: 0;
+  background: none;
   padding: 0 0 calc(20px + var(--sys-bottom, 0px));
 }
 
 :global(:root[data-platform="android"]) .groupLabel {
   padding: 0 14px 8px;
-  font-size: 13px;
+  font: 650 14px/1.3 var(--n-font);
 }
 
 :global(:root[data-platform="android"]) .groupItems {
-  gap: 0;
-  overflow: hidden;
-  border-radius: 26px;
-  background: var(--n-tray);
+  gap: 4px;
+  overflow: clip;
+  border-radius: 28px;
 }
 
 :global(:root[data-platform="android"]) .item,
 :global(:root[data-platform="android"]) .item[aria-selected="true"] {
   gap: 14px;
-  height: 56px;
-  padding: 0 14px 0 12px;
-  border-radius: 0;
+  height: 60px;
+  padding: 0 16px 0 14px;
+  border-radius: 12px;
+  background: var(--tile);
   color: var(--n-ink);
-  font: 500 16px/1.2 var(--n-font);
+  font: 620 16.5px/1.2 var(--n-font);
 }
 
 :global(:root[data-platform="android"]) .item > svg {
   color: var(--n-ink-3);
-}
-
-/* the line between the rows starts under the words */
-:global(:root[data-platform="android"]) .item + .item::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 58px;
-  height: 1px;
-  background: color-mix(in srgb, var(--n-ink) 8%, transparent);
 }
 
 :global(:root[data-platform="android"]) .item .tile {
@@ -515,7 +507,7 @@
 }
 
 :global(:root[data-platform="android"]) .item:active {
-  background: var(--n-hover);
+  background: var(--tile-hover);
 }
 
 :global(:root[data-platform="android"]) .close {
@@ -559,7 +551,4 @@
 :global(:root[data-platform="android"]) .description {
   font-size: 13px;
 }
-
-
-
 

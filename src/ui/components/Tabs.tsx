@@ -1,5 +1,4 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type JSX, type KeyboardEvent, type MouseEvent, type RefObject } from "react";
-import { Lens } from "./Lens";
 import styles from "./Tabs.module.css";
 
 export interface TabsProps<T extends string> {
@@ -96,7 +95,6 @@ export function Tabs<T extends string>({ items, value, onChange, label, as = "ta
             onClick={() => onChange(item.id)}
             onKeyDown={(event) => onKeyDown(event, index)}
           >
-            {selected ? <Lens group={lensGroup} value={item.id} radius={16} className={styles.lens} /> : null}
             {item.label}
           </button>
         );

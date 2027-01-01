@@ -84,7 +84,7 @@ const ru = {
   },
   photos: {
     title: "Каждый экран под вас",
-    text: "Фигура, цвет сияния, стекло и форма панелей меняются в пару нажатий.",
+    text: "Фигура, цвет сияния, пыль и размер текста меняются в пару нажатий.",
     names: ["Главная с черепом", "Выбор фигуры и сияния", "Главная с Давидом", "Перенос музыки", "Главная с планетой"],
   },
   figures: {
@@ -247,7 +247,7 @@ const en: typeof ru = {
   },
   photos: {
     title: "Every screen your way",
-    text: "The figure, the colour of the light, the glass and the shape of the panels change in a couple of taps.",
+    text: "The figure, the colour of the light, the dust and the size of the text change in a couple of taps.",
     names: ["Home with the skull", "Choosing the figure and the light", "Home with David", "Moving music over", "Home with the planet"],
   },
   figures: {

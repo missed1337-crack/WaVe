@@ -22,8 +22,7 @@ export function useTabSpring(ref: RefObject<HTMLDivElement | null>, selected: nu
     const nav = trackOf(ref.current);
     if (!nav) return;
     const style = nav.style;
-    // the user may move the tabs about, so they are asked for anew
-    let tabs = stopsOf(nav);
+    const tabs = stopsOf(nav);
     const left = { x: 0, speed: 0 };
     const right = { x: 1, speed: 0 };
     const lift = { x: 0, speed: 0 };
@@ -41,6 +40,7 @@ export function useTabSpring(ref: RefObject<HTMLDivElement | null>, selected: nu
       style.setProperty("--slide", start * 100 + "%");
       style.setProperty("--stretch", String(stretch));
       style.setProperty("--lift", String(height));
+      style.setProperty("--near", String(Math.max(0, 1 - Math.max(0, start))));
       const nearest = target < 0 ? undefined : tabs[Math.max(0, Math.min(tabs.length - 1, Math.floor(center)))];
       if (lit !== nearest) {
         lit?.removeAttribute("data-lit");
@@ -72,7 +72,6 @@ export function useTabSpring(ref: RefObject<HTMLDivElement | null>, selected: nu
 
     move.current = (index, held) => {
       const first = target < 0;
-      tabs = stopsOf(nav);
       target = index;
       dragging = held;
       // Search has its own button. Fade the indicator in place, never slide to tab -1.

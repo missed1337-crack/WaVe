@@ -14,16 +14,6 @@
   transform: none;
 }
 
-/* pulled down by the finger (swipeDown.ts); the words scroll on their own */
-:global(:root[data-platform="android"]) .overlay {
-  touch-action: none;
-}
-
-.overlay[data-pulled],
-:global(:root[data-platform="android"]) .overlay:not([data-phase="open"]) {
-  border-radius: 28px;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .overlay {
     transition: none;

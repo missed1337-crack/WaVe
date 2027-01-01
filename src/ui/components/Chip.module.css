@@ -2,13 +2,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 28px;
-  padding: 0 12px;
+  height: 36px;
+  padding: 0 14px;
   border: 0;
   border-radius: 12px;
-  background: var(--n-fill);
+  background: var(--tile);
   color: var(--n-ink);
-  font: 400 13px/1 var(--n-font);
+  font: 620 13.5px/1 var(--n-font);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   cursor: pointer;
@@ -21,7 +21,7 @@
 }
 
 .chip:hover:not(:disabled) {
-  background: var(--n-fill-hover);
+  background: var(--tile-hover);
 }
 
 .chip:focus-visible {
@@ -35,9 +35,8 @@
 
 .chip[aria-pressed="true"],
 .chip[aria-pressed="true"]:hover:not(:disabled) {
-  background: transparent;
-  color: var(--n-ink);
-  text-shadow: var(--n-active-glow);
+  background: var(--n-ink);
+  color: var(--n-field);
 }
 
 .chip:active:not(:disabled) {

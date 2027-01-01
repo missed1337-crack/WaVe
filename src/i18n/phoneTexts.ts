@@ -5,7 +5,7 @@ export const PHONE_TEXTS: { en: Reworded; ru: Reworded } = {
   en: {
     "ui.home.bring.files": "add files from this phone",
     "ui.home.offline.message": "Songs you save or add from this phone play here without a connection.",
-    "ui.home.look.performance_note": "The sky moves, less smoothly. Lighter on this phone.",
+    "ui.home.look.performance_note": "The dust and the figure move a little less smoothly. Lighter on this phone.",
     "ui.home.look.title": "What suits this phone?",
     "ui.island.cached": "Saved on this phone",
     "ui.library.tab_local": "On this phone",
@@ -37,14 +37,11 @@ export const PHONE_TEXTS: { en: Reworded; ru: Reworded } = {
     "visual.studio.import_hint": "It stays on this phone and plays behind the scene.",
     "visual.done.tiktok_hint": "TikTok opens in your browser; pick the saved file on its upload page.",
     "settings.sections.playback.description": "Taps on songs and the starting speed",
-    "settings.look_quality.title": "Look on this phone",
-    "settings.look_quality.description":
-      "Auto picks by this phone's hardware. Best visuals: Home's sky and the karaoke scene run as smoothly as they can. Best performance: they run less smoothly. Everything else looks the same.",
   },
   ru: {
     "ui.home.bring.files": "добавьте файлы с телефона",
     "ui.home.offline.message": "Сохранённые песни и файлы с телефона играют здесь и без сети.",
-    "ui.home.look.performance_note": "Небо движется, но менее плавно. Телефону легче.",
+    "ui.home.look.performance_note": "Пыль и фигура движутся менее плавно. Телефону легче.",
     "ui.home.look.title": "Что подходит этому телефону?",
     "ui.island.cached": "Сохранён на этом телефоне",
     "ui.library.tab_local": "На этом телефоне",
@@ -76,9 +73,6 @@ export const PHONE_TEXTS: { en: Reworded; ru: Reworded } = {
     "visual.studio.import_hint": "Остаётся на этом телефоне и играет позади сцены.",
     "visual.done.tiktok_hint": "TikTok откроется в браузере: выберите сохранённый файл на странице загрузки.",
     "settings.sections.playback.description": "Нажатие на песню и скорость по умолчанию",
-    "settings.look_quality.title": "Внешний вид на этом телефоне",
-    "settings.look_quality.description":
-      "Авто выбирает по железу телефона. Лучшая картинка: небо на главной и сцена караоке идут максимально плавно. Лучшая производительность: они идут менее плавно. Всё остальное выглядит так же.",
   },
 };
 

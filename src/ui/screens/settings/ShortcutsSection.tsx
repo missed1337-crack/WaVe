@@ -1,6 +1,5 @@
 import { recognitionEnabled } from "@/features";
 import { useContext, useEffect, useState, type JSX } from "react";
-import { Lens } from "../../components/Lens";
 import { Sheet } from "../../components/Sheet";
 import { Icon } from "../../icons/Icon";
 import type { IconName } from "../../icons";
@@ -72,7 +71,7 @@ export function ShortcutsSection(): JSX.Element {
   return (
     <div className={styles.shortcuts}>
       <div className={styles.bar}>
-        <div role="tablist" className={`${styles.scopes} ${look.sectionSwitch}`}>
+        <div role="tablist" className={`${look.words} ${styles.scopes}`} data-small="">
           {(onWeb ? (["app"] as const) : (["app", "global"] as const)).map((which) => (
             <button
               key={which}
@@ -85,7 +84,6 @@ export function ShortcutsSection(): JSX.Element {
                 setScope(which);
               }}
             >
-              {!query && scope === which ? <Lens group="shortcut-scope" value={which} radius={17} /> : null}
               {t(which === "app" ? "settings.shortcuts.tab_main_app" : "settings.shortcuts.tab_global")}
               <span className={styles.count}>{count(which)}</span>
             </button>

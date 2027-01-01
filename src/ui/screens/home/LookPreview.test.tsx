@@ -18,7 +18,7 @@ let host: HTMLDivElement;
 beforeEach(() => {
   vi.useFakeTimers();
   localStorage.clear();
-  useEffectsStore.setState({ look: "auto", lookAsked: false, reduce: false });
+  useEffectsStore.setState({ look: "auto", lookAsked: false, motion: "usual" });
   useTour.setState({ phase: "off" });
   usePageBackdropStore.setState({ options: { sky: "live" } });
   host = document.createElement("div");
@@ -64,10 +64,10 @@ describe("LookPreview", () => {
     expect(host.innerHTML).toBe("");
     act(() => usePageBackdropStore.setState({ options: { sky: "still" } }));
     expect(host.innerHTML).toBe("");
-    act(() => useEffectsStore.setState({ reduce: true }));
+    act(() => useEffectsStore.setState({ motion: "none" }));
     act(() => useTour.setState({ phase: "off" }));
     expect(host.innerHTML).toBe("");
-    act(() => useEffectsStore.setState({ reduce: false }));
+    act(() => useEffectsStore.setState({ motion: "usual" }));
     expect(host.querySelector("[data-look-preview]")).not.toBeNull();
   });
 });

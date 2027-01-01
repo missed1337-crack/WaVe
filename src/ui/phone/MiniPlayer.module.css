@@ -111,12 +111,6 @@
   pointer-events: none;
 }
 
-.fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--song, var(--n-ink)) 26%, transparent));
-}
-
 .dots {
   position: absolute;
   inset: 0;

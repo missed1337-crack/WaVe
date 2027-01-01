@@ -36,7 +36,7 @@ export const CONTENT = {
   bottomPadding: ISLAND.height + ISLAND.bottom + 12,
 } as const;
 
-export const QUEUE_PANEL = { width: 360, radius: 16 } as const;
+export const QUEUE_PANEL = { width: 408, radius: 34 } as const;
 
 export const POPOVER = {
   narrow: 320,

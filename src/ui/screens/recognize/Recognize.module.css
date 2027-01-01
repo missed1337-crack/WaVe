@@ -17,8 +17,8 @@
 }
 
 .panel {
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--n-ink) 5%, transparent);
+  border-radius: 30px;
+  background: var(--tile);
   transition: background-color 150ms var(--n-ease-out);
 }
 

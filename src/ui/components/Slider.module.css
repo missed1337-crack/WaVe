@@ -46,7 +46,7 @@
   right: 100%;
   bottom: 0;
   width: 100vw;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 60%), var(--n-control, var(--n-ink));
+  background: var(--n-control, var(--n-ink));
 }
 
 .knob {

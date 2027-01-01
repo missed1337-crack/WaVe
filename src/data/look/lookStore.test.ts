@@ -38,7 +38,6 @@ describe("look store migration", () => {
       preset: "frost",
       accent: null,
       showSource: true,
-      clearPanels: false,
       coverGlow: false,
       accentFromCover: true,
       black: false,

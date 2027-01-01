@@ -1,0 +1,16 @@
+/* the light under the dots of a progress bar: it swells towards the edge and melts away past it */
+.glow {
+  --tint: color-mix(in srgb, var(--song, var(--n-ink)) var(--strength, 24%), transparent);
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--tint) calc(var(--share) - 72px),
+    color-mix(in srgb, var(--tint) 92%, transparent) calc(var(--share) - 44px),
+    color-mix(in srgb, var(--tint) 66%, transparent) calc(var(--share) - 8px),
+    color-mix(in srgb, var(--tint) 32%, transparent) calc(var(--share) + 34px),
+    color-mix(in srgb, var(--tint) 9%, transparent) calc(var(--share) + 76px),
+    transparent calc(var(--share) + 116px)
+  );
+}

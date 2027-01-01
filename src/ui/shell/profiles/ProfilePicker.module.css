@@ -12,7 +12,6 @@
   overflow: auto;
   color: var(--n-ink);
   background: var(--n-pane-sheen), var(--n-pane-thick);
-  backdrop-filter: blur(46px) saturate(1.5);
   user-select: none;
 }
 

@@ -252,9 +252,9 @@ describe("Backdrop", () => {
     const frames = fakeFrames();
     await act(async () => root.render(<Backdrop cover="c.jpg" open />));
     expect(frames.pending()).toBe(1);
-    act(() => useEffectsStore.getState().setReduce(true));
+    act(() => useEffectsStore.getState().setMotion("none"));
     expect(frames.pending()).toBe(0);
-    act(() => useEffectsStore.getState().setReduce(false));
+    act(() => useEffectsStore.getState().setMotion("usual"));
   });
 
   it("a cover the canvas cannot take (tainted) shows the still field in the cover's colours", async () => {

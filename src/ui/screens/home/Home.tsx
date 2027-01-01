@@ -1,6 +1,6 @@
 import { Sheet } from "../../components/Sheet";
-import { Drop } from "../../components/Drop";
 import look from "../look.module.css";
+import { reveal } from "../reveal";
 import { useEffect, useMemo, useState, type JSX, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAgreement } from "../../legal/agreementStore";
@@ -8,7 +8,6 @@ import { TasteAsk } from "../../recs/TasteAsk";
 import { useSync } from "../../ports/sync";
 import { EmptyState } from "../../components/EmptyState";
 import { Enter } from "../../components/Enter";
-import { useArranger } from "../../arrange/arrange";
 import { offlineMixes, offlineSongs } from "../../ports/homeShelves";
 import { useTranslation } from "../../ports/i18n";
 import { useOfflineMode, useStreamingReachable } from "../../ports/network";
@@ -107,8 +106,6 @@ export function Home(): JSX.Element | null {
   const mixes = offline ? (kept?.mixes ?? null) : all;
   const ring = useMemo(() => (mixes ? ringTracks(mixes) : []), [mixes]);
 
-  // the hook has to stand before the early return, so it is given the finished list through a function
-  const arrange = useArranger("home");
   if (mixes === null) return null;
   const open = (href: string) => navigateWithTransition(navigate, href);
 
@@ -145,10 +142,6 @@ export function Home(): JSX.Element | null {
     });
   }
 
-  // shelves of an artist change from day to day: the first and the second of them have a place each
-  const likes = sections.filter(({ key }) => key.startsWith("like:"));
-  const placeOf = (section: { key: string }) =>
-    section.key.startsWith("like:") ? `like-${likes.findIndex(({ key }) => key === section.key) + 1}` : section.key.replace(/:offline$/, "");
   const ru = locale === "ru";
   const groups = [
     { id: "all", name: ru ? "Всё" : "All", show: (_: string) => true },
@@ -157,7 +150,6 @@ export function Home(): JSX.Element | null {
     { id: "artists", name: ru ? "Артисты" : "Artists", show: (k: string) => k.startsWith("like:") },
   ].filter((g) => sections.some((s) => g.show(s.key)));
   const selected = groups.find((g) => g.id === filter) ?? groups[0];
-  const arranged = arrange(sections, placeOf);
   // Home opens with the wave as a stage; its tabs stand under it and never take it away
   const stage = sections.find((section) => section.key === "wave");
   return (
@@ -166,8 +158,7 @@ export function Home(): JSX.Element | null {
       {stage?.node}
       <header className={styles.welcome}>
         <h1>{account ? (ru ? "Привет, " : "Hi, ") + account.user : ru ? "Для вас" : "For you"}</h1>
-        <div className={look.words}>
-          <Drop at={selected.id} axis="x" className={look.bead} />
+        <div className={look.words} onClick={reveal}>
           {groups.map((group) => (
             <button key={group.id} type="button" aria-pressed={selected === group} onClick={() => setFilter(group.id)}>
               {group.name}
@@ -175,11 +166,11 @@ export function Home(): JSX.Element | null {
           ))}
         </div>
       </header>
-      <div key={selected.id} className={styles.feed} data-arrange="home">
-        {arranged.items
+      <div key={selected.id} className={styles.feed}>
+        {sections
           .filter((s) => s !== stage && selected.show(s.key))
           .map((section, index) => (
-            <div key={section.key} {...arranged.marks(placeOf(section))}>
+            <div key={section.key}>
               {section.own ? (
                 section.node
               ) : (

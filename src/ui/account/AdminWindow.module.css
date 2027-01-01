@@ -19,7 +19,6 @@
   overflow: hidden;
   --admin-tint: color-mix(in srgb, var(--n-ink) 7%, transparent);
   --admin-over: color-mix(in srgb, var(--n-ink) 11%, transparent);
-  /* the glass of the other windows, only denser: over the plain one the numbers were grey on grey */
   background: var(--n-pane-sheen), var(--float-dense);
   box-shadow: var(--n-pane-shadow);
 }

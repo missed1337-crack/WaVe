@@ -1,10 +1,7 @@
 import { BetaSettings } from "../../beta/BetaSettings";
 import { useId, useRef, useState, type CSSProperties, type JSX, type KeyboardEvent, type ReactNode } from "react";
-import { Button } from "../../components/Button";
 import panel from "../../components/ChoicePanel.module.css";
 import { Lens } from "../../components/Lens";
-import { useSizes } from "../../sizes/sizes";
-import { useModalStore } from "../../ports/navigation";
 import { Icon } from "../../icons/Icon";
 import { CUSTOM_PREFIX, useAppearanceStore } from "../../ports/appearance";
 import { phone } from "../../ports/platform";
@@ -80,26 +77,11 @@ export function PresetGrid(): JSX.Element {
 function WindowSketch({ mode }: { mode: "light" | "dark" | "black" }): JSX.Element {
   return (
     <span className={styles.sketch} data-mode={mode}>
-      <span className={styles.sketchSide}>
-        <span className={styles.lights}>
-          <i />
-          <i />
-          <i />
-        </span>
-        <span className={styles.line} style={{ width: 22 }} />
-        <span className={styles.line} style={{ width: 16 }} />
-        <span className={styles.line} style={{ width: 20 }} />
-        <span className={styles.sideBlock} />
-      </span>
-      <span className={styles.sketchMain}>
-        <span className={styles.heading} />
-        <span className={styles.tiles}>
-          <i />
-          <i />
-          <i />
-          <i />
-        </span>
-      </span>
+      <i className={styles.sketchMenu} />
+      <i className={styles.sketchName} />
+      <i className={styles.sketchDots} />
+      <i className={styles.sketchBar} />
+      <i className={styles.sketchPlay} />
     </span>
   );
 }
@@ -215,8 +197,6 @@ export function LanguageSection(): JSX.Element {
 
 export function ThemeSection(): JSX.Element {
   const { t } = useTranslation();
-  const clearPanels = useCustomizationStore((state) => state.clearPanels);
-  const setClearPanels = useCustomizationStore((state) => state.setClearPanels);
   const accentFromCover = useCustomizationStore((state) => state.accentFromCover);
   const setAccentFromCover = useCustomizationStore((state) => state.setAccentFromCover);
   const navigation = useCustomizationStore((state) => state.navigation);
@@ -225,24 +205,14 @@ export function ThemeSection(): JSX.Element {
   return (
     <>
       <SettingGroup>
-        <SettingRow
-          title={t("ui.sizes.title")}
-          description={t("ui.sizes.line")}
-          titleKey="ui.sizes.title"
-          descKey="ui.sizes.line"
-          explained
-          control={
-            <Button
-              size="s"
-              onClick={() => {
-                useModalStore.getState().closeSettings();
-                useSizes.setState({ editing: true });
-              }}
-            >
-              {t("ui.sizes.open")}
-            </Button>
-          }
-        />
+        <SettingBlock
+          title={t("settings.page.mode")}
+          description={t("settings.theme.description")}
+          titleKey="settings.page.mode"
+          descKey="settings.theme.description"
+        >
+          <ModeCards />
+        </SettingBlock>
       </SettingGroup>
       <BetaSettings />
       <SettingGroup>
@@ -254,14 +224,6 @@ export function ThemeSection(): JSX.Element {
         >
           <PresetGrid />
           <ThemeLibrary />
-        </SettingBlock>
-        <SettingBlock
-          title={t("settings.page.mode")}
-          description={t("settings.theme.description")}
-          titleKey="settings.page.mode"
-          descKey="settings.theme.description"
-        >
-          <ModeCards />
         </SettingBlock>
         {phone ? null : (
           <SettingRow
@@ -293,11 +255,6 @@ export function ThemeSection(): JSX.Element {
         >
           <AccentSwatches />
         </SettingBlock>
-        <SettingRow
-          title={t("settings.preset.clear_panels")}
-          titleKey="settings.preset.clear_panels"
-          control={<Switch label={t("settings.preset.clear_panels")} checked={clearPanels} onChange={setClearPanels} />}
-        />
         <SettingRow
           title={t("settings.preset.accent_from_cover")}
           description={t("settings.preset.accent_from_cover_description")}

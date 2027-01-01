@@ -25,7 +25,6 @@ export interface LookFields {
   accent: string | null;
   showSource: boolean;
   coverGlow: boolean;
-  clearPanels: boolean;
   accentFromCover: boolean;
   /** AMOLED: the dark theme with every ground pure black. */
   black: boolean;
@@ -43,7 +42,6 @@ export const LOOK_DEFAULTS: LookFields = {
   accent: null,
   showSource: true,
   coverGlow: true,
-  clearPanels: false,
   accentFromCover: false,
   black: false,
   backgroundImage: null,
@@ -99,7 +97,6 @@ export function migrateLegacyLook(raw: string | null): LookFields {
   look.preset = migratePresetId(state.preset) ?? look.preset;
   if (typeof state.showSource === "boolean") look.showSource = state.showSource;
   if (typeof state.coverGlow === "boolean") look.coverGlow = state.coverGlow;
-  if (typeof state.clearPanels === "boolean") look.clearPanels = state.clearPanels;
   if (typeof state.accentFromCover === "boolean") look.accentFromCover = state.accentFromCover;
   if (isWallpaper(state.backgroundImage)) look.backgroundImage = state.backgroundImage;
   if (isNumber(state.backgroundBlur)) look.backgroundBlur = clampBlur(state.backgroundBlur);
@@ -124,7 +121,6 @@ interface LookState extends LookFields {
   setAccent(accent: string | null): void;
   setShowSource(on: boolean): void;
   setCoverGlow(on: boolean): void;
-  setClearPanels(on: boolean): void;
   setAccentFromCover(on: boolean): void;
   setBlack(on: boolean): void;
   setBackgroundImage(image: string | null): void;
@@ -147,7 +143,6 @@ export const useLookStore = create<LookState>()(
       setAccent: (accent) => set({ accent: isAccent(accent) ? accent : null }),
       setShowSource: (showSource) => set({ showSource }),
       setCoverGlow: (coverGlow) => set({ coverGlow }),
-      setClearPanels: (clearPanels) => set({ clearPanels }),
       setAccentFromCover: (accentFromCover) => set({ accentFromCover }),
       setBlack: (black) => set({ black }),
       setBackgroundImage: (backgroundImage) => set({ backgroundImage }),
@@ -180,7 +175,6 @@ export const useLookStore = create<LookState>()(
         accent,
         showSource,
         coverGlow,
-        clearPanels,
         accentFromCover,
         black,
         backgroundImage,
@@ -195,7 +189,6 @@ export const useLookStore = create<LookState>()(
         accent,
         showSource,
         coverGlow,
-        clearPanels,
         accentFromCover,
         black,
         backgroundImage,
@@ -212,7 +205,6 @@ export const useLookStore = create<LookState>()(
           ...current,
           ...stored,
           preset: migratePresetId(stored.preset) ?? current.preset,
-          clearPanels: stored.clearPanels === true,
           black: stored.black === true,
           accent: isAccent(stored.accent) ? stored.accent : null,
           backgroundBlur: isNumber(stored.backgroundBlur) ? clampBlur(stored.backgroundBlur) : current.backgroundBlur,

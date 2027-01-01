@@ -6,14 +6,8 @@ import { Icon } from "../icons/Icon";
 import type { IconName } from "../icons";
 import { acquireEscapeGuard, isEscapeGuarded } from "../ports/escape";
 import { useTranslation } from "../ports/i18n";
-import { onWeb, phone } from "../ports/platform";
-import { CoverBack } from "../phone/CoverBack";
-import { usePlayerLook } from "../phone/playerLook";
+import { onWeb } from "../ports/platform";
 import { volumeGlyph } from "../shell/island/VolumeLadder";
-import { PlayerTools } from "../phone/PlayerTools";
-import { abovePlayer } from "../phone/sceneFrame";
-import { SceneSheet } from "../phone/SceneSheet";
-import { useCoverLight } from "../ports/covers";
 import { useIsTrackLiked, useLikeTrack, useUnlikeTrack } from "../ports/library";
 import { songMenuNotInterested } from "../recs/notInterested";
 import { lyricsCommands, lyricsErrorText, useLyrics, versionLabel, type Line } from "../ports/lyrics";
@@ -30,8 +24,9 @@ import { useRomanization } from "./romanization";
 import type { LyricsTrack } from "../ports/lyricsTools";
 import { openLyricsTool } from "../screens/lyrics/lyricsTools";
 import { hideLyrics, useLyricsHidden } from "./lyricsHidden";
-import { HIGHLIGHT_MODES, setHighlightMode, useHighlightMode, type HighlightMode } from "./highlightMode";
-import { isRunning, timeWords, useWordTiming } from "../ports/wordTiming";
+import { HIGHLIGHT_MODES, MODE_TEXT, setHighlightMode, useHighlightMode, type HighlightMode } from "./highlightMode";
+import { useLyricsVersions } from "./versions";
+import { isRunning, useWordTiming } from "../ports/wordTiming";
 import { AddLyrics, MadeMark, TimeWords } from "./MadeLyrics";
 import { Stage } from "../visual/Stage";
 import { CornerHint } from "../visual/choice/CornerHint";
@@ -49,19 +44,11 @@ import { useControlsMode } from "./controlsMode";
 import { useSceneInk } from "./sceneInk";
 import { useRest } from "./useRest";
 
-const MODE_TEXT: Record<HighlightMode, { label: string; hint: string }> = {
-  line: { label: "ui.karaoke.highlight_line", hint: "ui.karaoke.highlight_line_hint" },
-  word: { label: "ui.karaoke.highlight_word", hint: "ui.karaoke.highlight_word_hint" },
-  fill: { label: "ui.karaoke.highlight_fill", hint: "ui.karaoke.highlight_fill_hint" },
-  step: { label: "ui.karaoke.highlight_step", hint: "ui.karaoke.highlight_step_hint" },
-};
 const SEEK_STEP_MS = 5_000;
 const VOLUME_STEP = 0.05;
 const NO_LINES: Line[] = [];
 const DEFAULT_VOLUME_LEVEL = 0.7;
 const LYRICS = layoutFor(1200).lyrics;
-/** The parts a phone and a computer share are laid out by their own styles. */
-const skin = phone ? styles : desk;
 
 function dropPointerFocus(event: MouseEvent): void {
   if (event.detail > 0 && document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
@@ -174,22 +161,12 @@ function Bar({ label, value, valueNow, valueMax, valueText, className, onChange,
 
 function VersionButton({ track }: { track: LyricsTrack | null }): JSX.Element | null {
   const { t } = useTranslation();
-  const versions = useLyrics((state) => state.versions);
-  const active = useLyrics((state) => state.activeVersion);
-  const trackId = useLyrics((state) => state.trackId);
-  const timing = useWordTiming();
+  const { all: versions, active, improve: refine } = useLyricsVersions();
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const [open, setOpen] = useState(false);
   if (versions.length === 0 || !track) return null;
   const choices = versions.length < 2 ? [] : versions;
-  const improve =
-    timing?.enabled &&
-    trackId &&
-    active === "whisper-base" &&
-    versions.find((version) => version.provider === active)?.made === "synced" &&
-    !isRunning(timing.job, trackId)
-      ? (["separator", { label: t("ui.karaoke.word_timing.improve"), onSelect: () => void timeWords(trackId, true) }] as const)
-      : [];
+  const improve = refine ? (["separator", { label: t("ui.karaoke.word_timing.improve"), onSelect: refine }] as const) : [];
   return (
     <>
       <button
@@ -241,7 +218,7 @@ function LyricsPill({ track, mode, stageOn, busy, open }: LyricsPillProps): JSX.
   const wordTimed = useLyrics((state) => state.wordTimed);
   const trackId = useLyrics((state) => state.trackId);
   return (
-    <div className={phone ? styles.pill : `${styles.pill} ${desk.pill}`} data-open={open ? "" : undefined} data-busy={busy ? "" : undefined} data-no-window-drag>
+    <div className={`${styles.pill} ${desk.pill}`} data-open={open ? "" : undefined} data-busy={busy ? "" : undefined} data-no-window-drag>
       <GlyphButton icon="remove" size={18} label={t("ui.karaoke.earlier")} className={styles.small} onClick={() => lyricsCommands.nudgeOffset(-100)} />
       <button type="button" aria-label={t("ui.karaoke.offset")} className={styles.offset} onClick={() => lyricsCommands.clearOffset()}>
         {`${(offsetMs / 1000).toFixed(1)}s`}
@@ -289,7 +266,6 @@ function LyricsPill({ track, mode, stageOn, busy, open }: LyricsPillProps): JSX.
 }
 
 interface ToolsProps {
-  onStage(on: boolean): void;
   track: LyricsTrack | null;
   mode: HighlightMode;
   lyricsReady: boolean;
@@ -298,7 +274,7 @@ interface ToolsProps {
   hidden: boolean;
 }
 
-function Tools({ onStage, track, mode, lyricsReady, sceneOffered, stageOn, hidden }: ToolsProps): JSX.Element {
+function Tools({ track, mode, lyricsReady, sceneOffered, stageOn, hidden }: ToolsProps): JSX.Element {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -328,8 +304,8 @@ function Tools({ onStage, track, mode, lyricsReady, sceneOffered, stageOn, hidde
   }, [open]);
 
   return (
-    <div ref={box} className={skin.tools} data-tools="" data-hold="">
-      {phone || !stageOn ? null : (
+    <div ref={box} className={desk.tools} data-tools="" data-hold="">
+      {stageOn ? (
         <GlyphButton
           icon={hidden ? "lyrics" : "text-hide"}
           label={t(hidden ? "ui.karaoke.text_show" : "ui.karaoke.text_hide")}
@@ -337,7 +313,7 @@ function Tools({ onStage, track, mode, lyricsReady, sceneOffered, stageOn, hidde
           className={styles.tool}
           onClick={() => hideLyrics(!hidden)}
         />
-      )}
+      ) : null}
       {lyricsReady ? <LyricsPill track={track} mode={mode} stageOn={stageOn} busy={busy} open={shown} /> : null}
       {lyricsReady ? (
         <button
@@ -353,16 +329,6 @@ function Tools({ onStage, track, mode, lyricsReady, sceneOffered, stageOn, hidde
       ) : null}
       {sceneOffered && stageOn ? (
         <GlyphButton icon="edit" label={t("visual.editor.edit")} className={styles.tool} onClick={() => setStudioOpen(true)} tour="scene-edit" />
-      ) : null}
-      {phone && sceneOffered ? (
-        <GlyphButton
-          icon={stageOn ? "cassette-filled" : "cassette"}
-          label={t(stageOn ? "ui.karaoke.stage_off" : "ui.karaoke.stage_on")}
-          className={styles.tool}
-          on={stageOn}
-          onClick={() => onStage(!stageOn)}
-          tour="look-switch"
-        />
       ) : null}
     </div>
   );
@@ -384,7 +350,7 @@ function Looks({ scene, hidden, sceneOffered, onStage }: LooksProps): JSX.Elemen
     if ((look === "scene") !== scene) onStage(look === "scene");
   };
   return (
-    <div role="radiogroup" aria-label={t("ui.karaoke.look")} className={`${desk.pane} ${desk.looks}`} data-pane-rim="" data-hold="" data-no-window-drag data-tour="look-switch">
+    <div role="radiogroup" aria-label={t("ui.karaoke.look")} className={`${desk.pane} ${desk.looks}`} data-hold="" data-no-window-drag data-tour="look-switch">
       {(["cover", "text", "scene"] as const).map((look) =>
         look === "scene" && !sceneOffered ? null : (
           <button key={look} type="button" role="radio" aria-checked={look === now} className={desk.look} onClick={() => show(look)}>
@@ -403,7 +369,7 @@ function LyricsColumn({ track, mode, fontSize }: { track: LyricsTrack | null; mo
   const status = useLyrics((state) => (state.trackId === trackId ? state.status : "loading"));
   if (status === "ready") {
     return (
-      <div className={skin.lines}>
+      <div className={desk.lines}>
         <LyricsPane onSeek={(ms) => void playerEngine.seek(ms)} layout={layout} mode={mode} />
       </div>
     );
@@ -440,10 +406,12 @@ function Timeline({ fallbackMs }: { fallbackMs: number }): JSX.Element {
   const playerPositionMs = usePlayerStore((state) => state.positionMs);
   const durationMs = playerDurationMs > 0 ? playerDurationMs : fallbackMs;
   const positionMs = Math.min(playerPositionMs, durationMs);
-  const bar = (
+  return (
+    <div className={desk.line}>
+      <span>{formatTime(positionMs)}</span>
       <Bar
         label={t("ui.karaoke.seek")}
-        className={skin.seek}
+        className={desk.seek}
         value={durationMs > 0 ? positionMs / durationMs : 0}
         valueNow={Math.round(positionMs / 1000)}
         valueMax={Math.round(durationMs / 1000)}
@@ -455,24 +423,8 @@ function Timeline({ fallbackMs }: { fallbackMs: number }): JSX.Element {
           if (durationMs > 0) void playerEngine.seek(Math.min(durationMs, Math.max(0, positionMs + direction * SEEK_STEP_MS)));
         }}
       />
-  );
-  if (!phone) {
-    return (
-      <div className={desk.line}>
-        <span>{formatTime(positionMs)}</span>
-        {bar}
-        <span>{formatTime(durationMs)}</span>
-      </div>
-    );
-  }
-  return (
-    <>
-      {bar}
-      <div className={styles.times}>
-        <span>{formatTime(positionMs)}</span>
-        <span>{formatTime(durationMs)}</span>
-      </div>
-    </>
+      <span>{formatTime(durationMs)}</span>
+    </div>
   );
 }
 
@@ -521,22 +473,15 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
   }, [onClose]);
 
   const playing = player.status === "playing" || player.status === "loading";
-  const stored = useVisualSettings();
-  // the choice between the two looks is a walk through a wide window; a phone starts with the plain player
-  const visual = phone ? { ...stored, chosen: true } : stored;
-  const [reading, setReading] = useState(false);
+  const visual = useVisualSettings();
+  // the studio covers the scene with its own preview
   const editing = useStudioOpen();
-  // on a phone the scene is tuned over itself; the desktop studio covers it with its own preview
-  const covered = editing && !phone;
   const lines = useLyrics((state) => state.lines);
   const timedWords = lines.some((line) => line.words?.length);
-  const hidden = useLyricsHidden() && !phone && visual.chosen;
+  const hidden = useLyricsHidden() && visual.chosen;
   const { mode: lookMode, black } = useLook();
   const lightLook = lookMode === "light";
-  const scene = useMemo(() => {
-    const template = templateFor(visual.template, track?.id ?? "", timedWords, visual.scene, lightLook);
-    return phone ? abovePlayer(template) : template;
-  }, [visual.template, track?.id, timedWords, visual.scene, lightLook]);
+  const scene = useMemo(() => templateFor(visual.template, track?.id ?? "", timedWords, visual.scene, lightLook), [visual.template, track?.id, timedWords, visual.scene, lightLook]);
   const level = toVolumeLevel(player.volume ?? 1);
   const setLevel = (next: number) => {
     const clamped = Math.min(1, Math.max(0, next));
@@ -544,22 +489,11 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
     playerEngine.setVolume(toVolumeGain(clamped));
   };
 
-  const look = usePlayerLook();
-  const coverLight = useCoverLight(phone && look.play === "cover" ? track?.coverUrl : undefined);
-  const phoneLook = phone && {
-    "--look-blur": `${look.blur}px`,
-    "--look-dim": `${look.dim}%`,
-    "--look-corner": `${look.corner}px`,
-    ...(look.play === "cover" ? { "--look-play": `color-mix(in oklab, ${coverLight.color2} 55%, #fff)` } : {}),
-    ...(look.play === "accent" ? { "--look-play": "var(--btn-primary-bg)", "--look-play-ink": "var(--btn-primary-text)" } : {}),
-  };
-
   const maximized = isMaximized || isFullScreen;
   const stageOn = visual.chosen && visual.enabled && visual.stage;
   const alone = hidden && !stageOn;
   const place = deskFor(size.width, size.height, alone);
   const vars = {
-    ...phoneLook,
     "--d-side": `${place.side}px`,
     "--d-cover": `${place.cover}px`,
     "--k-lyrics": `${place.lyrics}px`,
@@ -569,15 +503,8 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
   const rootRef = useRef<HTMLDivElement>(null);
   const columnRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLElement>(null);
-  const onLuma = useSceneInk(rootRef, columnRef, headerRef, stageOn && !covered, `${track?.id ?? ""}:${liked}`);
-  const readBefore = useRef(false);
-  const showStage = (on: boolean) => {
-    setVisualSettings({ stage: on });
-    if (!phone) return;
-    // the scene draws timed lyrics itself, so the plain ones step aside and come back after it
-    if (on) readBefore.current = reading;
-    setReading(on ? reading && lines.length === 0 : reading || readBefore.current);
-  };
+  const onLuma = useSceneInk(rootRef, columnRef, headerRef, stageOn && !editing, `${track?.id ?? ""}:${liked}`);
+  const showStage = (on: boolean) => setVisualSettings({ stage: on });
   const [hint, setHint] = useState(false);
   const beforeDemo = useRef<Playback | null | undefined>(undefined);
   const choose = useCallback(
@@ -601,54 +528,54 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
     [],
   );
   const always = useControlsMode() === "always";
-  const touring = stageOn && !visual.toured && !phone;
-  useRest(rootRef, phone || always || !playing || !visual.chosen || hint || touring || editing);
+  const touring = stageOn && !visual.toured;
+  useRest(rootRef, always || !playing || !visual.chosen || hint || touring || editing);
   const hideHint = useCallback(() => setHint(false), []);
 
   const opinion = track ? (
-    <div className={skin.opinion} data-hold="">
+    <div className={desk.opinion} data-hold="">
       <GlyphButton
         icon="dislike"
         label={t("ui.recs.dislike")}
         hint={t("ui.recs.dislike_hint")}
-        className={skin.like}
+        className={desk.like}
         onClick={() => songMenuNotInterested?.(track, "exact")}
       />
       <GlyphButton
         icon={liked ? "liked" : "like"}
         label={t(liked ? "ui.karaoke.unlike" : "ui.karaoke.like")}
-        className={skin.like}
+        className={desk.like}
         onClick={() => (liked ? unlike.mutate(track.id) : like.mutate(track))}
       />
     </div>
   ) : null;
 
   const transport = (
-    <div className={skin.transport} data-hold="">
+    <div className={desk.transport} data-hold="">
       <GlyphButton
         icon="shuffle"
         size={18}
         label={t(player.shuffle ? "ui.karaoke.shuffle_on" : "ui.karaoke.shuffle_off")}
-        className={`${skin.side} ${skin.mode}`}
+        className={`${desk.side} ${desk.mode}`}
         on={player.shuffle}
         onClick={() => playerEngine.setShuffle(!player.shuffle)}
       />
-      <GlyphButton icon="previous" label={t("ui.karaoke.previous")} className={skin.side} onClick={() => void playerEngine.skipPrevious()} />
+      <GlyphButton icon="previous" label={t("ui.karaoke.previous")} className={desk.side} onClick={() => void playerEngine.skipPrevious()} />
       <button
         type="button"
-        className={skin.play}
+        className={desk.play}
         data-playing={playing ? "" : undefined}
         aria-label={t(playing ? "ui.karaoke.pause" : "ui.karaoke.play")}
         onClick={() => void playerEngine.togglePlayPause()}
       >
-        <MorphPlayIcon playing={playing} size={phone ? 38 : 32} />
+        <MorphPlayIcon playing={playing} size={32} />
       </button>
-      <GlyphButton icon="next" label={t("ui.karaoke.next")} className={skin.side} onClick={() => void playerEngine.skipNext()} />
+      <GlyphButton icon="next" label={t("ui.karaoke.next")} className={desk.side} onClick={() => void playerEngine.skipNext()} />
       <GlyphButton
         icon={player.repeat === "one" ? "repeat-one" : "repeat"}
         size={18}
         label={t(`ui.karaoke.repeat_${player.repeat}`)}
-        className={`${skin.side} ${skin.mode}`}
+        className={`${desk.side} ${desk.mode}`}
         on={player.repeat !== "off"}
         onClick={() => playerEngine.setRepeat(nextRepeatMode(player.repeat, isRadioContext(player.playbackContext)))}
       />
@@ -660,14 +587,13 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
     <Marquee id={`${track?.id}|${track?.artists}`}>
       {(copy) => (
         <>
-          {phone && <Icon name="track" size={18} />}
           {track ? <ArtistLinks track={track} focusable={!copy} /> : null}
         </>
       )}
     </Marquee>
   );
   const timeline = <Timeline fallbackMs={track?.durationMs ?? 0} />;
-  const tools = visual.chosen ? <Tools onStage={showStage} track={track} mode={mode} lyricsReady={lyricsReady && !hidden} hidden={hidden} sceneOffered={visual.enabled} stageOn={stageOn} /> : null;
+  const tools = visual.chosen ? <Tools track={track} mode={mode} lyricsReady={lyricsReady && !hidden} hidden={hidden} sceneOffered={visual.enabled} stageOn={stageOn} /> : null;
 
   return (
     <div
@@ -675,37 +601,31 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
       className={styles.root}
       style={vars}
       data-theme="dark"
-      data-scene-tone={stageOn && lightScene && !phone ? "light" : undefined}
+      data-scene-tone={stageOn && lightScene ? "light" : undefined}
       data-choosing={visual.chosen ? undefined : ""}
-      data-reading={phone && reading ? "" : undefined}
-      data-tuning={phone && editing && stageOn ? "" : undefined}
       data-stage={stageOn ? "" : undefined}
       data-alone={alone ? "" : undefined}
-      data-layout={phone ? look.layout : undefined}
-      data-centred={phone && look.centred ? "" : undefined}
       data-playing={playing ? "" : undefined}
     >
-      {stageOn && !covered ? (
+      {stageOn && !editing ? (
         <Stage
           className={styles.stage}
           template={scene}
-          aspect={phone ? "tall" : "wide"}
+          aspect="wide"
           coverUrl={track?.coverUrl ?? ""}
-          lines={hidden || (phone && reading) ? NO_LINES : lines}
+          lines={hidden ? NO_LINES : lines}
           media={visual.media}
           onTone={setLightScene}
-          onLuma={phone ? undefined : onLuma}
+          onLuma={onLuma}
         />
       ) : black ? null : (
         <Backdrop cover={track?.coverUrl ?? ""} open />
       )}
-      {phone && look.layout === "backdrop" && !stageOn ? <CoverBack src={track?.coverUrl ?? ""} /> : null}
 
       {visual.chosen ? null : <LookChoice light={lightLook} onChosen={choose} />}
       <header ref={headerRef} className={styles.top} data-window-drag data-hold="">
         <GlyphButton icon="chevron-down" label={t("ui.karaoke.close")} className={styles.close} onClick={onClose} />
-        {phone && opinion}
-        {phone || onWeb ? null : (
+        {onWeb ? null : (
           <div className={styles.windowButtons} data-window-controls>
             <GlyphButton
               icon="window-minimize"
@@ -725,33 +645,18 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
       </header>
 
       {stageOn ? <div className={styles.stageDim} /> : null}
-      {phone ? (
-        <div className={stageOn ? styles.stageZone : styles.zoneOff}>
-          <section ref={columnRef} className={styles.left} onClick={dropPointerFocus}>
-            <CoverControl src={track?.coverUrl ?? ""} playing={playing} />
-            <h1 className={styles.title}>{title}</h1>
-            <p className={styles.artist}>{artist}</p>
-            {timeline}
-            {transport}
-            {track ? <PlayerTools track={track} lyrics={reading} onLyrics={() => setReading(!reading)} /> : null}
-          </section>
+      <section ref={columnRef} className={desk.view} data-playing={playing ? "" : undefined} data-behind={stageOn ? "" : undefined} onClick={dropPointerFocus}>
+        <CoverControl src={track?.coverUrl ?? ""} playing={playing} />
+        <div className={desk.words}>
+          <h1 className={desk.title}>{title}</h1>
+          <p className={desk.artist}>{artist}</p>
+          {stageOn ? null : opinion}
         </div>
-      ) : (
-        <section ref={columnRef} className={desk.view} data-playing={playing ? "" : undefined} data-behind={stageOn ? "" : undefined} onClick={dropPointerFocus}>
-          <CoverControl src={track?.coverUrl ?? ""} playing={playing} />
-          <div className={desk.words}>
-            <h1 className={desk.title}>{title}</h1>
-            <p className={desk.artist}>{artist}</p>
-            {stageOn ? null : opinion}
-          </div>
-        </section>
-      )}
+      </section>
 
-      {phone || !visual.chosen ? null : <Looks scene={stageOn} hidden={hidden} sceneOffered={visual.enabled} onStage={showStage} />}
-      {phone ? (
-        tools
-      ) : visual.chosen ? (
-        <div className={`${desk.pane} ${desk.dock}`} data-pane-rim="" data-hold="" onClick={dropPointerFocus}>
+      {!visual.chosen ? null : <Looks scene={stageOn} hidden={hidden} sceneOffered={visual.enabled} onStage={showStage} />}
+      {visual.chosen ? (
+        <div className={`${desk.pane} ${desk.dock}`} data-hold="" onClick={dropPointerFocus}>
           {transport}
           {stageOn && track ? (
             <div className={desk.song}>
@@ -789,8 +694,7 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
           {tools}
         </div>
       ) : null}
-      {!visual.chosen || hidden || (phone && !reading) ? null : stageOn && !phone ? <StageLyricsHelp track={track} /> : <LyricsColumn track={track} mode={mode} fontSize={phone ? LYRICS.fontSize : place.fontSize} />}
-      {phone && editing && stageOn ? <SceneSheet /> : null}
+      {!visual.chosen || hidden ? null : stageOn ? <StageLyricsHelp track={track} /> : <LyricsColumn track={track} mode={mode} fontSize={place.fontSize} />}
       {hint ? <CornerHint onDone={hideHint} /> : null}
       {touring && !hint ? <SceneTour onDone={finishTour} /> : null}
       {lyricsReady && !hidden && track ? (

@@ -106,13 +106,15 @@ export function LyricsSection(): JSX.Element {
             />
           }
         />
-        <SettingRow
-          {...karaokeControls}
-          explained
-          control={
-            <Segmented label={karaokeControls.title} options={choices(t, KARAOKE_CONTROLS, CONTROLS_MODES)} value={controlsMode} onChange={setControlsMode} />
-          }
-        />
+        {phone ? null : (
+          <SettingRow
+            {...karaokeControls}
+            explained
+            control={
+              <Segmented label={karaokeControls.title} options={choices(t, KARAOKE_CONTROLS, CONTROLS_MODES)} value={controlsMode} onChange={setControlsMode} />
+            }
+          />
+        )}
         <WordTimingRow />
         <LyricsModelRow />
       </SettingGroup>

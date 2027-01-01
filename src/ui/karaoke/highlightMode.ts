@@ -3,6 +3,13 @@ import { useSyncExternalStore } from "react";
 export const HIGHLIGHT_MODES = ["line", "word", "fill", "step"] as const;
 export type HighlightMode = (typeof HIGHLIGHT_MODES)[number];
 
+export const MODE_TEXT: Record<HighlightMode, { label: string; hint: string }> = {
+  line: { label: "ui.karaoke.highlight_line", hint: "ui.karaoke.highlight_line_hint" },
+  word: { label: "ui.karaoke.highlight_word", hint: "ui.karaoke.highlight_word_hint" },
+  fill: { label: "ui.karaoke.highlight_fill", hint: "ui.karaoke.highlight_fill_hint" },
+  step: { label: "ui.karaoke.highlight_step", hint: "ui.karaoke.highlight_step_hint" },
+};
+
 const KEY = "nuvo.karaoke.highlight";
 // Legacy on/off word toggle key: off migrates to Line
 const OLD_KEY = "nuvo.karaoke.words";

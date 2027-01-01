@@ -12,11 +12,23 @@ export interface DotBar {
   kick: number;
 }
 
-/** Dots of one brightness, as x, y and radius after each other. */
-export type Layers = [faint: number[], usual: number[], bright: number[]];
+/** Dots of one brightness, as x, y and radius after each other; the faintest first. */
+export type Layers = number[][];
 
 const TAU = Math.PI * 2;
-const FOAM_PX = 54;
+/** The light gathers towards the edge over this distance. */
+const RISE_PX = 110;
+/** And melts away past it over this one, so that no border is ever seen. */
+const MELT_PX = 84;
+const LEVELS = 12;
+const FAINT = 0.1;
+const BODY = 0.3;
+const PEAK = 0.84;
+
+const smooth = (value: number): number => {
+  const at = Math.min(1, Math.max(0, value));
+  return at * at * (3 - 2 * at);
+};
 
 const hash = (x: number, y: number): number => {
   const wide = Math.sin(x * 41.3 + y * 289.1) * 43758.5453;
@@ -25,7 +37,7 @@ const hash = (x: number, y: number): number => {
 
 /** Where every dot stands now and how large it is. */
 export function dotsOf({ width, height, cell, share, time, bass, kick }: DotBar): Layers {
-  const layers: Layers = [[], [], []];
+  const layers: Layers = Array.from({ length: LEVELS }, () => []);
   const across = Math.ceil(width / cell);
   const down = Math.max(1, Math.floor(height / cell));
   const top = (height - down * cell) / 2;
@@ -37,36 +49,27 @@ export function dotsOf({ width, height, cell, share, time, bass, kick }: DotBar)
       const lot = hash(column, row);
       const x = (column + 0.5) * cell;
       const inside = edge + ragged - x;
-      let size: number;
-      let layer: 0 | 1 | 2;
-      if (inside > 0) {
-        const near = Math.exp(-inside / FOAM_PX);
-        const swell = 0.5 + 0.5 * Math.sin(x * 0.021 - time * 3.1 + row * 0.55 + lot * 1.4);
-        size = 0.2 + swell * (0.08 + bass * 0.2) + near * (0.2 + kick * 0.16);
-        layer = near > 0.34 ? 2 : 1;
-      } else if (share > 0 && inside > -FOAM_PX * (0.7 + bass) && lot > 0.62 - bass * 0.2) {
-        // some have run ahead of the edge
-        size = 0.36 * (1 + inside / (FOAM_PX * (0.7 + bass)));
-        layer = 1;
-      } else {
-        size = 0.09;
-        layer = 0;
-      }
+      const swell = 0.5 + 0.5 * Math.sin(x * 0.021 - time * 3.1 + row * 0.55 + lot * 1.4);
+      const near = smooth(1 - (inside - 12) / RISE_PX);
+      // every dot melts at a moment of its own, some run ahead
+      const left = share > 0 ? smooth(1 - (12 - inside) / (MELT_PX * (0.55 + lot * 0.7 + bass * 0.4))) : 0;
+      const size = 0.09 + left * (0.11 + swell * (0.08 + bass * 0.2) + near * (0.17 + kick * 0.16));
+      const alpha = FAINT + left * (BODY - FAINT + near * (PEAK - BODY));
+      const layer = Math.round(((alpha - FAINT) / (PEAK - FAINT)) * (LEVELS - 1));
       const radius = size * cell * (0.6 + 0.4 * middle);
       if (radius < 0.3) continue;
-      const lift = inside > 0 ? Math.sin(time * 2.2 + column * 0.31) * kick * 1.6 : 0;
+      const lift = left * Math.sin(time * 2.2 + column * 0.31) * kick * 1.6;
       layers[layer].push(x, top + (row + 0.5) * cell + lift, radius);
     }
   }
   return layers;
 }
 
-const ALPHA = [0.1, 0.34, 0.86] as const;
-
 export function drawDots(context: CanvasRenderingContext2D, bar: DotBar, colours: { ink: string; song: string }): void {
   context.clearRect(0, 0, bar.width, bar.height);
   dotsOf(bar).forEach((dots, layer) => {
-    context.globalAlpha = ALPHA[layer];
+    if (dots.length === 0) return;
+    context.globalAlpha = FAINT + (layer / (LEVELS - 1)) * (PEAK - FAINT);
     context.fillStyle = layer === 0 ? colours.ink : colours.song;
     context.beginPath();
     for (let at = 0; at < dots.length; at += 3) {

@@ -1,10 +1,11 @@
-import { useEffect, useRef, type JSX } from "react";
+import { useEffect, useRef, type CSSProperties, type JSX } from "react";
 import { useReducedEffects } from "../effects";
 import { usePlaying } from "../ports/player";
 import { subscribeSpectrum } from "../ports/sound";
 import { isWindowVisible } from "../ports/window";
 import { createPulse } from "../screens/home/wave/pulse";
 import { drawDots } from "./halftone";
+import styles from "./Glow.module.css";
 
 /** Enough for dots that drift; the swarm beside it takes the full rate. */
 const FRAME_MS = 1000 / 40;
@@ -71,3 +72,6 @@ export function Dots({ share, cell, className }: { share: number; cell: number; 
 
   return <canvas ref={canvas} className={className} aria-hidden="true" />;
 }
+
+/** The soft light under them, up to the same share. */
+export const Glow = ({ share }: { share: number }): JSX.Element => <span className={styles.glow} style={{ "--share": `${share * 100}%` } as CSSProperties} />;

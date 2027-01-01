@@ -1,6 +1,6 @@
-/* The kinds of music as big words; everything one can do with them lies in one dark tray */
+/* The kinds of music as big words; the look of the list lies in one capsule, the search and the plus are rounds beside it */
 .page {
-  --drop: 44px;
+  --drop: 46px;
   display: flex;
   flex-direction: column;
   padding-top: 10px;
@@ -35,17 +35,16 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 2px;
-  padding: 6px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--n-ink) 7%, var(--n-deep));
+  gap: 8px;
 }
 
-.actions {
+.capsule {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 2px;
+  overflow: clip;
+  border-radius: 999px;
+  background: var(--tile);
 }
 
 .drop,
@@ -59,12 +58,12 @@
   min-width: var(--drop);
   height: var(--drop);
   margin: 0;
-  padding: 0 12px;
+  padding: 0 14px;
   border: 0;
   border-radius: 999px;
   background: none;
   color: var(--n-ink);
-  font: 600 13.5px/1 var(--n-font);
+  font: 620 14px/1 var(--n-font);
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -74,7 +73,7 @@
 }
 
 .drop:is(:hover, [aria-expanded="true"]) {
-  background: color-mix(in srgb, var(--n-ink) 12%, transparent);
+  background: var(--tile);
 }
 
 .drop:active,
@@ -88,14 +87,12 @@
 }
 
 .create {
-  margin-left: 4px;
   padding: 0;
-  background: var(--n-ink);
-  color: var(--n-field);
+  background: var(--tile);
 }
 
 .create:hover {
-  border-radius: 15px;
+  background: var(--tile-hover);
 }
 
 .plus {
@@ -110,10 +107,6 @@
   transform: rotate(90deg);
 }
 
-.createLabel {
-  display: none;
-}
-
 .filter {
   width: 210px;
 }
@@ -123,23 +116,13 @@
   width: 100%;
   height: var(--drop);
   padding: 0 12px 0 14px;
-  border: 0;
   border-radius: 999px;
-  background: none;
-  box-shadow: none;
-}
-
-.filter > [role="search"]:is(:hover, :focus-within) {
-  background: color-mix(in srgb, var(--n-ink) 10%, transparent);
-  box-shadow: none;
 }
 
 .views {
   position: relative;
   display: flex;
-  gap: 2px;
   height: var(--drop);
-  isolation: isolate;
 }
 
 .views > button {
@@ -150,7 +133,6 @@
   height: var(--drop);
   padding: 0;
   border: 0;
-  border-radius: 50%;
   background: transparent;
   color: var(--n-ink-3);
   cursor: pointer;
@@ -159,14 +141,6 @@
 
 .views > button:is(:hover, [aria-pressed="true"]) {
   color: var(--n-ink);
-}
-
-.views > .bead {
-  top: auto;
-  bottom: 4px;
-  height: 4px;
-  border-radius: 2px;
-  clip-path: inset(0 13px round 2px);
 }
 
 @container library-bar (max-width: 1240px) {
@@ -268,19 +242,18 @@
 }
 
 :global(:root[data-platform="android"]) .tabs.tabs {
-  gap: 20px;
   margin-inline: calc(-1 * var(--n-gutter, 16px));
   padding-inline: var(--n-gutter, 16px);
   scroll-padding-inline: var(--n-gutter, 16px);
   mask: none;
 }
 
-:global(:root[data-platform="android"]) .tabs.tabs > button {
-  font-size: 30px;
+:global(:root[data-platform="android"]) .page {
+  --drop: 50px;
 }
 
 :global(:root[data-platform="android"]) .drop {
-  width: var(--drop);
+  width: 56px;
   padding: 0;
 }
 
@@ -288,12 +261,62 @@
   display: none;
 }
 
+/* the search is a round until it is used; then it takes the row and the capsule steps aside */
+:global(:root[data-platform="android"]) .capsule {
+  max-width: 200px;
+  margin-right: auto;
+}
+
 :global(:root[data-platform="android"]) .filter {
-  flex: 1;
-  width: auto;
+  flex: 0 1 var(--drop);
   min-width: 0;
+  width: auto;
+}
+
+:global(:root[data-platform="android"]) .filter > [role="search"] {
+  overflow: hidden;
+  padding: 0 14.5px;
+}
+
+:global(:root[data-platform="android"]) .tools:has(.filter:focus-within, .filter input:not(:placeholder-shown)) > .filter {
+  flex-basis: 100%;
+}
+
+:global(:root[data-platform="android"]) .tools:has(.filter:focus-within, .filter input:not(:placeholder-shown)) > .capsule {
+  max-width: 0;
+  margin-right: -8px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+:global(:root[data-platform="android"]) .filter:not(:focus-within, :has(input:not(:placeholder-shown))) input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+:global(:root[data-platform="android"]) .filter:not(:focus-within, :has(input:not(:placeholder-shown))) > [role="search"] {
+  position: relative;
 }
 
 :global(:root[data-platform="android"]) .filter input {
   font-size: 16px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(:root[data-platform="android"]) .filter {
+    transition: flex-basis 0.45s cubic-bezier(0.2, 1, 0.3, 1);
+  }
+
+  :global(:root[data-platform="android"]) .capsule {
+    transition:
+      max-width 0.45s cubic-bezier(0.2, 1, 0.3, 1),
+      margin 0.45s cubic-bezier(0.2, 1, 0.3, 1),
+      opacity 0.25s;
+  }
+}
+:global(:root[data-platform="android"]) .filter svg:first-child {
+  width: 21px;
+  height: 21px;
+  color: var(--n-ink);
 }

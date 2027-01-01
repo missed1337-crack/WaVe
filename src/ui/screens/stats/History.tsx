@@ -4,13 +4,13 @@ import { Button } from "../../components/Button";
 import { Cover } from "../../components/Cover";
 import { EmptyState } from "../../components/EmptyState";
 import { Enter } from "../../components/Enter";
-import { Lens } from "../../components/Lens";
 import { useTranslation, type TFunction } from "../../ports/i18n";
 import { playerEngine, usePlayerStore } from "../../ports/player";
 import { listeningHistory, type HistoryEntry, type HistoryFilter } from "../../ports/stats";
 import { ArtistLinks } from "../../shell/ArtistLinks";
 import { navigateWithTransition } from "../../shell/navigate";
 import look from "../look.module.css";
+import { reveal } from "../reveal";
 import { MediaRow } from "../MediaRow";
 import { addDays, formatInstant, isoDate } from "./statsModel";
 import { useSongMenu } from "./StatsRows";
@@ -128,21 +128,19 @@ export function History(): JSX.Element {
       <Enter index={0} screen="history">
         <h1 className={styles.title}>{t("ui.history.title")}</h1>
         <div className={styles.bar}>
-          <div className={`${styles.ranges} ${styles.historyRanges} ${look.sectionSwitch}`} role="tablist" aria-label={t("ui.history.filter")}>
+          <div className={`${look.words} ${styles.ranges}`} role="tablist" aria-label={t("ui.history.filter")} onClick={reveal}>
             {FILTERS.map((key) => (
               <button
                 key={key}
                 type="button"
                 role="tab"
                 aria-selected={key === filter}
-                className={look.tab}
                 onClick={() => {
                   if (key === filter) return;
                   setState("loading");
                   setFilter(key);
                 }}
               >
-                {key === filter ? <Lens group="history-filter" value={filter} radius={17} /> : null}
                 {t(`ui.history.filter_${key}`)}
               </button>
             ))}

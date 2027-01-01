@@ -26,7 +26,6 @@
 .description {
   border-radius: 14px;
   background: var(--n-pop-hover);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--n-ink) 4%, transparent);
   transition: background-color 150ms var(--n-ease-out);
 }
 

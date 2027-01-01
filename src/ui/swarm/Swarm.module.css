@@ -11,3 +11,7 @@
 :global(:root[data-opening]) .swarm {
   z-index: 300;
 }
+
+.swarm[hidden] {
+  display: none;
+}

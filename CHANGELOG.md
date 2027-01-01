@@ -3,16 +3,22 @@
 ## 2.3.0
 
 - A new look for the whole app. Everything lives in one swarm of dots: the figure on the home page, the cover of a song, the line of its progress, the genres in the search. The dots fly from one to the other and move with the music.
-- The song has a page of its own: a large cover that gathers from the dots, the title in big letters, what plays next. A press on the cover in the player opens it.
-- New menu, home page, search, library, settings and player, on a computer and on a phone. On a phone the small player can be swiped: sideways for the next song, up for the song's page.
+- One player instead of two. The cover, the lyrics, the scene, the queue and all the buttons are in the new one, and nothing leads to the old one any more. A press on the cover or the name of the song opens it.
+- The lower player on a computer: the cover, the name, the like and the dislike can be pressed again, the progress line no longer lies over them.
+- No glass anywhere: menus, windows, switches and sliders are plain tiles. The parts of a page are chosen with large words, and the library has sorting, search and a new playlist on top.
+- The queue, playlists, albums, artists, statistics and the account are drawn anew in the same style. The hard edge under the lists and the player is a soft fade now.
+- Settings are gone through: what did nothing is removed, the amount of dust, the sparks and the colour of the song are added. The editor of the app is gone.
 - The subscription is gone. Press on it and it breaks into pieces: the player is free, whole, for everyone.
 - WaVe has a user agreement. It is shown once at the start and stays in Settings, About WaVe.
 
 ### По-русски
 
 - Новый вид всего приложения. Всё живёт в одном рое точек: фигура на главной, обложка песни, полоса её хода, жанры в поиске. Точки перелетают из одного в другое и двигаются под музыку.
-- У песни своя страница: большая обложка собирается из точек, название крупными буквами, что играет дальше. Открывается нажатием на обложку в плеере.
-- Новые меню, главная, поиск, медиатека, настройки и плеер, на компьютере и на телефоне. На телефоне маленький плеер можно смахнуть: вбок — следующая песня, вверх — страница песни.
+- Один плеер вместо двух. Обложка, текст, сцена, очередь и все кнопки теперь в новом, в старый больше ничего не ведёт. Открывается нажатием на обложку или название песни.
+- Нижний плеер на компьютере: обложка, название, лайк и дизлайк снова нажимаются, полоса перемотки больше не лежит поверх них.
+- Стекла больше нигде нет: меню, окна, переключатели и ползунки — ровные плитки. Разделы страниц выбираются крупными словами, в медиатеке сверху сортировка, поиск и новый плейлист.
+- Очередь, плейлисты, альбомы, исполнители, статистика и аккаунт нарисованы заново в том же стиле. Вместо резкой полосы у списков и плеера мягкий переход.
+- Настройки перебраны: нерабочее убрано, добавлены количество пыли, искры и цвет песни. Редактора приложения больше нет.
 - Подписки больше нет. Нажмите на неё, и она разлетится на осколки: плеер бесплатный целиком и для всех.
 - У WaVe появилось пользовательское соглашение. Оно показывается один раз при запуске и остаётся в Настройках, «О WaVe».
 

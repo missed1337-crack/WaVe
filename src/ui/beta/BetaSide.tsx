@@ -2,7 +2,6 @@ import waveLogo from "@/wave.png";
 import { useEffect, useRef, type JSX, type KeyboardEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AccountButton } from "../account/AccountButton";
-import { useArranged } from "../arrange/arrange";
 import { LAYER_ATTRIBUTE } from "../components/layers";
 import { Drop } from "../components/Drop";
 import { useContextMenu } from "../components/Menu";
@@ -40,9 +39,7 @@ export function BetaSide(): JSX.Element {
   useEffect(() => playIcons(side.current, 700), []);
   const canGoBack = ends.back || isEntityRoute(pathname);
   const [home, ...others] = sections;
-  const menu = useArranged("menu", [home, { id: "search" as const, icon: "search" as const, label: t("ui.nav.search"), href: "" }, ...others], ({ id }) => id);
-  const kept = useArranged("pins", pins, (pin) => `${pin.kind}:${pin.id}`);
-  const tail = useArranged("tail", ["account", "settings"], (id) => id);
+  const menu = [home, { id: "search" as const, icon: "search" as const, label: t("ui.nav.search"), href: "" }, ...others];
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const controls = [...event.currentTarget.querySelectorAll<HTMLElement>("a, button")];
@@ -55,13 +52,13 @@ export function BetaSide(): JSX.Element {
 
   return (
     <>
-      <aside ref={side} className={styles.side} data-zone="menu" data-arrange-panel="" data-no-window-drag>
+      <aside ref={side} className={styles.side} data-zone="menu" data-no-window-drag>
         <a href="#/" className={styles.mark} aria-label="WaVe" data-no-window-drag onClick={(event) => go(event, "/")}>
           <img data-wave-logo="" src={waveLogo} width={32} height={32} alt="" />
         </a>
-        <nav aria-label={t("ui.nav.label")} className={styles.group} data-arrange="menu" data-no-window-drag onKeyDown={onKeyDown}>
+        <nav aria-label={t("ui.nav.label")} className={styles.group} data-no-window-drag onKeyDown={onKeyDown}>
           <Drop at={active} className={styles.light} />
-          {menu.items.map(({ id, icon, label, href }) => (
+          {menu.map(({ id, icon, label, href }) => (
             <Tooltip key={id} text={label} side="right">
               {id === "search" ? (
                 <button
@@ -70,14 +67,13 @@ export function BetaSide(): JSX.Element {
                   data-nav="search"
                   aria-label={label}
                   aria-expanded={searchOpen}
-                  {...menu.marks(id)}
                   {...{ [LAYER_ATTRIBUTE]: "" }}
                   onClick={searchOpen ? closeSearch : openSearch}
                 >
                   <Icon name={icon} size={24} />
                 </button>
               ) : (
-                <a href={`#${href}`} data-nav={id} aria-label={label} aria-current={id === active ? "page" : undefined} className={styles.item} {...menu.marks(id)} onClick={(event) => go(event, href)}>
+                <a href={`#${href}`} data-nav={id} aria-label={label} aria-current={id === active ? "page" : undefined} className={styles.item} onClick={(event) => go(event, href)}>
                   <Icon name={icon} size={24} />
                 </a>
               )}
@@ -86,15 +82,14 @@ export function BetaSide(): JSX.Element {
         </nav>
         <div className={styles.middle}>
           {pins.length > 0 ? (
-            <nav aria-label={t("ui.nav.pinned")} className={styles.pins} data-arrange="pins" data-no-window-drag onKeyDown={onKeyDown}>
-              {kept.items.map((pin) => (
+            <nav aria-label={t("ui.nav.pinned")} className={styles.pins} data-no-window-drag onKeyDown={onKeyDown}>
+              {pins.map((pin) => (
                 <Tooltip key={`${pin.kind}:${pin.id}`} text={pin.title} side="right">
                   <a
                     href={`#${pin.href}`}
                     data-pin={pin.kind}
                     aria-label={pin.title}
                     className={styles.pin}
-                    {...kept.marks(`${pin.kind}:${pin.id}`)}
                     onClick={(event) => go(event, pin.href)}
                     onContextMenu={(event) => pinMenu.open(event, [{ label: t("ui.library.unpin"), onSelect: () => unpinEverywhere(pin.kind, pin.id) }])}
                   >
@@ -105,20 +100,13 @@ export function BetaSide(): JSX.Element {
             </nav>
           ) : null}
         </div>
-        <div className={styles.group} data-arrange="tail" data-no-window-drag>
-          {tail.items.map((id) => (
-            <span key={id} className="arrange-slot" {...tail.marks(id)}>
-              {id === "account" ? (
-                <AccountButton className={styles.round} />
-              ) : (
-                <Tooltip text={t("ui.nav.settings")} side="right">
-                  <button type="button" className={styles.round} aria-label={t("ui.nav.settings")} aria-pressed={settingsOpen} data-nuvo-guard="grid" onClick={openSettings}>
-                    <Icon name="settings" size={24} />
-                  </button>
-                </Tooltip>
-              )}
-            </span>
-          ))}
+        <div className={styles.group} data-no-window-drag>
+          <AccountButton className={styles.round} />
+          <Tooltip text={t("ui.nav.settings")} side="right">
+            <button type="button" className={styles.round} aria-label={t("ui.nav.settings")} aria-pressed={settingsOpen} data-nuvo-guard="grid" onClick={openSettings}>
+              <Icon name="settings" size={24} />
+            </button>
+          </Tooltip>
         </div>
       </aside>
       <header className={styles.top} data-window-drag>

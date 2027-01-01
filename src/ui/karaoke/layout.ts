@@ -23,7 +23,7 @@ export interface KaraokeLayout {
   cover: Box & { radius: string };
   title: TextStyle;
   artist: TextStyle;
-  lyrics: { x: number; width: number; fontSize: number; activeColor: string; inactiveColor: string; scrollRatio: number };
+  lyrics: { x: number; width: number; fontSize: number; fontWeight?: number; activeColor: string; inactiveColor: string; scrollRatio: number };
 }
 
 const SIZES = look.sizes as unknown as Record<"1200" | "1100", Measured>;

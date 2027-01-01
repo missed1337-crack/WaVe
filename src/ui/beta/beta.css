@@ -1,114 +1,51 @@
-/* The beta interface. Everything here hangs on data-interface="beta"; data-glass is the kind of glass. */
+/* The look of the whole interface. Everything here hangs on data-interface="beta". */
 :root[data-ui="nuvo"][data-interface="beta"] {
   --beta-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
   --beta-spring: cubic-bezier(0.2, 1.5, 0.35, 1);
   --beta-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --beta-rim: color-mix(in srgb, #fff 30%, transparent);
   --n-r-s: 14px;
   --n-r-m: 18px;
   --n-r-l: 24px;
 }
 
-:root[data-ui="nuvo"][data-interface="beta"]:not([data-reduce-effects]) {
-  --n-panel-rim: inset 0 0 0 1px color-mix(in srgb, #fff 12%, transparent), inset 0 1px 0 var(--beta-rim) !important;
-  --n-pane-shadow: var(--n-panel-rim), 0 22px 50px -18px rgb(0 0 0 / 60%) !important;
-  --desktop-edge: color-mix(in srgb, #fff 16%, transparent) !important;
-}
-
-/* a lens: a thin tint over the page itself, bent and split into colours along the rim (lens.ts) */
-:root[data-ui="nuvo"][data-interface="beta"][data-glass="clear"]:not([data-reduce-effects]) {
-  --beta-rim: color-mix(in srgb, #fff 62%, transparent);
-  --float: color-mix(in srgb, var(--float-tint) 58%, transparent) !important;
-  --float-blur: blur(14px) saturate(1.6) !important;
-  --desktop-bar: color-mix(in srgb, var(--float-tint) 34%, transparent) !important;
-  --n-panel-rim: inset 0 0 0 1px color-mix(in srgb, #fff 13%, transparent), inset 0 1px 0 rgb(255 255 255 / 20%) !important;
-  --n-pane-sheen: linear-gradient(
-    165deg,
-    color-mix(in srgb, #fff 11%, transparent),
-    transparent 34%,
-    transparent 80%,
-    color-mix(in srgb, #fff 6%, transparent)
-  ) !important;
-}
-
-:root[data-interface="beta"][data-glass="clear"]:not([data-reduce-effects]) [data-lensed] {
-  backdrop-filter: var(--beta-lens) blur(2px) saturate(1.5) !important;
-}
-
-:root[data-interface="beta"][data-glass="clear"]:not([data-reduce-effects]) [data-lensed="window"] {
-  backdrop-filter: var(--beta-lens) blur(9px) saturate(1.5) !important;
-}
-
-/* the page is seen through a bar: it is dimmed a little, so that the words stand out without a shadow of their own */
-:root[data-interface="beta"][data-theme="dark"][data-glass="clear"]:not([data-reduce-effects]) [data-lensed="bar"] {
-  backdrop-filter: var(--beta-lens) blur(3px) saturate(1.6) brightness(0.62) !important;
-}
-
-/* soft: a light milky pane that keeps the colours */
-:root[data-ui="nuvo"][data-interface="beta"][data-glass="blur"]:not([data-reduce-effects]) {
-  --float: color-mix(in srgb, color-mix(in srgb, var(--float-tint) 82%, #fff) 40%, transparent) !important;
-  --float-blur: blur(22px) saturate(1.9) brightness(0.92) !important;
-  --desktop-bar: color-mix(in srgb, color-mix(in srgb, var(--float-tint) 80%, #fff) 26%, transparent) !important;
-  --n-pane-sheen: linear-gradient(color-mix(in srgb, #fff 7%, transparent), transparent) !important;
-}
-
-/* no glass: solid flat panes, nothing behind them is read or blurred */
-:root[data-ui="nuvo"][data-interface="beta"][data-glass="none"]:not([data-reduce-effects]) {
+/* Solid tiles, like the bar at the bottom of the phone: no glass, no edges, a little of the song in the floating ones */
+:root[data-ui="nuvo"][data-interface="beta"] {
+  --tile: color-mix(in srgb, var(--n-ink) 8%, transparent);
+  --tile-hover: color-mix(in srgb, var(--n-ink) 13%, transparent);
+  --float-solid: var(--phone-tile) !important;
   --float: var(--float-solid) !important;
   --float-dense: var(--float-solid) !important;
   --float-blur: none !important;
   --n-pane: var(--float-solid) !important;
   --n-pane-sheen: linear-gradient(transparent, transparent) !important;
+  --n-pane-rim: 0 0 transparent !important;
+  --n-pane-shadow: 0 22px 50px -18px rgb(0 0 0 / 60%) !important;
+  --n-panel-rim: 0 0 transparent !important;
+  --n-panel-shadow-s: 0 18px 44px -18px rgb(0 0 0 / 70%) !important;
+  --n-tray: var(--tile) !important;
+  --n-tray-hover: var(--tile-hover) !important;
+  --n-tray-edge: 0 0 transparent !important;
   --desktop-bar: var(--float-solid) !important;
-  --desktop-edge: color-mix(in srgb, var(--n-ink) 9%, transparent) !important;
-  --n-panel-rim: inset 0 0 0 1px color-mix(in srgb, var(--n-ink) 9%, transparent) !important;
-  --n-tray-edge: inset 0 0 0 1px color-mix(in srgb, var(--n-ink) 5%, transparent) !important;
-  --n-drop: color-mix(in srgb, var(--n-control, var(--n-ink)) 24%, var(--float-solid)) !important;
-  --n-drop-rim: inset 0 0 0 1px color-mix(in srgb, var(--n-ink) 10%, transparent) !important;
-}
-
-/* solid panes stay near the dark page instead of standing out as grey plates */
-:root[data-ui="nuvo"][data-interface="beta"][data-glass="none"]:not([data-theme="light"], [data-black]) {
-  --float-solid: color-mix(in srgb, color-mix(in srgb, var(--float-tint) 45%, #0b0c10) 95%, var(--n-ink));
-}
-
-/* the samples in the settings go on showing what they are */
-:root[data-interface="beta"][data-glass="none"] :not([data-pane]),
-:root[data-interface="beta"][data-glass="none"] :is(*)::before,
-:root[data-interface="beta"][data-glass="none"] :is(*)::after {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-
-/* light runs along the edge of the glass after the pointer; without one it rests at the upper left */
-:root[data-ui="nuvo"][data-interface="beta"]:not([data-reduce-effects], [data-no-rim], [data-glass="none"])
-  :is([data-zone][data-lens], [data-pane-rim])::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  padding: 1.5px;
-  border-radius: inherit;
-  background:
-    radial-gradient(150px circle at var(--rim-x, 22%) var(--rim-y, 0px), rgb(255 255 255 / 92%), transparent 72%),
-    radial-gradient(420px circle at var(--rim-x, 22%) var(--rim-y, 0px), color-mix(in srgb, var(--beta-glow, var(--n-accent)) 74%, #fff), transparent 74%);
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-  opacity: 0.8;
-  pointer-events: none;
-}
-
-/* and a wide soft reflection lies on the pane itself */
-:root[data-ui="nuvo"][data-interface="beta"]:not([data-reduce-effects], [data-no-rim], [data-glass="none"])
-  :is([data-zone][data-lens], [data-pane-rim])::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-  background: radial-gradient(260px circle at var(--rim-x, 22%) var(--rim-y, 0px), rgb(255 255 255 / 13%), transparent 76%);
-  pointer-events: none;
+  --desktop-edge: transparent !important;
+  --n-drop: var(--n-ink) !important;
+  --n-on-drop: var(--n-field) !important;
+  --n-drop-rim: 0 0 transparent !important;
+  --n-pop: var(--float-solid) !important;
+  --n-pop-solid: var(--float-solid) !important;
+  --n-pop-blur: none !important;
+  --n-pane-blur: none !important;
+  --n-pane-thick: var(--float-solid) !important;
+  --n-panel-shadow: 0 28px 70px -24px rgb(0 0 0 / 70%) !important;
+  --n-lens: var(--tile-hover) !important;
+  --n-lens-shadow: 0 0 transparent !important;
+  --n-groove: 0 0 transparent !important;
+  --n-switch: color-mix(in srgb, var(--n-ink) 16%, transparent) !important;
+  --n-switch-hover: color-mix(in srgb, var(--n-ink) 22%, transparent) !important;
+  --n-knob: var(--n-ink) !important;
+  --n-knob-rim: 0 0 transparent !important;
+  --n-knob-held: var(--n-ink) !important;
+  --desktop-blur: none !important;
+  --desktop-dialog: var(--float-solid) !important;
 }
 
 /* covers lean towards the pointer */

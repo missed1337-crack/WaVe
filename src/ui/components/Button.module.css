@@ -3,12 +3,12 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  height: 32px;
-  padding: 0 16px;
+  height: 40px;
+  padding: 0 18px;
   border: 0;
-  border-radius: var(--n-r-pill);
-  font: 400 14px/normal var(--n-font);
-  letter-spacing: 0;
+  border-radius: 14px;
+  font: 640 14px/normal var(--n-font);
+  letter-spacing: -0.012em;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
@@ -35,9 +35,9 @@
 }
 
 .s {
-  height: 28px;
-  padding: 0 12px;
-  border-radius: var(--n-r-pill);
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 11px;
   font-size: 13px;
 }
 
@@ -55,12 +55,12 @@
 }
 
 .secondary {
-  background: var(--n-fill);
+  background: var(--tile);
   color: var(--n-ink);
 }
 
 .secondary:hover:not(:disabled) {
-  background: var(--n-fill-hover);
+  background: var(--tile-hover);
 }
 
 .secondary:focus-visible,
@@ -88,4 +88,3 @@
 :global(:root[data-interface="beta"]) .button { transition: transform 0.4s cubic-bezier(0.2, 1.6, 0.35, 1), background-color 0.2s, opacity 0.2s, box-shadow 0.3s; }
 :global(:root[data-interface="beta"]) .button:hover:not(:disabled) { transform: scale(1.04); }
 :global(:root[data-interface="beta"]) .button:active:not(:disabled) { transform: scale(0.94); }
-:global(:root[data-interface="beta"]) .primary:hover:not(:disabled) { opacity: 1; box-shadow: 0 0 26px color-mix(in srgb, var(--beta-glow, var(--n-ink)) 38%, transparent); }

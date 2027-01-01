@@ -55,7 +55,7 @@ afterEach(() => {
   act(() => root.unmount());
   host.remove();
   applyWindowVisibility(true);
-  useEffectsStore.setState({ reduce: false });
+  useEffectsStore.setState({ motion: "usual" });
   vi.restoreAllMocks();
 });
 
@@ -75,7 +75,7 @@ describe("Field", () => {
     act(() => usePageBackdropStore.setState({ coverUrl: "c1.jpg", options: { sky: "live" } }));
     expect(covers()).toEqual(["c1.jpg"]);
     expect(host.querySelector("[data-overlay]")).not.toBeNull();
-    act(() => useEffectsStore.setState({ reduce: true }));
+    act(() => useEffectsStore.setState({ motion: "none" }));
     expect(covers()).toEqual([]);
     expect(host.querySelector("[data-overlay]")).not.toBeNull();
   });
@@ -146,7 +146,7 @@ describe("Field", () => {
     expect(pause).toHaveBeenCalledTimes(1);
     act(() => applyWindowVisibility(true));
     expect(play).toHaveBeenCalledTimes(2);
-    act(() => useEffectsStore.setState({ reduce: true }));
+    act(() => useEffectsStore.setState({ motion: "none" }));
     expect(pause).toHaveBeenCalledTimes(2);
     expect(host.querySelector("video")).toBe(video);
   });

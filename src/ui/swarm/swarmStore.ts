@@ -23,9 +23,11 @@ interface Swarm {
   alive: boolean;
   /** The cover that lies at its place, so that the real picture may take over. */
   settled: string | null;
+  /** Something lies over the whole swarm, so nobody would see it move. */
+  covered: boolean;
 }
 
-export const useSwarm = create<Swarm>(() => ({ anchors: [], alive: false, settled: null }));
+export const useSwarm = create<Swarm>(() => ({ anchors: [], alive: false, settled: null, covered: false }));
 
 let ids = 0;
 

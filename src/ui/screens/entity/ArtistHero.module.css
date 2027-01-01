@@ -53,28 +53,24 @@
   inset: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 48px;
-  padding: 0 7px 0 20px;
+  gap: 4px;
+  height: 54px;
+  padding: 0 6px 0 22px;
   border-radius: 24px;
-  background: var(--n-pop);
-  -webkit-backdrop-filter: var(--n-pop-blur);
-  backdrop-filter: var(--n-pop-blur);
-  box-shadow: var(--n-panel-rim);
+  background: var(--float-solid);
   animation: arrive linear both;
   animation-timeline: --page-scroll;
   animation-range: calc(var(--n-hero) - 200px) calc(var(--n-hero) - 140px);
 }
 
-/* rounded like the strip, with the same 7 px gap on every side, so nothing reaches past its curved end */
 .strip > button,
 :global(:root[data-platform="android"]) .strip > button {
-  height: 34px;
-  border-radius: var(--n-r-pill);
+  height: 42px;
+  border-radius: 12px 18px 18px 12px;
 }
 
 .strip > button:last-child {
-  width: 34px;
+  width: 42px;
 }
 
 .slimName {
@@ -113,21 +109,46 @@
   text-align: start;
 }
 
-/* the row keeps to the page's edges: the labelled buttons share the width the round ones leave */
+/* the same strip of tiles as on a playlist */
+.foot > [data-buttons] > button {
+  min-width: 52px;
+  height: 52px;
+  border-radius: 12px;
+}
+
+.foot > [data-buttons] > button:first-child {
+  border-radius: 26px 12px 12px 26px;
+}
+
+.foot > [data-buttons] > button:last-child {
+  border-radius: 12px 26px 26px 12px;
+}
+
+.foot > [data-buttons] > button:not([data-primary]) {
+  background: var(--tile);
+  color: var(--n-ink);
+}
+
 :global(:root[data-platform="android"]) .foot > [data-buttons] {
-  justify-content: flex-start;
-  gap: 6px;
+  width: 100%;
 }
 
 :global(:root[data-platform="android"]) .foot > [data-buttons] > button {
-  flex: 0 0 44px;
+  flex: 0 0 58px;
+  height: 58px;
 }
 
 :global(:root[data-platform="android"]) .foot > [data-buttons] > button[data-label] {
   flex: 1 1 auto;
   min-width: 0;
   padding: 0 12px;
+  font-size: 16px;
 }
 
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .slim { top: calc(16px + var(--beta-top, 0px)); }
 :global(:root[data-interface="beta"]) .hero .name { font-weight: 600; letter-spacing: -0.065em; }
+
+/* four tiles in one line: there is no room for the icon of the long word */
+:global(:root[data-platform="android"]) .foot > [data-buttons] > button[data-label]:not([data-primary]) svg {
+  display: none;
+}

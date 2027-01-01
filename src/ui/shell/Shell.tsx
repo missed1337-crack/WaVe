@@ -58,9 +58,6 @@ import { ShareSheetHost } from "../sheets/ShareSheet";
 import { SourceSheetHost } from "../sheets/SourceSheet";
 import { NoteSheetHost } from "../sheets/NoteSheet";
 import { TrimSheetHost } from "../sheets/TrimSheet";
-import { SizeEditor } from "../sizes/SizeEditor";
-import { menuSpace, sizeSheet, useSizes, type Frame } from "../sizes/sizes";
-import { ArrangeLayer } from "../arrange/ArrangeLayer";
 import { useIconMotion } from "../icons/iconMotion";
 import { Island } from "./island/Island";
 import { useHistoryKeys, useScrollMemory } from "./history";
@@ -124,15 +121,11 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
   const gated = useGateStore((store) => store.locked);
   const trackLoaded = useSyncExternalStore(watchEngine, engineHasTrack, () => false);
   const side = useCustomizationStore((state) => state.navigation) === "side" && !phone;
-  const sizes = useSizes((state) => state.sizes);
-  const frame: Frame = { phone, side };
-  const space = menuSpace(side ? BETA_SIDE : 0, sizes, frame);
-  const tones = useSizes((state) => state.tones);
-  const sheet = sizeSheet(sizes, frame, space, tones);
+  const space = side ? BETA_SIDE : 0;
 
   const onKaraokeRoute = pathname === KARAOKE_PATH;
   const studioPhase = usePresence(useStudioOpen() && !phone);
-  const karaokeShown = fullscreen || onKaraokeRoute;
+  const karaokeShown = !phone && (fullscreen || onKaraokeRoute);
   const nowShown = nowOpen && trackLoaded && !gated;
   useUndoToast(trackLoaded && !karaokeShown && !gated);
 
@@ -145,7 +138,7 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
   useLayoutEffect(() => {
     const from = drawnSpace.current - space;
     drawnSpace.current = space;
-    if (from === 0 || reducedEffectsNow() || useSizes.getState().editing) return;
+    if (from === 0 || reducedEffectsNow()) return;
     for (const box of scroller.current?.parentElement?.querySelectorAll(BESIDE_RAIL) ?? []) {
       box.animate([{ transform: `translateX(${from}px)` }, { transform: "none" }], {
         duration: DURATION_MS.base,
@@ -201,6 +194,15 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
 
   // whoever goes to another page wants to see it
   useEffect(() => setNowOpen(false), [pathname, search, setNowOpen]);
+
+  // the page of the song is the whole player of a phone
+  useEffect(() => {
+    if (!phone) return;
+    if (onKaraokeRoute) return void navigate("/", STAY_IN_PLACE);
+    if (!fullscreen) return;
+    setFullscreen(false);
+    setNowOpen(true);
+  }, [fullscreen, onKaraokeRoute, navigate, setFullscreen, setNowOpen]);
 
   const onEntityPage = isEntityRoute(pathname);
   const escapeBack = useCallback(() => {
@@ -271,7 +273,6 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
       style={side ? ({ "--rail-space": `${space}px` } as CSSProperties) : undefined}
       onScroll={pinWindow}
     >
-      {sheet ? <style>{sheet}</style> : null}
       <Field />
       <Swarm />
       <Opening />
@@ -297,11 +298,9 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
       <LyricsToolsHost />
       <TourLayer />
       <BetaLayer />
-      <SizeEditor frame={frame} />
-      <ArrangeLayer panels={!phone} />
-      <KaraokeOverlay open={fullscreen} onClose={() => setFullscreen(false)} />
+      {phone ? null : <KaraokeOverlay open={fullscreen} onClose={() => setFullscreen(false)} />}
       {studioPhase ? <Studio phase={studioPhase} /> : null}
-      {!fullscreen && onKaraokeRoute ? (
+      {karaokeShown && !fullscreen ? (
         <div className={styles.karaoke} data-theme="dark">
           <Karaoke onClose={leaveKaraoke} />
         </div>

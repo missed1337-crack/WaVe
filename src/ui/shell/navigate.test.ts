@@ -23,7 +23,7 @@ function mountPage(): { animate: ReturnType<typeof vi.fn> } {
 
 afterEach(() => {
   document.body.replaceChildren();
-  useEffectsStore.setState({ reduce: false });
+  useEffectsStore.setState({ motion: "usual" });
 });
 
 describe("activeNav", () => {
@@ -83,7 +83,7 @@ describe("navigateWithTransition", () => {
 
   it("navigates at once while Reduce effects is on", () => {
     mockReducedMotion(false);
-    useEffectsStore.setState({ reduce: true });
+    useEffectsStore.setState({ motion: "none" });
     const { animate } = mountPage();
     const navigate = vi.fn();
     navigateWithTransition(navigate, "/search");

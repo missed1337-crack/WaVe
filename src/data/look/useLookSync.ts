@@ -16,7 +16,6 @@ export function useLookSync(): void {
   const accent = useLookStore((s) => s.accent);
   const light = useLight((s) => s.colour);
   const editing = useAppearanceStore((s) => s.draft !== null);
-  const clearPanels = useLookStore((s) => s.clearPanels);
   const coverGlow = useLookStore((s) => s.coverGlow);
   const black = useLookStore((s) => s.black) && !editing;
   const accentFromCover = useLookStore((s) => s.accentFromCover);
@@ -43,7 +42,7 @@ export function useLookSync(): void {
     if (custom) applyTokens(root, `custom:${custom.id}`, withAccent(themeTokens(custom, mode), editing ? null : accent, true), black && mode === "dark");
     else applyPresetTokens(root, preset, resolvePresetMode(preset, mode), accent, light, black);
     const updatePanels = (colour: string | null) => {
-      root.dataset.panels = clearPanels || /^#(?:fff|ffffff)$/i.test(accent ?? colour ?? "") ? "clear" : colour ? "tinted" : "default";
+      root.dataset.panels = /^#(?:fff|ffffff)$/i.test(accent ?? colour ?? "") ? "clear" : colour ? "tinted" : "default";
     };
     updatePanels(editing ? null : accent);
     if (accentFromCover && coverUrl) {
@@ -62,5 +61,5 @@ export function useLookSync(): void {
     return () => {
       cancelled = true;
     };
-  }, [presetId, mode, custom, editing, accent, light, accentFromCover, coverUrl, clearPanels, black]);
+  }, [presetId, mode, custom, editing, accent, light, accentFromCover, coverUrl, black]);
 }

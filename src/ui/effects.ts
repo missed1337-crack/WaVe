@@ -15,7 +15,6 @@ export type Motion = "none" | "little" | "usual" | "lots";
 export const MOTIONS: readonly Motion[] = ["none", "little", "usual", "lots"];
 
 interface Stored {
-  reduce: boolean;
   motion: Motion;
   fps: FrameCap;
   look: Look;
@@ -23,7 +22,6 @@ interface Stored {
 }
 
 interface EffectsState extends Stored {
-  setReduce(reduce: boolean): void;
   setMotion(motion: Motion): void;
   setFps(fps: FrameCap): void;
   setLook(look: Look): void;
@@ -33,16 +31,16 @@ interface EffectsState extends Stored {
 
 function stored(): Stored {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Record<keyof Stored, unknown>>;
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Record<keyof Stored | "reduce", unknown>>;
     return {
-      reduce: raw.reduce === true,
-      motion: MOTIONS.includes(raw.motion as Motion) ? (raw.motion as Motion) : "usual",
+      // «Less effects» was a switch of its own before 2.3
+      motion: raw.reduce === true ? "none" : MOTIONS.includes(raw.motion as Motion) ? (raw.motion as Motion) : "usual",
       fps: FRAME_CAPS.includes(raw.fps as FrameCap) ? (raw.fps as FrameCap) : 15,
       look: LOOKS.includes(raw.look as Look) ? (raw.look as Look) : "auto",
       lookAsked: raw.lookAsked === true,
     };
   } catch {
-    return { reduce: false, motion: "usual", fps: 15, look: "auto", lookAsked: false };
+    return { motion: "usual", fps: 15, look: "auto", lookAsked: false };
   }
 }
 
@@ -55,12 +53,11 @@ function keep(state: Stored): void {
 export const useEffectsStore = create<EffectsState>((set, get) => {
   const save = (change: Partial<Stored>) => {
     set(change);
-    const { reduce, motion, fps, look, lookAsked } = get();
-    keep({ reduce, motion, fps, look, lookAsked });
+    const { motion, fps, look, lookAsked } = get();
+    keep({ motion, fps, look, lookAsked });
   };
   return {
     ...stored(),
-    setReduce: (reduce) => save({ reduce }),
     setMotion: (motion) => save({ motion }),
     setFps: (fps) => save({ fps }),
     setLook: (look) => save({ look, lookAsked: true }),
@@ -97,7 +94,7 @@ const systemReduced = () => typeof matchMedia === "function" && matchMedia(REDUC
 
 export function useReducedEffects(): boolean {
   const system = useSyncExternalStore(watchSystem, systemReduced, () => false);
-  return useEffectsStore((state) => state.reduce || state.motion === "none") || system;
+  return useEffectsStore((state) => state.motion === "none") || system;
 }
 
 export function reducedEffectsNow(): boolean {
@@ -106,16 +103,14 @@ export function reducedEffectsNow(): boolean {
 
 /** The amount of motion that is really allowed now. */
 export function motionNow(): Motion {
-  const { reduce, motion } = useEffectsStore.getState();
-  return reduce || systemReduced() ? "none" : motion;
+  return systemReduced() ? "none" : useEffectsStore.getState().motion;
 }
 
 export function useEffectsMark(): boolean {
-  const reduced = useEffectsStore((state) => state.reduce);
   const motion = useEffectsStore((state) => state.motion);
   useEffect(() => {
-    document.documentElement.toggleAttribute("data-reduce-effects", reduced);
+    document.documentElement.toggleAttribute("data-reduce-effects", motion === "none");
     document.documentElement.dataset.motion = motion;
-  }, [reduced, motion]);
+  }, [motion]);
   return useReducedEffects();
 }

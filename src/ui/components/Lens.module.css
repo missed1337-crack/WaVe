@@ -1,8 +1,9 @@
-/* The selection is a drop of glass; the chosen label takes --n-on-drop.
+/* The selection is a tile of ink; the chosen label takes --n-on-drop. It has the shape of the button it lies in.
    Under the label, above the group's tray: the group isolates */
 .lens {
   position: absolute;
   inset: 0;
+  border-radius: inherit !important;
   z-index: -1;
   background: var(--n-drop);
   box-shadow: var(--n-drop-rim);

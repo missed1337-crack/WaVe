@@ -1,9 +1,7 @@
 import { phone } from "../../ports/platform";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type JSX } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { useArranged } from "../../arrange/arrange";
 import { Button } from "../../components/Button";
-import { Drop } from "../../components/Drop";
 import { EmptyState } from "../../components/EmptyState";
 import { Enter } from "../../components/Enter";
 import { Menu, type MenuItem } from "../../components/Menu";
@@ -51,6 +49,7 @@ import { LibraryList } from "./LibraryList";
 import { LocalFiles } from "../local/LocalFiles";
 import { groupAlbums } from "../local/albums";
 import look from "../look.module.css";
+import { reveal } from "../reveal";
 import { MediaRowPlaceholder } from "../MediaRow";
 import { SearchField } from "../SearchField";
 import { useAddMusicFolder } from "../local/addMusic";
@@ -256,11 +255,6 @@ export function Library(): JSX.Element {
     navigateWithTransition(navigate, entry.href);
   };
 
-  const arranged = useArranged(
-    "library",
-    LIBRARY_TABS.map((id) => ({ id, label: t(`ui.library.tab_${id}`) })),
-    (item) => item.id,
-  );
   const libraryEmpty = entries.length <= 1 && (entries[0]?.count ?? 0) === 0;
   const filtering = deferredQuery.trim() !== "";
   const clearFilter = () => {
@@ -333,61 +327,54 @@ export function Library(): JSX.Element {
       <Enter index={0} screen="library">
         <h1 className={styles.title}>{t("ui.library.title")}</h1>
         <div className={styles.bar}>
-          <div className={`${look.words} ${styles.tabs}`} role="tablist" aria-label={t("ui.library.tabs")} data-tour="library-tabs" data-arrange="library">
-            <Drop at={tab} axis="x" className={look.bead} />
-            {arranged.items.map((item) => (
+          <div className={`${look.words} ${styles.tabs}`} role="tablist" aria-label={t("ui.library.tabs")} data-tour="library-tabs" onClick={reveal}>
+            {LIBRARY_TABS.map((id) => (
               <button
-                key={item.id}
+                key={id}
                 type="button"
                 role="tab"
-                aria-selected={item.id === tab}
-                className={look.tab}
-                {...arranged.marks(item.id)}
+                aria-selected={id === tab}
                 onClick={() => {
-                  setTab(item.id);
+                  setTab(id);
                   setOpenAlbum(null);
                 }}
               >
-                {item.label}
+                {t(`ui.library.tab_${id}`)}
               </button>
             ))}
           </div>
           <div className={styles.tools}>
-            <div ref={filterRef} className={styles.filter}>
-              <SearchField value={query} onChange={setQuery} placeholder={phone ? t("ui.nav.search") : t(`library.search_${tab}`)} clearLabel={t("ui.clear")} />
-            </div>
-            <button
-              type="button"
-              className={styles.drop}
-              aria-label={t("ui.library.sort.label", { order: t(`ui.library.sort.${sort}`) })}
-              title={t("ui.library.sort.label", { order: t(`ui.library.sort.${sort}`) })}
-              aria-haspopup="menu"
-              aria-expanded={sortAnchor !== null}
-              onClick={(event) => setSortAnchor(sortAnchor ? null : event.currentTarget)}
-            >
-              <Icon name="sort-lines" size={18} />
-              <span className={styles.sortName}>{t(`ui.library.sort.${sort}`)}</span>
-            </button>
-            {tab === "local" ? null : phone ? (
+            <div className={styles.capsule}>
               <button
                 type="button"
                 className={styles.drop}
-                aria-label={t(view === "grid" ? "ui.library.view_list" : "ui.library.view_grid")}
-                onClick={() => changeView(view === "grid" ? "list" : "grid")}
+                aria-label={t("ui.library.sort.label", { order: t(`ui.library.sort.${sort}`) })}
+                title={t("ui.library.sort.label", { order: t(`ui.library.sort.${sort}`) })}
+                aria-haspopup="menu"
+                aria-expanded={sortAnchor !== null}
+                onClick={(event) => setSortAnchor(sortAnchor ? null : event.currentTarget)}
               >
-                <Icon name={view === "grid" ? "list" : "grid"} size={18} />
+                <Icon name="sort-lines" size={phone ? 20 : 18} />
+                <span className={styles.sortName}>{t(`ui.library.sort.${sort}`)}</span>
               </button>
-            ) : (
-              <div className={styles.views}>
-                <Drop at={view} axis="x" className={styles.bead} />
-                {(["grid", "list"] as const).map((id) => (
-                  <button key={id} type="button" aria-label={t(`ui.library.view_${id}`)} aria-pressed={view === id} onClick={() => changeView(id)}>
-                    <Icon name={id} size={16} />
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className={styles.actions}>
+              {tab === "local" ? null : phone ? (
+                <button
+                  type="button"
+                  className={styles.drop}
+                  aria-label={t(view === "grid" ? "ui.library.view_list" : "ui.library.view_grid")}
+                  onClick={() => changeView(view === "grid" ? "list" : "grid")}
+                >
+                  <Icon name={view === "grid" ? "list" : "grid"} size={20} />
+                </button>
+              ) : (
+                <div className={styles.views}>
+                  {(["grid", "list"] as const).map((id) => (
+                    <button key={id} type="button" aria-label={t(`ui.library.view_${id}`)} aria-pressed={view === id} onClick={() => changeView(id)}>
+                      <Icon name={id} size={16} />
+                    </button>
+                  ))}
+                </div>
+              )}
               <button
                 type="button"
                 className={styles.drop}
@@ -399,7 +386,7 @@ export function Library(): JSX.Element {
                   setMoreOpen(true);
                 }}
               >
-                <Icon name="more" size={18} />
+                <Icon name="more" size={phone ? 20 : 18} />
               </button>
               {!phone && tab !== "local" ? (
                 <button
@@ -413,22 +400,24 @@ export function Library(): JSX.Element {
                   <Icon name="import" size={18} />
                 </button>
               ) : null}
-              {tab === "all" || tab === "playlists" ? (
-                <button
-                  type="button"
-                  className={styles.create}
-                  aria-label={t("ui.library.create_playlist")}
-                  title={t("ui.library.create_playlist")}
-                  data-tour="new-playlist"
-                  onClick={() => useModalStore.getState().openCreatePlaylist()}
-                >
-                  <span className={styles.plus}>
-                    <Icon name="add" size={18} />
-                  </span>
-                  <span className={styles.createLabel}>{t("ui.library.create_playlist")}</span>
-                </button>
-              ) : null}
             </div>
+            <div ref={filterRef} className={styles.filter}>
+              <SearchField value={query} onChange={setQuery} placeholder={phone ? t("ui.nav.search") : t(`library.search_${tab}`)} clearLabel={t("ui.clear")} />
+            </div>
+            {tab === "all" || tab === "playlists" ? (
+              <button
+                type="button"
+                className={styles.create}
+                aria-label={t("ui.library.create_playlist")}
+                title={t("ui.library.create_playlist")}
+                data-tour="new-playlist"
+                onClick={() => useModalStore.getState().openCreatePlaylist()}
+              >
+                <span className={styles.plus}>
+                  <Icon name="add" size={phone ? 24 : 20} />
+                </span>
+              </button>
+            ) : null}
           </div>
         </div>
       </Enter>

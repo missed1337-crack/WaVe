@@ -15,8 +15,6 @@
   scrollbar-width: none;
   border-radius: 18px;
   background: var(--n-pop);
-  -webkit-backdrop-filter: var(--n-pop-blur);
-  backdrop-filter: var(--n-pop-blur);
   box-shadow: var(--n-panel-shadow-s);
   color: var(--n-ink);
   outline: none;
@@ -238,8 +236,6 @@
   max-height: min(68dvh, calc(100dvh - 24px - var(--sys-top, 0px) - var(--sys-bottom, 0px)));
   border-radius: 21px;
   background: var(--n-pane-sheen), var(--n-pane-thick);
-  -webkit-backdrop-filter: var(--n-pane-blur);
-  backdrop-filter: var(--n-pane-blur);
 }
 
 :global(:root[data-platform="android"]) .item {

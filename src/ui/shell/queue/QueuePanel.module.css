@@ -1,116 +1,280 @@
+/* What plays next: tiles one under another, the song that plays now is the white one.
+   On a computer a pane at the right edge, on a phone a sheet over the page */
 .panel {
-  composes: panel from "../../components/Popover.module.css";
-  --radius: var(--queue-radius);
-  background: var(--float);
-  backdrop-filter: var(--n-pane-blur);
-  --from: calc(100% - 1px) 0 0 calc(100% - 44px);
   position: fixed;
-  top: 60px;
-  right: 8px;
-  bottom: calc(78px + 10px);
+  top: 64px;
+  right: 14px;
+  bottom: 98px;
   z-index: 40;
   display: flex;
-  width: var(--queue-width);
   flex-direction: column;
+  box-sizing: border-box;
+  width: min(var(--queue-width), calc(100vw - 28px));
+  overflow: hidden;
+  border-radius: var(--queue-radius);
+  background: var(--phone-tile);
+  box-shadow: 0 30px 70px -30px rgb(0 0 0 / 85%);
+  color: var(--n-ink);
+  outline: none;
+  font-family: var(--n-font);
+  transform-origin: 100% 100%;
+  transition: background-color 0.8s;
+  animation: queue-in 0.62s cubic-bezier(0.18, 1.18, 0.32, 1) backwards;
+}
+
+:global(:root[data-nav="top"]) .panel {
+  top: 82px;
+}
+
+.panel[data-state="out"] {
+  animation: queue-out var(--n-t-quick) var(--n-ease-in) both;
+  pointer-events: none;
+}
+
+@keyframes queue-in {
+  from {
+    opacity: 0;
+    scale: 0.9;
+    translate: 60px 40px;
+  }
+}
+
+@keyframes queue-out {
+  to {
+    opacity: 0;
+    scale: 0.95;
+    translate: 40px 20px;
+  }
 }
 
 .head {
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 12px 10px 4px 16px;
+  gap: 4px;
+  padding: 20px 14px 14px 24px;
+}
+
+.names {
+  flex: 1;
+  min-width: 0;
 }
 
 .title {
-  flex: 1;
   margin: 0;
-  font: var(--n-type-heading);
-  letter-spacing: var(--n-track-title);
+  font: 780 32px/1.05 var(--n-font);
+  letter-spacing: -0.05em;
+}
+
+.ahead {
+  margin: 5px 0 0;
+  overflow: hidden;
+  color: var(--n-ink-2);
+  font: 500 13px/1.25 var(--n-font);
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clear,
+.head .close {
+  flex: none;
+  height: 46px;
+  border: 0;
+  background: color-mix(in srgb, var(--n-ink) 9%, transparent);
+  color: var(--n-ink);
+  transition:
+    border-radius 0.45s cubic-bezier(0.2, 1.4, 0.35, 1),
+    background-color 0.25s,
+    color 0.25s,
+    opacity 0.25s,
+    scale 0.4s cubic-bezier(0.2, 1.6, 0.35, 1);
+}
+
+.clear {
+  padding: 0 16px 0 19px;
+  border-radius: 23px 12px 12px 23px;
+  font: 650 14px/1 var(--n-font);
+  letter-spacing: -0.02em;
+}
+
+.head .close {
+  width: 50px;
+  border-radius: 12px 23px 23px 12px;
+}
+
+:is(.clear, .head .close):active {
+  scale: 0.92;
+}
+
+@media (hover: hover) {
+  :is(.clear, .head .close):not(:disabled):hover {
+    background: var(--n-ink);
+    color: var(--n-field);
+  }
+
+  .clear:not(:disabled):hover {
+    border-radius: 23px;
+  }
+
+  .head .close:hover {
+    border-radius: 23px;
+  }
+}
+
+.clear:disabled {
+  opacity: 0.35;
 }
 
 .scroll {
   flex: 1;
   overflow-y: auto;
-  padding: 2px 6px 10px;
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
+  padding: 2px 12px 18px;
+  overscroll-behavior: contain;
+  mask-image: linear-gradient(to bottom, transparent, #000 10px, #000 calc(100% - 34px), transparent);
+}
+
+.history,
+.then {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  margin: 0 0 4px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 24px;
+  color: var(--n-ink);
+  font: 620 14.5px/1.25 var(--n-font);
+  letter-spacing: -0.02em;
 }
 
 .history {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  box-sizing: border-box;
-  width: 100%;
-  height: 32px;
-  margin-bottom: 2px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--n-ink-2);
-  font: var(--n-type-caption);
-  letter-spacing: var(--n-track-caption);
+  background: color-mix(in srgb, var(--n-ink) 5%, transparent);
   cursor: pointer;
   transition:
-    background-color var(--n-t-quick) var(--n-ease-out),
-    color var(--n-t-quick) var(--n-ease-out),
-    transform var(--n-t-instant) var(--n-ease-out);
+    border-radius 0.45s cubic-bezier(0.2, 1.4, 0.35, 1),
+    background-color 0.25s,
+    scale 0.4s cubic-bezier(0.2, 1.6, 0.35, 1);
+}
+
+.history[aria-expanded="true"] {
+  border-radius: 24px 24px 14px 14px;
 }
 
 .history:hover,
 .history:focus-visible {
   outline: none;
-  background: var(--n-hover);
-  color: var(--n-ink);
+  background: color-mix(in srgb, var(--n-ink) 12%, transparent);
 }
 
 .history:active {
-  transform: scale(0.985);
+  scale: 0.98;
 }
 
 .count {
   flex: 1;
-  color: var(--n-ink-3);
-  font: var(--n-type-numeral);
+  color: var(--n-ink-2);
   font-variant-numeric: tabular-nums;
-  text-align: left;
+  text-align: start;
 }
 
 .chevron {
-  color: var(--n-ink-3);
-  transform: rotate(-90deg);
-  transition: transform 180ms var(--n-ease-out);
+  color: var(--n-ink-2);
+  rotate: -90deg;
+  transition: rotate 0.45s cubic-bezier(0.2, 1.5, 0.35, 1);
 }
 
 .history[aria-expanded="true"] .chevron {
-  transform: rotate(0deg);
+  rotate: 0deg;
 }
 
 .list {
   position: relative;
 }
 
+/* a place for a tile and the gap under it: the reordering counts in places */
 .item {
-  display: flex;
-  align-items: center;
+  box-sizing: border-box;
   height: var(--row);
-  border-radius: 14px;
-  transition: transform 180ms var(--n-ease-out);
+  padding-bottom: 4px;
+  transition: transform 0.38s cubic-bezier(0.2, 1.3, 0.35, 1);
 }
 
-.item[data-current] {
-  background: color-mix(in srgb, var(--n-ink) 6%, transparent);
+.item > .row {
+  gap: 13px;
+  height: 100%;
+  padding: 0 10px 0 7px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--n-ink) 7%, transparent);
+  transition:
+    border-radius 0.5s cubic-bezier(0.2, 1.4, 0.35, 1),
+    background-color 0.25s,
+    color 0.25s,
+    scale 0.4s cubic-bezier(0.2, 1.6, 0.35, 1);
+}
+
+.item:first-child > .row {
+  border-start-start-radius: 24px;
+  border-start-end-radius: 24px;
+}
+
+.item:last-child > .row {
+  border-end-start-radius: 24px;
+  border-end-end-radius: 24px;
+}
+
+.item > .row:is(:hover, :focus-within) {
+  background: color-mix(in srgb, var(--n-ink) 13%, transparent);
+}
+
+.item > .row:active {
+  scale: 0.985;
+}
+
+/* title and artist */
+.row > span:nth-child(2) {
+  gap: 1px;
+}
+
+.row > span:nth-child(2) > span:last-child {
+  font: 500 13px/1.3 var(--n-font);
+  letter-spacing: -0.01em;
+}
+
+.row > span:nth-child(2) > span:first-child,
+.row > span:nth-child(2) > span:first-child > span:first-child {
+  font: 680 15.5px/1.3 var(--n-font);
+  letter-spacing: -0.025em;
+}
+
+/* what plays now is cut out of the ink */
+.item[data-current] > .row.row {
+  --n-accent: var(--n-field);
+  --artist-link-ink: var(--n-field);
+  border-radius: 24px;
+  background: var(--n-ink);
+  color: var(--n-field);
+}
+
+.item[data-current] .row :is(span, button, a, svg) {
+  color: var(--n-field);
+}
+
+.item[data-current] .row > span:nth-child(2) > span:last-child,
+.item[data-current] .row > span:last-child {
+  color: color-mix(in srgb, var(--n-field) 66%, transparent);
 }
 
 .item[data-played] {
   opacity: 0.5;
   transition:
-    opacity var(--n-t-quick) var(--n-ease-out),
-    transform 180ms var(--n-ease-out);
+    opacity 0.25s,
+    transform 0.38s cubic-bezier(0.2, 1.3, 0.35, 1);
 }
 
-.item[data-played]:hover,
-.item[data-played]:focus-within {
+.item[data-played]:is(:hover, :focus-within) {
   opacity: 1;
 }
 
@@ -118,22 +282,77 @@
   cursor: grabbing;
 }
 
+/* the lifted tile */
 .item[data-dragging] {
   position: relative;
   z-index: 1;
-  background: var(--n-pop-solid);
-  box-shadow: var(--n-panel-shadow-s);
   opacity: 1;
   transition: none;
 }
 
-.then {
+.item[data-dragging] > .row {
+  border-radius: 26px;
+  box-shadow: 0 20px 40px -14px rgb(0 0 0 / 70%);
+  scale: 1.03;
+}
+
+.item[data-dragging]:not([data-current]) > .row {
+  background: color-mix(in srgb, var(--n-ink) 18%, var(--n-deep));
+}
+
+/* the song that plays moves on its own cover */
+.cover {
+  position: relative;
+  display: grid;
+}
+
+.bars {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 10px 10px 2px;
-  color: var(--n-ink-3);
-  font: var(--n-type-caption);
+  justify-content: center;
+  gap: 3px;
+  border-radius: 15px;
+  background: rgb(0 0 0 / 0.5);
+}
+
+.bars > i {
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: #fff;
+  scale: 1 0.3;
+  transition: scale 0.4s var(--n-ease-out);
+}
+
+.bars[data-playing] > i {
+  animation: bar 0.9s ease-in-out infinite alternate;
+}
+
+.bars > i:nth-child(2) {
+  animation-duration: 0.62s !important;
+  animation-delay: -0.3s !important;
+}
+
+.bars > i:nth-child(3) {
+  animation-duration: 0.78s !important;
+  animation-delay: -0.55s !important;
+}
+
+@keyframes bar {
+  from {
+    scale: 1 0.25;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+
+.then {
+  margin: 6px 0 0;
+  background: none;
+  color: var(--n-ink-2);
 }
 
 .then span {
@@ -144,112 +363,112 @@
 
 .empty {
   margin: 0;
-  padding: 48px 24px;
-  color: var(--n-ink-3);
-  font: var(--n-type-body);
+  padding: 56px 24px;
+  color: var(--n-ink);
+  font: 720 24px/1.15 var(--n-font);
+  letter-spacing: -0.04em;
   text-align: center;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .panel[data-fresh] .item {
-    animation: rise var(--n-t-entrance) var(--n-ease-out) both;
-    animation-delay: calc(var(--n-t-base) + var(--i) * var(--n-stagger) / 2);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .item,
-  .chevron {
-    transition: none;
-  }
+.panel[data-fresh] :is(.item, .history, .then) {
+  animation: rise 0.6s cubic-bezier(0.18, 1.25, 0.32, 1) backwards;
+  animation-delay: calc(90ms + var(--i, 0) * var(--n-stagger) / 2);
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    translate: 0 46px;
+    scale: 0.94;
   }
 }
 
-/* On a phone the same card comes up from below: rounded, over the page, pulled down to close */
+/* On a phone the sheet comes up from below, over the page, and is pulled down to close */
 :global(:root[data-platform="android"]) .panel {
-  --shift: 60px;
-  inset: calc(var(--sys-top, 0px) + 10px) 8px calc(var(--sys-bottom, 0px) + 8px);
+  inset: calc(var(--sys-top, 0px) + 8px) 6px calc(var(--sys-bottom, 0px) + 6px);
   z-index: 80;
-  box-sizing: border-box;
   width: auto;
-  overflow: hidden;
-  border-radius: 28px;
-  background: var(--n-pane-sheen), var(--float-dense);
-  -webkit-backdrop-filter: var(--n-pane-blur);
-  backdrop-filter: var(--n-pane-blur);
+  border-radius: 38px;
+  box-shadow: none;
+  transform-origin: 50% 100%;
+  animation-name: sheet-in;
+}
+
+:global(:root[data-platform="android"]) .panel[data-state="out"] {
+  animation-name: sheet-out;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+    translate: 0 30%;
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    opacity: 0;
+    scale: 0.97;
+    translate: 0 14%;
+  }
 }
 
 :global(:root[data-platform="android"]) .head {
   position: relative;
+  padding: 30px 14px 16px 22px;
   touch-action: none;
-  padding: 18px 8px 6px 20px;
 }
 
 :global(:root[data-platform="android"]) .head::before {
-  position: absolute;
-  top: 8px;
-  left: 50%;
-  width: 38px;
-  height: 4px;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--n-ink) 28%, transparent);
   content: "";
-  transform: translateX(-50%);
-}
-
-:global(:root[data-platform="android"]) .head button {
-  min-width: 44px;
-  min-height: 44px;
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 44px;
+  height: 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--n-ink) 26%, transparent);
+  translate: -50%;
 }
 
 :global(:root[data-platform="android"]) .title {
-  font-size: 20px;
+  font-size: 40px;
 }
 
-:global(:root[data-platform="android"]) .scroll {
-  padding: 2px 8px 14px;
+:global(:root[data-platform="android"]) .ahead {
+  font-size: 14px;
 }
 
-:global(:root[data-platform="android"]) .history {
-  height: 40px;
-  margin-bottom: 4px;
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--n-ink) 6%, transparent);
+:global(:root[data-platform="android"]) .item > .row {
+  padding: 0 4px 0 8px;
 }
 
-:global(:root[data-platform="android"]) .item {
-  border-radius: 18px;
+:global(:root[data-platform="android"]) .row > span:nth-child(2) > span:first-child,
+:global(:root[data-platform="android"]) .row > span:nth-child(2) > span:first-child > span:first-child {
+  font-size: 16.5px;
 }
 
-:global(:root[data-platform="android"]) .item[data-current] {
-  background: color-mix(in srgb, var(--n-accent) 20%, transparent);
+:global(:root[data-platform="android"]) .row > span:nth-child(2) > span:last-child {
+  font-size: 14px;
 }
 
-/* the row under a finger must not keep a second plate */
-:global(:root[data-platform="android"]) .item > [role="button"] {
-  height: 100%;
-  border-radius: inherit;
-  background: transparent;
+:global(:root[data-platform="android"]) .bars {
+  border-radius: 17px;
 }
 
 /* as on a computer: the length closes the text, the menu stands at the edge */
-:global(:root[data-platform="android"]) .item > [role="button"] > span:last-child {
+:global(:root[data-platform="android"]) .row > span:last-child {
   order: 1;
 }
 
-:global(:root[data-platform="android"]) .item > [role="button"] > span:nth-last-child(2) {
+:global(:root[data-platform="android"]) .row > span:nth-last-child(2):not(:nth-child(2)) {
   order: 2;
 }
 
-:global(:root[data-platform="android"]) .item button[aria-label] {
-  min-width: 36px;
-  min-height: 44px;
+:global(:root[data-platform="android"]) .row button[aria-label] {
+  min-width: 40px;
+  min-height: 48px;
 }
 
 /* under the queue, over the player: the shared scrim lies above both */
@@ -257,8 +476,8 @@
   position: fixed;
   inset: 0;
   z-index: 79;
-  background: rgba(0, 0, 0, 0.5);
-  animation: shade-in var(--n-t-base) var(--n-ease-out) both;
+  background: rgb(0 0 0 / 0.6);
+  animation: shade-in 0.4s var(--n-ease-out) both;
 }
 
 .shade[data-state="out"] {
@@ -277,6 +496,15 @@
   }
 }
 
-:global(:root[data-interface="beta"]:not([data-platform="android"])) .panel { bottom: 98px; }
-:global(:root[data-interface="beta"]:not([data-platform="android"])) .panel { top: 64px; right: 14px; }
-:global(:root[data-interface="beta"]:not([data-platform="android"]) [data-nav="top"]) .panel { top: 82px; }
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .panel[data-fresh] :is(.item, .history, .then),
+  .bars > i {
+    animation: none !important;
+  }
+
+  .item,
+  .chevron {
+    transition: none;
+  }
+}

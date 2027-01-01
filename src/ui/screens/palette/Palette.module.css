@@ -1,4 +1,3 @@
-/* The field has no backdrop of its own: it sits on the blurred cover field, so a tint reads as glass at no GPU cost */
 .field {
   display: flex;
   align-items: center;
@@ -8,8 +7,7 @@
   height: 38px;
   padding: 0 10px 0 14px;
   border-radius: var(--n-r-pill);
-  background: var(--desktop-bar);
-  box-shadow: inset 0 0 0 1px var(--desktop-edge);
+  background: var(--tile);
   color: var(--n-ink-3);
   cursor: text;
   transition:
@@ -18,11 +16,11 @@
 }
 
 .field:hover {
-  background: var(--desktop-dialog);
+  background: var(--tile-hover);
 }
 
 .field[data-open] {
-  background: var(--desktop-dialog);
+  background: var(--tile-hover);
   color: var(--n-ink-2);
 }
 
@@ -67,15 +65,12 @@
   z-index: 900;
 }
 
-/* Glass: the one backdrop filter on screen while the palette is open */
 .panel {
   box-sizing: border-box;
   overflow: hidden;
-  border: 1px solid var(--desktop-edge);
+  border: 0;
   border-radius: 24px;
   background: var(--desktop-dialog);
-  -webkit-backdrop-filter: var(--desktop-blur);
-  backdrop-filter: var(--desktop-blur);
   box-shadow: 0 16px 48px -16px #0005;
   color: var(--n-ink);
   animation: drop 360ms cubic-bezier(.2,.8,.2,1) both;
@@ -135,34 +130,35 @@
 
 .filters {
   display: flex;
-  height: 28px;
-  margin: 2px 0 4px;
+  gap: 14px;
+  height: 34px;
+  margin: 4px 9px 6px;
   overflow-x: auto;
   scrollbar-width: none;
-  isolation: isolate;
 }
 
 .filter {
   position: relative;
   flex: none;
-  height: 28px;
-  padding: 0 9px;
+  height: 34px;
+  padding: 0;
   border: 0;
-  border-radius: 14px;
+  border-radius: 6px;
   background: none;
-  color: var(--n-ink-3);
-  font: 500 12.5px/28px var(--n-font);
+  color: color-mix(in srgb, var(--n-ink) 36%, transparent);
+  font: 620 17px/34px var(--n-font);
+  letter-spacing: -0.025em;
   white-space: nowrap;
   cursor: pointer;
   transition: color 150ms var(--n-ease-out);
 }
 
 .filter:hover {
-  color: var(--n-ink);
+  color: color-mix(in srgb, var(--n-ink) 66%, transparent);
 }
 
 .filter[aria-pressed="true"] {
-  color: var(--n-on-drop);
+  color: var(--n-ink);
 }
 
 .unseen {
@@ -402,7 +398,6 @@
 @container (max-width: 325px) {
   .field > .keys { display: none; }
 }
-
 
 @media(prefers-reduced-motion:no-preference) {
   .field[data-phase="in"] { animation:unfold .32s cubic-bezier(.2,.8,.2,1) backwards; }

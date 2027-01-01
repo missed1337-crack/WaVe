@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { css, dyeOf, sourceOf, type Dye, type Lch } from "../dye";
 import { coverSrc } from "../ports/covers";
 import { usePlayingCover } from "../ports/player";
+import { useCustomizationStore } from "../ports/settings";
 import { useLook } from "../ports/theme";
 
 const SAMPLE_PX = 64;
@@ -30,7 +31,9 @@ async function sourceOfCover(url: string): Promise<Lch | null> {
 
 /** Reads the cover of every song that starts and hands its colours to the styles as --song-… */
 export function useSongColours(): void {
-  const cover = usePlayingCover();
+  const wanted = useCustomizationStore((state) => state.coverGlow);
+  const playing = usePlayingCover();
+  const cover = wanted ? playing : undefined;
   const { mode, black } = useLook();
   const source = useSongColour((state) => state.source);
   useEffect(() => {
