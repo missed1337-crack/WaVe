@@ -12,7 +12,7 @@ import {
   type NotchSettings,
   type NotchState,
 } from "./contracts";
-import { ISLAND_SIZES, grownRect, islandPath, islandRect, islandSizes, pageSize } from "./lib/geometry";
+import { ISLAND_SIZES, grownRect, islandPath, islandRect, islandSizes } from "./lib/geometry";
 import { MORPH_SPRING, simulateSpring, springEasing } from "./lib/spring";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
@@ -211,14 +211,12 @@ describe("NotchApp", () => {
     click(button("Next"));
     click(button("Previous"));
     click(button("Like"));
-    click(button("Dislike"));
-    click(host.querySelector(".expanded .now-title")!);
+    click(host.querySelector(".song-names")!);
     expect(harness.api.notchAction.mock.calls.map(([action]) => action)).toEqual([
       { type: "togglePlay" },
       { type: "next" },
       { type: "prev" },
       { type: "like" },
-      { type: "dislike" },
       { type: "focusApp" },
     ]);
     expect(mode()).toBe("expanded");
@@ -325,8 +323,9 @@ describe("NotchApp", () => {
   });
 
   const view = () => host.querySelector<HTMLElement>(".expanded")!.dataset.view;
-  const cover = () => host.querySelector<HTMLButtonElement>(".deck-cover")!;
-  const sheets = () => host.querySelectorAll('.sheet[data-on="true"]').length;
+  const words = () => [...host.querySelectorAll<HTMLElement>(".word")];
+  const names = () => words().map((word) => word.textContent);
+  const go = (name: string) => click(words().find((word) => word.textContent === name)!);
   const flip = (deltaX: number) => {
     act(() => island().dispatchEvent(new WheelEvent("wheel", { deltaX, bubbles: true })));
     advance(300);
@@ -345,31 +344,25 @@ describe("NotchApp", () => {
     await mount();
     harness.pushLyrics(LYRICS);
     await expand(harness, makeState({ positionMs: 900, sampledAt: Date.now() }));
-    click(cover());
-    const current = () => host.querySelector('.lyrics-line[data-current="true"]')?.textContent;
+    go("Lyrics");
+    const current = () => host.querySelector('.lyrics-line[data-part="now"]')?.textContent;
     expect(current()).toBe("a");
     advance(100);
     expect(current()).toBe("b");
   });
 
-  it("the cover opens the next page, then leads back, and names both", async () => {
+  it("the words at the top lead from page to page", async () => {
     const harness = installApi({ state: null, lyrics: null, settings: DEFAULT_NOTCH_SETTINGS });
     await mount();
     harness.pushLyrics(LYRICS);
     await expand(harness, makeState({ upNext: UP_NEXT }));
-    expect(sheets()).toBe(2);
-    expect(cover().getAttribute("aria-label")).toBe("Show Lyrics");
-    click(cover());
-    expect(view()).toBe("lyrics");
-    expect(sheets()).toBe(1);
-    expect(cover().getAttribute("aria-label")).toBe("Back to the song");
-    click(host.querySelector(".deck-next")!);
+    expect(names()).toEqual(["Song", "Lyrics", "Up next"]);
+    go("Up next");
     expect(view()).toBe("upNext");
-    expect(sheets()).toBe(0);
-    expect(host.querySelector(".deck-next")!.textContent).toBe("Lyrics");
-    click(host.querySelector(".deck-next")!);
+    expect(words().map((word) => word.hasAttribute("aria-current"))).toEqual([false, false, true]);
+    go("Lyrics");
     expect(view()).toBe("lyrics");
-    click(cover());
+    go("Song");
     expect(view()).toBe("now");
     expect(harness.api.notchAction).not.toHaveBeenCalled();
   });
@@ -379,14 +372,12 @@ describe("NotchApp", () => {
     await mount();
     harness.pushLyrics({ ...LYRICS, trackId: "other" });
     await expand(harness);
-    expect(sheets()).toBe(0);
+    expect(names()).toEqual(["Song"]);
     flip(60);
     expect(view()).toBe("now");
-    click(cover());
-    expect(harness.api.notchAction).toHaveBeenLastCalledWith({ type: "focusApp" });
 
     harness.pushState(makeState({ upNext: UP_NEXT }));
-    expect(sheets()).toBe(1);
+    expect(names()).toEqual(["Song", "Up next"]);
     flip(60);
     expect(view()).toBe("upNext");
 
@@ -398,36 +389,19 @@ describe("NotchApp", () => {
     expect(view()).toBe("now");
   });
 
-  it("each page has its own height and the input shape follows it", async () => {
+  it("the open island keeps its size on every page", async () => {
     const harness = installApi({ state: null, lyrics: null, settings: DEFAULT_NOTCH_SETTINGS });
     await mount();
     harness.pushLyrics(LYRICS);
-    await expand(harness);
+    await expand(harness, makeState({ upNext: UP_NEXT }));
     advance(MORPH_MS);
-    const path = () => host.querySelector("svg path")!.getAttribute("d");
-    click(cover());
-    const lyrics = pageSize(ISLAND_SIZES.expanded, "lyrics");
-    expect(path()).toBe(islandPath(lyrics));
-    expect(harness.api.notchSetShape).toHaveBeenLastCalledWith(grownRect(ISLAND_SIZES.expanded, lyrics, OVERSHOOT));
-    advance(MORPH_MS);
-    expect(harness.api.notchSetShape).toHaveBeenLastCalledWith(islandRect(lyrics));
-  });
-
-  it("waits for a pointer that a shrinking page left outside", async () => {
-    const harness = installApi({ state: null, lyrics: null, settings: DEFAULT_NOTCH_SETTINGS });
-    await mount();
-    harness.pushLyrics(LYRICS);
-    await expand(harness);
-    enter();
-    click(cover());
-    click(cover());
-    leave();
-    advance(1500);
-    expect(mode()).toBe("expanded");
-    enter();
-    leave();
-    advance(200);
-    expect(mode()).toBe("live");
+    harness.api.notchSetShape.mockClear();
+    for (const name of ["Lyrics", "Up next", "Song"]) {
+      go(name);
+      advance(MORPH_MS);
+      expect(host.querySelector("svg path")!.getAttribute("d")).toBe(islandPath(ISLAND_SIZES.expanded));
+    }
+    expect(harness.api.notchSetShape).not.toHaveBeenCalled();
   });
 
   it("adds the song to a playlist, shows the answer and returns", async () => {
@@ -469,24 +443,6 @@ describe("NotchApp", () => {
     expect(view()).toBe("now");
   });
 
-  it("nudges the sheets once in a lifetime, the first time pages exist", async () => {
-    localStorage.removeItem("nuvo_notch_nudged");
-    const harness = installApi({ state: null, lyrics: null, settings: DEFAULT_NOTCH_SETTINGS });
-    await mount();
-    const nudging = () => host.querySelector(".deck")!.hasAttribute("data-nudge");
-    await expand(harness);
-    expect(nudging()).toBe(false);
-    harness.pushLyrics(LYRICS);
-    expect(nudging()).toBe(true);
-    advance(1500);
-    expect(nudging()).toBe(false);
-    enter();
-    leave();
-    advance(200);
-    click(island());
-    expect(nudging()).toBe(false);
-  });
-
   it("moves the clock only while expanded and playing", async () => {
     const clock = () => host.querySelector(".scrubber-time")!.textContent;
     const harness = installApi({ state: null, lyrics: null, settings: DEFAULT_NOTCH_SETTINGS });
@@ -507,16 +463,16 @@ describe("NotchApp", () => {
     expect(clock()).toBe(left);
   });
 
-  it("renders the marquee only in hover mode", async () => {
+  it("the folded island has a title only under the pointer", async () => {
     const harness = installApi({ state: null, lyrics: null, settings: DEFAULT_NOTCH_SETTINGS });
     await mount();
     const title = "x".repeat(200);
     harness.pushState(makeState({ track: { ...makeState().track!, title } }));
-    expect(host.querySelector(".marquee")).toBeNull();
+    expect(host.querySelector(".compact .marquee")).toBeNull();
     enter();
-    expect(host.querySelector(".marquee")?.textContent).toContain(title);
+    expect(host.querySelector(".compact .marquee")?.textContent).toContain(title);
     advance(350);
-    expect(host.querySelector(".marquee")).toBeNull();
+    expect(host.querySelector(".compact .marquee")).toBeNull();
   });
 
   it("a cover that fails to load shows the placeholder", async () => {
@@ -530,16 +486,72 @@ describe("NotchApp", () => {
     expect(host.querySelector(".cover-placeholder")).not.toBeNull();
   });
 
+  const level = () => host.querySelector(".volume-track")!.getAttribute("aria-valuenow");
+  const turn = (deltaY: number) => act(() => island().dispatchEvent(new WheelEvent("wheel", { deltaY, bubbles: true })));
+  const gains = (harness: Harness) =>
+    harness.api.notchAction.mock.calls.map(([action]) => action).filter((action) => action.type === "setVolume").map((action) => Number(action.gain.toFixed(4)));
+
+  it("the wheel moves the volume in equal steps and shows it on the folded island for a moment", async () => {
+    const harness = installApi({ state: null, lyrics: null, settings: DEFAULT_NOTCH_SETTINGS });
+    await mount();
+    harness.pushState(makeState({ volume: 0.25 }));
+    act(() => {
+      for (let i = 0; i < 2; i++) island().dispatchEvent(new WheelEvent("wheel", { deltaY: -100, bubbles: true }));
+    });
+    expect(gains(harness)).toEqual([0.3025, 0.36]);
+    expect(host.querySelector(".compact .readout")!.textContent).toBe("60%");
+    advance(1500);
+    expect(host.querySelector(".readout")).toBeNull();
+  });
+
+  it("an older volume from the app does not pull the slider back, a later one counts", async () => {
+    const harness = installApi({ state: null, lyrics: null, settings: DEFAULT_NOTCH_SETTINGS });
+    await mount();
+    await expand(harness, makeState({ volume: 0.25 }));
+    const track = host.querySelector<HTMLElement>(".volume-track")!;
+    track.getBoundingClientRect = () => ({ left: 100, width: 200, top: 0, height: 56 }) as DOMRect;
+    track.setPointerCapture = () => {};
+    const pointer = (type: string, clientX: number) => act(() => track.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX })));
+    pointer("pointerdown", 240);
+    pointer("pointermove", 260);
+    expect(gains(harness)).toEqual([0.49, 0.64]);
+    harness.pushState(makeState({ volume: 0.25 }));
+    expect(level()).toBe("80");
+    leave();
+    advance(3000);
+    expect([mode(), level()]).toEqual(["expanded", "80"]);
+    pointer("pointerup", 260);
+    expect(mode()).toBe("live");
+    harness.pushState(makeState({ volume: 0.49 }));
+    expect(level()).toBe("80");
+    harness.pushState(makeState({ volume: 0.64 }));
+    advance(700);
+    expect(level()).toBe("80");
+    harness.pushState(makeState({ volume: 0.09 }));
+    expect(level()).toBe("30");
+  });
+
+  it("mute goes to silence and back to where it was", async () => {
+    const harness = installApi({ state: null, lyrics: null, settings: DEFAULT_NOTCH_SETTINGS });
+    await mount();
+    await expand(harness, makeState({ volume: 0.36 }));
+    click(button("Mute"));
+    expect(level()).toBe("0");
+    click(button("Unmute"));
+    expect(level()).toBe("60");
+    expect(gains(harness)).toEqual([0, 0.36]);
+    expect(mode()).toBe("expanded");
+  });
+
   it("vertical wheel changes the volume, horizontal wheel flips pages both ways", async () => {
     const harness = installApi({ state: null, lyrics: null, settings: DEFAULT_NOTCH_SETTINGS });
     await mount();
     harness.pushLyrics(LYRICS);
     await expand(harness, makeState({ upNext: UP_NEXT }));
-    act(() => island().dispatchEvent(new WheelEvent("wheel", { deltaY: -100, bubbles: true })));
-    expect(harness.api.notchAction).toHaveBeenLastCalledWith({ type: "volumeDelta", delta: 0.05 });
-    expect(host.querySelector(".volume")).not.toBeNull();
-    advance(1500);
-    expect(host.querySelector(".volume")).toBeNull();
+    turn(-100);
+    expect(level()).toBe("100");
+    turn(100);
+    expect(level()).toBe("95");
     expect(view()).toBe("now");
     flip(60);
     expect(view()).toBe("lyrics");
@@ -569,7 +581,7 @@ describe("NotchApp", () => {
     const harness = installApi({ state: null, lyrics: null, settings: DEFAULT_NOTCH_SETTINGS });
     await mount();
     await expand(harness, makeState({ upNext: UP_NEXT }));
-    click(cover());
+    go("Up next");
     click(host.querySelector(".upNext .row")!);
     expect(harness.api.notchAction).toHaveBeenLastCalledWith({ type: "playUpNext", trackId: "u1" });
   });

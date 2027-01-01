@@ -1,30 +1,33 @@
-import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useRef, type PointerEvent } from "react";
 import { useTranslation } from "@/i18n";
 import { MorphPlayIcon } from "@/ui/components/MorphPlayIcon";
 import { Icon } from "@/ui/icons/Icon";
 import { AddPage } from "./AddPage";
 import { Cover } from "./Cover";
-import { Deck } from "./Deck";
 import { LyricsPage } from "./LyricsPage";
+import { Marquee } from "./Marquee";
 import { Scrubber } from "./Scrubber";
+import { VolumeReadout, VolumeTile } from "./Volume";
 import type { NotchAction, NotchPlaylists, NotchState, NotchTrack } from "./contracts";
 import type { NotchPage } from "./lib/geometry";
 import type { LyricLine, PositionSample } from "./lib/playback";
+import type { Volume } from "./lib/volume";
 
 const SWIPE_PX = 40;
+const NAMES = { now: "ui.notch.song", lyrics: "ui.notch.lyrics", upNext: "ui.notch.up_next", add: "ui.add.title" } as const;
 
 interface ExpandedFaceProps {
   state: NotchState & { track: NotchTrack };
   sample: PositionSample;
   page: NotchPage;
   pages: NotchPage[];
-  height: number;
   live: boolean;
   lines: LyricLine[];
   lineIndex: number;
   playlists: NotchPlaylists | null;
-  accent: string;
-  nudge: boolean;
+  volume: Volume;
+  /** The wheel has just moved the volume. */
+  turning: boolean;
   onPage: (page: NotchPage) => void;
   onFlip: (direction: number) => void;
   onAction: (action: NotchAction) => void;
@@ -33,37 +36,21 @@ interface ExpandedFaceProps {
 }
 
 export function ExpandedFace(props: ExpandedFaceProps) {
-  const { state, page, pages, height, accent, onPage, onFlip, onAction } = props;
+  const { state, page, pages, volume, turning, onPage, onFlip, onAction } = props;
   const { t } = useTranslation();
-  const index = pages.indexOf(page);
-  const next = index >= 0 ? (pages[index + 1] ?? null) : null;
-  const beside = next ?? (index > 1 ? pages[index - 1] : null);
+  const adding = page === "add";
   const swipe = useRef<{ x: number; y: number } | null>(null);
-
-  const [turn, setTurn] = useState({ page, index, count: 0, from: "cover", forward: true });
-  if (turn.page !== page) {
-    const real = turn.index >= 0 && index >= 0;
-    setTurn({
-      page,
-      index: index >= 0 ? index : 0,
-      count: real ? turn.count + 1 : 0,
-      from: Math.min(turn.index, index) === 0 ? "cover" : "mini",
-      forward: index > turn.index,
-    });
-  }
 
   const layer = (name: NotchPage) => ({
     className: `page ${name}`,
     "data-on": page === name,
-    "data-side": page === "add" || name === "add" ? undefined : pages.indexOf(name) < index ? "left" : "right",
+    "data-side": adding || name === "add" ? undefined : pages.indexOf(name) < pages.indexOf(page) ? "left" : "right",
   });
 
   return (
     <div
       className="expanded"
       data-view={page}
-      data-ahead={pages.length - 1}
-      style={{ "--page-height": height } as CSSProperties}
       onPointerDown={(event: PointerEvent) => {
         const control = (event.target as Element).closest("[data-control]");
         swipe.current = event.pointerType === "touch" && !control ? { x: event.clientX, y: event.clientY } : null;
@@ -76,9 +63,33 @@ export function ExpandedFace(props: ExpandedFaceProps) {
         if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(event.clientY - from.y)) onFlip(-Math.sign(dx));
       }}
     >
-      <span className="lamp" style={{ "--light": state.track.coverUrl ? accent : "transparent" } as CSSProperties} aria-hidden="true" />
+      <header className="head">
+        {adding ? (
+          <h2 className="word" aria-current="true">
+            {t(NAMES.add)}
+          </h2>
+        ) : (
+          pages.map((name) => (
+            <button key={name} type="button" className="word" aria-current={page === name || undefined} onClick={() => onPage(name)}>
+              {t(NAMES[name])}
+            </button>
+          ))
+        )}
+        <span className="head-gap">{turning && page !== "now" ? <VolumeReadout level={volume.level} /> : null}</span>
+        <button
+          type="button"
+          className="tool"
+          data-turned={adding || undefined}
+          aria-label={t(adding ? "ui.notch.back" : NAMES.add)}
+          onClick={() => onPage(adding ? "now" : "add")}
+        >
+          <Icon name="add" size={20} />
+        </button>
+        <button type="button" className="tool" aria-label={t("ui.notch.open_app")} onClick={() => onAction({ type: "focusApp" })}>
+          <Icon name="external" size={18} />
+        </button>
+      </header>
       <div className="pages">
-        {turn.count > 0 && <span key={turn.count} className="flying-sheet" data-from={turn.from} data-forward={turn.forward} aria-hidden="true" />}
         <div {...layer("now")}>
           <NowPage {...props} />
         </div>
@@ -92,81 +103,47 @@ export function ExpandedFace(props: ExpandedFaceProps) {
             <UpNextPage tracks={state.upNext} onAction={onAction} />
           </div>
         )}
-        <div {...layer("add")}>
-          {page === "add" && <AddPage trackId={state.track.id} playlists={props.playlists} accent={accent} onAction={onAction} onDone={props.onAdded} />}
-        </div>
-        <Deck
-          track={state.track}
-          page={page}
-          next={next}
-          beside={beside}
-          ahead={index >= 0 ? pages.length - 1 - index : 0}
-          nudge={props.nudge}
-          onPage={onPage}
-          onFocusApp={() => onAction({ type: "focusApp" })}
-        />
-        <button
-          type="button"
-          className="icon-button plus"
-          data-on={page === "now" || page === "add"}
-          aria-label={page === "add" ? t("ui.notch.back") : t("ui.add.title")}
-          onClick={() => onPage(page === "add" ? "now" : "add")}
-        >
-          <Icon name="add" size={20} />
-        </button>
+        <div {...layer("add")}>{adding && <AddPage trackId={state.track.id} playlists={props.playlists} onAction={onAction} onDone={props.onAdded} />}</div>
       </div>
     </div>
   );
 }
 
-function NowPage({ state, sample, live, accent, onAction, onHold }: ExpandedFaceProps) {
+function NowPage({ state, sample, live, volume, onAction, onHold }: ExpandedFaceProps) {
   const { t } = useTranslation();
   const { track } = state;
   const playing = state.status === "playing" || state.status === "loading";
   return (
     <>
-      <button type="button" className="now-title" onClick={() => onAction({ type: "focusApp" })}>
-        {track.title}
-      </button>
-      <span className="now-artist">{track.artist}</span>
-      <label className="island-volume" data-control="">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M1 6h3l5-4v12l-5-4H1z"/></svg>
-        <input type="range" min="0" max="100" aria-label="Volume"
-          value={Math.round(Math.sqrt(state.volume ?? 1) * 100)}
-          onChange={event => {
-            const gain = (event.currentTarget.valueAsNumber / 100) ** 2;
-            onAction({ type: "setVolume", gain });
-          }} />
-        <span>{Math.round(Math.sqrt(state.volume ?? 1) * 100)}%</span>
-      </label>
-      <Scrubber sample={sample} live={live} accent={accent} onSeek={(positionMs) => onAction({ type: "seek", positionMs })} onHold={onHold} />
-      <div className="transport">
-        <button type="button" className="icon-button opinion dislike" aria-label={t("ui.recs.dislike")} onClick={() => onAction({ type: "dislike" })}>
-          <Icon name="dislike" size={20} />
+      <div className="song">
+        <button type="button" className="song-cover" aria-label={t("ui.notch.open_app")} onClick={() => onAction({ type: "focusApp" })}>
+          <Cover src={track.coverUrl} size={76} radius={20} />
         </button>
-        <button type="button" className="icon-button skip" aria-label={t("ui.island.previous")} onClick={() => onAction({ type: "prev" })}>
+        <button type="button" className="song-names" onClick={() => onAction({ type: "focusApp" })}>
+          <Marquee key={track.id} text={track.title} />
+          <span>{track.artist}</span>
+        </button>
+        <button type="button" className="tile like" aria-label={t("ui.island.like")} aria-pressed={state.liked} onClick={() => onAction({ type: "like" })}>
+          <Icon name={state.liked ? "liked" : "like"} size={20} />
+        </button>
+      </div>
+      <Scrubber sample={sample} live={live} onSeek={(positionMs) => onAction({ type: "seek", positionMs })} onHold={onHold} />
+      <div className="controls">
+        <button type="button" className="tile previous" aria-label={t("ui.island.previous")} onClick={() => onAction({ type: "prev" })}>
           <Icon name="previous" size={24} />
         </button>
         <button
           type="button"
-          className="icon-button play"
-          aria-label={playing ? t("ui.island.pause") : t("ui.island.play")}
+          className="tile play"
+          aria-label={t(playing ? "ui.island.pause" : "ui.island.play")}
           onClick={() => onAction({ type: "togglePlay" })}
         >
-          <MorphPlayIcon playing={playing} size={34} />
+          <MorphPlayIcon playing={playing} size={28} />
         </button>
-        <button type="button" className="icon-button skip" aria-label={t("ui.island.next")} onClick={() => onAction({ type: "next" })}>
+        <button type="button" className="tile next" aria-label={t("ui.island.next")} onClick={() => onAction({ type: "next" })}>
           <Icon name="next" size={24} />
         </button>
-        <button
-          type="button"
-          className="icon-button opinion like"
-          aria-label={t("ui.island.like")}
-          aria-pressed={state.liked}
-          onClick={() => onAction({ type: "like" })}
-        >
-          <Icon name={state.liked ? "liked" : "like"} size={20} />
-        </button>
+        <VolumeTile volume={volume} onHold={onHold} />
       </div>
     </>
   );
@@ -178,10 +155,13 @@ function UpNextPage({ tracks, onAction }: { tracks: NotchTrack[]; onAction: (act
       {tracks.map((track) => (
         <li key={track.id}>
           <button type="button" className="row" onClick={() => onAction({ type: "playUpNext", trackId: track.id })}>
-            <Cover src={track.coverUrl} size={34} radius={7} />
+            <Cover src={track.coverUrl} size={38} radius={11} />
             <span className="row-text">
               <span className="row-title">{track.title}</span>
               <span className="row-meta">{track.artist}</span>
+            </span>
+            <span className="row-mark">
+              <Icon name="play" size={18} />
             </span>
           </button>
         </li>

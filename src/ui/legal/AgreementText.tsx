@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { agreementIn, type Agreement } from "./agreement";
+import { agreementIn, type Terms } from "./agreement";
 import styles from "./legal.module.css";
 
 /** The whole agreement, numbered so that a point can be named. */
@@ -8,7 +8,7 @@ export function AgreementText({
   terms = agreementIn(locale),
 }: {
   locale: string;
-  terms?: Pick<Agreement, "edition" | "intro" | "parts">;
+  terms?: Terms;
 }): JSX.Element {
   const { edition, intro, parts } = terms;
   return (

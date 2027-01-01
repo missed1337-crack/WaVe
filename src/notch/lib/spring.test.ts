@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { MORPH_SPRING, simulateSpring, springEasing } from "./spring";
 
 describe("spring easing", () => {
-  it("settles at 1 without overshoot in under half a second", () => {
+  it("settles at 1 with a small overshoot in under half a second", () => {
     const { values, durationMs } = simulateSpring(MORPH_SPRING);
     expect(values.at(-1)).toBeCloseTo(1, 2);
-    expect(Math.max(...values)).toBeLessThan(1.002);
+    expect(Math.max(...values)).toBeLessThan(1.025);
     expect(durationMs).toBeGreaterThan(250);
     expect(durationMs).toBeLessThan(500);
   });

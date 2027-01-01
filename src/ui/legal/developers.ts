@@ -1,12 +1,10 @@
-import type { Agreement } from "./agreement";
+import type { Terms } from "./agreement";
 
 /**
  * The terms for developers. The code itself is given by the AGPL, which allows no further restrictions, so these only
  * explain it and set rules for what the licence does not cover: the server, the name and the changes sent in.
- * CONTRIBUTING.md holds the same text; `developers.test.tsx` keeps the two together.
+ * CONTRIBUTING.md holds the same text; `papers.test.ts` keeps the two together.
  */
-export type Terms = Pick<Agreement, "title" | "edition" | "intro" | "parts">;
-
 export const DEVELOPERS_RU: Terms = {
   title: "Условия для разработчиков",
   edition: "Редакция 1 от 1 января 2027 года",
@@ -148,16 +146,3 @@ export const DEVELOPERS_EN: Terms = {
     },
   ],
 };
-
-export const developersIn = (locale: string): Terms => (locale.startsWith("ru") ? DEVELOPERS_RU : DEVELOPERS_EN);
-
-const written = ({ title, edition, intro, parts }: Terms): string =>
-  [
-    `# ${title}`,
-    edition,
-    ...intro,
-    ...parts.flatMap((part, index) => [`## ${index + 1}. ${part.title}`, part.points.map((point, row) => `${index + 1}.${row + 1}. ${point}`).join("\n\n")]),
-  ].join("\n\n");
-
-/** The text of CONTRIBUTING.md. */
-export const developersFile = (): string => `${written(DEVELOPERS_RU)}\n\n---\n\n${written(DEVELOPERS_EN)}\n`;

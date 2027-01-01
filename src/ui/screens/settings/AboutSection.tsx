@@ -14,12 +14,18 @@ import { onWeb } from "../../ports/platform";
 import { NuvoNotice } from "./NuvoNotice";
 import { SourceLink } from "./SourceLink";
 import { Icon } from "../../icons/Icon";
-import { readAgreement } from "../../legal/agreementStore";
+import { readPaper } from "../../legal/agreementStore";
 
 // required by the AGPL section 7(b) term in NOTICE; a legal notice, so it is never translated
 const ENGINE_CREDIT = "Visual engine by Denys Ziuziuk and contributors · nuvo.quest";
 // AGPL section 5(d) keeps the copyright notice of the original code
 const COPYRIGHT = "© 2026 Denys Ziuziuk · © 2026 missed";
+
+const PAPERS = [
+  ["agreement", "ui.agreement.title"],
+  ["legal", "ui.agreement.legal"],
+  ["privacy", "ui.agreement.privacy"],
+] as const;
 
 export function AboutSection(): JSX.Element {
   const { t, locale } = useTranslation();
@@ -48,12 +54,14 @@ export function AboutSection(): JSX.Element {
       <SettingGroup label={t("settings.page.help")}>
         <HelpLinks />
         <DonateLink />
-        {matchesQuery(query, ["ui.agreement.title"]) ? (
-          <button type="button" className={styles.action} onClick={readAgreement}>
-            {t("ui.agreement.title")}
-            <Icon name="forward" size={16} className={styles.actionIcon} />
-          </button>
-        ) : null}
+        {PAPERS.map(([paper, title]) =>
+          matchesQuery(query, [title]) ? (
+            <button key={paper} type="button" className={styles.action} onClick={() => readPaper(paper)}>
+              {t(title)}
+              <Icon name="forward" size={16} className={styles.actionIcon} />
+            </button>
+          ) : null,
+        )}
         <ComplaintsRow />
       </SettingGroup>
       <details className={styles.agreement}>

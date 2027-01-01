@@ -9,6 +9,7 @@ import { WindowButtons } from "../shell/WindowButtons";
 import { agreementIn } from "./agreement";
 import { AgreementText } from "./AgreementText";
 import { acceptAgreement, useAgreement } from "./agreementStore";
+import { paperIn, type Paper } from "./papers";
 import styles from "./legal.module.css";
 
 const nothing = (): void => undefined;
@@ -17,7 +18,7 @@ const nothing = (): void => undefined;
 export function AgreementWindows(): JSX.Element {
   const accepted = useAgreement((state) => state.accepted);
   const reading = useAgreement((state) => state.reading);
-  const close = () => useAgreement.setState({ reading: false });
+  const close = () => useAgreement.setState({ reading: null });
   const askId = useId();
   const readId = useId();
   useEffect(() => {
@@ -38,8 +39,8 @@ export function AgreementWindows(): JSX.Element {
             </div>,
             document.body,
           )}
-      <ModalPanel open={accepted && reading} onClose={close} labelledBy={readId} classes={styles}>
-        <Read titleId={readId} onClose={close} />
+      <ModalPanel open={accepted && reading !== null} onClose={close} labelledBy={readId} classes={styles}>
+        <Read titleId={readId} paper={reading ?? "agreement"} onClose={close} />
       </ModalPanel>
     </>
   );
@@ -98,18 +99,19 @@ function Ask({ titleId }: { titleId: string }): JSX.Element {
   );
 }
 
-function Read({ titleId, onClose }: { titleId: string; onClose(): void }): JSX.Element {
+function Read({ titleId, paper, onClose }: { titleId: string; paper: Paper; onClose(): void }): JSX.Element {
   const { t, locale } = useTranslation();
+  const terms = paperIn(paper, locale);
   return (
     <div className={styles.ask}>
       <header className={styles.head} data-sheet-grip="">
         <h2 id={titleId} className={styles.title}>
-          {agreementIn(locale).title}
+          {terms.title}
         </h2>
         <IconButton icon="close" label={t("common.close")} onClick={onClose} />
       </header>
       <div className={styles.scroll} tabIndex={0}>
-        <AgreementText locale={locale} />
+        <AgreementText locale={locale} terms={terms} />
       </div>
     </div>
   );

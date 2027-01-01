@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type WheelEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type WheelEvent } from "react";
 import { CompactFace } from "./CompactFace";
 import { ExpandedFace } from "./ExpandedFace";
 import { Island, MORPH } from "./Island";
@@ -18,9 +18,7 @@ import {
   grownRect,
   islandRect,
   islandSizes,
-  PAGE_HEIGHTS,
   notchWindow,
-  pageSize,
   type IslandMode,
   type IslandSize,
   type NotchPage,
@@ -30,6 +28,7 @@ import {
 import { IslandMachine } from "./lib/machine";
 import { MORPH_SPRING, simulateSpring } from "./lib/spring";
 import { activeLineIndex, msUntilNextLine, positionAt, predicted, type LyricLine, type PositionSample } from "./lib/playback";
+import { useVolume } from "./lib/volume";
 import type { NotchBridge } from "../../electron/app/preload-notch";
 import "./fonts/fonts.css";
 import "./notch.css";
@@ -37,13 +36,12 @@ import "./notch.css";
 /** The Notch window's preload exposes its own channels under the same global name. */
 const notchBridge = () => window.nuvoElectron as unknown as NotchBridge | undefined;
 
-const VOLUME_STEP = 0.05;
+const VOLUME_STEP = 5;
 const VOLUME_VISIBLE_MS = 1500;
-const WHEEL_THRESHOLD = 40;
+const WHEEL_THRESHOLD = 30;
 const WHEEL_IDLE_MS = 280;
 const NO_LINES: LyricLine[] = [];
-const NUDGE_MS = 1500;
-const NUDGED_KEY = "nuvo_notch_nudged";
+const WHITE = "#ffffff";
 const MORPH_OVERSHOOT = Math.max(0, Math.max(...simulateSpring(MORPH_SPRING).values) - 1);
 
 export default function NotchApp() {
@@ -57,9 +55,9 @@ export default function NotchApp() {
   const [machine, setMachine] = useState<IslandMachine | null>(null);
   const [mode, setMode] = useState<IslandMode>("idle");
   const [view, setView] = useState<NotchPage>("now");
-  const [nudge, setNudge] = useState(false);
-  const [accent, setAccent] = useState<{ url: string | null; color: string }>({ url: null, color: "#ffffff" });
-  const [volume, setVolume] = useState<{ louder: boolean; step: number } | null>(null);
+  const [accent, setAccent] = useState<{ url: string | null; color: string }>({ url: null, color: WHITE });
+  /** Counts the steps of the wheel; 0 while the volume is not being turned. */
+  const [turns, setTurns] = useState(0);
   const [lineIndex, setLineIndex] = useState(-1);
   const islandRef = useRef<HTMLDivElement>(null);
 
@@ -156,23 +154,7 @@ export default function NotchApp() {
   );
   const page = view === "add" || pages.includes(view) ? view : "now";
   const expanded = mode === "expanded";
-  const size = useMemo(() => (expanded ? pageSize(sizes.expanded, page) : sizes[mode]), [expanded, sizes, mode, page]);
-
-  useEffect(() => {
-    if (!expanded || pages.length < 2) return;
-    try {
-      if (localStorage.getItem(NUDGED_KEY)) return;
-      localStorage.setItem(NUDGED_KEY, "1");
-    } catch {
-      return;
-    }
-    setNudge(true);
-    const timer = setTimeout(() => setNudge(false), NUDGE_MS);
-    return () => {
-      clearTimeout(timer);
-      setNudge(false);
-    };
-  }, [expanded, pages.length]);
+  const size = sizes[mode];
 
   const shapeRect = useRef<Rect>(islandRect(sizes.idle));
   const pointer = useRef({ at: null as Point | null, buttons: 0, capturing: false });
@@ -225,7 +207,6 @@ export default function NotchApp() {
     };
     // An interrupted grow (or a StrictMode re-run) can return here with the padding still applied.
     if (next === previous) return shapePadded.current ? armTighten() : undefined;
-    if (expanded && next.height < previous.height) machine?.linger();
     if (next.width * next.height >= previous.width * previous.height) {
       shapeSize.current = next;
       shapePadded.current = true;
@@ -238,7 +219,7 @@ export default function NotchApp() {
       setShape(islandRect(next));
     }, MORPH.durationMs);
     return () => clearTimeout(shrink);
-  }, [machine, expanded, size, cutout]);
+  }, [size, cutout]);
 
   const sample = useMemo<PositionSample | null>(
     () =>
@@ -279,11 +260,13 @@ export default function NotchApp() {
     setState((current) => current && predicted(current, action, Date.now()));
   };
 
+  const volume = useVolume(state?.volume, (gain) => send({ type: "setVolume", gain }));
+
   useEffect(() => {
-    if (!volume) return;
-    const timer = setTimeout(() => setVolume(null), VOLUME_VISIBLE_MS);
+    if (!turns) return;
+    const timer = setTimeout(() => setTurns(0), VOLUME_VISIBLE_MS);
     return () => clearTimeout(timer);
-  }, [volume]);
+  }, [turns]);
 
   const wheel = useRef({ x: 0, y: 0, switched: false, idle: undefined as ReturnType<typeof setTimeout> | undefined });
   useEffect(() => () => clearTimeout(wheel.current.idle), []);
@@ -310,15 +293,15 @@ export default function NotchApp() {
     if (Math.abs(acc.y) < WHEEL_THRESHOLD) return;
     const louder = acc.y < 0;
     acc.y = 0;
-    send({ type: "volumeDelta", delta: louder ? VOLUME_STEP : -VOLUME_STEP });
-    setVolume((current) => ({ louder, step: (current?.step ?? 0) + 1 }));
+    volume.step(louder ? VOLUME_STEP : -VOLUME_STEP);
+    setTurns((count) => count + 1);
   };
 
-  const accentColor = accent.url === (track?.coverUrl ?? null) ? accent.color : "#ffffff";
+  const accentColor = accent.url === (track?.coverUrl ?? null) ? accent.color : WHITE;
   const onAccent = (color: string) => setAccent({ url: track?.coverUrl ?? null, color });
 
   return (
-    <div className="notch-stage" data-presence={presence}>
+    <div className="notch-stage" data-presence={presence} style={{ "--accent": accentColor } as CSSProperties}>
       <Island
         ref={islandRef}
         mode={mode}
@@ -332,14 +315,15 @@ export default function NotchApp() {
         }}
         onWheel={onWheel}
       >
-        <CompactFace sample={sample}
+        <CompactFace
+          sample={sample}
           mode={mode}
           split={cutout !== null}
           track={track}
           playing={playing}
-          accent={accentColor}
+          level={turns > 0 && !expanded ? volume.level : null}
           onAccent={onAccent}
-          onFocusApp={() => send({ type: "focusApp" })}
+          onAction={send}
         />
         {state && sample && track && (
           <ExpandedFace
@@ -347,24 +331,18 @@ export default function NotchApp() {
             sample={sample}
             page={page}
             pages={pages}
-            height={PAGE_HEIGHTS[page]}
             live={expanded && page === "now" && playing}
             lines={lines}
             lineIndex={lineIndex}
             playlists={playlists}
-            accent={accentColor}
-            nudge={nudge}
+            volume={volume}
+            turning={turns > 0}
             onPage={setView}
             onFlip={flip}
             onAdded={toNow}
             onAction={send}
             onHold={(holding) => machine?.hold(holding)}
           />
-        )}
-        {volume && (
-          <span className="volume" data-direction={volume.louder ? "up" : "down"} aria-hidden="true">
-            <span className="volume-nudge" key={volume.step} style={{ backgroundColor: accentColor }} />
-          </span>
         )}
       </Island>
     </div>

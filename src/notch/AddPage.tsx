@@ -10,12 +10,11 @@ const OUTCOMES = { added: "ui.add.added", already: "ui.add.already", failed: "ui
 interface AddPageProps {
   trackId: string;
   playlists: NotchPlaylists | null;
-  accent: string;
   onAction: (action: NotchAction) => void;
   onDone: () => void;
 }
 
-export function AddPage({ trackId, playlists, accent, onAction, onDone }: AddPageProps) {
+export function AddPage({ trackId, playlists, onAction, onDone }: AddPageProps) {
   const { t } = useTranslation();
   const [pending, setPending] = useState<string | null>(null);
   const listed = playlists?.items ?? [];
@@ -35,11 +34,10 @@ export function AddPage({ trackId, playlists, accent, onAction, onDone }: AddPag
 
   return (
     <>
-      <h2 className="add-title">{t("ui.add.title")}</h2>
       {items.length === 0 ? (
         <p className="empty">{t("ui.add.empty")}</p>
       ) : (
-        <ul className="rows add-rows" data-control>
+        <ul className="rows add-rows" data-control="">
           {items.map((item) => {
             const done = outcome?.playlistId === item.id && outcome.kind !== "failed";
             return (
@@ -53,12 +51,12 @@ export function AddPage({ trackId, playlists, accent, onAction, onDone }: AddPag
                     onAction({ type: "addToPlaylist", trackId, playlistId: item.id });
                   }}
                 >
-                  <Cover src={item.coverUrl} size={34} radius={7} />
+                  <Cover src={item.coverUrl} size={38} radius={11} />
                   <span className="row-text">
                     <span className="row-title">{item.title}</span>
                     <span className="row-meta">{meta(item.id, item.trackCount)}</span>
                   </span>
-                  <span className="row-mark" data-done={done} style={done ? { color: accent } : undefined}>
+                  <span className="row-mark" data-done={done}>
                     <Icon name={done ? "check" : "add"} size={18} />
                   </span>
                 </button>

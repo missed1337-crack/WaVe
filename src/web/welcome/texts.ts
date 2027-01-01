@@ -94,9 +94,10 @@ const ru = {
   rights: {
     title: "Правообладателям",
     text: "WaVe не хранит свой каталог музыки: песни приходят со сторонних сервисов. Если WaVe нарушает ваши права, напишите нам. Укажите материал, ссылку на него и чем подтверждаются ваши права.",
+    papers: "Документы",
     risk: "Вы пользуетесь WaVe на свой страх и риск. Музыка принадлежит её авторам и правообладателям. WaVe сделан с помощью ИИ, в нём могут быть ошибки.",
   },
-  footer: { source: "Исходный код", licence: "Лицензия", agreement: "Соглашение", developers: "Разработчикам", news: "Что нового", author: "Автор" },
+  footer: { source: "Исходный код", licence: "Лицензия", legal: "Правовая информация", privacy: "Конфиденциальность", agreement: "Соглашение", developers: "Разработчикам", news: "Что нового", author: "Автор" },
 };
 
 const en: typeof ru = {
@@ -194,9 +195,10 @@ const en: typeof ru = {
   rights: {
     title: "Rights holders",
     text: "WaVe keeps no music catalogue of its own: songs come from third-party services. If WaVe infringes your rights, write to us. Name the material, give a link to it and say what confirms your rights.",
+    papers: "Papers",
     risk: "You use WaVe at your own risk. Music belongs to its authors and rights holders. WaVe was made with the help of AI and may have mistakes.",
   },
-  footer: { source: "Source code", licence: "Licence", agreement: "User agreement", developers: "Developers", news: "What's new", author: "Author" },
+  footer: { source: "Source code", licence: "Licence", legal: "Legal information", privacy: "Privacy", agreement: "User agreement", developers: "Developers", news: "What's new", author: "Author" },
 };
 
 export type Texts = typeof ru;

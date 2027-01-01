@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { HIT_SLOP, ISLAND_SIZES, NOTCH_WINDOW, WING, capturesPointer, grownRect, islandPath, islandRect, islandSizes, notchWindow, pageSize } from "./geometry";
+import { HIT_SLOP, ISLAND_SIZES, NOTCH_WINDOW, WING, capturesPointer, grownRect, islandPath, islandRect, islandSizes, notchWindow } from "./geometry";
 import { MORPH_SPRING, simulateSpring } from "./spring";
 
-const everySize = (sizes: typeof ISLAND_SIZES) => [
-  ...Object.values(sizes),
-  ...(["now", "lyrics", "upNext", "add"] as const).map((page) => pageSize(sizes.expanded, page)),
-];
+const everySize = (sizes: typeof ISLAND_SIZES) => Object.values(sizes);
 
 describe("island geometry", () => {
   it("every state fits the fixed window", () => {
@@ -45,12 +42,12 @@ describe("island geometry", () => {
   it("a growing rect leaves room for the spring overshoot, live to expanded", () => {
     const { live, expanded } = ISLAND_SIZES;
     const exact = islandRect(expanded);
-    const rect = grownRect(live, expanded, 0.067);
+    const rect = grownRect(live, expanded, 0.02);
     expect(rect.y).toBe(0);
-    expect(rect.height).toBeGreaterThanOrEqual(exact.height + 6);
-    expect(rect.width).toBeGreaterThanOrEqual(exact.width + 9);
+    expect(rect.height).toBeGreaterThanOrEqual(exact.height + 3);
+    expect(rect.width).toBeGreaterThanOrEqual(exact.width + 5);
     expect(rect.x * 2 + rect.width).toBe(NOTCH_WINDOW.width);
-    expect(rect.x).toBeLessThanOrEqual(exact.x - 4);
+    expect(rect.x).toBeLessThanOrEqual(exact.x - 2);
   });
 
   it("a growing rect never leaves the window and needs no padding without overshoot", () => {

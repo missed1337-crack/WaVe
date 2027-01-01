@@ -10,21 +10,16 @@ export interface IslandSize {
   radius: number;
 }
 
+/** Every page of the open island is as tall as the others: nothing moves under the pointer when they change. */
 export const ISLAND_SIZES: Record<IslandMode, IslandSize> = {
-  idle: { width: 200, height: 32, radius: 14 },
-  live: { width: 156, height: 36, radius: 18 },
-  hover: { width: 288, height: 44, radius: 16 },
-  expanded: { width: 420, height: 176, radius: 28 },
+  idle: { width: 92, height: 28, radius: 14 },
+  live: { width: 188, height: 38, radius: 19 },
+  hover: { width: 344, height: 54, radius: 25 },
+  expanded: { width: 440, height: 232, radius: 32 },
 };
 
-export const PAGE_HEIGHTS: Record<NotchPage, number> = { now: ISLAND_SIZES.expanded.height, lyrics: 236, upNext: 236, add: 202 };
-
-export function pageSize(expanded: IslandSize, page: NotchPage): IslandSize {
-  return { ...expanded, height: expanded.height - PAGE_HEIGHTS.now + PAGE_HEIGHTS[page] };
-}
-
 export const WING = 14;
-export const NOTCH_WINDOW = { width: 460, height: 254 };
+export const NOTCH_WINDOW = { width: 480, height: 242 };
 
 // Room beside the camera for the cover on the left and the bars on the right
 const CUTOUT_SIDE = 44;

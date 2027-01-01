@@ -190,6 +190,16 @@
   font-size: 27px;
 }
 
+/* the longest word of a title and the button to close share one line */
+:global(:root[data-platform="android"]) .head > .title {
+  min-width: 0;
+  font-size: min(27px, 6.2vw);
+}
+
+.head > button {
+  flex: none;
+}
+
 :global(:root[data-platform="android"]) .scroll {
   margin-inline: -20px;
   padding-inline: 20px;

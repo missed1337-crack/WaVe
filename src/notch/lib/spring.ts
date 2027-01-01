@@ -4,7 +4,7 @@ export interface Spring {
   mass: number;
 }
 
-export const MORPH_SPRING: Spring = { stiffness: 560, damping: 47, mass: 1 };
+export const MORPH_SPRING: Spring = { stiffness: 520, damping: 36, mass: 1 };
 
 const STEP_S = 1 / 600;
 const REST_DISPLACEMENT = 0.001;

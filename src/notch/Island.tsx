@@ -26,7 +26,7 @@ export const Island = forwardRef<HTMLDivElement, IslandProps>(function Island({ 
       <svg className="island-shape" aria-hidden="true">
         <path d={d} style={{ d: `path("${d}")` } as CSSProperties} />
       </svg>
-      <div className="island-body" style={{ left: WING, right: WING, borderRadius: cutout ? `0 0 ${size.radius}px ${size.radius}px` : size.radius }}>
+      <div className="island-body" style={{ left: WING, right: WING, borderRadius: `0 0 ${size.radius}px ${size.radius}px` }}>
         {children}
       </div>
     </div>

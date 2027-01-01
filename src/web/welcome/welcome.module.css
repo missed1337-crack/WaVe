@@ -557,6 +557,13 @@
   font-size: 15px;
 }
 
+.rights > nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 28px;
+}
+
 @media (hover: hover) {
   .questions details:hover {
     background: var(--tile-hover);
@@ -631,7 +638,7 @@
 .terms h2 {
   margin: 0 0 20px;
   font-weight: 720;
-  font-size: clamp(30px, 4vw, 44px);
+  font-size: min(7.6vw, clamp(30px, 4vw, 44px));
   line-height: 1.02;
   letter-spacing: -0.045em;
 }

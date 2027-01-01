@@ -142,9 +142,8 @@
     "notch": {
       "back": "Back to the song",
       "lyrics": "Lyrics",
-      "now": "Now playing",
       "open_app": "Open WaVe",
-      "show": "Show {page}",
+      "song": "Song",
       "up_next": "Up next"
     },
     "clear": "Clear",
@@ -289,20 +288,58 @@
       },
       "hero": {
         "morning": {
-          "first": "Morning",
-          "second": "on repeat"
+          "0": "Morning\non repeat",
+          "1": "Coffee\nand bass",
+          "2": "Sunlight\non the beat",
+          "3": "Hello\nmorning",
+          "4": "Wake up\nin rhythm",
+          "5": "Five more\nminutes",
+          "6": "New day\nnew sound"
         },
         "day": {
-          "first": "Daytime",
-          "second": "in headphones"
+          "0": "Daytime\nturned up",
+          "1": "Noon\nout loud",
+          "2": "The city\nin tune",
+          "3": "Work\ncan wait",
+          "4": "City noise\ndown",
+          "5": "A break\nfor a chorus",
+          "6": "Bright\nand loud"
         },
         "evening": {
-          "first": "Evening",
-          "second": "takes its time"
+          "0": "Evening\ntakes its time",
+          "1": "Sunset\non repeat",
+          "2": "Lights\nand melody",
+          "3": "Homeward\nwith music",
+          "4": "Day is done\nsound stays",
+          "5": "Lights down\nvolume up",
+          "6": "Evening\nfor friends"
         },
         "night": {
-          "first": "The night",
-          "second": "is yours"
+          "0": "The night\nis yours",
+          "1": "City sleeps\nsound won’t",
+          "2": "One more\nthen bed",
+          "3": "Silence\ncan wait",
+          "4": "The moon\nand bass",
+          "5": "No sleep\nno problem",
+          "6": "Dark\nand lovely"
+        },
+        "any": {
+          "0": "Press play\nand fly",
+          "1": "Your wave\nis near",
+          "2": "Louder\nthan noise",
+          "3": "No words\nall clear",
+          "4": "Your sound\nyour pace",
+          "5": "One song\nand go",
+          "6": "The world\non pause",
+          "7": "Turn it\nup a bit",
+          "8": "Find\nyour wave",
+          "9": "Music\nsays it all",
+          "10": "Heart\non the beat",
+          "11": "Catch\nthis sound",
+          "12": "Eyes closed\njust listen",
+          "13": "Once more\nfrom the top",
+          "14": "The bass\nis here",
+          "15": "Drift\nwith it"
         }
       }
     },
@@ -2008,6 +2045,8 @@
     },
     "agreement": {
       "title": "User agreement",
+      "legal": "Legal information",
+      "privacy": "Privacy policy",
       "read": "Read it all",
       "refuse": "I do not accept",
       "accept": "Accept",
@@ -2727,8 +2766,8 @@
       },
       "storage": {
         "title": "Storage",
-        "description": "Space on disk and how songs are saved",
-        "find": "cache, disk, space, clear, saved"
+        "description": "How much space WaVe and its cache take",
+        "find": "cache, disk, space, clear, memory"
       },
       "network": {
         "title": "Network",

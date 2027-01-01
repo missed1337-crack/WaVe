@@ -1,5 +1,5 @@
 /** The user agreement of WaVe. Raise the edition whenever a point changes: everybody is then asked again. */
-export const EDITION = 2;
+export const EDITION = 3;
 
 export interface Agreement {
   title: string;
@@ -10,9 +10,12 @@ export interface Agreement {
   parts: readonly { title: string; points: readonly string[] }[];
 }
 
+/** Any of the papers: see papers.ts. */
+export type Terms = Pick<Agreement, "title" | "edition" | "intro" | "parts">;
+
 export const RU: Agreement = {
   title: "Пользовательское соглашение",
-  edition: "Редакция 2 от 1 января 2027 года",
+  edition: "Редакция 3 от 1 января 2027 года",
   intro: [
     "Здесь описано, на каких условиях можно пользоваться приложением WaVe, его сайтом и аккаунтами WaVe. Соглашение предлагает разработчик WaVe: missed («WaVe от Valhalla»).",
     "Прочитайте его перед началом. Если вы не согласны хотя бы с одним пунктом, не пользуйтесь WaVe и удалите приложение с устройства.",
@@ -62,7 +65,7 @@ export const RU: Agreement = {
         "WaVe это плеер. Он находит песни на сторонних сервисах и в ваших файлах и передаёт запросы между вашим устройством и этими сервисами. Своего каталога музыки у него нет.",
         "Права на материалы принадлежат авторам, исполнителям и другим правообладателям. Соглашение не даёт вам на них никаких прав.",
         "WaVe не связан со сторонними сервисами, и они его не одобряли.",
-        "Их названия и знаки принадлежат их владельцам и упоминаются, только чтобы было понятно, откуда приходит музыка. У этих сервисов свои правила, и соблюдать их должны вы. Если сервис ограничит или закроет ваш аккаунт, разработчик за это не отвечает.",
+        "Их названия и знаки принадлежат их владельцам и упоминаются, только чтобы было понятно, откуда приходит музыка. У этих сервисов свои правила, и соблюдать их должны вы: например, условия YouTube (youtube.com/t/terms) и SoundCloud (soundcloud.com/terms-of-use). Если сервис ограничит или закроет ваш аккаунт, разработчик за это не отвечает.",
         "Вы сами решаете, что слушать и добавлять, и сами отвечаете за то, что у вас есть на это право: по закону вашей страны, по правилам сервиса или с разрешения правообладателя.",
         "WaVe не сохраняет песни со сторонних сервисов в файлы. Чтобы музыка не прерывалась, он держит на устройстве временный кэш. Доставать из него материалы, публиковать их, раздавать и продавать без разрешения правообладателя нельзя.",
         "Если вы правообладатель и считаете, что WaVe нарушает ваши права, напишите на missed133777@gmail.com. Укажите материал, ссылку на него и чем подтверждаются ваши права. Если обращение обосновано, разработчик в разумный срок уберёт то, что зависит от WaVe.",
@@ -94,6 +97,7 @@ export const RU: Agreement = {
         "Плеер на сайте работает на сервере WaVe. Сервер узнаёт вас по cookie, хранит ваш профиль плеера и сам обращается за вас к сторонним сервисам. Профиль, в который долго не заходят, удаляется.",
         "Чтобы найти и включить песню, показать её текст или распознать её, приложение обращается к сторонним сервисам. Они видят ваш IP-адрес и сам запрос, и дальше действуют их правила.",
         "WaVe не показывает рекламу, не продаёт данные и не передаёт их рекламодателям.",
+        "Подробно о том, что хранится, куда и зачем уходит, рассказано в политике конфиденциальности. Она часть этого соглашения и открывается рядом с ним.",
         "Чтобы удалить аккаунт вместе с данными, напишите разработчику. Данные на своём устройстве вы удаляете сами.",
       ],
     },
@@ -113,7 +117,7 @@ export const RU: Agreement = {
 
 export const EN: Agreement = {
   title: "User agreement",
-  edition: "Edition 2 of 1 January 2027",
+  edition: "Edition 3 of 1 January 2027",
   intro: [
     "These are the terms on which the WaVe app, its website and WaVe accounts may be used. The agreement is offered by the developer of WaVe: missed (“WaVe by Valhalla”).",
     "Read it before you start. If you disagree with any point, do not use WaVe and remove the app from your device.",
@@ -163,7 +167,7 @@ export const EN: Agreement = {
         "WaVe is a player. It finds songs on third-party services and in your files and passes requests between your device and those services. It has no music catalogue of its own.",
         "The rights to the materials belong to authors, performers and other rights holders. This agreement gives you no rights to them.",
         "WaVe is not connected with the third-party services and is not endorsed by them.",
-        "Their names and marks belong to their owners and are mentioned only to show where the music comes from. Those services have rules of their own, and keeping to them is up to you. If a service limits or closes your account, the developer is not responsible.",
+        "Their names and marks belong to their owners and are mentioned only to show where the music comes from. Those services have rules of their own, and keeping to them is up to you: for example, the terms of YouTube (youtube.com/t/terms) and SoundCloud (soundcloud.com/terms-of-use). If a service limits or closes your account, the developer is not responsible.",
         "You decide what to listen to and add, and you answer for having the right to do so: under the law of your country, the rules of the service or with the permission of the rights holder.",
         "WaVe does not save songs from third-party services as files. It keeps a temporary cache on the device so that the music does not break off. Without the permission of the rights holder, materials may not be taken out of it, published, shared or sold.",
         "If you are a rights holder and believe WaVe infringes your rights, write to missed133777@gmail.com. Name the material, give a link to it and say what confirms your rights. If the request is justified, the developer removes what depends on WaVe within a reasonable time.",
@@ -195,6 +199,7 @@ export const EN: Agreement = {
         "The player on the website runs on the WaVe server. The server knows you by a cookie, keeps your player profile and turns to third-party services for you. A profile nobody opens for a long time is deleted.",
         "To find and play a song, show its lyrics or recognise it, the app turns to third-party services. They see your IP address and the request itself, and their own rules apply from there.",
         "WaVe shows no advertising, does not sell data and does not pass it to advertisers.",
+        "What is kept and what is sent, where and why, is described in detail in the privacy policy. It is part of this agreement and opens next to it.",
         "To delete your account together with its data, write to the developer. Data on your own device you delete yourself.",
       ],
     },

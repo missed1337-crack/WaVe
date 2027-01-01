@@ -4,9 +4,8 @@ import { Icon } from "@/ui/icons/Icon";
 import { Breakable } from "@/ui/free/Breakable";
 import { RELEASE_NAME } from "@/data/platform/version";
 import { COMPLAINTS, CONTACT } from "@/ui/free/freeState";
-import { agreementIn } from "@/ui/legal/agreement";
 import { AgreementText } from "@/ui/legal/AgreementText";
-import { developersIn } from "@/ui/legal/developers";
+import { PAPERS, paperIn, type Paper } from "@/ui/legal/papers";
 import type { Shape } from "@/ui/swarm/swarmStore";
 import logo from "@/wave.png";
 import { Field, Place } from "./Field";
@@ -43,13 +42,14 @@ function Part({ children, className, id }: { children: ReactNode; className?: st
   );
 }
 
-type Paper = "users" | "developers";
+/** Each paper has an address of its own, so that it can be sent: the site with #privacy at its end opens that text. */
+const paperAt = (hash: string): Paper | null => PAPERS.find((paper) => hash === `#${paper}`) ?? null;
 
-/** The agreement or the terms for developers over the start page, to be read before the player is opened. */
+/** One of the papers over the start page, to be read before the player is opened. */
 function Terms({ paper, close, onClose }: { paper: Paper | null; close: string; onClose(): void }): JSX.Element {
   const ref = useRef<HTMLDialogElement>(null);
   const locale = russian() ? "ru" : "en";
-  const terms = paper === "developers" ? developersIn(locale) : agreementIn(locale);
+  const terms = paperIn(paper ?? "agreement", locale);
   useEffect(() => {
     if (!paper) return ref.current?.close();
     ref.current?.showModal();
@@ -82,10 +82,19 @@ export function Welcome({ onOpen }: { onOpen(): void }): JSX.Element {
   const t = texts();
   const page = useRef<HTMLDivElement>(null);
   const [broken, setBroken] = useState(false);
-  const [paper, setPaper] = useState<Paper | null>(null);
+  const [paper, setPaper] = useState(() => paperAt(location.hash));
+  const read = (next: Paper | null) => {
+    setPaper(next);
+    history.replaceState(history.state, "", next ? `#${next}` : location.pathname + location.search);
+  };
   const go = (part: string) => page.current?.querySelector(`#welcome-${part}`)?.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" });
 
   useEffect(() => page.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    const follow = () => setPaper(paperAt(location.hash));
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, []);
 
   const openButton = (
     <button type="button" className={styles.open} onClick={onOpen}>
@@ -252,6 +261,13 @@ export function Welcome({ onOpen }: { onOpen(): void }): JSX.Element {
             <p>{t.rights.text}</p>
             <a href={`mailto:${COMPLAINTS}`}>{COMPLAINTS}</a>
             <small>{t.rights.risk}</small>
+            <nav aria-label={t.rights.papers}>
+              {(["legal", "privacy", "agreement"] as const).map((name) => (
+                <button key={name} type="button" className={styles.soft} onClick={() => read(name)}>
+                  {t.footer[name]}
+                </button>
+              ))}
+            </nav>
           </Part>
 
           <section className={styles.end}>
@@ -268,12 +284,11 @@ export function Welcome({ onOpen }: { onOpen(): void }): JSX.Element {
           <a href={`${CODE}/blob/main/NOTICE`} target="_blank" rel="noreferrer">
             {t.footer.licence}
           </a>
-          <button type="button" onClick={() => setPaper("users")}>
-            {t.footer.agreement}
-          </button>
-          <button type="button" onClick={() => setPaper("developers")}>
-            {t.footer.developers}
-          </button>
+          {PAPERS.map((name) => (
+            <button key={name} type="button" onClick={() => read(name)}>
+              {t.footer[name]}
+            </button>
+          ))}
           <a href={`${CODE}/blob/main/CHANGELOG.md`} target="_blank" rel="noreferrer">
             {t.footer.news}
           </a>
@@ -282,7 +297,7 @@ export function Welcome({ onOpen }: { onOpen(): void }): JSX.Element {
           </a>
         </footer>
       </div>
-      <Terms paper={paper} close={t.close} onClose={() => setPaper(null)} />
+      <Terms paper={paper} close={t.close} onClose={() => read(null)} />
     </>
   );
 }

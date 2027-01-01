@@ -4,7 +4,7 @@ import { version } from "../../../package.json";
 export const APP_VERSION: string = version;
 
 /** What people call this release. The number goes on growing: updates and Android do not accept a smaller one. */
-export const RELEASE_NAME = "1.0 rebuild";
+export const RELEASE_NAME = "1.1 rebuild";
 
 /** The name of a version for people; other versions than the one that runs are known by their number. */
 export const releaseName = (of: string): string => (of === APP_VERSION ? RELEASE_NAME : of);

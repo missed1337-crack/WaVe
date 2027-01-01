@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { Sheet } from "../components/Sheet";
-import { readAgreement } from "../legal/agreementStore";
+import { readPaper } from "../legal/agreementStore";
 import { useTranslation } from "../ports/i18n";
 import { useFree } from "./freeState";
 import styles from "./free.module.css";
@@ -20,7 +20,7 @@ export function FreeNote(): JSX.Element {
           label: t("ui.agreement.title"),
           onClick: () => {
             close();
-            readAgreement();
+            readPaper("agreement");
           },
         },
         { label: t("ui.free.ok"), primary: true, onClick: close },

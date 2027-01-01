@@ -1,6 +1,6 @@
-export function Bars({ playing, color }: { playing: boolean; color: string }) {
+export function Bars({ playing }: { playing: boolean }) {
   return (
-    <span className="bars" data-playing={playing} style={{ color }} aria-hidden="true">
+    <span className="bars" data-playing={playing} aria-hidden="true">
       <i />
       <i />
       <i />

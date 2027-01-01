@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { ANY_PHRASES, DAY_PARTS, PART_PHRASES } from "@/ui/screens/home/wave/phrases";
 import { default as fs } from "node:fs";
 import { PARTS } from "../visual/template/parts";
 import { SCENES } from "../visual/template/templates";
@@ -40,7 +41,10 @@ const VISUAL_PARTS = PARTS.map((part) => part.id);
 const VISUAL_PARAMS = [...new Set(PARTS.flatMap((part) => (part.controls ?? []).map((control) => control.split(".")[1])))];
 
 const DYNAMIC: Record<string, string[]> = {
-  "ui.home.hero.": ["morning", "day", "evening", "night"].flatMap((part) => [`${part}.first`, `${part}.second`]),
+  "ui.home.hero.": [
+    ...DAY_PARTS.flatMap((part) => Array.from({ length: PART_PHRASES }, (_, index) => `${part}.${index}`)),
+    ...Array.from({ length: ANY_PHRASES }, (_, index) => `any.${index}`),
+  ],
   "ui.search.genre.": ["dnb", "electronic", "hiphop", "indie", "jazz", "lofi", "metal", "phonk", "pop", "rnb", "rock", "russian"],
   "ui.library.view_": ["grid", "list"],
   "ui.karaoke.look_": ["cover", "text", "scene"],

@@ -373,15 +373,18 @@ describe("commands from main", () => {
     expect(library.addToPlaylist).toHaveBeenCalledWith(expect.objectContaining({ id: y("a") }), "p");
   });
 
-  it("volume deltas clamp and round", async () => {
+  it("volume deltas move the slider, not the gain, and stop at its ends", async () => {
     const h = createHarness();
     const library = { like: vi.fn(), unlike: vi.fn() };
     h.engine.changeVolume(0.98);
     runCommand(h.engine, library, { type: "volumeDelta", delta: 0.05 });
     expect(h.engine.getView().volume).toBe(1);
-    h.engine.changeVolume(0.333);
+    h.engine.changeVolume(0.25);
     runCommand(h.engine, library, { type: "volumeDelta", delta: -0.1 });
-    expect(h.engine.getView().volume).toBe(0.23);
+    expect(h.engine.getView().volume).toBeCloseTo(0.16, 6);
+    h.engine.changeVolume(0.01);
+    runCommand(h.engine, library, { type: "volumeDelta", delta: 0.05 });
+    expect(h.engine.getView().volume).toBeCloseTo(0.0225, 6);
   });
 
   it("a repeated song is prepared at the speed it plays, even when speed resets between songs", async () => {

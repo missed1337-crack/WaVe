@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.5.0
+
+- This release is called WaVe 1.1 rebuild.
+- The notch is made anew. It grows out of the edge of the screen, every page has the same height, and large words switch between the song, its lyrics and what comes next.
+- Volume in the notch no longer jumps back while you turn it. The whole tile is the slider, the wheel moves it in equal steps and shows the percentage, and there is a mute button.
+- The steps of the volume keys and the wheel are now even too: quiet music does not jump, loud music changes as well.
+- Home has many more large phrases. They turn while you scroll or swipe, and after three seconds of rest they go on by themselves.
+- New pages: legal information and a privacy policy, in the app under About and on the website. The user agreement now refers to them, so WaVe asks you to accept it again.
+
+### По-русски
+
+- Этот выпуск называется WaVe 1.1 rebuild.
+- Нотч сделан заново. Он растёт из края экрана, все его страницы одной высоты, а крупные слова переключают песню, текст и то, что играет дальше.
+- Громкость в нотче больше не прыгает назад, пока вы её крутите. Ползунком стала вся плитка, колесо двигает его ровными шагами и показывает проценты, есть кнопка без звука.
+- Шаги громкости с клавиш и колеса тоже стали ровными: тихая музыка не скачет, а громкая заметно меняется.
+- На главной стало намного больше больших фраз. Они сменяются, когда вы листаете, а через три секунды покоя идут дальше сами.
+- Новые страницы: правовая информация и политика конфиденциальности, в приложении в разделе «О приложении» и на сайте. Соглашение теперь ссылается на них, поэтому WaVe попросит принять его ещё раз.
+
 ## 2.4.0
 
 - This release is called WaVe 1.0 rebuild. The build number goes on growing, so updates keep working.

@@ -1,4 +1,6 @@
-import { useEffect, useState, type PointerEvent } from "react";
+import { useEffect, useState } from "react";
+import { useTranslation } from "@/i18n";
+import { useDrag } from "./lib/drag";
 import { formatTime, positionAt, type PositionSample } from "./lib/playback";
 
 const TICK_MS = 250;
@@ -6,12 +8,12 @@ const TICK_MS = 250;
 interface ScrubberProps {
   sample: PositionSample;
   live: boolean;
-  accent: string;
   onSeek: (positionMs: number) => void;
   onHold: (holding: boolean) => void;
 }
 
-export function Scrubber({ sample, live, accent, onSeek, onHold }: ScrubberProps) {
+export function Scrubber({ sample, live, onSeek, onHold }: ScrubberProps) {
+  const { t } = useTranslation();
   const [now, setNow] = useState(() => Date.now());
   const [drag, setDrag] = useState<{ ms: number; sample: PositionSample } | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -28,56 +30,44 @@ export function Scrubber({ sample, live, accent, onSeek, onHold }: ScrubberProps
   const position = dragMs ?? positionAt(sample, live ? now : sample.sampledAt);
   const fraction = duration > 0 ? Math.min(1, Math.max(0, position / duration)) : 0;
 
-  const positionFrom = (event: PointerEvent<HTMLElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const ratio = rect.width > 0 ? (event.clientX - rect.left) / rect.width : 0;
-    return Math.round(Math.min(1, Math.max(0, ratio)) * duration);
-  };
-
-  const release = (event: PointerEvent<HTMLElement>, commit: boolean) => {
-    if (!dragging) return;
-    setDragging(false);
-    if (commit) {
-      const target = positionFrom(event);
-      setDrag({ ms: target, sample });
-      onSeek(target);
-    } else {
-      setDrag(null);
-    }
-    onHold(false);
-  };
+  const handlers = useDrag({
+    onDrag: (share) => {
+      setDragging(true);
+      setDrag({ ms: Math.round(share * duration), sample });
+      onHold(true);
+    },
+    onEnd: (share) => {
+      setDragging(false);
+      if (share === null) setDrag(null);
+      else {
+        const target = Math.round(share * duration);
+        setDrag({ ms: target, sample });
+        onSeek(target);
+      }
+      onHold(false);
+    },
+  });
 
   return (
     <div className="scrubber">
       <span className="scrubber-time">{formatTime(position)}</span>
       <div
         className="scrubber-track"
-        data-control
+        data-control=""
         data-dragging={dragging}
         role="slider"
-        aria-label="Position"
+        aria-label={t("ui.island.seek")}
         aria-valuemin={0}
         aria-valuemax={Math.round(duration / 1000)}
         aria-valuenow={Math.round(position / 1000)}
         aria-valuetext={formatTime(position)}
-        onPointerDown={(event) => {
-          if (duration <= 0) return;
-          event.currentTarget.setPointerCapture(event.pointerId);
-          setDragging(true);
-          setDrag({ ms: positionFrom(event), sample });
-          onHold(true);
-        }}
-        onPointerMove={(event) => {
-          if (dragging) setDrag({ ms: positionFrom(event), sample });
-        }}
-        onPointerUp={(event) => release(event, true)}
-        onPointerCancel={(event) => release(event, false)}
+        {...(duration > 0 ? handlers : {})}
       >
         <span className="scrubber-rail">
-          <span className="scrubber-fill" style={{ transform: `scaleX(${fraction})`, backgroundColor: accent }} />
+          <span className="scrubber-fill" style={{ transform: `translateX(${(fraction - 1) * 100}%)` }} />
         </span>
       </div>
-      <span className="scrubber-time">−{formatTime(Math.max(0, duration - position))}</span>
+      <span className="scrubber-time">{formatTime(duration)}</span>
     </div>
   );
 }

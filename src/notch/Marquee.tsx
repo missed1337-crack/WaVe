@@ -3,6 +3,8 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 const DWELL_MS = 1800;
 const SPEED_PX_PER_S = 32;
 const GAP_PX = 32;
+/** Both ends of the box fade instead of cutting a letter; see .marquee. */
+const FADES_PX = 28;
 
 export function Marquee({ text }: { text: string }) {
   const boxRef = useRef<HTMLSpanElement>(null);
@@ -15,7 +17,7 @@ export function Marquee({ text }: { text: string }) {
       const box = boxRef.current;
       const inner = textRef.current;
       if (!box || !inner) return;
-      if (inner.scrollWidth > box.clientWidth) setMeasured({ text, shift: inner.scrollWidth + GAP_PX });
+      if (inner.scrollWidth > Math.max(0, box.clientWidth - FADES_PX)) setMeasured({ text, shift: inner.scrollWidth + GAP_PX });
     }, DWELL_MS);
     return () => clearTimeout(timer);
   }, [text]);

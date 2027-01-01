@@ -65,6 +65,7 @@ export function sliderFromGain(gain: number): number {
   return Math.sqrt(clampVolume(gain));
 }
 
+/** A step of the wheel or a key: it moves the slider, not the gain, or quiet music would jump and loud music would not change. */
 export function volumeAfterDelta(volume: number, delta: number): number {
-  return round(clampVolume(volume + delta), 2);
+  return gainFromSlider(round(clampVolume(sliderFromGain(volume) + delta), 2));
 }

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { EDITION } from "./agreement";
+import type { Paper } from "./papers";
 
 const KEY = "wave.agreement";
 
@@ -13,11 +14,11 @@ function accepted(): boolean {
 
 interface Legal {
   accepted: boolean;
-  /** The whole text is open for reading. */
-  reading: boolean;
+  /** The paper that is open for reading. */
+  reading: Paper | null;
 }
 
-export const useAgreement = create<Legal>(() => ({ accepted: accepted(), reading: false }));
+export const useAgreement = create<Legal>(() => ({ accepted: accepted(), reading: null }));
 
 export function acceptAgreement(): void {
   useAgreement.setState({ accepted: true });
@@ -28,4 +29,4 @@ export function acceptAgreement(): void {
   }
 }
 
-export const readAgreement = (): void => useAgreement.setState({ reading: true });
+export const readPaper = (reading: Paper): void => useAgreement.setState({ reading });

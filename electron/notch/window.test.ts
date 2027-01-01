@@ -197,8 +197,8 @@ describe("NotchWindow", () => {
     createNotch({ session: "x11" });
     const win = lastWindow();
     expect(win.options).toMatchObject({
-      width: 460,
-      height: 254,
+      width: 480,
+      height: 242,
       frame: false,
       transparent: true,
       hasShadow: false,
@@ -221,7 +221,7 @@ describe("NotchWindow", () => {
     const win = lastWindow();
     const order = names(win);
     expect(order.indexOf("showInactive")).toBeLessThan(order.indexOf("setAlwaysOnTop"));
-    expect(win.calls.find((c) => c[0] === "setBounds")![1]).toEqual({ x: 730, y: 0, width: 460, height: 254 });
+    expect(win.calls.find((c) => c[0] === "setBounds")![1]).toEqual({ x: 720, y: 0, width: 480, height: 242 });
     expect(win.calls.find((c) => c[0] === "setAlwaysOnTop")!.slice(1)).toEqual([true, "screen-saver"]);
     expect(win.calls.find((c) => c[0] === "setVisibleOnAllWorkspaces")!.slice(1)).toEqual([
       true,
@@ -235,8 +235,8 @@ describe("NotchWindow", () => {
     await notch.ready;
     expect(bridge.placeOverlay).toHaveBeenCalledWith({
       title: "WaVe Notch",
-      width: 460,
-      height: 254,
+      width: 480,
+      height: 242,
       anchor: "top-center",
       pinned: true,
       margin: 0,
@@ -260,10 +260,10 @@ describe("NotchWindow", () => {
     await notch.ready;
     notch.applySettings({ ...DEFAULT_NOTCH_SETTINGS, position: "right", edge: "bar", offset: 8 });
     await notch.ready;
-    expect(lastCall(lastWindow(), "setBounds")).toEqual([{ x: 1452, y: 40, width: 460, height: 254 }]);
+    expect(lastCall(lastWindow(), "setBounds")).toEqual([{ x: 1432, y: 40, width: 480, height: 242 }]);
     notch.applySettings({ ...DEFAULT_NOTCH_SETTINGS, position: "left", offset: 16 });
     await notch.ready;
-    expect(lastCall(lastWindow(), "setBounds")).toEqual([{ x: 16, y: 16, width: 460, height: 254 }]);
+    expect(lastCall(lastWindow(), "setBounds")).toEqual([{ x: 16, y: 16, width: 480, height: 242 }]);
   });
 
   it("places on a display chosen by id and falls back to the primary when it is gone", async () => {
@@ -271,10 +271,10 @@ describe("NotchWindow", () => {
     await notch.ready;
     notch.applySettings({ ...DEFAULT_NOTCH_SETTINGS, display: "2" });
     await notch.ready;
-    expect(lastCall(lastWindow(), "setBounds")).toEqual([{ x: 2650, y: 0, width: 460, height: 254 }]);
+    expect(lastCall(lastWindow(), "setBounds")).toEqual([{ x: 2640, y: 0, width: 480, height: 242 }]);
     notch.applySettings({ ...DEFAULT_NOTCH_SETTINGS, display: "7" });
     await notch.ready;
-    expect(lastCall(lastWindow(), "setBounds")).toEqual([{ x: 730, y: 0, width: 460, height: 254 }]);
+    expect(lastCall(lastWindow(), "setBounds")).toEqual([{ x: 720, y: 0, width: 480, height: 242 }]);
   });
 
   it("stacks like other windows when asked, and stops raising itself on Windows", async () => {
@@ -310,7 +310,7 @@ describe("NotchWindow", () => {
     expect(loadKwin).toHaveBeenCalledTimes(1);
     const script = (loadKwin.mock.calls[0] as unknown as [string])[0];
     expect(script).toContain('"WaVe Notch"');
-    expect(script).toContain('"x":730');
+    expect(script).toContain('"x":720');
   });
 
   it("loads the KWin script before showing, so the window never maps unplaced", async () => {
@@ -388,7 +388,7 @@ describe("NotchWindow", () => {
     vi.advanceTimersByTime(1);
     vi.useRealTimers();
     await vi.waitFor(() => expect(count()).toBe(5));
-    expect(win.calls.filter((c) => c[0] === "setBounds").at(-1)![1]).toEqual({ x: 2650, y: 0, width: 460, height: 254 });
+    expect(win.calls.filter((c) => c[0] === "setBounds").at(-1)![1]).toEqual({ x: 2640, y: 0, width: 480, height: 242 });
   });
 
   it("does not place a window that stays hidden, and places it when shown", async () => {
@@ -422,7 +422,7 @@ describe("NotchWindow", () => {
     notch.setShape({ x: 0, y: 0, width: 500, height: 200 });
     lastWindow().webContents.emit("render-process-gone", {}, { reason: "crashed" });
     expect(deps.loadPage).toHaveBeenCalledTimes(2);
-    expect(notch.lastShape).toEqual({ x: 114, y: 0, width: 232, height: 34 });
+    expect(notch.lastShape).toEqual({ x: 178, y: 0, width: 124, height: 30 });
     warn.mockRestore();
   });
 
@@ -453,12 +453,12 @@ describe("NotchWindow", () => {
       const { notch } = createNotch({ session });
       await notch.ready;
       const win = lastWindow();
-      expect(win.options).toMatchObject({ type, focusable: false, skipTaskbar: true, width: 460, height: 254 });
+      expect(win.options).toMatchObject({ type, focusable: false, skipTaskbar: true, width: 480, height: 242 });
       const ignores = () => win.calls.filter((c) => c[0] === "setIgnoreMouseEvents").map((c) => c.slice(1));
       expect(ignores()).toEqual([[true, { forward: true }]]);
       expect(names(win)).not.toContain("setShape");
       expect(names(win)).toContain("showInactive");
-      expect(win.calls.find((c) => c[0] === "setBounds")![1]).toEqual({ x: 730, y: 0, width: 460, height: 254 });
+      expect(win.calls.find((c) => c[0] === "setBounds")![1]).toEqual({ x: 720, y: 0, width: 480, height: 242 });
       notch.setCapture(true);
       expect(notch.capturesMouse).toBe(true);
       notch.setShape({ x: 0, y: 0, width: 50, height: 20 });
@@ -481,14 +481,14 @@ describe("NotchWindow", () => {
     const win = lastWindow();
     expect(win.options).toMatchObject({ type: "panel", enableLargerThanScreen: true });
     expect(readCutout).toHaveBeenCalledWith(electron.display.bounds);
-    expect(win.calls.find((c) => c[0] === "setBounds")![1]).toEqual({ x: 730, y: 0, width: 460, height: 296 });
+    expect(win.calls.find((c) => c[0] === "setBounds")![1]).toEqual({ x: 720, y: 0, width: 480, height: 284 });
     expect(win.calls.find((c) => c[0] === "setAlwaysOnTop")!.slice(1)).toEqual([true, "screen-saver"]);
     expect(names(win).lastIndexOf("setBounds")).toBeGreaterThan(names(win).indexOf("setAlwaysOnTop"));
     expect(win.webContents.send).toHaveBeenCalledWith("notch:cutout", { width: 200, height: 38 });
     expect(notch.hello().cutout).toEqual({ width: 200, height: 38 });
     notch.applySettings({ ...DEFAULT_NOTCH_SETTINGS, edge: "bar" });
     await notch.ready;
-    expect(lastCall(win, "setBounds")).toEqual([{ x: 730, y: 32, width: 460, height: 254 }]);
+    expect(lastCall(win, "setBounds")).toEqual([{ x: 720, y: 32, width: 480, height: 242 }]);
     expect(win.webContents.send).toHaveBeenCalledWith("notch:cutout", null);
     expect(notch.hello().cutout).toBeNull();
     notch.destroy();
@@ -500,7 +500,7 @@ describe("NotchWindow", () => {
     await vi.advanceTimersByTimeAsync(200);
     await notch.ready;
     const win = lastWindow();
-    win.getBounds = () => ({ x: 730, y: 0, width: 460, height: 254 });
+    win.getBounds = () => ({ x: 720, y: 0, width: 480, height: 242 });
     const pill = islandRect(ISLAND_SIZES.idle);
     const onPill = { x: 730 + pill.x + pill.width / 2, y: pill.y + pill.height / 2 };
     const ignores = () => win.calls.filter((c) => c[0] === "setIgnoreMouseEvents").map((c) => c[1]);
@@ -593,12 +593,12 @@ describe("NotchWindow", () => {
       lastWindow()
         .calls.filter((c) => c[0] === "setShape")
         .map((c) => c[1]);
-    expect(shapes()[0]).toEqual([{ x: 114, y: 0, width: 232, height: 34 }]);
+    expect(shapes()[0]).toEqual([{ x: 178, y: 0, width: 124, height: 30 }]);
     notch.setShape({ x: -10, y: 0, width: 900, height: 34.6 });
     notch.setShape({ x: Number.NaN, y: 0, width: 10, height: 10 });
-    expect(shapes().at(-1)).toEqual([{ x: 0, y: 0, width: 460, height: 35 }]);
+    expect(shapes().at(-1)).toEqual([{ x: 0, y: 0, width: 480, height: 35 }]);
     expect(shapes()).toHaveLength(2);
-    expect(notch.lastShape).toEqual({ x: 0, y: 0, width: 460, height: 35 });
+    expect(notch.lastShape).toEqual({ x: 0, y: 0, width: 480, height: 35 });
   });
 
   it("hides while the main window is fullscreen and shows again after", async () => {

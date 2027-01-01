@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type CSSProperties, type JSX } from "react";
+import { useState, useEffect, useRef, type JSX } from "react";
 import { Icon } from "../../../icons/Icon";
 import { genreSongs, shuffled, playSongs } from "../../../ports/homeShelves";
 import { starterGenres } from "../homeModel";
@@ -12,15 +12,9 @@ import { chosenWave, waveTuning, startWave, waveMode, type WaveMode } from "../.
 import { SwarmAnchor } from "../../../swarm/SwarmAnchor";
 import { useBetaLook } from "../../../beta/betaStore";
 import { WaveEye } from "./WaveEye";
+import { WaveWords } from "./WaveWords";
 import { FavoritesEditor } from "../../../recs/Favorites";
 import styles from "./WaveHero.module.css";
-
-export type DayPart = "morning" | "day" | "evening" | "night";
-
-export function dayPart(hour: number): DayPart {
-  if (hour < 5 || hour > 22) return "night";
-  return hour < 12 ? "morning" : hour < 18 ? "day" : "evening";
-}
 
 export function WaveHero(): JSX.Element {
   const { t, locale } = useTranslation();
@@ -34,6 +28,7 @@ export function WaveHero(): JSX.Element {
     window.addEventListener("nuvo-wave-mode", update);
     return () => window.removeEventListener("nuvo-wave-mode", update);
   }, []);
+  const heroRef = useRef<HTMLElement>(null);
   const tuneRef = useRef<HTMLButtonElement>(null);
   const [picking, setPicking] = useState(false);
   const [choosing, setChoosing] = useState(false);
@@ -42,7 +37,6 @@ export function WaveHero(): JSX.Element {
   const [starting, setStarting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const playing = on === chosen && sounding;
-  const [part] = useState(() => dayPart(new Date().getHours()));
 
   const start = async (mode: WaveMode) => {
     setStarting(true);
@@ -81,7 +75,7 @@ export function WaveHero(): JSX.Element {
   ];
 
   return (
-    <section data-tour="home-start" className={styles.hero} aria-labelledby="wave-title" data-wave={chosen}>
+    <section ref={heroRef} data-tour="home-start" className={styles.hero} aria-labelledby="wave-title" data-wave={chosen}>
       <div className={styles.art}>
         {picture !== "wave" ? (
           <SwarmAnchor shape={{ kind: "scene", scene: picture }} className={styles.anchor} />
@@ -90,9 +84,7 @@ export function WaveHero(): JSX.Element {
         )}
       </div>
       <div className={styles.copy}>
-        <h2 id="wave-title" className={styles.title} data-zone="title">
-          <span>{t(`ui.home.hero.${part}.first`)}</span> <span style={{ "--word": 1 } as CSSProperties}>{t(`ui.home.hero.${part}.second`)}</span>
-        </h2>
+        <WaveWords id="wave-title" hero={heroRef} />
         <p className={styles.line} aria-live="polite" data-problem={problem ? "" : undefined}>
           {t(problem ?? `ui.home.wave.${chosen}.tab`)}
         </p>

@@ -62,6 +62,8 @@ WaVe не хранит свой каталог музыки: он находит
 
 Rights holders: write to the same address. Name the material, give a link to it and say what confirms your rights.
 
+Подробнее: [правовая информация](LEGAL.md) и [политика конфиденциальности](PRIVACY.md). The [legal information](LEGAL.md) and the [privacy policy](PRIVACY.md) are also in English.
+
 ## Разработчикам
 
 Берёте код, ставите свой сервер или хотите прислать изменение? Прочитайте [условия для разработчиков](CONTRIBUTING.md).
