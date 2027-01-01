@@ -177,6 +177,7 @@ vi.mock("../../ports/sound", () => ({
   presetOf: (value: { rate: number }) => (value.rate === 1 ? "normal" : "slowed"),
 }));
 vi.mock("../../ports/settings", () => ({
+  releaseName: (version: string) => version,
   useCustomizationStore: mocks.custom,
   MIN_WALLPAPER_BLUR: 10,
   LOCALE_OPTIONS: [

@@ -3,8 +3,6 @@ import { Menu, type MenuItem } from "../../components/Menu";
 import { IconButton } from "../../components/IconButton";
 import type { IconName } from "../../icons";
 import { useTranslation } from "../../ports/i18n";
-import { saveSong } from "../../ports/exports";
-import { useSavedSongsWatch, useSongSave } from "../../ports/savedSongs";
 import type { Track } from "../../ports/player";
 import { textures, observeTextures } from "../../ports/sound";
 import { usePlayerStore } from "../../ports/player";
@@ -25,8 +23,6 @@ export function PlayerMore({ track, show, className }: {
     ({ icon, label: soundTitle(tab, t, ru), tour: `sound-${tab}`, onSelect: () => { if (anchor) show(tab, anchor); } });
   const wave = useTrackWave(ru);
   const radio = usePlayerStore((state) => Boolean(state.playbackContext?.startsWith("radio:")));
-  useSavedSongsWatch();
-  const save = useSongSave(track.id);
   const items: MenuItem[] = [
     { icon:radio ? "check" : "radio", label:ru ? "Моя волна по треку" : "Track radio", disabled:wave.busy, onSelect:() => void wave.start(track) },
     "separator",
@@ -37,8 +33,6 @@ export function PlayerMore({ track, show, className }: {
     sound("speed", "speed"),
     sound("sleep", "sleep"),
     sound("moments", "moment"),
-    "separator",
-    { icon:save === "saved" ? "downloaded" : "download", label:save === "saved" ? t("ui.export.mark_saved") : save === "waiting" ? t("ui.export.mark_waiting") : ru ? "Скачать" : "Download", disabled:save === "waiting", onSelect:() => void saveSong(track) },
   ];
   return <>
     <IconButton icon="more" label={ru ? "Ещё" : "More"} aria-haspopup="menu" aria-expanded={!!anchor}

@@ -24,7 +24,6 @@ export interface TrackMenuActions {
   notInterested?(track: Track, scope: NotInterestedScope): void;
   editLyrics?(track: Track): void;
   translateLyrics?(track: Track): void;
-  saveAsFile?(track: Track): void;
   showInFolder?(track: Track): void;
 }
 
@@ -78,7 +77,6 @@ export function trackMenuItems(track: Track, context: { playlistId?: string }, a
   sections.push(tools);
 
   const file: MenuItem[] = [];
-  if (actions.saveAsFile) file.push({ label: t("ui.export.save_file"), icon: "download", onSelect: () => actions.saveAsFile?.(track) });
   if (actions.showInFolder && /^local:[0-9a-f]{32}$/.test(track.id))
     file.push({ label: t("ui.local.show_in_folder"), icon: "folder", onSelect: () => actions.showInFolder?.(track) });
   sections.push(file);

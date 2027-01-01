@@ -79,14 +79,6 @@ class MusicFiles(private val context: Context) {
         return target
     }
 
-    /** `Music/WaVe` on the phone, where every player and file manager sees the songs. */
-    fun export(request: JSONObject): JSONObject {
-        if (!saved.exists() && !saved.mkdirs()) return JSONObject().put("error", "the folder Music/WaVe could not be made")
-        val answer = core.call("POST", "/v1/fs/downloads", request.put("dir", saved.path).toString())
-        val job = if (answer.status == 202) JSONObject(answer.text).optString("id") else ""
-        return if (job.isNotEmpty()) JSONObject().put("jobId", job) else errorOf(answer)
-    }
-
     class Document(val name: String, val route: String)
 
     fun document(request: JSONObject): Document? {

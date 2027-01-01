@@ -354,7 +354,7 @@ describe("Island", () => {
     expect(first?.getAttribute("aria-label")).toBe("ui.add.title");
     click(button("More")!);
     const entries = document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]');
-    expect(entries).toHaveLength(9);
+    expect(entries).toHaveLength(8);
     click(entries[1]);
     expect(dialog()).toBe(first);
     expect(first?.getAttribute("aria-label")).toBe("ui.sound.eq");

@@ -1,10 +1,11 @@
 import { useContext, type JSX } from "react";
 import { useTranslation } from "../../ports/i18n";
-import { useAppEdition, useAppVersion } from "../../ports/settings";
+import { releaseName, useAppEdition, useAppVersion } from "../../ports/settings";
 import waveLogo from "@/wave.png";
 import { SearchQuery, SettingBlock, SettingGroup } from "./controls";
 import { matchesQuery } from "./sections";
 import styles from "./sections.module.css";
+import { ComplaintsRow } from "./ComplaintsRow";
 import { DonateLink } from "./DonateLink";
 import { HelpLinks, ReleaseNotes } from "./HelpSheets";
 import { ReleaseRows } from "./UpdateRows";
@@ -28,13 +29,13 @@ export function AboutSection(): JSX.Element {
 
   return (
     <>
-      {matchesQuery(query, ["settings.about.nuvo", "settings.about.tagline"], [version, "missed", "@devmode_wtf"]) ? (
+      {matchesQuery(query, ["settings.about.nuvo", "settings.about.tagline"], [version, releaseName(version), "missed", "@devmode_wtf"]) ? (
         <div className={styles.about}>
           <img data-wave-logo="" src={waveLogo} alt="" width={56} height={56} className={styles.aboutLogo} draggable={false} />
           <div className={styles.aboutText}>
             <span className={styles.aboutName}>{t("settings.about.nuvo")}</span>
             <span className={styles.version}>
-              {version}
+              {releaseName(version)} · {locale === "ru" ? "сборка" : "build"} {version}
               {edition ? " · " + t(`settings.about.edition_${edition}`) : ""}
             </span>
             <span className={styles.edition}>{t("settings.about.developer")} · missed|@devmode_wtf</span>
@@ -53,6 +54,7 @@ export function AboutSection(): JSX.Element {
             <Icon name="forward" size={16} className={styles.actionIcon} />
           </button>
         ) : null}
+        <ComplaintsRow />
       </SettingGroup>
       <details className={styles.agreement}>
         <summary>{locale === "ru" ? "Лицензия" : "Licence"}</summary>
@@ -75,7 +77,7 @@ export function UpdatesSection(): JSX.Element {
       <SettingGroup>
         <ReleaseRows />
       </SettingGroup>
-      <SettingGroup label={t("ui.settings.whats_new.title", { version })}>
+      <SettingGroup label={t("ui.settings.whats_new.title", { version: releaseName(version) })}>
         <SettingBlock title={t("ui.settings.whats_new.link")} titleKey="ui.settings.whats_new.link" headless>
           <ReleaseNotes version={version} />
         </SettingBlock>

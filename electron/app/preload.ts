@@ -46,7 +46,6 @@ const shell: NuvoShell = {
     const path = webUtils.getPathForFile(file);
     return path ? invoke("recognize:file", { path }) : null;
   },
-  saveAsFiles: (request) => invoke("export:save-files", request),
   saveDocument: (request) => invoke("export:save-document", request),
   clipBegin: (name) => invoke("visual:clip-begin", { name }),
   clipWrite: (id, bytes) => invoke("visual:clip-write", { id, bytes }),

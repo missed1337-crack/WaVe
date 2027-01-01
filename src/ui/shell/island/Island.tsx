@@ -34,7 +34,6 @@ import {
 import { recsEnabled, useCurrentPick } from "../../ports/recs";
 import { useCustomizationStore } from "../../ports/settings";
 import { useAbLoopStore, useSleepTimer } from "../../ports/sound";
-import { useDownloadProgress } from "../../ports/exports";
 import { PocketButton } from "../../pocket/PocketButton";
 import { DislikeButton } from "../../recs/DislikeButton";
 import { NotInterestedMenu } from "../../recs/NotInterestedMenu";
@@ -123,7 +122,6 @@ export function Island(): JSX.Element | null {
   const sleep = useSleepTimer();
   const loopA = useAbLoopStore((state) => state.a);
   const loopB = useAbLoopStore((state) => state.b);
-  const saving = useDownloadProgress();
   const look = useLook();
   const controls = useCustomizationStore((state) => state.playerControls);
   const tint = useCoverTint(track?.coverUrl || undefined, look.mode === "light");
@@ -199,13 +197,11 @@ export function Island(): JSX.Element | null {
       ? t(player.outputSilent === "system_muted" ? "ui.island.state.system_muted" : "ui.island.state.output_stopped")
       : notice
         ? noticeText(notice, t)
-        : (saving?.error ?? null),
-    downloads: saving && saving.total > 0 ? saving : null,
+        : null,
   });
   const lineText = (value: StateLine) => {
     if (value.kind === "offline") return t("ui.island.state.offline");
     if (value.kind === "sleep") return t("ui.island.state.sleep", { clock: value.clock });
-    if (value.kind === "downloads") return t("ui.island.state.downloads", { done: value.done, total: value.total });
     if (value.kind === "reason" || value.kind === "notice") return value.text;
     if (value.kind === "wave") return t(`ui.home.wave.${value.mode}.tab`);
     if (value.kind === "radio-seed") return t("ui.island.state.radio_seed", { seed: value.seed });

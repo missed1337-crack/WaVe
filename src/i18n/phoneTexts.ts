@@ -30,7 +30,6 @@ export const PHONE_TEXTS: { en: Reworded; ru: Reworded } = {
       "Times every word of the synced lyrics right on this phone, for any song. The first run downloads the lyrics model; the result is kept.",
     "settings.lyrics_model.description":
       "The model that times words and writes lyrics down right on this phone. Auto takes the full one on a fast network and a processor with 8 threads or more.",
-    "ui.settings.save_format.description": "Original keeps the file as it streams. MP3 converts each song.",
     "core.phrase_body":
       "WaVe encrypts the library on this phone. If the key is lost, for example after a reinstall or a move to another phone, only these 24 words can bring it back.",
     "appearance.roles.tint.hint": "Rows and buttons under a finger",
@@ -66,7 +65,6 @@ export const PHONE_TEXTS: { en: Reworded; ru: Reworded } = {
       "Расставляет тайминг каждого слова в синхронизированном тексте прямо на телефоне, для любой песни. В первый раз скачивает модель для текста, результат сохраняется.",
     "settings.lyrics_model.description":
       "Модель, которая расставляет тайминг слов и записывает текст прямо на телефоне. «Авто» выбирает полную при быстрой сети и процессоре от 8 потоков.",
-    "ui.settings.save_format.description": "Оригинал сохраняет файл таким, каким он пришёл. MP3 конвертирует каждую песню.",
     "core.phrase_body":
       "WaVe шифрует медиатеку на этом телефоне. Если ключ потеряется, например после переустановки или при переезде на другой телефон, вернуть доступ можно будет только по этим 24 словам.",
     "appearance.roles.tint.hint": "Строки и кнопки под пальцем",

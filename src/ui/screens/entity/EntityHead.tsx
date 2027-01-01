@@ -3,16 +3,8 @@ import { phone } from "../../ports/platform";
 import { Menu, type MenuItem } from "../../components/Menu";
 import { Icon } from "../../icons/Icon";
 import { useTranslation } from "../../ports/i18n";
-import { useSavedCount } from "../../ports/savedSongs";
 import look from "../look.module.css";
 import styles from "./EntityHead.module.css";
-
-export interface ListDownload {
-  running: { done: number; total: number; cancel(): void } | null;
-  start(): void;
-  /** Songs of the list, to say how many are already downloaded. */
-  ids: readonly string[];
-}
 
 export interface EntityHeadProps {
   cover: ReactNode;
@@ -31,7 +23,6 @@ export interface EntityHeadProps {
   search?: ReactNode;
   sort?: ReactNode;
   idle?: boolean;
-  download?: ListDownload;
 }
 
 export interface EntityButtonsProps {
@@ -43,10 +34,9 @@ export interface EntityButtonsProps {
   onSave?: () => void;
   menu?: MenuItem[];
   idle?: boolean;
-  download?: ListDownload;
 }
 
-export function EntityButtons({ playLabel, shuffleLabel, onPlay, onShuffle, saved, onSave, menu = [], idle, download }: EntityButtonsProps): JSX.Element {
+export function EntityButtons({ playLabel, shuffleLabel, onPlay, onShuffle, saved, onSave, menu = [], idle }: EntityButtonsProps): JSX.Element {
   const { t } = useTranslation();
   return (
     <div className={styles.buttons} data-buttons="">
@@ -65,7 +55,6 @@ export function EntityButtons({ playLabel, shuffleLabel, onPlay, onShuffle, save
         <Icon name="shuffle" size={20} />
         {shuffleLabel}
       </button>
-      {download ? <DownloadButton download={download} disabled={idle} /> : null}
       {onSave ? (
         <button
           type="button"
@@ -80,40 +69,6 @@ export function EntityButtons({ playLabel, shuffleLabel, onPlay, onShuffle, save
       <MoreButton menu={menu} />
     </div>
   );
-}
-
-function DownloadButton({ download: { running, start, ids }, disabled }: { download: ListDownload; disabled?: boolean }): JSX.Element {
-  const { t } = useTranslation();
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const saved = useSavedCount(ids);
-  const complete = !running && ids.length > 0 && saved === ids.length;
-  const name = running ? t("ui.island.state.downloads", { done: running.done, total: running.total }) : t(complete ? "ui.export.all_there" : "ui.export.all");
-  return (
-    <>
-      <button
-        type="button"
-        className={running ? `${look.pill} ${look.glass}` : `${look.pill} ${look.glass} ${look.square}`}
-        data-label={running ? "" : undefined}
-        aria-label={name}
-        title={name}
-        aria-haspopup={running ? "menu" : undefined}
-        aria-expanded={running ? anchor !== null : undefined}
-        disabled={disabled && !running}
-        onClick={(event) => (running ? setAnchor(anchor ? null : event.currentTarget) : start())}
-      >
-        <Icon name={complete ? "downloaded" : "download"} size={20} />
-        {running ? <span className={styles.count}>{`${running.done}/${running.total}`}</span> : null}
-      </button>
-      <Menu open={anchor !== null && running !== null} anchor={anchor} onClose={() => setAnchor(null)} items={[{ label: t("ui.export.all_stop"), onSelect: () => running?.cancel() }]} />
-    </>
-  );
-}
-
-function SavedFact({ ids }: { ids: readonly string[] }): JSX.Element | null {
-  const { t } = useTranslation();
-  const saved = useSavedCount(ids);
-  if (saved === 0) return null;
-  return <span>{saved === ids.length ? t("ui.export.count_all") : t("ui.export.count", { done: saved, total: ids.length })}</span>;
 }
 
 function MoreButton({ menu }: { menu: MenuItem[] }): JSX.Element | null {
@@ -154,7 +109,6 @@ export function EntityHead({
   search,
   sort,
   idle,
-  download,
 }: EntityHeadProps): JSX.Element {
   const { t } = useTranslation();
   const trailing = search || sort || onQueue;
@@ -169,10 +123,7 @@ export function EntityHead({
         {subtitle ? <p className={styles.subtitle}>{subtitle}</p> : null}
         {description ? <div className={styles.description}>{description}</div> : null}
         {chips ? (
-          <div className={styles.chips}>
-            {chips}
-            {download ? <SavedFact ids={download.ids} /> : null}
-          </div>
+          <div className={styles.chips}>{chips}</div>
         ) : null}
         <div className={styles.actions}>
           {actions ? (
@@ -186,7 +137,6 @@ export function EntityHead({
               onSave={onSave}
               menu={trailing ? [] : menu}
               idle={idle}
-              download={download}
             />
           )}
           {trailing ? (

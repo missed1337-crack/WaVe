@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 use nuvo_contracts::WordTimingJob;
 use nuvo_fetch::update::{Pinned, WHISPER_BASE, WHISPER_SMALL};
-use nuvo_local::save::{extension_for, input_format};
+use nuvo_local::format::{extension_for, input_format};
 use nuvo_store::lyrics_words::{self, SYNCED, TRANSCRIBED, Timing};
 use nuvo_store::{cache_index, local, lyrics_cache, lyrics_user, now_ms, tracks};
 use sha2::{Digest, Sha256};

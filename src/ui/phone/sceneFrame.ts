@@ -17,3 +17,19 @@ export function abovePlayer(template: Template): Template {
     },
   };
 }
+
+// The part of a computer's scene above the name of the song
+const WIDE_SPAN = 0.74;
+
+/** A wide scene with its centre and lyrics moved up, clear of the name in its lower corner. */
+export function aboveName(template: Template): Template {
+  const { focus, scale, lyricBox } = template.layouts.wide;
+  const [x, y, width, height] = lyricBox;
+  return {
+    ...template,
+    layouts: {
+      ...template.layouts,
+      wide: { focus: [focus[0], 1 - (1 - focus[1]) * WIDE_SPAN], scale: scale * 0.9, lyricBox: [x, y * WIDE_SPAN, width, height * WIDE_SPAN] },
+    },
+  };
+}

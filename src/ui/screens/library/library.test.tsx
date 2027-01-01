@@ -67,7 +67,7 @@ vi.mock("../../ports/i18n", async () => {
 vi.mock("../../ports/covers", () => ({ coverSrc: (src: string) => src }));
 vi.mock("../../ports/backdrop", () => ({ usePageBackdrop: vi.fn() }));
 vi.mock("../local/LocalFiles", () => ({ LocalFiles: () => <p>local files</p> }));
-vi.mock("../../ports/exports", () => ({ useDownloadProgress: () => null, saveAll: vi.fn(), exportDocument: vi.fn(), cancelSaves: vi.fn() }));
+vi.mock("../../ports/exports", () => ({ exportDocument: vi.fn() }));
 vi.mock("../../ports/player", () => ({
   usePlayerStore: (select: (state: { playbackContext: string | null }) => unknown) => select({ playbackContext: null }),
 }));
@@ -172,13 +172,7 @@ describe("Library", () => {
   it("the header's More menu opens the listening history, saves liked songs and exports the library", () => {
     render();
     click(button("ui.export.more"));
-    expect(menuLabels()).toEqual([
-      "ui.history.title",
-      "ui.library.recently_deleted",
-      "ui.export.save_files",
-      "ui.export.library_json",
-      "ui.export.library_csv",
-    ]);
+    expect(menuLabels()).toEqual(["ui.history.title", "ui.library.recently_deleted", "ui.export.library_json", "ui.export.library_csv"]);
   });
 
   it("starts as covers and remembers the choice", () => {

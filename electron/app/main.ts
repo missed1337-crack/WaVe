@@ -832,7 +832,6 @@ export function runMain(startYoutube: StartYoutubeService | null): void {
     ipc.handle(CHANNELS.localAddFiles, "main", (payload) => (payload === undefined ? oneFileDialog(() => files.addFiles(payload)) : files.addFiles(payload)));
     ipc.handle(CHANNELS.localReveal, "main", (payload) => files.reveal(payload));
     if (process.platform !== "win32") ipc.handle(CHANNELS.recognizeFile, "main", (payload) => files.grantRecognizeFile(payload));
-    ipc.handle(CHANNELS.exportSaveFiles, "main", (payload) => oneFileDialog(() => files.saveFiles(payload)));
     ipc.handle(CHANNELS.exportSaveDocument, "main", (payload) => oneFileDialog(() => files.saveDocument(payload)));
     const clips = createClipExport({
       call: (method, route, body) => coreCall(socketPath, core.token, method, route, body),

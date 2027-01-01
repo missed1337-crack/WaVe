@@ -4,12 +4,11 @@ import { interpreterUrlAllowed } from "../../electron/youtube/validate";
 import { CORE_ORIGIN } from "../coreOrigin";
 
 const SONG = /\.(mp3|flac|m4a|aac|ogg|oga|opus|wav)$/i;
-const LOOK_MS = 1500;
 const FRAME = "/worker.html";
 
 type Args = Record<string, unknown>;
 
-export function download(href: string, name: string): void {
+function download(href: string, name: string): void {
   const link = document.createElement("a");
   link.href = href;
   link.download = name;
@@ -67,39 +66,6 @@ export async function sendSongs(files: File[]): Promise<{ added: number } | { er
     }
   }
   return added ? { added } : { error };
-}
-
-async function exportFiles(args: Args): Promise<{ jobId: string } | { error: string }> {
-  const response = await fetch(`${CORE_ORIGIN}/shell/export`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(args) });
-  if (!response.ok) return { error: await messageOf(response) };
-  const started = (await response.json()) as { jobId: string; dir: string; total?: number } | { error: string };
-  if ("jobId" in started) {
-    // one growing archive: a browser asks about every file of many, and the server need not keep them all
-    if ((started.total ?? 1) > 1) download(`${CORE_ORIGIN}/shell/archive/${started.dir}?job=${started.jobId}`, `${cleanName(String(args.label ?? ""))}.zip`);
-    else void fetchSaved(started.jobId, started.dir);
-  }
-  return started;
-}
-
-/** The core gathers the songs on the server; the browser takes them when all are there. */
-async function fetchSaved(jobId: string, dir: string): Promise<void> {
-  for (;;) {
-    await new Promise((resolve) => setTimeout(resolve, LOOK_MS));
-    const jobs = await fetch(`${CORE_ORIGIN}/v1/downloads`).then(
-      (response) => (response.ok ? (response.json() as Promise<{ items: { id: string; status: string }[] }>) : null),
-      () => null,
-    );
-    if (!jobs) continue;
-    const job = jobs.items.find((item) => item.id === jobId);
-    if (job?.status === "running") continue;
-    if (job?.status !== "done") return;
-    const names = (await fetch(`${CORE_ORIGIN}/shell/saved/${dir}`).then((response) => (response.ok ? response.json() : []))) as string[];
-    for (const name of names) {
-      download(`${CORE_ORIGIN}/shell/saved/${dir}/${encodeURIComponent(name)}`, name);
-      await new Promise((resolve) => setTimeout(resolve, 600));
-    }
-    return;
-  }
 }
 
 const cleanName = (title: string) =>
@@ -194,8 +160,6 @@ export function createWebBridge(): Bridge {
         const sent = await sendSongs(await pickSongs(true));
         return sent && "added" in sent ? { root: { id: 0, path: "" } } : sent;
       }
-      case "export.files":
-        return exportFiles(args);
       case "export.document":
         return exportDocument(args);
       case "fonts.list":

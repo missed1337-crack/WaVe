@@ -124,7 +124,6 @@ pub struct Inner {
     pub test: TestHooks,
     pub fetches: precache::Jobs,
     pub local: crate::local::LocalService,
-    pub downloads: crate::downloads::Worker,
     pub word_timing: crate::word_timing::Jobs,
     pub made_lyrics: crate::word_timing::Jobs,
     pub sync: crate::sync::SyncService,
@@ -289,7 +288,6 @@ impl AppState {
             test: config.test,
             fetches: precache::Jobs::default(),
             local: Default::default(),
-            downloads: Default::default(),
             word_timing: Default::default(),
             made_lyrics: Default::default(),
             sync: crate::sync::SyncService::new(proxy_hook(&proxy_cell)),
@@ -333,12 +331,10 @@ impl AppState {
             let covers = data.db.call(|c| Ok(nuvo_covers::index::by_last_served(c)?.into_iter().map(|e| e.key).collect::<Vec<_>>())).await?;
             let stray = data.cover_files.remove_partials().await.map_err(std::io::Error::other)? + data.cover_files.remove_unindexed(&covers).await.map_err(std::io::Error::other)?;
             tracing::info!(stray, "removed stray cover files");
-            crate::downloads::clean_stale(&self.paths, &data).await;
             tokio::spawn(async move { convert_caches(&data).await });
         }
         self.starting.store(false, Ordering::SeqCst);
         crate::local::poke(self, crate::local::Msg::All);
-        crate::downloads::poke(self);
         tracing::info!(locked = self.is_locked(), "nuvo-core ready");
         Ok(())
     }
@@ -521,7 +517,6 @@ impl AppState {
         tokio::spawn(async move { convert_caches(&converting).await });
         *self.unlocked.write().expect("state lock") = Some(unlocked);
         crate::local::poke(self, crate::local::Msg::All);
-        crate::downloads::poke(self);
         Ok(())
     }
 }

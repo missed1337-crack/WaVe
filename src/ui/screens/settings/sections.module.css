@@ -706,6 +706,15 @@
   color: var(--n-accent);
 }
 
+.complaints {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--n-ink-2);
+  white-space: nowrap;
+}
+
 @keyframes pulse {
   50% {
     opacity: 0.5;

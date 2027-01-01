@@ -274,7 +274,6 @@ describe("shell e2e", () => {
       "addMusicFolder",
       "addMusicFiles",
       "revealLocalTrack",
-      "saveAsFiles",
       "saveDocument",
       "pickCoverImage",
       "recognizeFile",

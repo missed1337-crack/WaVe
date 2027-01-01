@@ -558,9 +558,7 @@ export function Stats(): JSX.Element {
   };
 
   const save = (format: "json" | "csv") => {
-    void exportStats(format, days).then((error) => {
-      if (error) useToastStore.getState().show({ message: error, variant: "error" });
-    });
+    void exportStats(format, days);
   };
 
   const state = data ? fullness(data) : null;

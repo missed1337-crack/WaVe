@@ -332,7 +332,6 @@ async fn stream(State(state): State<AppState>, Path(id): Path<String>, Query(q):
         })),
         Ok(Playable::Assembled { format, .. }) => {
             let size = sink.finish(format).await?;
-            crate::downloads::poke(&state);
             Ok(Json(local(&key, format, size)))
         }
         Err(_) if sink.refused => Err(ApiError::Locked),
@@ -371,7 +370,6 @@ async fn live(State(state): State<AppState>, Path(id): Path<String>) -> Result<R
     let (playlist, format) = sc.live_playlist(&key).ok_or_else(|| ApiError::NotFound("no live stream for this track, ask for /stream first".into()))?;
     let parts = sc.hls_parts(&playlist).await?;
     let (tx, mut rx) = mpsc::channel::<io::Result<Bytes>>(2);
-    let waker = state.clone();
     tokio::spawn(async move {
         let mut sink = CacheSink { data: Some(data), key, writer: None, refused: false };
         let mut segments = sc.fetch_parts(parts);
@@ -409,8 +407,6 @@ async fn live(State(state): State<AppState>, Path(id): Path<String>) -> Result<R
         }
         if let Err(err) = sink.finish(format).await {
             tracing::warn!("SoundCloud live stream was not cached: {err:?}");
-        } else {
-            crate::downloads::poke(&waker);
         }
     });
     let body = Body::from_stream(futures::stream::poll_fn(move |cx| rx.poll_recv(cx)));

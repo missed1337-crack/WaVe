@@ -178,7 +178,6 @@ export function createAndroidShell(bridge: Bridge): NuvoShell {
     addMusicFiles: () => bridge.call("local.addFiles"),
     revealLocalTrack: (trackId) => bridge.call("local.show", { trackId }),
     recognizeFile: (file) => post<{ id: string }>("/shell/recognize", file).catch(() => null),
-    saveAsFiles: (request) => bridge.call("export.files", request),
     saveDocument: (request) => bridge.call("export.document", request),
     clipBegin: async (name) => {
       const { id } = await post<{ id: string }>("/shell/clip");

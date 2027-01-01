@@ -1,5 +1,31 @@
 # Changelog
 
+## 2.4.0
+
+- This release is called WaVe 1.0 rebuild. The build number goes on growing, so updates keep working.
+- On a computer the page of the song has a switch: cover, lyrics, scene. The lyrics or the scene take the large place, and the button to the old full-screen player is gone from there.
+- A long name of a song is shown whole: its letters get smaller, and nothing is cut at the edge. The line that is sung no longer runs out of its column.
+- On the first start the windows come one after another: the agreement, the tour, the welcome.
+- The website has a new start page in the look of the player. One swarm of dots flies from part to part as you scroll: hands, the sea, the figures, the names of services.
+- The player on the website opens only after you sign in. An account is free and needs no e-mail. The server refuses everything else without one.
+- Songs can no longer be downloaded as files, in the apps and on the website. Playing, the cache and your own files work as before.
+- There is an address for complaints of rights holders: on the website, in Settings, About WaVe, and in the agreement.
+- The user agreement has a new edition, so WaVe asks for it once more. There are separate terms for developers, with the source code and on the website.
+- The sign-in page has large words and no frame.
+
+### По-русски
+
+- Этот выпуск называется WaVe 1.0 rebuild. Номер сборки продолжает расти, чтобы обновления работали.
+- На компьютере у страницы песни есть переключение: обложка, текст, сцена. Текст или сцена занимают большое место, а кнопки в старый полноэкранный плеер там больше нет.
+- Длинное название песни видно целиком: буквы становятся меньше, и край ничего не обрезает. Строка, которую поют, больше не вылезает за столбец.
+- При первом запуске окна идут по одному: соглашение, тур, приветствие.
+- У сайта новая стартовая страница в стиле плеера. Один рой точек перелетает из раздела в раздел, пока вы листаете: руки, море, фигуры, названия сервисов.
+- Плеер на сайте открывается только после входа. Аккаунт бесплатный, почта не нужна. Без аккаунта сервер ничего не отдаёт.
+- Песни больше нельзя скачать в файлы, ни в приложениях, ни на сайте. Прослушивание, кэш и ваши собственные файлы работают как раньше.
+- Появилась почта для жалоб правообладателей: на сайте, в настройках «О WaVe» и в соглашении.
+- Вышла новая редакция пользовательского соглашения, поэтому WaVe спросит его ещё раз. Для разработчиков есть отдельные условия, они лежат рядом с исходным кодом и на сайте.
+- На странице входа крупный текст и нет рамки.
+
 ## 2.3.1
 
 - On a phone the lower bar keeps its new look when nothing is playing. Before, it went back to the old round capsules.

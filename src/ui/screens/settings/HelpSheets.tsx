@@ -7,7 +7,7 @@ import { Icon } from "../../icons/Icon";
 import { useTranslation } from "../../ports/i18n";
 import { phone } from "../../ports/platform";
 import { newsWaiting } from "../home/releaseNews";
-import { notesFor, takeWhatsNew, useAppVersion } from "../../ports/settings";
+import { notesFor, releaseName, takeWhatsNew, useAppVersion } from "../../ports/settings";
 import { appFacts, openExternal, systemReport } from "../../ports/system";
 import { useTour } from "../../tour/tourStore";
 import { SearchQuery } from "./controls";
@@ -47,7 +47,7 @@ function WhatsNewSheet({ open, version, onClose }: { open: boolean; version: str
     <Sheet
       open={open}
       onClose={onClose}
-      title={t("ui.settings.whats_new.title", { version })}
+      title={t("ui.settings.whats_new.title", { version: releaseName(version) })}
       actions={[{ label: t("common.close"), primary: true, onClick: onClose }]}
     >
       <ReleaseNotes version={version} className={`${styles.news} n-scroll`} />

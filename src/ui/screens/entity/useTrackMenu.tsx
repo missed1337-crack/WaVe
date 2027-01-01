@@ -2,7 +2,6 @@ import { useState, type JSX, type MouseEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { Menu } from "../../components/Menu";
 import { Popover } from "../../components/Popover";
-import { saveSong } from "../../ports/exports";
 import { useTranslation } from "../../ports/i18n";
 import { revealLocalTrack } from "../../ports/localFiles";
 import { playerEngine, type Track } from "../../ports/player";
@@ -50,7 +49,6 @@ export function useTrackMenu(): TrackMenu {
     translateLyrics: (track) => openLyricsTool(track, "translate"),
     remove: () => undefined,
     notInterested: songMenuNotInterested,
-    saveAsFile: (track) => void saveSong(track),
     showInFolder: (track) => revealLocalTrack(track.id),
   };
   const open = (track: Track, anchor: HTMLElement | null, at?: { x: number; y: number }) => {

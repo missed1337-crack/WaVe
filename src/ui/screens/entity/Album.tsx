@@ -7,7 +7,6 @@ import { Icon } from "../../icons/Icon";
 import { usePageBackdrop } from "../../ports/backdrop";
 import { useCollection, type CollectionPageData } from "../../ports/catalog";
 import { useTranslation } from "../../ports/i18n";
-import { saveAll, useListSave } from "../../ports/exports";
 import { playerEngine, type Track } from "../../ports/player";
 import { useHomeMix } from "../../ports/recs";
 import { ArtistLinks } from "../../shell/ArtistLinks";
@@ -65,8 +64,6 @@ function AlbumPage({ kind, id }: { kind: "album" | "playlist"; id: string }): JS
 
   const unavailable = useUnavailable(tracks);
   const { playable, play, playAll, shuffle } = entityPlayback(tracks, unavailable, context, cover);
-  const saving = useListSave(data?.title ?? "");
-  const ids = useMemo(() => [...new Set(tracks.map((track) => track.id).filter(Boolean))], [tracks]);
   const sorted = useMemo(() => orderTracks([...tracks], sort), [tracks, sort]);
   const shown = useMemo(() => matchTracks(sorted, deferredQuery) ?? sorted.map((track, index) => ({ track, index })), [sorted, deferredQuery]);
   const href = `/collection?type=${kind}&id=${encodeURIComponent(id)}`;
@@ -165,7 +162,6 @@ function AlbumPage({ kind, id }: { kind: "album" | "playlist"; id: string }): JS
             search={search}
             sort={sortButton}
             idle={playable.length === 0}
-            download={{ running: saving, ids, start: () => void saveAll({ label: data.title, tracks: playable }) }}
           />
         }
         tracks={

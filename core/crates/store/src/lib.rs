@@ -3,7 +3,6 @@ mod error;
 mod schema;
 pub mod alternatives;
 pub mod cache_index;
-pub mod downloads;
 pub mod events;
 pub mod export;
 pub mod favorites;

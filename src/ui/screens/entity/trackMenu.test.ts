@@ -19,12 +19,10 @@ const labels = (items: MenuItem[]) => items.flatMap((item) => (item === "separat
 const track = (id: string) => ({ id, title: "T", artists: "A", coverUrl: "", durationMs: 1, playCount: 0 }) as Parameters<typeof trackMenuItems>[0];
 
 describe("track menu", () => {
-  it("offers Save as file everywhere and Show in folder for local files only", () => {
-    const withSave = actions({ saveAsFile: vi.fn(), showInFolder: vi.fn() });
-    expect(labels(trackMenuItems(track("dQw4w9WgXcQ"), {}, withSave))).toContain("ui.export.save_file");
-    expect(labels(trackMenuItems(track("dQw4w9WgXcQ"), {}, withSave))).not.toContain("ui.local.show_in_folder");
-    expect(labels(trackMenuItems(track(`local:${"a".repeat(32)}`), {}, withSave))).toContain("ui.local.show_in_folder");
-    expect(labels(trackMenuItems(track("dQw4w9WgXcQ"), {}, actions()))).not.toContain("ui.export.save_file");
+  it("offers Show in folder for local files only", () => {
+    const withFolder = actions({ showInFolder: vi.fn() });
+    expect(labels(trackMenuItems(track("dQw4w9WgXcQ"), {}, withFolder))).not.toContain("ui.local.show_in_folder");
+    expect(labels(trackMenuItems(track(`local:${"a".repeat(32)}`), {}, withFolder))).toContain("ui.local.show_in_folder");
   });
 
   it("opens the artist by name when the song has no artist id", () => {

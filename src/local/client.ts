@@ -49,21 +49,6 @@ export interface LocalTags {
   year: number | null;
 }
 
-export interface DownloadView {
-  id: string;
-  label: string;
-  dir: string;
-  format: string;
-  status: "running" | "done" | "cancelled" | string;
-  total: number;
-  done: number;
-  failed: number;
-  waiting: number;
-  /** Why the first of the failed songs was not saved. */
-  reason?: string | null;
-  createdAt: number;
-}
-
 interface RawItem extends Omit<LocalTrackView, "track" | "unsupported" | "tags"> {
   track: unknown;
   unsupported?: string;
@@ -113,9 +98,6 @@ export function createLocalClient(base: string, doFetch: typeof fetch = (input, 
       } while (cursor);
       return all;
     },
-    downloads: () => get<{ items: DownloadView[] }>("/v1/downloads").then((r) => r.items),
-    savedSongs: (any: boolean) => get<{ saved: string[]; waiting: string[]; failed: string[] }>(`/v1/downloads/saved${any ? "?any=true" : ""}`),
-    cancelDownload: (id: string) => send("DELETE", `/v1/downloads/${encodeURIComponent(id)}`),
   };
 }
 
@@ -158,10 +140,4 @@ export function skippedSummary(status: Pick<LocalScanView, "skipped" | "skippedL
   if (count === 0 && status.skippedLinks === 0 && status.unreadableDirs === 0) return null;
   const kinds = all.sort((a, b) => b.count - a.count || a.ext.localeCompare(b.ext)).slice(0, shown);
   return { count, kinds, links: status.skippedLinks, dirs: status.unreadableDirs };
-}
-
-export function downloadProgress(jobs: readonly DownloadView[]): { done: number; total: number } | null {
-  const running = jobs.filter((job) => job.status === "running");
-  if (running.length === 0) return null;
-  return { done: running.reduce((sum, job) => sum + job.done + job.failed, 0), total: running.reduce((sum, job) => sum + job.total, 0) };
 }

@@ -15,7 +15,6 @@ import {
   type StorageAnalytics,
   type StorageCategoryId,
 } from "../../ports/storage";
-import { SaveFormatRow } from "./SaveFormatRow";
 import { SettingBlock, SettingGroup } from "./controls";
 import sections from "./sections.module.css";
 import styles from "./storage.module.css";
@@ -252,10 +251,6 @@ export function StorageSection(): JSX.Element {
             </div>
           </div>
         </SettingBlock>
-      </SettingGroup>
-
-      <SettingGroup label={t("settings.page.saving")}>
-        <SaveFormatRow />
       </SettingGroup>
 
       <Sheet

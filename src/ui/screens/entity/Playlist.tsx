@@ -24,7 +24,7 @@ import {
   useOfflineProgress,
   type PlaylistSort,
 } from "../../ports/library";
-import { exportDocument, saveAll, saveSong, useListSave } from "../../ports/exports";
+import { exportDocument } from "../../ports/exports";
 import { useImportSummaries } from "../../ports/importsRuntime";
 import { revealLocalTrack } from "../../ports/localFiles";
 import { playerEngine, usePlayerStore, type Track } from "../../ports/player";
@@ -215,8 +215,6 @@ function PlaylistPage({ id }: { id: string | null }): JSX.Element {
   );
 
   const unavailable = useUnavailable(source);
-  const saving = useListSave(data?.title ?? "");
-  const songIds = useMemo(() => [...new Set(source.map((track) => track.id).filter(Boolean))], [source]);
   const kept = own && data?.keptOffline === true;
   const offline = useOfflineProgress(own ? id : null, kept);
   const excluded = useExcludedPlaylists()?.includes(id ?? "") === true;
@@ -296,7 +294,6 @@ function PlaylistPage({ id }: { id: string | null }): JSX.Element {
         playlistTitle: data?.title,
       }),
     notInterested: songMenuNotInterested,
-    saveAsFile: (track) => void saveSong(track),
     showInFolder: (track) => revealLocalTrack(track.id),
   };
 
@@ -451,7 +448,6 @@ function PlaylistPage({ id }: { id: string | null }): JSX.Element {
             search={search}
             sort={sortButton}
             idle={playable.length === 0}
-            download={{ running: saving, ids: songIds, start: () => void saveAll({ label: data.title, ...(liked ? { liked: true } : { playlistId: id ?? "" }) }) }}
           />
         }
         empty={empty}

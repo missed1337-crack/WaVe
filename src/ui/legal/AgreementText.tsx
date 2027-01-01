@@ -1,10 +1,16 @@
 import type { JSX } from "react";
-import { agreementIn } from "./agreement";
+import { agreementIn, type Agreement } from "./agreement";
 import styles from "./legal.module.css";
 
 /** The whole agreement, numbered so that a point can be named. */
-export function AgreementText({ locale }: { locale: string }): JSX.Element {
-  const { edition, intro, parts } = agreementIn(locale);
+export function AgreementText({
+  locale,
+  terms = agreementIn(locale),
+}: {
+  locale: string;
+  terms?: Pick<Agreement, "edition" | "intro" | "parts">;
+}): JSX.Element {
+  const { edition, intro, parts } = terms;
   return (
     <div className={styles.text}>
       <p className={styles.edition}>{edition}</p>

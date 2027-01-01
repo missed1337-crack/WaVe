@@ -3,7 +3,7 @@ import path from "node:path";
 import type { AddFilesResult, AddFolderResult } from "../../src/shell/nuvoShell";
 import { type CoreAnswer, coreError } from "./coreCall";
 import { CHANNELS } from "./ipc";
-import { documentName, LOCAL_ID, validateSaveDocument, validateSaveFiles } from "./files";
+import { documentName, LOCAL_ID, validateSaveDocument } from "./files";
 
 export interface FileActionDeps {
   call(method: string, route: string, body?: unknown): Promise<CoreAnswer>;
@@ -92,23 +92,6 @@ export function createFileActions(deps: FileActionDeps) {
       const answer = await ask("POST", "/v1/fs/recognize/file", { path: file });
       const grant = answer?.status === 200 ? json<{ id?: unknown }>(answer) : null;
       return typeof grant?.id === "string" ? { id: grant.id } : null;
-    },
-
-    async saveFiles(payload: unknown): Promise<{ jobId: string } | { error: string } | null> {
-      const request = validateSaveFiles(payload);
-      if (!request) {
-        deps.refuse(CHANNELS.exportSaveFiles, "shape");
-        return null;
-      }
-      const dir = await deps.pickFolder("Save as files", deps.lastDir.get() ?? deps.musicDir());
-      if (!dir) return null;
-      // the validated request has no path of its own; the folder is the one just picked
-      const answer = await ask("POST", "/v1/fs/downloads", { ...request, dir });
-      if (!answer) return { error: DOWN };
-      const job = answer.status === 202 ? json<{ id?: unknown }>(answer) : null;
-      if (typeof job?.id !== "string") return { error: coreError(answer) };
-      deps.lastDir.set(dir);
-      return { jobId: job.id };
     },
 
     async saveDocument(payload: unknown): Promise<{ path: string } | { error: string } | null> {

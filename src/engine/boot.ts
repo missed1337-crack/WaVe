@@ -11,7 +11,6 @@ import { PoolRefresher } from "./poolRefresher";
 import { seededRandom } from "./shuffle";
 import { createDaemonClient } from "./sources/daemon";
 import type { FeedLive, YoutubePort } from "./sources/ports";
-import { DownloadFetcher } from "./downloadFetcher";
 import { measureAudible } from "./audio/audible";
 import { PrecacheScheduler } from "./sources/precache";
 import { offlineMode } from "./offlineMode";
@@ -52,7 +51,6 @@ export interface Booted {
   output: OutputController;
   resolver: SourceResolver;
   precache: PrecacheScheduler;
-  downloads: DownloadFetcher;
   catalog: CatalogPort;
   pool: PoolRefresher;
   dispose(): void;
@@ -151,13 +149,6 @@ export function bootEngine(deps: BootDeps): Booted {
     now: Date.now,
     log: (message, error) => console.warn(message, error ?? ""),
   });
-  const downloads = new DownloadFetcher({
-    base: CORE_BASE_URL,
-    fetch: (input, init) => fetch(input, init),
-    ensureCached: (track, signal) => precache.ensureCached(track, signal),
-    log: (message, error) => console.warn(message, error ?? ""),
-  });
-  downloads.kick();
   const sessionArtwork = async (cover: string) => {
     const url = deps.covers.drawn(cover);
     if (!url) return null;
@@ -328,11 +319,10 @@ export function bootEngine(deps: BootDeps): Booted {
     decks.dispose();
     resolver.forgetCached();
     precache.dispose();
-    downloads.dispose();
     // The disposed decks closed the context; a closed context and its source nodes cannot serve a new boot.
     shared.context = null;
     shared.elements = null;
     shared.sources = new WeakMap();
   };
-  return { engine, decks, output, resolver, precache, downloads, catalog: deps.catalog, pool, dispose };
+  return { engine, decks, output, resolver, precache, catalog: deps.catalog, pool, dispose };
 }

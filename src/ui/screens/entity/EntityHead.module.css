@@ -302,10 +302,6 @@
   border-start-end-radius: 29px;
 }
 
-.count {
-  font-variant-numeric: tabular-nums;
-}
-
 /* the beta: a big cover and a name that takes the rest of the width */
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .head { gap: 36px; align-items: flex-end; padding: 18px 0 14px; }
 :global(:root[data-interface="beta"]:not([data-platform="android"])) .cover { width: clamp(220px, 24vw, 340px); height: auto; aspect-ratio: 1; border-radius: 40px; box-shadow: 0 40px 80px -34px rgb(0 0 0 / 80%); }

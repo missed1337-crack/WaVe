@@ -33,6 +33,15 @@
   color: rgba(255, 255, 255, 0.86);
 }
 
+/* the page of the song has the ink of the app, the full screen is always dark */
+:global([data-now-page]) .plain p {
+  color: var(--n-ink);
+}
+
+:global([data-now-page]) :is(.message, .romanized) {
+  color: var(--n-ink-2);
+}
+
 .message {
   display: grid;
   place-items: center start;

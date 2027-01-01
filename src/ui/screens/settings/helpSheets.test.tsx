@@ -10,6 +10,7 @@ vi.mock("../../ports/i18n", () => ({
   useTranslation: () => ({ t: (key: string, vars?: Record<string, string | number>) => (vars ? `${key}(${Object.values(vars).join(",")})` : key) }),
 }));
 vi.mock("../../ports/settings", () => ({
+  releaseName: (version: string) => version,
   useAppVersion: () => "0.3.0",
   notesFor: () => ["Faster start.", "", "- Sort the library."],
   takeWhatsNew: () => mocks.fresh,

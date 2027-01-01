@@ -10,6 +10,7 @@ import { useRomanization } from "../karaoke/romanization";
 import { useLyricsVersions } from "../karaoke/versions";
 import { useTranslation } from "../ports/i18n";
 import { lyricsCommands, lyricsErrorText, useLyrics, versionLabel } from "../ports/lyrics";
+import { phone } from "../ports/platform";
 import { playerEngine, type Track } from "../ports/player";
 import { openLyricsTool } from "../screens/lyrics/lyricsTools";
 import styles from "./Words.module.css";
@@ -19,8 +20,9 @@ const SHIFT_MS = 100;
 /** Large and heavy, in the ink of the page: the same letters as the name of the song under them. */
 const LOOK = {
   ...layoutFor(1200).lyrics,
-  fontSize: 29,
-  fontWeight: 760,
+  fontSize: phone ? 29 : 36,
+  fontWeight: phone ? 760 : 700,
+  ...(phone ? {} : { font: "var(--n-font)" }),
   activeColor: "var(--n-ink)",
   inactiveColor: "color-mix(in srgb, var(--n-ink) 28%, transparent)",
 };

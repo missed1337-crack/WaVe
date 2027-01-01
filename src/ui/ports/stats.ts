@@ -176,7 +176,7 @@ export async function deleteStats(days: StatsDays): Promise<number> {
   return events;
 }
 
-export function exportStats(format: "json" | "csv", days: StatsDays): Promise<string | null> {
+export function exportStats(format: "json" | "csv", days: StatsDays): Promise<void> {
   return exportDocument({ kind: "stats", format, ...(days.from && days.to ? { from: days.from, to: days.to } : {}) });
 }
 

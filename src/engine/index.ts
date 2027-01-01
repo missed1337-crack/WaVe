@@ -78,10 +78,6 @@ export type { PlayerView, QueueEntry, RepeatMode, Track, SurfaceState, RemoteCom
 export type { TransitionPolicy, TransitionInput, TransitionPlan, SpanResolver } from "./audio/decks";
 export type { SpectrumFrame, SpectrumListener } from "./audio/spectrum";
 
-export function kickDownloads(): void {
-  booted?.downloads.kick();
-}
-
 const KEEP_MS = 4 * 60_000;
 
 /** Keeps the whole song on this device; one that only streams is otherwise kept after a while or not at all. */

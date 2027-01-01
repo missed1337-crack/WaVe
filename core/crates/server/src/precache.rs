@@ -158,8 +158,8 @@ async fn run(state: AppState, data: Unlocked, request: FetchRequest, mime: Strin
         Ok(Some((path, size))) => {
             let entry = CacheEntry { track_id: id.clone(), path, size_bytes: size as i64, mime, codec: request.codec.filter(|c| c.len() <= 64) };
             let stored = data.db.call(move |c| cache_index::upsert(c, &entry, now_ms())).await;
-            if stored.is_ok() {
-                crate::downloads::poke(&state);
+            if let Err(err) = &stored {
+                tracing::warn!(%err, "a fetched song was not listed");
             }
             if let Err(err) = evict(&data, Some(&id)).await {
                 tracing::warn!("cache eviction failed: {:?}", err);

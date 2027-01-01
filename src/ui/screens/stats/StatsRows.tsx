@@ -4,7 +4,6 @@ import { Cover } from "../../components/Cover";
 import { Menu } from "../../components/Menu";
 import { Popover } from "../../components/Popover";
 import { Icon } from "../../icons/Icon";
-import { saveSong } from "../../ports/exports";
 import { useTranslation } from "../../ports/i18n";
 import { phone } from "../../ports/platform";
 import { revealLocalTrack } from "../../ports/localFiles";
@@ -115,7 +114,6 @@ export function useSongMenu(): {
     translateLyrics: (track) => openLyricsTool(track, "translate"),
     remove: () => undefined,
     notInterested: songMenuNotInterested,
-    saveAsFile: (track) => void saveSong(track),
     showInFolder: (track) => revealLocalTrack(track.id),
   };
   return {

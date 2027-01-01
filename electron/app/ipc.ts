@@ -84,7 +84,6 @@ export const CHANNELS = {
   localAddFiles: "local:add-files",
   localReveal: "local:reveal",
   recognizeFile: "recognize:file",
-  exportSaveFiles: "export:save-files",
   exportSaveDocument: "export:save-document",
   visualClipBegin: "visual:clip-begin",
   visualClipWrite: "visual:clip-write",

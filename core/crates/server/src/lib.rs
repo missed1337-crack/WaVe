@@ -1,6 +1,5 @@
 pub mod auth;
 pub mod deps;
-pub mod downloads;
 pub mod error;
 pub mod extract;
 pub mod links;
@@ -61,7 +60,6 @@ pub fn router(state: AppState) -> Router {
         .merge(routes::export::routes())
         .merge(routes::stats::routes())
         .merge(routes::sync::routes())
-        .merge(routes::downloads::routes())
         .merge(routes::word_timing::routes())
         .merge(routes::clips::routes())
         .layer(DefaultBodyLimit::max(BODY_LIMIT_BYTES))

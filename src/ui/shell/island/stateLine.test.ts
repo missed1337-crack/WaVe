@@ -21,12 +21,6 @@ describe("stateLine", () => {
     expect(stateLine({ ...base, sleepRemainingMs: 0 })).toBeNull();
   });
 
-  it("shows save progress after sleep and before a radio reason", () => {
-    expect(stateLine({ ...base, downloads: { done: 12, total: 40 } })).toEqual({ kind: "downloads", done: 12, total: 40 });
-    expect(stateLine({ ...base, sleepRemainingMs: 60_000, downloads: { done: 1, total: 2 } })?.kind).toBe("sleep");
-    expect(stateLine({ ...base, reason: "Because you like X", downloads: { done: 1, total: 2 } })?.kind).toBe("downloads");
-  });
-
   it("names the seed of a radio station", () => {
     expect(stateLine({ ...base, playbackContext: "radio:abc" })).toEqual({ kind: "radio-seed", seed: "One" });
     expect(stateLine({ ...base, playbackContext: "radio:abc", queueTitles: [] })).toEqual({ kind: "radio-queue" });

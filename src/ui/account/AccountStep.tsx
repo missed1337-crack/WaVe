@@ -1,7 +1,8 @@
-import { useEffect, useState, type JSX, type ReactNode } from "react";
+import { useEffect, useRef, useState, type JSX, type ReactNode } from "react";
 import { StateCard } from "../feedback/StateCard";
 import { useCoreStatus } from "../ports/core";
 import { useTranslation } from "../ports/i18n";
+import { onWeb, reloadPage } from "../ports/platform";
 import { ownServer, readSync, useSync } from "../ports/sync";
 import { useGateStore } from "../screens/lock/gateState";
 import { AgreementWindows } from "../legal/AgreementWindows";
@@ -60,13 +61,21 @@ function Step({ children }: { children: ReactNode }): JSX.Element | null {
     );
   }, [core]);
 
-  const signedIn = status ? status.account !== null : null;
+  // the website refuses everything to an account that was closed or signed out elsewhere, so there is no app to show
+  const shut = onWeb && (status?.lastError === "signed_out" || status?.lastError === "banned");
+  const signedIn = status ? status.account !== null && !shut : null;
   useEffect(() => {
     if (signedIn !== null) remember(signedIn);
     if (signedIn) setSkipped(false);
   }, [signedIn]);
 
   const asking = signedIn === false && !skipped;
+  const asked = useRef(false);
+  useEffect(() => {
+    if (asking) asked.current = true;
+    // what was read before the sign-in was refused by the website: everything starts again
+    else if (onWeb && asked.current && signedIn) reloadPage();
+  }, [asking, signedIn]);
   useEffect(() => {
     useGateStore.setState({ locked: asking });
     return () => useGateStore.setState({ locked: false });
@@ -74,8 +83,8 @@ function Step({ children }: { children: ReactNode }): JSX.Element | null {
 
   if (asking) {
     return (
-      <StateCard title={t("ui.account.welcome")} line={t("ui.account.welcome_line")} shake={shake}>
-        <SignInForm account={null} size="l" onFailed={() => setShake((count) => count + 1)} onSkip={() => setSkipped(true)} />
+      <StateCard title={t("ui.account.welcome")} line={t(onWeb ? "ui.account.welcome_line_web" : "ui.account.welcome_line")} shake={shake}>
+        <SignInForm account={null} size="l" onFailed={() => setShake((count) => count + 1)} onSkip={onWeb ? undefined : () => setSkipped(true)} />
       </StateCard>
     );
   }

@@ -56,6 +56,15 @@
   flex: 1;
 }
 
+/* the name of the song gives way, the shapes stay in one line */
+.frames {
+  flex: none;
+}
+
+.frames > * {
+  flex-wrap: nowrap;
+}
+
 .actions {
   justify-content: flex-end;
   gap: 8px;

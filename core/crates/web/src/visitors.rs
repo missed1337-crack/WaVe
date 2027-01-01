@@ -27,6 +27,8 @@ pub const QUOTA_BYTES: u64 = 2 * 1024 * 1024 * 1024;
 const SPARE_BYTES: u64 = 512 * 1024 * 1024;
 const FORGET_AFTER: Duration = Duration::from_secs(120 * 24 * 3600);
 const NEW_PER_HOUR: usize = 30;
+/// An account closed or signed out elsewhere stops working here within this time.
+const ASK_AGAIN: Duration = Duration::from_secs(60);
 
 pub struct Visitor {
     pub root: PathBuf,
@@ -38,6 +40,8 @@ pub struct Visitor {
     token: String,
     child: Mutex<Child>,
     used: Mutex<Instant>,
+    /// When the core last said there is an account.
+    member: Mutex<Option<Instant>>,
 }
 
 impl Visitor {
@@ -62,13 +66,20 @@ impl Visitor {
         Ok((answer.status().as_u16(), answer.json().await.unwrap_or(Value::Null)))
     }
 
-    /// Their folders went with the last start.
-    async fn drop_old_saves(&self) {
-        let Ok(answer) = self.ask(reqwest::Method::GET, "/v1/downloads").send().await else { return };
-        let jobs = answer.json::<Value>().await.unwrap_or(Value::Null);
-        for job in jobs["items"].as_array().into_iter().flatten().filter(|job| job["status"] == "running") {
-            let _ = self.ask(reqwest::Method::DELETE, &format!("/v1/downloads/{}", job["id"].as_str().unwrap_or_default())).send().await;
+    /// Whether this browser is signed in to an account that is still open. Without one the site plays nothing.
+    pub async fn has_account(&self) -> bool {
+        if self.member.lock().expect("member lock").is_some_and(|at| at.elapsed() < ASK_AGAIN) {
+            return true;
         }
+        let Ok(answer) = self.ask(reqwest::Method::GET, "/v1/sync/status").timeout(Duration::from_secs(10)).send().await else { return false };
+        let member = answer.status().is_success() && is_member(&answer.json::<Value>().await.unwrap_or(Value::Null));
+        *self.member.lock().expect("member lock") = member.then(Instant::now);
+        member
+    }
+
+    /// Somebody signed in or out: the next request asks anew.
+    pub fn account_changed(&self) {
+        *self.member.lock().expect("member lock") = None;
     }
 
     pub fn music(&self) -> PathBuf {
@@ -97,9 +108,13 @@ impl Visitor {
     }
 }
 
+fn is_member(status: &Value) -> bool {
+    status["account"].is_object() && !matches!(status["lastError"].as_str(), Some("signed_out" | "banned"))
+}
+
 /// The accounts live on the same disk; the site never fills it.
 fn disk_has_room(dir: &Path) -> bool {
-    nuvo_server::downloads::free_bytes(dir).is_none_or(|free| free > SPARE_BYTES)
+    crate::disk::free_bytes(dir).is_none_or(|free| free > SPARE_BYTES)
 }
 
 /// On a small disk each visitor keeps fewer songs ready.
@@ -270,10 +285,9 @@ impl Visitors {
         })
         .map_err(|err| fail("gateway", err.to_string()))?;
         let _ = std::fs::OpenOptions::new().create(true).write(true).truncate(true).open(root.join("last-visit"));
-        let cache_bytes = cache_for(nuvo_server::downloads::free_bytes(&root));
-        let visitor = Visitor { root, page: gateway.router(), page_key, cache_bytes, core, token, child: Mutex::new(child), used: Mutex::new(Instant::now()) };
+        let cache_bytes = cache_for(crate::disk::free_bytes(&root));
+        let visitor = Visitor { root, page: gateway.router(), page_key, cache_bytes, core, token, child: Mutex::new(child), used: Mutex::new(Instant::now()), member: Mutex::default() };
         let _ = visitor.json(reqwest::Method::PATCH, "/v1/cache/settings", &json!({ "limitBytes": cache_bytes, "coversLimitBytes": 32 * 1024 * 1024 })).await;
-        visitor.drop_old_saves().await;
         Ok(visitor)
     }
 
@@ -330,6 +344,16 @@ fn forget_gone(data: &Path, awake: &[String]) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_an_open_account_counts() {
+        assert!(!is_member(&json!({ "account": null, "lastError": null })));
+        assert!(!is_member(&json!({ "code": "LOCKED" })));
+        assert!(is_member(&json!({ "account": { "user": "a" }, "lastError": null })));
+        assert!(is_member(&json!({ "account": { "user": "a" }, "lastError": "unreachable" })), "a server that is away for a minute locks nobody out");
+        assert!(!is_member(&json!({ "account": { "user": "a" }, "lastError": "banned" })));
+        assert!(!is_member(&json!({ "account": { "user": "a" }, "lastError": "signed_out" })));
+    }
 
     #[test]
     fn a_key_never_names_a_path() {

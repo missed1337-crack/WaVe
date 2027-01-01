@@ -9,7 +9,6 @@ import { DislikeButton } from "../../recs/DislikeButton";
 import { useTranslation, type TFunction } from "../../ports/i18n";
 import { useIsTrackLiked, useListReorder, useNotes } from "../../ports/library";
 import { type Track } from "../../ports/player";
-import { useSavedSongsWatch, useSongSave } from "../../ports/savedSongs";
 import { ArtistLinks } from "../../shell/ArtistLinks";
 import { useShellScroller } from "../../shell/scroller";
 import { MediaRow } from "../MediaRow";
@@ -86,24 +85,6 @@ function LikedMark({ id }: { id: string }) {
   ) : null;
 }
 
-const SAVE_MARK = {
-  saved: { icon: "downloaded", label: "ui.export.mark_saved" },
-  waiting: { icon: "download", label: "ui.export.mark_waiting" },
-} as const;
-
-function SaveMark({ id }: { id: string }) {
-  const { t } = useTranslation();
-  const save = useSongSave(id);
-  // a song that did not come is told about once, and its row stays clean
-  if (!save || save === "failed") return null;
-  const { icon, label } = SAVE_MARK[save];
-  return (
-    <span role="img" className={styles.save} data-save={save} aria-label={t(label)} title={t(label)}>
-      <Icon name={icon} size={16} />
-    </span>
-  );
-}
-
 export function TrackList({
   tracks,
   numbered = false,
@@ -122,7 +103,6 @@ export function TrackList({
 }: TrackListProps): JSX.Element {
   const rowPx = numbered && hideArtists ? SHORT_ROW_PX : ROW_PX;
   const { t } = useTranslation();
-  useSavedSongsWatch();
   const notes = useNotes((state) => state.byTrack);
   const scroller = useShellScroller();
   const listRef = useRef<HTMLDivElement>(null);
@@ -250,7 +230,6 @@ export function TrackList({
                 meta={formatDuration(track.durationMs)}
                 extra={
                   <>
-                    <SaveMark id={track.id} />
                     <DislikeButton track={track} />
                     {marks ? <LikedMark id={track.id} /> : null}
                   </>

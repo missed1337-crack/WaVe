@@ -112,7 +112,7 @@ describe("Home mixes", () => {
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     act(() => useAgreement.setState({ accepted: true }));
     const sheet = document.querySelector('[role="dialog"]')!;
-    expect(sheet.textContent).toContain("WaVe 2.2");
+    expect(sheet.textContent).toContain("Welcome to WaVe");
     act(() => sheet.querySelector("button")!.click());
     expect(localStorage.getItem("wave.welcome.2.2")).toBe("1");
   });

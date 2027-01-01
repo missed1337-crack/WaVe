@@ -76,65 +76,11 @@
   color: var(--n-ink-3);
 }
 
-.save {
-  display: inline-flex;
-  margin-inline-end: 4px;
-  color: var(--n-ink-3);
-}
-
-.save[data-save="saved"] {
-  color: var(--n-accent);
-}
-
-.save[data-save="waiting"] {
-  animation: fetch 1100ms ease-in-out infinite alternate;
-}
-
-.save[data-save="failed"] {
-  color: var(--n-danger-ink);
-}
-
-@keyframes fetch {
-  from {
-    opacity: 0.35;
-  }
-}
-
-.index {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.index[data-current] .number {
-  color: var(--n-accent);
-}
-
-.glyph {
-  position: absolute;
-  inset: 0;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--n-accent);
-  cursor: pointer;
-}
-
-.row:hover .index[data-current] .number {
-  visibility: hidden;
-}
-
 .row:hover .glyph {
   display: flex;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .save[data-save="waiting"],
   .playing[data-playing] > i {
     animation: none;
   }

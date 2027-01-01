@@ -28,6 +28,5 @@ pub mod local;
 pub mod stats;
 pub mod sync;
 pub mod export;
-pub mod downloads;
 pub mod word_timing;
 pub mod clips;

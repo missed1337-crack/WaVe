@@ -15,14 +15,15 @@ nuvo-listenbrainz.workspace = true
 nuvo-lyrics.workspace = true
 nuvo-recognize.workspace = true
 nuvo-server.workspace = true
-nuvo-store.workspace = true
 axum.workspace = true
-crc32fast = "1.5"
 futures.workspace = true
 reqwest = { workspace = true, features = ["stream"] }
 serde_json.workspace = true
 tokio.workspace = true
 tower.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
 
 [dev-dependencies]
 tempfile.workspace = true

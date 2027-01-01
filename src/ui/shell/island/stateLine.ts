@@ -7,14 +7,12 @@ export interface StateLineInput {
   autoplayFrom: number | null;
   reason?: string | null;
   notice?: string | null;
-  downloads?: { done: number; total: number } | null;
 }
 
 export type StateLine =
   | { kind: "notice"; text: string }
   | { kind: "offline" }
   | { kind: "sleep"; clock: string }
-  | { kind: "downloads"; done: number; total: number }
   | { kind: "wave"; mode: "mine" | "new" }
   | { kind: "radio-queue" }
   | { kind: "reason"; text: string }
@@ -34,7 +32,6 @@ export function stateLine(input: StateLineInput): StateLine | null {
   if (input.sleepRemainingMs !== null && input.sleepRemainingMs > 0) {
     return { kind: "sleep", clock: formatClock(input.sleepRemainingMs) };
   }
-  if (input.downloads && input.downloads.total > 0) return { kind: "downloads", done: input.downloads.done, total: input.downloads.total };
   if (input.reason) return { kind: "reason", text: input.reason };
   if (input.playbackContext === "wave:mine" || input.playbackContext === "wave:new") {
     return { kind: "wave", mode: input.playbackContext === "wave:new" ? "new" : "mine" };

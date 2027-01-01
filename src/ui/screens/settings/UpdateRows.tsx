@@ -3,7 +3,7 @@ import { openExternal } from "../../ports/system";
 import { useEffect, useState, type CSSProperties, type JSX } from "react";
 import { Button } from "../../components/Button";
 import { useTranslation } from "../../ports/i18n";
-import { useAppVersion } from "../../ports/settings";
+import { releaseName, useAppVersion } from "../../ports/settings";
 import {
   checkForUpdate,
   installUpdate,
@@ -93,8 +93,8 @@ export function UpdateStatus(): JSX.Element | null {
           : ["ui.settings.update_check", "ui.settings.update_check_now"];
   return (
     <SettingRow
-      title={t(titleKey, { version: current })}
-      description={view.phase === "error" ? t("ui.settings.update_error_desc") : t("ui.settings.update_check_desc", { version: current })}
+      title={t(titleKey, { version: releaseName(current) })}
+      description={view.phase === "error" ? t("ui.settings.update_error_desc") : t("ui.settings.update_check_desc", { version: releaseName(current) })}
       titleKey={titleKey}
       explained={view.phase !== "latest"}
       control={
@@ -175,8 +175,8 @@ export function ReleaseRows() {
     <SettingRow title={label} control={<Switch label={label} checked={enabled} onChange={value => {
       try { localStorage.setItem(autoOfferKey, value ? "on" : "off"); setEnabled(value); } catch { setState("error"); }
     }} />} />
-    <SettingRow title={next ? "WaVe " + next.version : state === "latest" ? t("ui.settings.update_latest", {version:current}) :
-      state === "error" ? t("ui.settings.update_error") : state === "checking" ? t("ui.settings.update_checking") : "WaVe " + current}
+    <SettingRow title={next ? "WaVe " + next.version : state === "latest" ? t("ui.settings.update_latest", { version: releaseName(current) }) :
+      state === "error" ? t("ui.settings.update_error") : state === "checking" ? t("ui.settings.update_checking") : "WaVe " + releaseName(current)}
       control={<Button size="s" disabled={state === "checking"} onClick={() => next ? openExternal(next.url) : void check()}>
         {next ? (ru ? "Скачать" : "Download") : t("ui.settings.update_check_now")}
       </Button>} />

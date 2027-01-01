@@ -10,7 +10,7 @@ vi.mock("../../ports/i18n", () => ({
   useTranslation: () => ({ t: (key: string, vars?: Record<string, string>) => (vars ? `${key}:${vars.version}` : key) }),
   getTranslationsForAllLocales: (key: string) => [key],
 }));
-vi.mock("../../ports/settings", () => ({ useAppVersion: () => "1.0.0" }));
+vi.mock("../../ports/settings", () => ({ releaseName: (version: string) => version, useAppVersion: () => "1.0.0" }));
 
 let root: Root;
 let host: HTMLDivElement;

@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type JSX } from "react";
+import { useContext, useRef, useState, type CSSProperties, type JSX } from "react";
 import { Menu } from "../components/Menu";
 import { Icon } from "../icons/Icon";
 import { useTranslation, type TFunction } from "../ports/i18n";
@@ -7,12 +7,12 @@ import { MODEL_MB, cancelMaking, madeBy, makeLyrics, makerOffer, useMadeLyrics, 
 import type { LyricsTrack } from "../ports/lyricsTools";
 import { timingModel, useAutoWordTiming, useWordTiming } from "../ports/wordTiming";
 import { openLyricsTool } from "../screens/lyrics/lyricsTools";
-import { phone } from "../ports/platform";
-import onPhone from "../now/Words.module.css";
+import { OnSongPage } from "./songPage";
+import onPage from "../now/Words.module.css";
 import onDesk from "./Karaoke.module.css";
 
-/** The same parts stand in the full screen of a computer and on the page of the song of a phone. */
-const styles = phone ? onPhone : onDesk;
+/** The same parts stand in the full screen of a computer and on the page of the song. */
+const useStyles = () => (useContext(OnSongPage) ? onPage : onDesk);
 
 // lyrics files are a few kilobytes; anything far bigger is not one
 const MAX_FILE_BYTES = 512 * 1024;
@@ -71,6 +71,7 @@ function useLyricsSources(track: LyricsTrack) {
 }
 
 function Working({ offer, trackId }: { offer: Extract<MakerOffer, { kind: "working" }>; trackId: string }): JSX.Element {
+  const styles = useStyles();
   const { t } = useTranslation();
   const known = offer.phase === "running" || (offer.phase === "download" && offer.percent > 0);
   return (
@@ -94,6 +95,7 @@ function Working({ offer, trackId }: { offer: Extract<MakerOffer, { kind: "worki
 }
 
 export function AddLyrics({ track }: { track: LyricsTrack }): JSX.Element {
+  const styles = useStyles();
   const { t } = useTranslation();
   const timing = useWordTiming();
   const offer = makerOffer(timing, useMadeLyrics(), track.id, "none");
@@ -141,6 +143,7 @@ export function AddLyrics({ track }: { track: LyricsTrack }): JSX.Element {
 }
 
 export function TimeWords({ trackId, have }: { trackId: string | null; have: LyricsHave }): JSX.Element | null {
+  const styles = useStyles();
   const { t } = useTranslation();
   const timing = useWordTiming();
   const made = useMadeLyrics();
@@ -192,6 +195,7 @@ export function TimeWords({ trackId, have }: { trackId: string | null; have: Lyr
 }
 
 export function MadeMark({ track }: { track: LyricsTrack }): JSX.Element | null {
+  const styles = useStyles();
   const { t } = useTranslation();
   const made = madeBy(useLyrics((state) => state.versions.find((version) => version.provider === state.activeVersion)?.made));
   const sources = useLyricsSources(track);

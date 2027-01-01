@@ -117,7 +117,6 @@ export const SETTING_ITEMS: SettingItem[] = [
   titled("Privacy", "ui.settings.stats_pause", "history"),
   row("Privacy", "ui.recs.hidden.section", "ui.recs.hidden.description", "hidden"),
   row("Storage", "settings.storage.cache_limit", "settings.storage.cache_limit_desc", "cache"),
-  titled("Storage", "ui.settings.save_format", "save_format"),
   titled("Network", "ui.settings.offline_mode", "offline"),
   row("Network", "ui.settings.proxy.title", undefined, "proxy"),
   row("Network", "ui.settings.proxy_url", "ui.settings.proxy_url_desc", "proxy"),

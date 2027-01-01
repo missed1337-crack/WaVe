@@ -88,7 +88,6 @@ class Operations(private val app: App, private val page: Page) {
             }
             "local.show" -> later { files.showTrack(args.getString("trackId")) }
 
-            "export.files" -> withMusicAccess(answer) { later { files.export(args) } }
             "export.document" -> exportDocument(args, answer, ::later)
 
             "fonts.list" -> later { JSONObject().put("ok", true).put("families", JSONArray(systemFonts())) }

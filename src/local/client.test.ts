@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createLocalClient, downloadProgress, scanLine, skippedSummary } from "./client";
+import { createLocalClient, scanLine, skippedSummary } from "./client";
 
 const L = `local:${"a".repeat(32)}`;
 
@@ -88,22 +88,5 @@ describe("local client", () => {
     });
     expect(skippedSummary({ skipped: {}, skippedLinks: 0, unreadableDirs: 0 })).toBeNull();
     expect(skippedSummary({ skipped: {}, skippedLinks: 0, unreadableDirs: 2 })).toEqual({ count: 0, kinds: [], links: 0, dirs: 2 });
-  });
-
-  it("progress sums running saves only", () => {
-    const job = (status: string, done: number, failed: number, total: number) => ({
-      id: status,
-      label: "",
-      dir: "",
-      format: "original",
-      status,
-      total,
-      done,
-      failed,
-      waiting: 0,
-      createdAt: 0,
-    });
-    expect(downloadProgress([job("running", 3, 1, 10), job("done", 5, 0, 5), job("running", 0, 0, 2)])).toEqual({ done: 4, total: 12 });
-    expect(downloadProgress([job("done", 5, 0, 5)])).toBeNull();
   });
 });

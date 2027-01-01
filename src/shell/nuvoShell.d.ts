@@ -91,19 +91,6 @@ export interface ChromiumUsage {
 }
 type Off = () => void;
 
-export interface SaveFilesRequest {
-  trackIds?: string[];
-  /** Snapshots of songs the library may not have seen yet. */
-  tracks?: unknown[];
-  playlistId?: string;
-  liked?: boolean;
-  label: string;
-  format: "original" | "mp3";
-  playlistFile: boolean;
-  /** Leaves out songs already saved in the same folder. */
-  onlyNew?: boolean;
-}
-
 export type SaveDocumentRequest =
   | { kind: "playlist"; id: string; title: string; format: "m3u8" | "csv" | "json" }
   | { kind: "library"; format: "json" | "csv" }
@@ -176,7 +163,6 @@ export interface NuvoShell {
   addMusicFiles(files?: File[]): Promise<AddFilesResult>;
   revealLocalTrack(trackId: string): Promise<boolean>;
   recognizeFile(file: File): Promise<{ id: string } | null>;
-  saveAsFiles(request: SaveFilesRequest): Promise<{ jobId: string } | { error: string } | null>;
   saveDocument(request: SaveDocumentRequest): Promise<{ path: string } | { error: string } | null>;
   clipBegin(name: string): Promise<{ id: string } | null>;
   clipWrite(id: string, bytes: Uint8Array): Promise<boolean>;

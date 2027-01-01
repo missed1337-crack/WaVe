@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type JSX, type WheelEv
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { focusables, LAYER_ATTRIBUTE, usePresence } from "../components/layers";
+import { useAgreement } from "../legal/agreementStore";
 import { useTranslation } from "../ports/i18n";
 import { useGateStore } from "../screens/lock/gateState";
 import { Brief } from "./Brief";
@@ -64,7 +65,9 @@ export function TourLayer(): JSX.Element | null {
   const gateWaits = useTour(waiting);
   const briefWaits = useTour(briefWaiting);
   const away = useTour((state) => state.away);
-  const locked = useGateStore((state) => state.locked);
+  // the agreement comes first: two windows at once would lie over each other
+  const agreed = useAgreement((state) => state.accepted);
+  const locked = useGateStore((state) => state.locked) || !agreed;
   const presence = usePresence(phase !== "off" && !locked);
   const { stage, shown } = useTourStage(navigate);
   const [shownKey, setShownKey] = useState<string | null>(null);

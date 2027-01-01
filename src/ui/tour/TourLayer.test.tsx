@@ -3,6 +3,7 @@ import { act } from "react";
 import { type Root, createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi, afterEach } from "vitest";
+import { useAgreement } from "../legal/agreementStore";
 import { useGateStore } from "../screens/lock/gateState";
 import { TourLayer } from "./TourLayer";
 import { useTour } from "./tourStore";
@@ -34,6 +35,7 @@ beforeEach(() => {
   localStorage.clear();
   useTour.setState({ ...useTour.getInitialState() });
   useGateStore.setState({ locked: false });
+  useAgreement.setState({ accepted: true });
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);

@@ -25,7 +25,7 @@ import {
 } from "../../ports/library";
 import { usePageBackdrop } from "../../ports/backdrop";
 import { useLocalRoots, useLocalTracks } from "../../ports/localFiles";
-import { cancelSaves, exportDocument, saveAll, useDownloadProgress } from "../../ports/exports";
+import { exportDocument } from "../../ports/exports";
 import { usePlayerStore } from "../../ports/player";
 import { Swap } from "../../flip";
 import { navigateWithTransition } from "../../shell/navigate";
@@ -206,7 +206,6 @@ export function Library(): JSX.Element {
   const [moreAnchor, setMoreAnchor] = useState<HTMLElement | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [trashOpen, setTrashOpen] = useState(false);
-  const saving = useDownloadProgress();
   const deferredQuery = useDeferredValue(query);
   const filterRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -450,13 +449,8 @@ export function Library(): JSX.Element {
           { label: t("ui.history.title"), onSelect: () => navigateWithTransition(navigate, "/stats/history") },
           { label: t("ui.library.recently_deleted"), onSelect: () => setTrashOpen(true) },
           "separator",
-          {
-            label: t("ui.export.save_files"),
-            onSelect: () => void saveAll({ liked: true, label: t("ui.library.liked") }),
-          },
           { label: t("ui.export.library_json"), onSelect: () => void exportDocument({ kind: "library", format: "json" }) },
           { label: t("ui.export.library_csv"), onSelect: () => void exportDocument({ kind: "library", format: "csv" }) },
-          ...(saving && saving.total > 0 ? [{ label: t("ui.export.cancel"), onSelect: () => void cancelSaves() }] : []),
         ]}
       />
       <RecentlyDeletedSheet open={trashOpen} onClose={() => setTrashOpen(false)} />

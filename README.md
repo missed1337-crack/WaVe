@@ -23,7 +23,6 @@ WaVe by Valhalla. A modified version of [Nuvo](https://nuvo.quest), changed sinc
 - Показывает синхронный текст песен, есть караоке.
 - Эквалайзер, плавные переходы, скорость, объёмный звук.
 - Переносит лайки и плейлисты из других сервисов.
-- Скачивает песни и целые плейлисты.
 - Общая медиатека на компьютере, телефоне и сайте через ваш собственный сервер.
 
 ## Сборка
@@ -56,6 +55,18 @@ VITE_NUVO_SYNC_SERVER=https://music.example.com
 | `server` | установка серверов |
 
 Идентификаторы свои: `app.wave.desktop` на компьютере и `app.wave.player` на телефоне. Часть внутренних имён, например `nuvo-core` и папка с медиатекой, осталась от Nuvo: по ним WaVe находит уже сохранённые данные.
+
+## Правообладателям
+
+WaVe не хранит свой каталог музыки: он находит песни на сторонних сервисах. Если WaVe нарушает ваши права, напишите на [missed133777@gmail.com](mailto:missed133777@gmail.com). Укажите материал, ссылку на него и чем подтверждаются ваши права.
+
+Rights holders: write to the same address. Name the material, give a link to it and say what confirms your rights.
+
+## Разработчикам
+
+Берёте код, ставите свой сервер или хотите прислать изменение? Прочитайте [условия для разработчиков](CONTRIBUTING.md).
+
+Taking the code, running a server or sending a change? Read the [terms for developers](CONTRIBUTING.md).
 
 ## Лицензия
 

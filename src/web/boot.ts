@@ -67,10 +67,7 @@ function startWeb(): Promise<void> {
   routeElement(HTMLMediaElement.prototype, CORE_ORIGIN);
   routeElement(HTMLImageElement.prototype, CORE_ORIGIN);
   const shell = createAndroidShell(bridge);
-  // under the first page the player is as good as minimised
-  const seen = () => !document.hidden && !document.documentElement.hasAttribute("data-welcome");
-  let shown = seen();
-  const view = () => ({ maximized: true, fullscreen: document.fullscreenElement !== null, visible: shown });
+  const view = () => ({ maximized: true, fullscreen: document.fullscreenElement !== null, visible: !document.hidden });
   window.nuvoShell = {
     ...shell,
     minimize: () => Promise.resolve(),
@@ -81,16 +78,11 @@ function startWeb(): Promise<void> {
     },
     getWinState: () => Promise.resolve(view()),
     onWinState: (listener) => {
-      const tell = () => {
-        shown = seen();
-        listener(view());
-      };
+      const tell = () => listener(view());
       document.addEventListener("visibilitychange", tell);
-      window.addEventListener("wave:welcome", tell);
       document.addEventListener("fullscreenchange", tell);
       return () => {
         document.removeEventListener("visibilitychange", tell);
-        window.removeEventListener("wave:welcome", tell);
         document.removeEventListener("fullscreenchange", tell);
       };
     },
@@ -111,7 +103,7 @@ function startWeb(): Promise<void> {
   const audio = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
   if (audio) audio.type = "playback";
   if (!welcomeWanted({ search: location.search, hash: location.hash, standalone: standaloneNow() })) return opened();
-  return import("./welcome").then(({ showWelcome }) => showWelcome({ enter, open: opened }), opened);
+  return import("./welcome").then(({ showWelcome }) => showWelcome(opened), opened);
 }
 
 export const webReady: Promise<void> = onWeb ? startWeb() : Promise.resolve();

@@ -17,7 +17,6 @@ use serde_json::{Value, json};
 use tokio::io::AsyncWriteExt;
 use tower::ServiceExt;
 
-use crate::archive;
 use crate::site;
 use crate::visitors::{Refusal, Visitor, Visitors};
 
@@ -145,16 +144,6 @@ async fn api(site: &Site, path: &str, request: Request) -> Response {
         Ok(visitor) => visitor,
         Err(refusal) => return no(&refusal),
     };
-    if request.method() == Method::GET
-        && let Some(dir) = path.strip_prefix("/shell/archive/")
-    {
-        let job = asked(request.uri(), "job");
-        let Some(dir) = saved_dir(&visitor, dir) else { return StatusCode::NOT_FOUND.into_response() };
-        return match archive::open(visitor, dir, job).await {
-            Some(body) => ([(header::CONTENT_TYPE, "application/zip"), (header::CONTENT_DISPOSITION, "attachment"), (header::CACHE_CONTROL, "no-store")], body).into_response(),
-            None => StatusCode::NOT_FOUND.into_response(),
-        };
-    }
     route(site, &visitor, path, request).await
 }
 
@@ -185,6 +174,11 @@ async fn json_of(body: Body) -> Option<Value> {
     serde_json::from_slice(&to_bytes(body, MAX_JSON_BYTES).await.ok()?).ok()
 }
 
+/// What the page asks before there is an account. Music, pictures and search are not among it.
+fn for_signing_in(method: &Method, parts: &[&str]) -> bool {
+    matches!((method, parts), (&Method::GET, ["health"] | ["v1", "sync", "status"]) | (&Method::PUT, ["v1", "sync", "account"]))
+}
+
 /// Requests that keep something on the server's disk.
 fn stores(method: &Method, path: &str) -> bool {
     matches!(*method, Method::POST | Method::PUT) && (path.starts_with("/v1/cache/") || path.starts_with("/shell/") || path.ends_with("/cover"))
@@ -197,10 +191,13 @@ async fn route(site: &Site, visitor: &Visitor, path: &str, mut request: Request)
         return refused(StatusCode::FORBIDDEN, "FORBIDDEN_PATH", "not available on the website");
     }
     let method = request.method().clone();
+    let parts: Vec<&str> = plain.trim_start_matches('/').split('/').collect();
+    if !site.sync.is_empty() && !for_signing_in(&method, &parts) && !visitor.has_account().await {
+        return refused(StatusCode::FORBIDDEN, "NO_ACCOUNT", "sign in to use the player");
+    }
     if stores(&method, &plain) && !visitor.has_room().await {
         return refused(StatusCode::INSUFFICIENT_STORAGE, "NO_ROOM", "the space on the site is used up");
     }
-    let parts: Vec<&str> = plain.trim_start_matches('/').split('/').collect();
     match (&method, parts.as_slice()) {
         (&Method::PUT, ["v1", "sync", "account"]) => {
             let (head, body) = request.into_parts();
@@ -208,7 +205,14 @@ async fn route(site: &Site, visitor: &Visitor, path: &str, mut request: Request)
             if form["url"].as_str().map(|url| url.trim_end_matches('/')) != Some(&site.sync) {
                 return refused(StatusCode::FORBIDDEN, "OTHER_SERVER", "the website signs in to its own server only");
             }
-            request = with_json(head, &form);
+            let answer = to_page(visitor, path, with_json(head, &form)).await;
+            visitor.account_changed();
+            return answer;
+        }
+        (&Method::DELETE, ["v1", "sync", "account"]) => {
+            let answer = to_page(visitor, path, request).await;
+            visitor.account_changed();
+            return answer;
         }
         (&Method::PATCH, ["v1", "cache", "settings"]) => {
             let (head, body) = request.into_parts();
@@ -223,13 +227,11 @@ async fn route(site: &Site, visitor: &Visitor, path: &str, mut request: Request)
         (&Method::GET, ["v1", "local", "roots"]) => return roots(visitor).await,
         (&Method::DELETE, ["v1", "local", "roots", id]) => return drop_song(visitor, id).await,
         (&Method::POST, ["shell", "music"]) => return add_song(visitor, request).await,
-        (&Method::POST, ["shell", "export"]) => return export(visitor, request).await,
         (&Method::GET, ["shell", "document"]) => return document(visitor, request.uri()).await,
         (&Method::GET, ["shell", "script"]) => return script(site, request.uri()).await,
-        (&Method::GET, ["shell", "saved", dir]) => return saved_list(visitor, dir).await,
-        (&Method::GET, ["shell", "saved", dir, _]) => {
+        (&Method::GET, ["shell", "saved", "clips", _]) => {
             let name = path.rsplit('/').next().and_then(percent_decode).unwrap_or_default();
-            return saved_file(visitor, dir, &name).await;
+            return saved_clip(visitor, &name).await;
         }
         _ => {}
     }
@@ -348,44 +350,9 @@ async fn drop_song(visitor: &Visitor, id: &str) -> Response {
     StatusCode::NO_CONTENT.into_response()
 }
 
-/// Starts a save; the page fetches the files when the core has them all.
-async fn export(visitor: &Visitor, request: Request) -> Response {
-    let Some(mut form) = json_of(request.into_body()).await.filter(Value::is_object) else { return StatusCode::BAD_REQUEST.into_response() };
-    let name = nuvo_store::new_id();
-    let dir = visitor.saved().join(&name);
-    if tokio::fs::create_dir_all(&dir).await.is_err() {
-        return refused(StatusCode::INSUFFICIENT_STORAGE, "NO_ROOM", "the folder was not made");
-    }
-    form["dir"] = json!(dir);
-    match visitor.json(reqwest::Method::POST, "/v1/fs/downloads", &form).await {
-        Ok((202, job)) => Json(json!({ "jobId": job["id"], "dir": name, "total": job["total"] })).into_response(),
-        Ok((_, answer)) => Json(json!({ "error": answer["message"].as_str().unwrap_or("not saved") })).into_response(),
-        Err(_) => no(&Refusal::Failed),
-    }
-}
-
-fn saved_dir(visitor: &Visitor, dir: &str) -> Option<PathBuf> {
-    let known = dir == "clips" || dir.len() == 36 && dir.bytes().all(|byte| byte == b'-' || byte.is_ascii_hexdigit());
-    known.then(|| visitor.saved().join(dir))
-}
-
-async fn saved_list(visitor: &Visitor, dir: &str) -> Response {
-    let Some(dir) = saved_dir(visitor, dir) else { return StatusCode::NOT_FOUND.into_response() };
-    let mut names = Vec::new();
-    let Ok(mut entries) = tokio::fs::read_dir(dir).await else { return StatusCode::NOT_FOUND.into_response() };
-    while let Ok(Some(entry)) = entries.next_entry().await {
-        if let (Ok(kind), Ok(name)) = (entry.file_type().await, entry.file_name().into_string())
-            && kind.is_file()
-        {
-            names.push(name);
-        }
-    }
-    names.sort();
-    Json(names).into_response()
-}
-
-async fn saved_file(visitor: &Visitor, dir: &str, name: &str) -> Response {
-    let Some(dir) = saved_dir(visitor, dir) else { return StatusCode::NOT_FOUND.into_response() };
+/// A film the visitor made of a figure; the core drew it into their folder.
+async fn saved_clip(visitor: &Visitor, name: &str) -> Response {
+    let dir = visitor.saved().join("clips");
     if name.is_empty() || name == "." || name == ".." || name.contains(['/', '\\']) {
         return StatusCode::NOT_FOUND.into_response();
     }
@@ -513,6 +480,15 @@ mod tests {
         assert_eq!(route("kind=playlist&id=..%2F..%2Fx&format=csv"), None);
         assert_eq!(route("kind=library&format=exe"), None);
         assert_eq!(route("kind=stats&format=json&from=2026-01-01&to=2026-02-01").as_deref(), Some("/v1/fs/export/stats?format=json&from=2026-01-01&to=2026-02-01"));
+    }
+
+    #[test]
+    fn a_stranger_can_only_sign_in() {
+        assert!(for_signing_in(&Method::GET, &["v1", "sync", "status"]));
+        assert!(for_signing_in(&Method::PUT, &["v1", "sync", "account"]));
+        for (method, path) in [(Method::GET, "x/www.youtube.com/s"), (Method::POST, "v1/soundcloud/search"), (Method::GET, "v1/cache/audio/a"), (Method::POST, "shell/music"), (Method::POST, "v1/sync/status"), (Method::GET, "v1/sync/admin")] {
+            assert!(!for_signing_in(&method, &path.split('/').collect::<Vec<_>>()), "{path}");
+        }
     }
 
     #[test]

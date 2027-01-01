@@ -520,7 +520,6 @@
         "radio_queue": "Radio",
         "radio_seed": "Radio · from {seed}",
         "sleep": "Stops in {clock}",
-        "downloads": "Saving {done} of {total}",
         "system_muted": "Muted by your system",
         "output_stopped": "No sound reaches your audio device"
       },
@@ -936,37 +935,13 @@
       "title": "Something went wrong"
     },
     "export": {
-      "all": "Download all songs",
-      "all_again": "Press Download again to retry only those",
-      "all_desktop": "The songs will appear in the folder you picked",
-      "all_done": "Done, songs downloaded: {done}",
-      "all_failed": "The download did not start",
-      "all_partly": "Downloaded: {done}, failed: {failed}",
-      "all_phone": "Folder Music/WaVe. Keep the player open until it is done",
-      "all_started": "Downloading songs",
-      "all_stop": "Stop the download",
-      "all_there": "All songs are already downloaded",
-      "all_web": "You will get one ZIP file. Keep this page open until it is done",
-      "cancel": "Cancel saving files",
       "export_csv": "Export as CSV",
       "export_json": "Export as JSON",
       "export_m3u8": "Export as M3U8",
+      "failed": "The file could not be saved",
       "library_csv": "Export library as CSV",
       "library_json": "Export library as JSON",
-      "more": "Library actions",
-      "save_file": "Save as file",
-      "save_files": "Save songs as files",
-      "one_started": "Downloading the song",
-      "one_done": "Song downloaded",
-      "one_failed": "The song could not be downloaded",
-      "one_there": "This song is already downloaded",
-      "mark_saved": "Downloaded",
-      "mark_waiting": "Downloading",
-      "count": "{done} of {total} downloaded",
-      "count_all": "all downloaded",
-      "why_space": "The device is low on space",
-      "why_folder": "The music folder cannot be written to",
-      "why_source": "No service gave it as a file"
+      "more": "Library actions"
     },
     "karaoke": {
       "close": "Close",
@@ -1285,11 +1260,6 @@
         "title": "Pause statistics",
         "description": "While on, new plays are not stored and recommendations do not learn from them. Last.fm keeps its own switch."
       },
-      "save_format": {
-        "title": "Save songs as",
-        "description": "Original keeps the file as it streams. MP3 converts each song with ffmpeg, which WaVe installs when it is missing.",
-        "original": "Original"
-      },
       "tour_again": "Show the tour again",
       "whats_new": {
         "title": "What's new in WaVe {version}",
@@ -1353,7 +1323,9 @@
       "pocket_place_kept": "It opens where you left it",
       "pocket_size_kept": "It keeps its size; this desktop chooses the place",
       "pocket_window_back": "Closing WaVe's window while it is open keeps the music playing. Its corner arrows bring the window back",
-      "profile_line": "Profile and statistics"
+      "profile_line": "Profile and statistics",
+      "complaints": "Rights holders",
+      "complaints_copied": "The address is copied"
     },
     "status": {
       "failed": "Your library stopped",
@@ -1865,6 +1837,7 @@
     "account": {
       "title": "Account",
       "welcome": "Sign in to WaVe",
+      "welcome_line_web": "The player on the site opens once you sign in. An account is free and needs no e-mail.",
       "welcome_line": "Your liked songs, playlists and picture live in your account and are the same on every device.",
       "profiles": "Profiles",
       "skip": "Continue without an account",
@@ -2014,7 +1987,10 @@
     "now": {
       "title": "Now playing",
       "close": "Close",
-      "full": "Full screen",
+      "view": "What to show",
+      "cover": "Cover",
+      "lyrics": "Lyrics",
+      "scene": "Scene",
       "next": "Up next",
       "words": "Lyrics",
       "shift": "Lyrics shift",
@@ -2630,7 +2606,6 @@
       "youtube_use": "How WaVe uses it",
       "scrobbling": "Scrobbling",
       "space": "Space used",
-      "saving": "Saving songs",
       "connection": "Connection",
       "trouble": "When something doesn't load",
       "help": "Help",
@@ -2753,7 +2728,7 @@
       "storage": {
         "title": "Storage",
         "description": "Space on disk and how songs are saved",
-        "find": "cache, disk, space, clear, download, mp3, saved"
+        "find": "cache, disk, space, clear, saved"
       },
       "network": {
         "title": "Network",
@@ -2818,7 +2793,6 @@
       "history": "statistics, stats, incognito",
       "hidden": "not interested, blocked, disliked",
       "cache": "disk, space, clear",
-      "save_format": "download, mp3, saved songs",
       "offline": "no internet, airplane",
       "proxy": "vpn, socks, http",
       "tools": "yt-dlp, ffmpeg, deno",

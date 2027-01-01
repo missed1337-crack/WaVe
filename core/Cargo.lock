@@ -3592,8 +3592,8 @@ name = "wave-web"
 version = "0.1.0"
 dependencies = [
  "axum",
- "crc32fast",
  "futures",
+ "libc",
  "nuvo-android",
  "nuvo-crypto",
  "nuvo-fetch",
@@ -3602,7 +3602,6 @@ dependencies = [
  "nuvo-lyrics",
  "nuvo-recognize",
  "nuvo-server",
- "nuvo-store",
  "reqwest",
  "serde_json",
  "tempfile",

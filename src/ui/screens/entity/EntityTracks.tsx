@@ -6,7 +6,6 @@ import { useLikeTrack } from "../../ports/library";
 import { useCachedTrackIds } from "../../ports/catalog";
 import { useTranslation } from "../../ports/i18n";
 import { useOfflineMode, useOnline, useStreamingReachable } from "../../ports/network";
-import { saveSong } from "../../ports/exports";
 import { revealLocalTrack } from "../../ports/localFiles";
 import { isSoundCloudId, playerEngine, usePlayerStore, type Track } from "../../ports/player";
 import { navigateWithTransition } from "../../shell/navigate";
@@ -103,7 +102,6 @@ export function EntityTracks({ shown, tracks, unavailable, onPlay, numbered, hid
     translateLyrics: (track) => openLyricsTool(track, "translate"),
     remove: () => undefined,
     notInterested: songMenuNotInterested,
-    saveAsFile: (track) => void saveSong(track),
     showInFolder: (track) => revealLocalTrack(track.id),
   };
 

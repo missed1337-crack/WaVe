@@ -187,7 +187,6 @@ async fn write(State(state): State<AppState>, Path(id): Path<String>, headers: H
     };
     let entry = CacheEntry { track_id: id.clone(), path: finished.path.to_string_lossy().into_owned(), size_bytes: finished.size as i64, mime, codec };
     data.db.call(move |c| cache_index::upsert(c, &entry, now_ms())).await?;
-    crate::downloads::poke(&state);
     if let Err(e) = evict(&data, Some(&id)).await {
         tracing::warn!("cache eviction failed: {:?}", e);
     }

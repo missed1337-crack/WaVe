@@ -50,7 +50,7 @@ export function TopBar({ category, effects, track, aspect, onAspect, onBack, act
           </span>
         ) : null}
         <span className={styles.spacer} />
-        <span data-no-window-drag>
+        <span className={styles.frames} data-no-window-drag>
           <Segmented label={t("visual.editor.frame")} options={FRAMES} value={aspect} onChange={onAspect} />
         </span>
       </div>

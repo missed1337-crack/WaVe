@@ -12,7 +12,6 @@ vi.mock("../../ports/i18n", () => ({ useTranslation: () => ({ locale: "en", t: (
 vi.mock("../../ports/covers", () => ({ coverSrc: (src: string) => src }));
 vi.mock("../../ports/stats", () => ({ rowTrack: (track: unknown) => track }));
 vi.mock("../../ports/player", () => ({ playerEngine: { playTrack: mocks.play }, usePlayerStore: () => null }));
-vi.mock("../../ports/exports", () => ({ saveSong: vi.fn() }));
 vi.mock("../../ports/localFiles", () => ({ revealLocalTrack: vi.fn() }));
 vi.mock("../../recs/notInterested", () => ({ songMenuNotInterested: vi.fn() }));
 vi.mock("../lyrics/lyricsTools", () => ({ openLyricsTool: vi.fn() }));

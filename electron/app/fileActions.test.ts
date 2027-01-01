@@ -40,8 +40,6 @@ function setup(
   return { actions, call, pickFolder, pickFiles, pickSavePath, showInFolder, refuse, writeFile };
 }
 
-const files = { trackIds: ["dQw4w9WgXcQ"], label: "Mix", format: "original", playlistFile: true };
-
 describe("recognize a file", () => {
   it("hands the page the daemon's id for the path", async () => {
     const s = setup({ call: async () => answer(200, { id: "grant1" }) });
@@ -56,44 +54,6 @@ describe("recognize a file", () => {
     expect(s.refuse).toHaveBeenCalledTimes(4);
     const down = setup({ call: () => Promise.reject(new Error("gone")) });
     expect(await down.actions.grantRecognizeFile({ path: "/a.mp3" })).toBeNull();
-  });
-});
-
-describe("save as files", () => {
-  it("sends the folder from the dialog, never one the page named", async () => {
-    const s = setup();
-    const result = await s.actions.saveFiles({ ...files, dir: "/etc", path: "/root" });
-    expect(result).toEqual({ jobId: "job1" });
-    expect(s.call).toHaveBeenCalledWith("POST", "/v1/fs/downloads", { ...files, dir: "/home/u/Music/out" });
-  });
-
-  it("does nothing when the dialog is closed, and opens no dialog for a bad payload", async () => {
-    const closed = setup({ folder: null });
-    expect(await closed.actions.saveFiles(files)).toBeNull();
-    expect(closed.call).not.toHaveBeenCalled();
-    const bad = setup();
-    expect(await bad.actions.saveFiles({ ...files, trackIds: ["/etc/passwd"] })).toBeNull();
-    expect(bad.pickFolder).not.toHaveBeenCalled();
-    expect(bad.refuse).toHaveBeenCalledWith("export:save-files", "shape");
-  });
-
-  it("reports the daemon's refusal and an unreachable daemon", async () => {
-    expect(await setup({ call: async () => answer(400, { message: "the folder is gone" }) }).actions.saveFiles(files)).toEqual({ error: "the folder is gone" });
-    const down = await setup({ call: async () => Promise.reject(new Error("ENOENT")) }).actions.saveFiles(files);
-    expect(down).toEqual({ error: "nuvo-core is not running" });
-  });
-});
-
-describe("the remembered folder", () => {
-  it("is set only after the daemon accepted the save", async () => {
-    const refused = setup({ call: async () => answer(400, { message: "no" }) });
-    await refused.actions.saveFiles(files);
-    await refused.actions.saveFiles(files);
-    expect(refused.pickFolder).toHaveBeenLastCalledWith("Save as files", "/home/u/Music");
-    const accepted = setup();
-    await accepted.actions.saveFiles(files);
-    await accepted.actions.saveFiles(files);
-    expect(accepted.pickFolder).toHaveBeenLastCalledWith("Save as files", "/home/u/Music/out");
   });
 });
 

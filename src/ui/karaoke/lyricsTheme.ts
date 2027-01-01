@@ -1,13 +1,14 @@
 import type { KaraokeLayout } from "./layout";
 
 export function lyricsTheme(lyrics: KaraokeLayout["lyrics"]): string {
+  const own = lyrics.font ? `${lyrics.font}, ` : "";
   return [
     `/* blyrics-target-scroll-pos-ratio = ${lyrics.scrollRatio}; */`,
     // words over 16 characters may wrap, or they would run out of the column
     "/* blyrics-long-word-wrap-threshold = 8; */",
     ".blyrics-container {",
     `  --blyrics-font-size: calc(${lyrics.fontSize}px * var(--n-lyrics-scale, 1));`,
-    '  --blyrics-font-family: var(--n-font-lyrics, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable", system-ui, var(--n-font-fallback), sans-serif);',
+    `  --blyrics-font-family: var(--n-font-lyrics, ${own}-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable", system-ui, var(--n-font-fallback), sans-serif);`,
     `  --blyrics-font-weight: ${lyrics.fontWeight ?? 600};`,
     "  --blyrics-line-height: 1.4;",
     `  --blyrics-lyric-active-color: ${lyrics.activeColor};`,

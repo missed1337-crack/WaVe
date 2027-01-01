@@ -55,22 +55,22 @@
 }
 
 .mark {
-  margin-bottom: 20px;
+  margin-bottom: 28px;
   color: var(--n-ink);
 }
 
 .title {
   margin: 0;
-  font: 700 26px/1.2 var(--n-font);
-  letter-spacing: -0.025em;
+  font: 720 clamp(44px, 5.4vw, 78px) / 0.95 var(--n-font);
+  letter-spacing: -0.055em;
   text-wrap: balance;
 }
 
 .line {
   max-width: 38ch;
-  margin: var(--n-s-2) 0 var(--n-s-5);
+  margin: 20px 0 28px;
   color: var(--n-ink-2);
-  font: 400 15px/1.5 var(--n-font);
+  font: 560 17px/1.4 var(--n-font);
   text-wrap: pretty;
 }
 
@@ -103,22 +103,18 @@
 
 .layer[data-beta] {
   grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
-  background: #0d0d0f;
+  padding-inline: clamp(20px, 5vw, 84px);
+  background: #050506;
   --n-ink: #f4f5f8;
-}
-
-.layer[data-beta]::after {
-  content: "";
-  position: fixed;
-  inset: 14px;
-  border-radius: 26px;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 11%), 0 0 0 40px #060607;
-  pointer-events: none;
 }
 
 .layer[data-beta] .card {
   grid-column: 1;
   z-index: 1;
+  align-items: flex-start;
+  justify-self: start;
+  max-width: 420px;
+  text-align: start;
 }
 
 .layer[data-beta] .card > * {

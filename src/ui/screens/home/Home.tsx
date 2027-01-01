@@ -4,6 +4,7 @@ import { reveal } from "../reveal";
 import { useEffect, useMemo, useState, type JSX, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAgreement } from "../../legal/agreementStore";
+import { useTour } from "../../tour/tourStore";
 import { TasteAsk } from "../../recs/TasteAsk";
 import { useSync } from "../../ports/sync";
 import { EmptyState } from "../../components/EmptyState";
@@ -62,11 +63,13 @@ function useOfflineHome(mixes: HomeMix[] | null): { mixes: HomeMix[]; songs: Tra
 
 function Welcome({ ru, online }: { ru: boolean; online: boolean }) {
   const agreed = useAgreement((state) => state.accepted);
+  // one window at a time: the agreement, the tour, and only then the welcome
+  const toured = useTour(({ phase, status }) => phase === "off" && (status === "new" || status === "done"));
   const [open, setOpen] = useState(newsWaiting);
   return (
     <>
-      <ReleaseNews ru={ru} open={open && agreed} setOpen={setOpen} />
-      <TasteAsk ready={!open && online && agreed} />
+      <ReleaseNews ru={ru} open={open && agreed && toured} setOpen={setOpen} />
+      <TasteAsk ready={!open && online && agreed && toured} />
     </>
   );
 }
@@ -81,12 +84,12 @@ function ReleaseNews({ ru, open, setOpen }: { ru: boolean; open: boolean; setOpe
       glass
       open={open}
       onClose={close}
-      title={ru ? "Вышел релиз WaVe 2.2" : "WaVe 2.2 is out"}
+      title={ru ? "Добро пожаловать в WaVe" : "Welcome to WaVe"}
       actions={[{ label: ru ? "Начать слушать" : "Start listening", primary: true, onClick: close }]}
     >
       {ru
-        ? "Спасибо, что вы с нами! Фигуру и тему теперь выбирают на одной панели в разделе «Тема». А лайки и плейлисты из Яндекс Музыки можно перенести в разделе «Импорт музыки»."
-        : "Thanks for being here! The figure and the theme are now picked on one panel under Theme. Likes and playlists from Yandex Music can be moved over under Import music."}
+        ? "Спасибо, что вы с нами! Фигуру и цвет выбирают в настройках, в разделе «Тема». Лайки и плейлисты из других сервисов переносит «Импорт музыки»."
+        : "Thanks for being here! The figure and the colour are picked in Settings, under Theme. Likes and playlists from other services are moved over under Import music."}
     </Sheet>
   );
 }
